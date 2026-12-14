@@ -42,7 +42,7 @@ func _ana_kosucu() -> void:
 	var calistirilabilir := OS.get_executable_path()
 	var proje_yolu := ProjectSettings.globalize_path("res://")
 	var headless := DisplayServer.get_name() == "headless"
-	var vaka_sayilari := {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 12, "evren": 25, "dalga": 7}
+	var vaka_sayilari := {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 12, "evren": 25, "dalga": 7, "f27": 7}
 	for suite in vaka_sayilari:
 		for vaka in vaka_sayilari[suite]:
 			var cikti: Array = []
@@ -131,6 +131,8 @@ func _alt_kosucu(suite: String) -> void:
 			_evren_testleri()
 		"dalga":
 			await _dalga_testleri()
+		"f27":
+			_f27_testleri()
 		_:
 			_basarisiz("suite_%s" % suite, "bilinmeyen suite")
 
@@ -1129,3 +1131,110 @@ func _dalga_testleri() -> void:
 		ms.dusunce_goster(8, "hedefe_don")
 		_esit_dogrula(v, _etiket_saglam(ms, 8, "hedefe_don"), true)
 		ms.free()
+
+
+# F2.7: komutan cevabı yaratık davranışına bağlanır (RED önce yazıldı)
+func _f27_agirlik(obj: Object, anahtar: String) -> float:
+	var d = obj.get("komutan_agirliklari")
+	if d is Dictionary:
+		return float(d.get(anahtar, -1.0))
+	return -1.0
+
+
+func _f27_iceriyor(obj: Object, metin: String) -> bool:
+	var l = obj.get("komutan_loglari")
+	return l is Array and l.has(metin)
+
+
+func _f27_testleri() -> void:
+	var gecerli := JSON.stringify({"schema_version": 1, "strategy": "EXHAUSTION", "goal_weights": {"survive": 0.5, "blind_angle": 0.75, "exhaust": 2.0, "break_rhythm": 1.25, "separate": 0.0}, "reason_tr": "Nefeslerini tuket."})
+	var agir_bozuk := JSON.stringify({"schema_version": 1, "strategy": "RHYTHM_BREAK", "goal_weights": {"survive": 1.0, "blind_angle": 1.0, "exhaust": 2.5, "break_rhythm": 1.0, "separate": 1.0}, "reason_tr": "Ritmi boz."})
+
+	var v := "F27_GECERLI_CEVAP_SONRAKI_DALGADA_UYGULANIR"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		var e = _evren_komutan(v)
+		m.komutan = e
+		m.dalga_no = 1
+		m._dalga_basladi()
+		e.yanit_isle(1, 200, gecerli)
+		m._komutan_adim()
+		var once = m.get("komutan_strateji")
+		m.dalga_no = 2
+		m._dalga_basladi()
+		_esit_dogrula(v, [once, m.get("komutan_strateji"), _f27_agirlik(m, "exhaust"), _f27_iceriyor(m, "EVREN_STRATEGY_APPLIED strategy=EXHAUSTION wave=1 uygulandi_dalga=2")], ["BALANCED", "EXHAUSTION", 2.0, true])
+		m.free()
+
+	v = "F27_SEMA_DISI_AGIRLIK_HIC_UYGULANMAZ"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		var e = _evren_komutan(v)
+		m.komutan = e
+		m.dalga_no = 1
+		m._dalga_basladi()
+		e.yanit_isle(1, 200, agir_bozuk)
+		m._komutan_adim()
+		m.dalga_no = 2
+		m._dalga_basladi()
+		_esit_dogrula(v, [m.get("komutan_strateji"), _f27_agirlik(m, "exhaust"), _f27_iceriyor(m, "EVREN_STRATEGY_APPLIED strategy=RHYTHM_BREAK wave=1 uygulandi_dalga=2")], ["BALANCED", -1.0, false])
+		m.free()
+
+	v = "F27_GECERSIZ_JSON_SON_GECERLI_KORUNUR"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		var e = _evren_komutan(v)
+		m.komutan = e
+		m.dalga_no = 1
+		m._dalga_basladi()
+		e.yanit_isle(1, 200, gecerli)
+		m._komutan_adim()
+		m.dalga_no = 2
+		m._dalga_basladi()
+		e.yanit_isle(2, 200, "{gecersiz")
+		m._komutan_adim()
+		m.dalga_no = 3
+		m._dalga_basladi()
+		_esit_dogrula(v, [m.get("komutan_strateji"), _f27_agirlik(m, "exhaust")], ["EXHAUSTION", 2.0])
+		m.free()
+
+	v = "F27_GEC_CEVAP_SONRAKI_DALGADA_UYGULANIR"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		var e = _evren_komutan(v)
+		m.komutan = e
+		m.dalga_no = 1
+		m._dalga_basladi()
+		e.yanit_isle(1, 200, gecerli)
+		m.dalga_no = 2
+		m._komutan_adim()
+		var dalga2 = m.get("komutan_strateji")
+		m.dalga_no = 3
+		m._dalga_basladi()
+		_esit_dogrula(v, [dalga2, m.get("komutan_strateji"), _f27_agirlik(m, "exhaust")], ["BALANCED", "EXHAUSTION", 2.0])
+		m.free()
+
+	v = "F27_AYNI_AGIRLIK_AYNI_HEDEF"
+	if _vaka_sec():
+		var u = _ai_nesne(AI_UTILITY, v)
+		var d := {"distance": 3.0, "stamina_band": "orta", "target_id": 1}
+		var set_a := {"survive": 1.0, "blind_angle": 0.1, "exhaust": 2.0, "break_rhythm": 1.0, "separate": 1.0}
+		var g1 = u.hedef_sec(d, u.komutan_carp(u.profil_agirliklari("KIR_ACISI"), set_a))["goal"]
+		var g2 = u.hedef_sec(d, u.komutan_carp(u.profil_agirliklari("KIR_ACISI"), set_a))["goal"]
+		_esit_dogrula(v, g1 == g2, true)
+
+	v = "F27_FARKLI_AGIRLIK_FARKLI_HEDEF"
+	if _vaka_sec():
+		var u = _ai_nesne(AI_UTILITY, v)
+		var d := {"distance": 3.0, "stamina_band": "orta", "target_id": 1}
+		var set_a := {"survive": 1.0, "blind_angle": 1.0, "exhaust": 1.0, "break_rhythm": 1.0, "separate": 1.0}
+		var set_b := {"survive": 1.0, "blind_angle": 0.1, "exhaust": 2.0, "break_rhythm": 1.0, "separate": 1.0}
+		var ga = u.hedef_sec(d, u.komutan_carp(u.profil_agirliklari("KIR_ACISI"), set_a))["goal"]
+		var gb = u.hedef_sec(d, u.komutan_carp(u.profil_agirliklari("KIR_ACISI"), set_b))["goal"]
+		_esit_dogrula(v, ga != gb, true)
+
+	v = "F27_STRATEJI_DURUM_PAKETI_VE_HUD"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m.durum(PackedInt32Array(), PackedVector3Array(), PackedByteArray(), 10, 0, 0, {}, "EXHAUSTION")
+		_esit_dogrula(v, [m.get("komutan_strateji"), m.hud_bilgi_satiri().contains("Strateji: EXHAUSTION")], ["EXHAUSTION", true])
+		m.free()

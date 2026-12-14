@@ -39,6 +39,15 @@ func profil_agirliklari(profil: String) -> Dictionary:
 	return temel
 
 
+# Uyarlandı: YOK — glue: kişilik ağırlığı × komutan ağırlığı (anahtar bazlı çarpım; eksik komutan anahtarı 1.0)
+func komutan_carp(temel: Dictionary, komut: Dictionary) -> Dictionary:
+	var sonuc: Dictionary = temel.duplicate()
+	for anahtar in komut.keys():
+		if sonuc.has(anahtar):
+			sonuc[anahtar] = float(sonuc[anahtar]) * float(komut[anahtar])
+	return sonuc
+
+
 # Uyarlandı: YOK — glue: eksik ağırlık 1.0 kabul edilir
 func _agirlik(agirliklar: Dictionary, anahtar: String) -> float:
 	return float(agirliklar.get(anahtar, 1.0))

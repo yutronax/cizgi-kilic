@@ -19,8 +19,9 @@
 | F2.4 | ✅ | EVREN anahtarı: ortam değişkeni `EVREN_LLM_API_KEY` (eski EVREN_API_KEY kaldırıldı) | Haiku | Anahtar ASLA koda/loga; yoksa `KOMUTAN_DEVRE_DISI reason=anahtar_yok` |
 | F2.5 | ✅ | Düşünce metni Label3D ile kafa üstünde; host'un kendi oyuncusu da algılanıyor | Haiku | Host + istemci karesinde "yaklas" yazısı görüldü; istemci HUD "Dalga 1" (durum paketiyle senkron) |
 | F2.6 | ⬜ | İstemcide yaratık sayısı host'tan az görünüyor (istemci ~1, host 6) | | Kök neden bulunamadı: senkron mu kamera mı? |
-| F2.7 | ⬜ | EVREN komutan cevabı yaratık davranışına (utility ağırlıkları) bağlanmalı | | Şu an yalnız saklanıyor/loglanıyor; tüm düşünceler "yaklas" |
+| F2.7 | 🟡 | EVREN komutan cevabı yaratık davranışına (utility ağırlıkları) bağlandı | Haiku | f27 13/0, tam suite 171/0 ×3, kapı GEÇTİ. Gerçek koşu EVREN code=0 → BALANCED fallback; canlı etki kanıtlanmadı. Rapor: `f27-rapor.md`. Commit/push YOK |
 | F2.8 | ⬜ | Düşünce yazıları büyük, üst üste biniyor | | font 64 → küçült / yığılınca birleştir |
+| F2.9 | ⬜ | Godot HTTP isteği EVREN'e ulaşmıyor: `EVREN_HTTP_ERROR code=0` (Python'dan aynı anahtar+model OK) | | Godot tarafı: HTTPRequest ağaçta mı, TLS, timeout, URL birleşimi. Bu çözülmeden F2.7 canlı etkisi görülmez |
 | G1 | ⬜ | Hile açığı: host oyuncu konum/koşu hızını denetlemiyor | | Ayrı ATDD turu |
 | G2 | ⏸ ERTELENDİ | Görsel tur: soluk palet, toon shader + dış çizgi | | |
 | A1 | ✅ BİTTİ | DeepWiki bu repoyu dizine ekledi | Kullanıcı | Test: hiper stamina + EVREN anahtarı soruları grep ile doğrulandı. Push sonrası otomatik yeniden dizinleme belirsiz. |
@@ -49,6 +50,8 @@ Durum simgeleri: ⬜ yapılmadı · 🟡 sürüyor · ✅ bitti · ⏸ ertelendi
 ## 6. Günlük (en yeni üstte; her ajan 1 satır ekler)
 | Tarih | Kim | Ne yaptı | Sonuç / sonraki |
 |---|---|---|---|
+| 2026-12-14 | Claude | F2.7 doğrulandı: 171/0, HUD 'Strateji: BALANCED'; canlı EVREN code=0 → F2.9 açıldı | bağlantı kodu commit |
+| 2026-12-14 | Haiku | F2.7 uygulandı (f27-rapor.md) | Kırmızı→yeşil f27 0 FAIL; tam suite 171/0 ×3; kapı GEÇTİ; main.gd 1717. Gerçek koşu EVREN code=0 (fallback). Açık: canlı EVREN etkisi, çoklu dalga. Commit/push YOK |
 | 2026-12-14 | Claude | F2 doğrulama: testler 164/0, gerçek koşu kareleri (Dalga + Label3D) incelendi | ✅ çekirdek; açık: F2.6–F2.8 |
 | 2026-12-14 | Claude + DeepWiki | DeepWiki ile repo testi | ✅ `dovus.gd` host_istek_dogrula/tik_ayir, `main.gd` HIPER_ESIK/HIPER_MALIYET doğru; F2.4 hatası teyit edildi |
 | 2026-12-14 | Claude | DURUM.md ortak hafıza kuruldu; repo GitHub'a açıldı | DeepWiki dizini bekleniyor (A1) |

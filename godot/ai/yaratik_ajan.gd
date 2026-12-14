@@ -48,7 +48,8 @@ func karar_ver(girdi: Dictionary) -> Dictionary:
 	var hedef: Dictionary = _en_yakin_hedef(taze, dusman_konumu)
 	var seed := int(girdi.get("seed", 0))
 	var durum: Dictionary = _inanc.dunya_durumu(hedef, dusman_konumu, int(girdi.get("enemy_id", -1)), seed)
-	var agirlik: Dictionary = _utility.profil_agirliklari(String(girdi.get("profile", VARSAYILAN_PROFIL)))
+	# Uyarlandı: YOK — glue: komutan ağırlıkları (host'ta doğrulanmış tek paket) kişilik ağırlığıyla çarpılır
+	var agirlik: Dictionary = _utility.komutan_carp(_utility.profil_agirliklari(String(girdi.get("profile", VARSAYILAN_PROFIL))), girdi.get("komut_agirliklari", {}))
 	var karar: Dictionary = _utility.hedef_sec(durum, agirlik)
 	var plan_sonuc: Dictionary = _planlayici.planla(durum, String(karar["goal"]), seed)
 	var plan: Array = plan_sonuc.get("plan", VARSAYILAN_PLAN.duplicate())

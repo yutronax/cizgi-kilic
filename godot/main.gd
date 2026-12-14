@@ -85,6 +85,9 @@ var bekleyen_dusunce: Dictionary = {}  # henüz düğümü olmayan yaratık içi
 var evren_durumu := ""                # son dalga başı EVREN sonuç kodu (log/test için)
 var komutan_dalga := -1
 var komutan_strateji := "BALANCED"
+var komutan_agirliklari: Dictionary = {}  # host: son uygulanan doğrulanmış goal_weights (boşsa nötr 1.0)
+var komutan_bekleyen: Dictionary = {}     # host: gelen ama henüz uygulanmamış cevap (sonraki dalga başında uygulanır)
+var komutan_loglari: Array = []           # host: uygulama logları (test ve kanıt için)
 var gecen_sure := 0.0
 var takim_can := 10
 var skor := 0
@@ -879,7 +882,7 @@ func _sunucu_adim(dt: float) -> void:
 	for k in dusunce_durumu.keys():
 		if not sunucu_dusman.has(k):
 			dusunce_durumu.erase(k)
-	durum.rpc(ids, konumlar, tipler, takim_can, skor, dalga_no, dusunce_durumu)
+	durum.rpc(ids, konumlar, tipler, takim_can, skor, dalga_no, dusunce_durumu, komutan_strateji)
 
 
 # Uyarlandı: YOK — glue: dalga durum makinesi (ARA → SPAWN → AKTIF → ARA); dalga N'de 4+2N yaratık, hepsi ölünce 5 sn ara
@@ -932,6 +935,7 @@ func dalga_bildir_al(no: int) -> void:
 
 # Uyarlandı: YOK — glue: dalga başında EVREN komutanını arka planda çağırır; cevap beklenmez (oyun bloke olmaz)
 func _dalga_basladi() -> void:
+	_komutan_uygula()
 	print("DALGA_BASLADI wave=%d yaratik=%d" % [dalga_no, DALGA_TABAN + DALGA_ARTIS * dalga_no])
 	_dalga_yayinla(dalga_no)
 	if komutan == null:
@@ -956,11 +960,21 @@ func _komutan_adim() -> void:
 		if komutan.cevap_var():
 			var c: Dictionary = komutan.cevap_al()
 			komutan_bekliyor = false
-			komutan_strateji = String(c.get("strategy", komutan_strateji))
-			if int(c.get("wave", 0)) < dalga_no:
-				print("KOMUTAN_GEC_CEVAP wave=%d uygulandi_dalga=%d strategy=%s" % [int(c.get("wave", 0)), dalga_no, komutan_strateji])
-			else:
-				print("KOMUTAN_CEVAP wave=%d strategy=%s" % [dalga_no, komutan_strateji])
+			komutan_bekleyen = c  # Uyarlandı: YOK — glue: cevap hemen değil, sonraki dalga başında atomik uygulanır
+			print("KOMUTAN_CEVAP_GELDI wave=%d dalga=%d" % [int(c.get("wave", 0)), dalga_no])
+
+
+# Uyarlandı: YOK — glue: bekleyen doğrulanmış cevabı tek adımda uygular (strateji + tüm ağırlıklar); log yazar
+func _komutan_uygula() -> void:
+	if komutan_bekleyen.is_empty():
+		return
+	var c: Dictionary = komutan_bekleyen
+	komutan_bekleyen = {}
+	komutan_strateji = String(c.get("strategy", komutan_strateji))
+	komutan_agirliklari = (c.get("goal_weights", {}) as Dictionary).duplicate()
+	var satir := "EVREN_STRATEGY_APPLIED strategy=%s wave=%d uygulandi_dalga=%d" % [komutan_strateji, int(c.get("wave", 0)), dalga_no]
+	komutan_loglari.append(satir)
+	print(satir)
 
 
 # Uyarlandı: YOK — glue: düşünce kodunu host'ta saklar ve herkese yayınlar; test modunda kayda yazar
@@ -1017,7 +1031,7 @@ func yaratik_zihni_adim(did: int, dt: float) -> Dictionary:
 	for pid in oyuncular:
 		var o: Node3D = oyuncular[pid]
 		algilananlar.append({"id": pid, "visible": d.pos.distance_to(o.position) <= ALGI_MESAFESI, "position": o.position})
-	var karar: Dictionary = ajan.karar_ver({"host": true, "now": _simdi(), "enemy_id": did, "enemy_pos": d.pos, "seed": did, "players": algilananlar})
+	var karar: Dictionary = ajan.karar_ver({"host": true, "now": _simdi(), "enemy_id": did, "enemy_pos": d.pos, "seed": did, "players": algilananlar, "komut_agirliklari": komutan_agirliklari})
 	var hedef_id := int(karar.get("target_id", -1))
 	var kod := String(karar.get("goal", ""))
 	if kod != "" and kod != String(d.get("dusunce_kodu", "")):
@@ -1064,7 +1078,7 @@ func _ipucu_guncelle() -> void:
 func hud_bilgi_satiri() -> String:
 	var atil := "hazır" if atilma_bekleme <= 0 else "%.1f sn" % atilma_bekleme
 	var uyari: String = "   DÜŞÜK CAN" if ozellikler.hud_fx and dusuk_can_kalan > 0.0 else ""
-	return "Dalga %d   Takım canı: %d   Skor: %d   Oyuncu: %d   Atılma: %s%s" % [dalga_no, takim_can, skor, oyuncular.size(), atil, uyari]
+	return "Dalga %d   Takım canı: %d   Skor: %d   Oyuncu: %d   Atılma: %s%s   Strateji: %s" % [dalga_no, takim_can, skor, oyuncular.size(), atil, uyari, komutan_strateji]
 
 
 # Uyarlandı: YOK — glue: demo dövüş döngüsü adımı: normal, hiper, blok bas, blok bırak
@@ -1478,11 +1492,15 @@ func dovus_durumu_al(y: Dictionary) -> void:
 
 @rpc("authority", "reliable", "call_local")
 # Uyarlandı: YOK — glue: durum paketi; skor/can/dalga ve düşünce etiketlerini istemciye senkronlar
-func durum(ids: PackedInt32Array, konumlar: PackedVector3Array, tipler: PackedByteArray, can: int, s: int, dalga_n: int, dusunceler: Dictionary) -> void:
+func durum(ids: PackedInt32Array, konumlar: PackedVector3Array, tipler: PackedByteArray, can: int, s: int, dalga_n: int, dusunceler: Dictionary, strateji: String = "BALANCED") -> void:
 	takim_can = can
 	skor = s
+	# Uyarlandı: YOK — glue: strateji host kararıdır; istemci yalnız durum paketinden okur (HUD satırı)
+	komutan_strateji = strateji
 	if dalga_n != dalga_no:
 		dalga_bildir_al(dalga_n)
+	if bilgi != null:
+		bilgi.text = hud_bilgi_satiri()
 	for k in dusunceler.keys():
 		if dusmanlar.has(k):
 			_dusunce_etiketi_yaz(dusmanlar[k], String(dusunceler[k]))
