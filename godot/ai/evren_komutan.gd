@@ -18,7 +18,13 @@ const OLLAMA_URL_VARSAYILAN := "http://localhost:11434/api/chat"
 const OLLAMA_MODEL_VARSAYILAN := "qwen3:4b"
 const OLLAMA_ENDPOINT := "/api/chat"
 const SAGLAYICILAR := ["ollama", "evren", "kapali"]
-const SISTEM_TALIMATI := "Sen bir dalga komutanisin. YALNIZ JSON dondur, baska hicbir sey yazma. Ek alan ekleme. Once gelen dalga ozetine gore en etkili stratejiyi sec."
+const SISTEM_TALIMATI := """Sen bir dalga komutanisin. YALNIZ JSON dondur; ek alan ekleme. Dalga ozetine gore sec:
+BLIND_SPOT: blok_orani >= 0.5 -> blind_angle yuksek.
+EXHAUSTION: ortalama_stamina >= 70 ve blok dusuk -> exhaust yuksek.
+RHYTHM_BREAK: saldiri_ritmi duzenli/sabit aralik -> break_rhythm yuksek.
+SEPARATE: oyuncu_sayisi >= 2 ve oyuncular_arasi_mesafe <= 5 -> separate yuksek.
+BALANCED: belirgin oruntu yok.
+Onceki dalgada yaratiklarin cogu cabuk oldu -> survive artir."""
 # HTTPRequest.Result enum sırasıyla (teşhis logu için; anahtar/başlık loglanmaz)
 const SONUC_ADLARI := ["SUCCESS", "CHUNKED_BODY_SIZE_MISMATCH", "CANT_CONNECT", "CANT_RESOLVE", "CONNECTION_ERROR", "TLS_HANDSHAKE_ERROR", "NO_RESPONSE", "BODY_SIZE_LIMIT_EXCEEDED", "BODY_DECOMPRESS_FAILED", "REQUEST_FAILED", "DOWNLOAD_FILE_CANT_OPEN", "DOWNLOAD_FILE_WRITE_ERROR", "REDIRECT_LIMIT_REACHED", "TIMEOUT"]
 
@@ -210,7 +216,7 @@ func _saglayici_gonder(saglayici: String, dalga: int) -> bool:
 
 # Uyarlandı: YOK — glue: Ollama istek gövdesi (think/stream kapalı, şema format, keep_alive 30m)
 func _ollama_govde_olustur(girdi: Dictionary) -> Dictionary:
-	return {"model": _ollama_model, "think": false, "stream": false, "format": _ollama_sema(), "keep_alive": "30m", "options": {"temperature": 0.4}, "messages": [{"role": "system", "content": SISTEM_TALIMATI}, {"role": "user", "content": _prompt_metni(girdi)}]}
+	return {"model": _ollama_model, "think": false, "stream": false, "format": _ollama_sema(), "keep_alive": "30m", "options": {"temperature": 0.2}, "messages": [{"role": "system", "content": SISTEM_TALIMATI}, {"role": "user", "content": _prompt_metni(girdi)}]}
 
 
 # Uyarlandı: YOK — glue: Ollama JSON şeması; strateji ve ağırlık kümeleri mevcut sabitlerden

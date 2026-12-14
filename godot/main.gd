@@ -94,6 +94,9 @@ var komutan_bekleyen: Dictionary = {}     # host: gelen ama henüz uygulanmamı�
 var komutan_loglari: Array = []           # host: uygulama logları (test ve kanıt için)
 var utility_log_zamani: Dictionary = {}    # host: did -> son UTILITY log zamanı (en çok 1 Hz)
 var hedef_yok_log_zamani: Dictionary = {}  # host: did -> son AI_TARGET_UNAVAILABLE log zamanı (en çok 1 Hz)
+var dalga_olen := 0                         # komutan özeti: önceki dalgada oyuncuların öldürdüğü yaratık
+var dalga_toplam := 0                       # komutan özeti: önceki dalganın toplam yaratık sayısı
+var saldiri_zamanlari: Array[float] = []    # komutan özeti: son kabul edilen saldırıların sınırlı zaman tamponu
 var gecen_sure := 0.0
 var takim_can := 10
 var skor := 0
@@ -916,6 +919,7 @@ func _dalga_adim(dt: float) -> void:
 			dalga_durum = "SPAWN"
 			dalga_baslangic_zamani = _simdi()
 			_dalga_basladi()
+			dalga_toplam = dalga_kalan
 		return
 	_dalga_hizli_bitir_gerekirse()
 	if dalga_durum == "SPAWN":
@@ -988,12 +992,53 @@ func _dalga_basladi() -> void:
 		komutan = EVREN_KOMUTAN.new()
 		if not test_modu:
 			komutan.ebeveyn_ayarla(self)
-	var ozet := {"summary": "dalga %d, oyuncu %d" % [dalga_no, oyuncular.size()], "wave": dalga_no}
+	var ozet := {"summary": _komutan_dalga_ozeti(), "wave": dalga_no}
 	var sonuc: Dictionary = komutan.dalga_cagir(dalga_no, true, ozet)
+	dalga_olen = 0
 	evren_durumu = String(sonuc.get("code", ""))
 	if bool(sonuc.get("ok", false)):
 		komutan_bekliyor = true
 		komutan_dalga = dalga_no
+
+
+# Uyarlandı: YOK — glue: host dövüş durumunu LLM komutanının kısa, altı alanlı dalga özetine çevirir
+func _komutan_dalga_ozeti() -> String:
+	var sayi := oyuncular.size()
+	var bloklu := 0
+	var stamina_toplam := 0.0
+	for id in oyuncular:
+		var durum: Dictionary = _durum(id)
+		bloklu += 1 if bool(durum.get("blok_aktif", false)) else 0
+		stamina_toplam += float(durum.get("stamina", 100.0))
+	var blok_orani := float(bloklu) / float(sayi) if sayi > 0 else 0.0
+	var ortalama_stamina := stamina_toplam / float(sayi) if sayi > 0 else 0.0
+	var mesafe := 0.0
+	var cift_sayisi := 0
+	var kimlikler: Array = oyuncular.keys()
+	for i in range(kimlikler.size()):
+		for j in range(i + 1, kimlikler.size()):
+			mesafe += (oyuncular[kimlikler[i]] as Node3D).position.distance_to((oyuncular[kimlikler[j]] as Node3D).position)
+			cift_sayisi += 1
+	if cift_sayisi > 0:
+		mesafe /= float(cift_sayisi)
+	return "oyuncu_sayisi=%d, blok_orani=%.2f, ortalama_stamina=%.1f, oyuncular_arasi_mesafe=%.1f, olen_toplam=%d/%d, saldiri_ritmi=%s" % [sayi, blok_orani, ortalama_stamina, mesafe, dalga_olen, dalga_toplam, _saldiri_ritmi_ozeti()]
+
+
+# Uyarlandı: YOK — glue: son saldırı aralıklarının sapmasından kısa düzenli/düzensiz ritim etiketi üretir
+func _saldiri_ritmi_ozeti() -> String:
+	if saldiri_zamanlari.size() < 3:
+		return "yetersiz"
+	var araliklar: Array[float] = []
+	for i in range(1, saldiri_zamanlari.size()):
+		araliklar.append(saldiri_zamanlari[i] - saldiri_zamanlari[i - 1])
+	var ortalama := 0.0
+	for aralik in araliklar:
+		ortalama += aralik
+	ortalama /= float(araliklar.size())
+	var en_buyuk_sapma := 0.0
+	for aralik in araliklar:
+		en_buyuk_sapma = max(en_buyuk_sapma, abs(aralik - ortalama))
+	return ("duzenli %.1f sn" % ortalama) if en_buyuk_sapma <= 0.15 else "duzensiz"
 
 
 # Uyarlandı: YOK — glue: komutan zaman aşımı denetimi ve geç gelen cevabın bir sonraki dalgaya uygulanması
@@ -1361,6 +1406,9 @@ func _dovus_host_karar(gonderen: int, istek: Dictionary) -> void:
 		d["son_%s" % tip] = s
 		d.son_saldiri_turu = tip
 		d.son_saldiri_zamani = s
+		saldiri_zamanlari.append(s)
+		if saldiri_zamanlari.size() > 8:
+			saldiri_zamanlari.pop_front()
 		var ben: Node3D = oyuncular.get(gonderen)
 		if tip == "hiper":
 			d.erase("bekleyen")
@@ -1544,6 +1592,7 @@ func dovus_iste(istek: Dictionary) -> void:
 func _dusman_olduur(did: int, aci: float) -> void:
 	var olum_konumu: Vector3 = sunucu_dusman[did].pos
 	sunucu_dusman.erase(did)
+	dalga_olen += 1
 	event_sirasi += 1
 	_olum_yayinla(event_sirasi, did, aci, olum_konumu)
 	event_sirasi += 1
