@@ -42,7 +42,7 @@ func _ana_kosucu() -> void:
 	var calistirilabilir := OS.get_executable_path()
 	var proje_yolu := ProjectSettings.globalize_path("res://")
 	var headless := DisplayServer.get_name() == "headless"
-	var vaka_sayilari := {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 12, "evren": 25, "dalga": 10, "f27": 7, "f210": 16}
+	var vaka_sayilari := {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 12, "evren": 25, "dalga": 10, "f27": 7, "f210": 16, "f212": 3}
 	for suite in vaka_sayilari:
 		for vaka in vaka_sayilari[suite]:
 			var cikti: Array = []
@@ -135,6 +135,8 @@ func _alt_kosucu(suite: String) -> void:
 			_f27_testleri()
 		"f210":
 			_f210_testleri()
+		"f212":
+			_f212_testleri()
 		_:
 			_basarisiz("suite_%s" % suite, "bilinmeyen suite")
 
@@ -910,7 +912,7 @@ func _yaratik_zihni_testleri() -> void:
 	if _vaka_sec():
 		var ajan = _ai_nesne(AI_AJAN, v)
 		var sonuc = _cagir(ajan, "karar_ver", [{"host": true, "enemy_id": 31, "seed": 77, "players": [{"id": 1, "visible": true, "position": Vector3(0, 0, 3)}]}], v)
-		if sonuc != null: _esit_dogrula(v, sonuc, {"ok": true, "authority": "host", "target_id": 1, "goal": "yaklas", "plan": ["hedefe_don", "yaklas"], "max_depth": 6})
+		if sonuc != null: _esit_dogrula(v, sonuc, {"ok": true, "authority": "host", "target_id": 1, "goal": "yaklas", "dusunce_kodu": "yaklas", "scores": {"yaklas": 2.25, "tuket": 0.3, "hayatta_kal": 0.4, "ritmi_boz": 0.4, "takimi_ayir": 0.2}, "plan": ["hedefe_don", "yaklas"], "max_depth": 6})
 
 	v = "AC_2_gorunmeyen_kesin_bilgi_sizmaz_ve_4sn_eski"
 	if _vaka_sec():
@@ -1205,6 +1207,7 @@ func _f27_testleri() -> void:
 		_esit_dogrula(v, [once, m.get("komutan_strateji"), _f27_agirlik(m, "exhaust"), _f27_iceriyor(m, "EVREN_STRATEGY_APPLIED strategy=EXHAUSTION wave=1 uygulandi_dalga=2")], ["BALANCED", "EXHAUSTION", 2.0, true])
 		m.free()
 
+
 	v = "F27_SEMA_DISI_AGIRLIK_HIC_UYGULANMAZ"
 	if _vaka_sec():
 		var m = _dovus_sahne_kur()
@@ -1278,6 +1281,46 @@ func _f27_testleri() -> void:
 		m.durum(PackedInt32Array(), PackedVector3Array(), PackedByteArray(), 10, 0, 0, {}, "EXHAUSTION")
 		_esit_dogrula(v, [m.get("komutan_strateji"), m.hud_bilgi_satiri().contains("Strateji: EXHAUSTION")], ["EXHAUSTION", true])
 		m.free()
+
+
+# F2.12: SEPARATE utility seçimi, LLM anahtar eşlemesi ve AC-4 determinizmi
+# Uyarlandı: YOK — glue: F2.12 regresyon vakalarını mevcut alt süreç test koşucusuna bağlar
+func _f212_testleri() -> void:
+	var oyuncular := [
+		{"id": 1, "visible": true, "position": Vector3(-4, 0, 4)},
+		{"id": 2, "visible": true, "position": Vector3(4, 0, 4)},
+	]
+	var balanced := {"survive": 1.0, "blind_angle": 1.0, "exhaust": 1.0, "break_rhythm": 1.0, "separate": 1.0}
+	var separate := {"survive": 0.1, "blind_angle": 0.1, "exhaust": 0.1, "break_rhythm": 0.1, "separate": 2.0}
+
+	var v := "F212_BALANCED_YAKLAS_SEPARATE_FARKLI_HEDEF_DUSUNCE"
+	if _vaka_sec():
+		var a = _ai_nesne(AI_AJAN, v)
+		var b = _ai_nesne(AI_AJAN, v)
+		var ortak := {"host": true, "now": 1.0, "enemy_id": 41, "enemy_pos": Vector3.ZERO, "seed": 99, "players": oyuncular}
+		var rb: Dictionary = a.karar_ver(ortak.merged({"komut_agirliklari": balanced}, true))
+		var rs: Dictionary = b.karar_ver(ortak.merged({"komut_agirliklari": separate}, true))
+		_esit_dogrula(v, [rb.get("goal"), rb.get("dusunce_kodu"), rs.get("goal"), rs.get("dusunce_kodu")], ["yaklas", "yaklas", "takimi_ayir", "takimi_ayir"])
+
+	v = "F212_GOAL_WEIGHT_ANAHTARLARI_HEDEFE_ESLENIR"
+	if _vaka_sec():
+		var u = _ai_nesne(AI_UTILITY, v)
+		var esleme: Dictionary = u.GOAL_WEIGHT_TO_GOAL
+		var secilenler := {}
+		for anahtar in esleme:
+			var agirlik := {"survive": 0.0, "blind_angle": 0.0, "exhaust": 0.0, "break_rhythm": 0.0, "separate": 0.0}
+			agirlik[anahtar] = 2.0
+			secilenler[anahtar] = u.hedef_sec({"distance": 4.0, "stamina_band": "orta", "target_id": 1, "takim_arasi_acik": true}, agirlik)["goal"]
+		_esit_dogrula(v, secilenler, esleme)
+
+	v = "F212_AC4_AYNI_SEED_AGIRLIK_AYNI_HEDEF"
+	if _vaka_sec():
+		var a1 = _ai_nesne(AI_AJAN, v)
+		var a2 = _ai_nesne(AI_AJAN, v)
+		var girdi := {"host": true, "now": 1.0, "enemy_id": 42, "enemy_pos": Vector3.ZERO, "seed": 1941, "players": oyuncular, "komut_agirliklari": separate}
+		var r1: Dictionary = a1.karar_ver(girdi)
+		var r2: Dictionary = a2.karar_ver(girdi)
+		_esit_dogrula(v, [r1.get("goal"), r1.get("plan")], [r2.get("goal"), r2.get("plan")])
 
 # F2.10: yerel model (Ollama) sağlayıcı sırası, istek gövdesi, ısınma (RED önce yazıldı)
 func _d(x: Variant) -> Dictionary:

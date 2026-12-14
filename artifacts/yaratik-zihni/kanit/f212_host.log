@@ -1,0 +1,429 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+DALGA_HIZLI aktif=true
+KOMUTAN_ISINMA_BASLADI ok=true code=KOMUTAN_ISINMA_BASLADI
+DALGA_BASLADI wave=1 yaratik=6
+KOMUTAN_CAGRI wave=1 model=qwen3:4b saglayici=ollama
+DUSUNCE did=0 kod=yaklas
+UTILITY did=0 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+SALDIRI_OK tip=normal hit_count=0 stamina=100
+UTILITY did=0 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+DUSUNCE did=1 kod=yaklas
+UTILITY did=1 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+SALDIRI_OK tip=hiper hit_count=0 stamina=80
+UTILITY did=0 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+UTILITY did=1 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+UTILITY did=0 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+BLOK_OK aktif=true peer_id=1
+DUSUNCE did=2 kod=yaklas
+UTILITY did=2 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+UTILITY did=1 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+UTILITY did=0 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+UTILITY did=2 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+BLOK_OK aktif=false peer_id=1
+UTILITY did=1 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+DUSUNCE did=3 kod=yaklas
+UTILITY did=3 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+UTILITY did=0 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=2 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+UTILITY did=1 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+SALDIRI_OK tip=normal hit_count=1 stamina=100
+VISUAL_EVENT_APPLIED event=1 source=authority
+UTILITY did=3 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+UTILITY did=0 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=2 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+DUSUNCE did=4 kod=yaklas
+UTILITY did=4 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+UTILITY did=1 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+UTILITY did=3 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+SALDIRI_OK tip=hiper hit_count=1 stamina=80
+VISUAL_EVENT_APPLIED event=2 source=authority
+VISUAL_EVENT_APPLIED event=3 source=authority
+UTILITY did=2 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=4 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+UTILITY did=1 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+UTILITY did=3 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+DUSUNCE did=5 kod=yaklas
+UTILITY did=5 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+BLOK_OK aktif=true peer_id=1
+UTILITY did=2 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=4 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+UTILITY did=1 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=3 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+UTILITY did=5 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+BLOK_OK aktif=false peer_id=1
+UTILITY did=2 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=4 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+UTILITY did=1 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=3 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+UTILITY did=5 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+UTILITY did=2 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=4 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+SALDIRI_OK tip=normal hit_count=0 stamina=100
+UTILITY did=1 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+UTILITY did=3 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=5 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+UTILITY did=2 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=4 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+SALDIRI_OK tip=hiper hit_count=0 stamina=80
+UTILITY did=1 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+UTILITY did=3 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=5 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+UTILITY did=2 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=4 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=1 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+UTILITY did=3 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+BLOK_OK aktif=true peer_id=1
+UTILITY did=5 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=2 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=4 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=1 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=3 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=5 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+BLOK_OK aktif=false peer_id=1
+UTILITY did=2 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=4 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=1 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=3 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=5 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=2 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=4 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+SALDIRI_OK tip=normal hit_count=5 stamina=100
+VISUAL_EVENT_APPLIED event=4 source=authority
+VISUAL_EVENT_APPLIED event=5 source=authority
+VISUAL_EVENT_APPLIED event=6 source=authority
+VISUAL_EVENT_APPLIED event=7 source=authority
+VISUAL_EVENT_APPLIED event=8 source=authority
+UTILITY did=1 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=3 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=5 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+SALDIRI_OK tip=normal hit_count=5 stamina=100
+VISUAL_EVENT_APPLIED event=9 source=authority
+VISUAL_EVENT_APPLIED event=10 source=authority
+VISUAL_EVENT_APPLIED event=11 source=authority
+VISUAL_EVENT_APPLIED event=12 source=authority
+VISUAL_EVENT_APPLIED event=13 source=authority
+VISUAL_EVENT_APPLIED event=14 source=authority
+VISUAL_EVENT_APPLIED event=15 source=authority
+FX_BUDGET_DROP type=death_piece active=6 limit=6
+VISUAL_EVENT_APPLIED event=16 source=authority
+VISUAL_EVENT_APPLIED event=17 source=authority
+FX_BUDGET_DROP type=death_piece active=6 limit=6
+VISUAL_EVENT_APPLIED event=18 source=authority
+SALDIRI_OK tip=hiper hit_count=0 stamina=80
+BLOK_OK aktif=true peer_id=1
+DALGA_BASLADI wave=2 yaratik=8
+DUSUNCE did=6 kod=yaklas
+UTILITY did=6 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+BLOK_OK aktif=false peer_id=1
+UTILITY did=6 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+UTILITY did=7 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=6 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+SALDIRI_OK tip=normal hit_count=0 stamina=100
+UTILITY did=7 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=8 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=6 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+SALDIRI_OK tip=hiper hit_count=0 stamina=80
+UTILITY did=7 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=8 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=6 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+DUSUNCE did=9 kod=yaklas
+UTILITY did=9 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+BLOK_OK aktif=true peer_id=1
+UTILITY did=7 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=8 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+SALDIRI_RED reason=blok_aktif peer_id=1
+UTILITY did=6 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=9 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+UTILITY did=7 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+BLOK_OK aktif=false peer_id=1
+DUSUNCE did=10 kod=yaklas
+UTILITY did=10 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+UTILITY did=8 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+SALDIRI_OK tip=normal hit_count=1 stamina=100
+VISUAL_EVENT_APPLIED event=19 source=authority
+UTILITY did=6 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=9 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=7 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=10 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+SALDIRI_RED reason=siklik_siniri tip=normal peer_id=1
+SALDIRI_OK tip=normal hit_count=2 stamina=100
+VISUAL_EVENT_APPLIED event=20 source=authority
+VISUAL_EVENT_APPLIED event=21 source=authority
+VISUAL_EVENT_APPLIED event=22 source=authority
+UTILITY did=8 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+DUSUNCE did=11 kod=yaklas
+UTILITY did=11 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+UTILITY did=9 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=7 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=10 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+SALDIRI_OK tip=normal hit_count=1 stamina=100
+VISUAL_EVENT_APPLIED event=23 source=authority
+VISUAL_EVENT_APPLIED event=24 source=authority
+UTILITY did=8 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+SALDIRI_OK tip=hiper hit_count=0 stamina=80
+UTILITY did=11 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+DUSUNCE did=12 kod=yaklas
+UTILITY did=12 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+UTILITY did=7 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=10 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+UTILITY did=8 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=11 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+BLOK_OK aktif=true peer_id=1
+UTILITY did=12 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+UTILITY did=7 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=10 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+DUSUNCE did=13 kod=yaklas
+UTILITY did=13 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+UTILITY did=8 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=11 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+BLOK_OK aktif=false peer_id=1
+UTILITY did=12 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+UTILITY did=7 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=10 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=13 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+UTILITY did=8 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=11 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+UTILITY did=12 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=7 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+SALDIRI_OK tip=normal hit_count=2 stamina=100
+VISUAL_EVENT_APPLIED event=25 source=authority
+VISUAL_EVENT_APPLIED event=26 source=authority
+SALDIRI_RED reason=siklik_siniri tip=normal peer_id=1
+UTILITY did=10 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=13 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=8 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=11 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+SALDIRI_OK tip=normal hit_count=3 stamina=100
+VISUAL_EVENT_APPLIED event=27 source=authority
+VISUAL_EVENT_APPLIED event=28 source=authority
+VISUAL_EVENT_APPLIED event=29 source=authority
+VISUAL_EVENT_APPLIED event=30 source=authority
+VISUAL_EVENT_APPLIED event=31 source=authority
+KOMUTAN_ISINMA sonuc=ok
+UTILITY did=7 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+SALDIRI_OK tip=normal hit_count=1 stamina=100
+VISUAL_EVENT_APPLIED event=32 source=authority
+VISUAL_EVENT_APPLIED event=33 source=authority
+SALDIRI_OK tip=hiper hit_count=0 stamina=80
+UTILITY did=8 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=11 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:2.250
+SALDIRI_OK tip=normal hit_count=0 stamina=80
+UTILITY did=7 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=8 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+BLOK_OK aktif=true peer_id=1
+UTILITY did=11 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=7 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=8 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=11 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+BLOK_OK aktif=false peer_id=1
+UTILITY did=7 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=8 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+EVREN_STRATEGY_APPLIED strategy=BLIND_SPOT wave=1
+KOMUTAN_SAGLAYICI ad=ollama sonuc=ok
+KOMUTAN_CEVAP_GELDI wave=1 dalga=2
+UTILITY did=11 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=7 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+SALDIRI_OK tip=normal hit_count=0 stamina=100
+UTILITY did=8 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=11 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=7 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+SALDIRI_OK tip=hiper hit_count=0 stamina=80
+UTILITY did=8 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=11 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+UTILITY did=7 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+BLOK_OK aktif=true peer_id=1
+UTILITY did=8 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=11 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+SALDIRI_RED reason=blok_aktif peer_id=1
+UTILITY did=7 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=8 strateji=BALANCED secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+BLOK_OK aktif=false peer_id=1
+UTILITY did=11 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.400,ritmi_boz:0.400,takimi_ayir:0.200,tuket:0.300,yaklas:1.500
+DALGA_HIZLI_BITIR wave=2
+SALDIRI_OK tip=normal hit_count=0 stamina=100
+EVREN_STRATEGY_APPLIED strategy=BLIND_SPOT wave=1 uygulandi_dalga=3
+DALGA_BASLADI wave=3 yaratik=10
+KOMUTAN_CAGRI wave=3 model=qwen3:4b saglayici=ollama
+UTILITY did=14 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+SALDIRI_OK tip=hiper hit_count=0 stamina=80
+UTILITY did=14 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=15 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+BLOK_OK aktif=true peer_id=1
+UTILITY did=14 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=15 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+DUSUNCE did=16 kod=yaklas
+UTILITY did=16 strateji=BLIND_SPOT secilen=yaklas skorlar=hayatta_kal:0.080,ritmi_boz:0.080,takimi_ayir:0.040,tuket:0.030,yaklas:0.675
+BLOK_OK aktif=false peer_id=1
+UTILITY did=14 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=15 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=16 strateji=BLIND_SPOT secilen=yaklas skorlar=hayatta_kal:0.080,ritmi_boz:0.080,takimi_ayir:0.040,tuket:0.030,yaklas:0.675
+UTILITY did=17 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+DUSUNCE did=15 kod=yaklas
+UTILITY did=14 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+SALDIRI_OK tip=normal hit_count=0 stamina=100
+UTILITY did=15 strateji=BLIND_SPOT secilen=yaklas skorlar=hayatta_kal:0.080,ritmi_boz:0.080,takimi_ayir:0.040,tuket:0.030,yaklas:0.675
+UTILITY did=16 strateji=BLIND_SPOT secilen=yaklas skorlar=hayatta_kal:0.080,ritmi_boz:0.080,takimi_ayir:0.040,tuket:0.030,yaklas:0.675
+UTILITY did=17 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=18 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=14 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+SALDIRI_OK tip=hiper hit_count=1 stamina=80
+VISUAL_EVENT_APPLIED event=34 source=authority
+UTILITY did=15 strateji=BLIND_SPOT secilen=yaklas skorlar=hayatta_kal:0.080,ritmi_boz:0.080,takimi_ayir:0.040,tuket:0.030,yaklas:0.675
+UTILITY did=16 strateji=BLIND_SPOT secilen=yaklas skorlar=hayatta_kal:0.080,ritmi_boz:0.080,takimi_ayir:0.040,tuket:0.030,yaklas:0.450
+HASAR_OK peer_id=1 bloklandi=false neden=koni_disi
+UTILITY did=17 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+CAMERA_MODE edge_enter distance=4.96
+UTILITY did=18 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=19 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=14 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=15 strateji=BLIND_SPOT secilen=yaklas skorlar=hayatta_kal:0.080,ritmi_boz:0.080,takimi_ayir:0.040,tuket:0.030,yaklas:0.675
+BLOK_OK aktif=true peer_id=1
+UTILITY did=17 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=18 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=19 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+CAMERA_HYSTERESIS hold=EDGE distance=5.02
+CAMERA_HYSTERESIS hold=EDGE distance=5.04
+CAMERA_HYSTERESIS hold=EDGE distance=5.06
+CAMERA_HYSTERESIS hold=EDGE distance=5.07
+CAMERA_HYSTERESIS hold=EDGE distance=5.09
+UTILITY did=14 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+CAMERA_HYSTERESIS hold=EDGE distance=5.11
+DUSUNCE did=20 kod=yaklas
+UTILITY did=20 strateji=BLIND_SPOT secilen=yaklas skorlar=hayatta_kal:0.080,ritmi_boz:0.080,takimi_ayir:0.040,tuket:0.030,yaklas:0.675
+CAMERA_HYSTERESIS hold=EDGE distance=5.13
+CAMERA_HYSTERESIS hold=EDGE distance=5.15
+CAMERA_HYSTERESIS hold=EDGE distance=5.17
+CAMERA_HYSTERESIS hold=EDGE distance=5.19
+CAMERA_HYSTERESIS hold=EDGE distance=5.21
+CAMERA_HYSTERESIS hold=EDGE distance=5.23
+CAMERA_HYSTERESIS hold=EDGE distance=5.25
+CAMERA_HYSTERESIS hold=EDGE distance=5.27
+CAMERA_HYSTERESIS hold=EDGE distance=5.29
+CAMERA_HYSTERESIS hold=EDGE distance=5.30
+CAMERA_HYSTERESIS hold=EDGE distance=5.32
+CAMERA_HYSTERESIS hold=EDGE distance=5.34
+CAMERA_HYSTERESIS hold=EDGE distance=5.36
+CAMERA_HYSTERESIS hold=EDGE distance=5.38
+UTILITY did=15 strateji=BLIND_SPOT secilen=yaklas skorlar=hayatta_kal:0.080,ritmi_boz:0.080,takimi_ayir:0.040,tuket:0.030,yaklas:0.675
+BLOK_OK aktif=false peer_id=1
+UTILITY did=17 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=18 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=19 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=14 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=20 strateji=BLIND_SPOT secilen=yaklas skorlar=hayatta_kal:0.080,ritmi_boz:0.080,takimi_ayir:0.040,tuket:0.030,yaklas:0.675
+SALDIRI_OK tip=normal hit_count=1 stamina=100
+VISUAL_EVENT_APPLIED event=35 source=authority
+UTILITY did=21 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=15 strateji=BLIND_SPOT secilen=yaklas skorlar=hayatta_kal:0.080,ritmi_boz:0.080,takimi_ayir:0.040,tuket:0.030,yaklas:0.450
+SALDIRI_OK tip=hiper hit_count=2 stamina=80
+VISUAL_EVENT_APPLIED event=36 source=authority
+VISUAL_EVENT_APPLIED event=37 source=authority
+VISUAL_EVENT_APPLIED event=38 source=authority
+CAMERA_HYSTERESIS hold=EDGE distance=5.30
+CAMERA_HYSTERESIS hold=EDGE distance=5.22
+CAMERA_HYSTERESIS hold=EDGE distance=5.14
+CAMERA_HYSTERESIS hold=EDGE distance=5.07
+UTILITY did=17 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+SALDIRI_RED reason=siklik_siniri tip=normal peer_id=1
+UTILITY did=18 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=19 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=14 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=20 strateji=BLIND_SPOT secilen=yaklas skorlar=hayatta_kal:0.080,ritmi_boz:0.080,takimi_ayir:0.040,tuket:0.030,yaklas:0.450
+UTILITY did=21 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=22 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=17 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=18 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=19 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+SALDIRI_OK tip=hiper hit_count=0 stamina=72.7263041269837
+UTILITY did=14 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=20 strateji=BLIND_SPOT secilen=yaklas skorlar=hayatta_kal:0.080,ritmi_boz:0.080,takimi_ayir:0.040,tuket:0.030,yaklas:0.450
+UTILITY did=21 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=22 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=23 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=17 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=18 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=19 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=14 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=20 strateji=BLIND_SPOT secilen=yaklas skorlar=hayatta_kal:0.080,ritmi_boz:0.080,takimi_ayir:0.040,tuket:0.030,yaklas:0.450
+BLOK_OK aktif=true peer_id=1
+SALDIRI_RED reason=blok_aktif peer_id=1
+UTILITY did=21 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=22 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=23 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=17 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=18 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=19 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=14 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=20 strateji=BLIND_SPOT secilen=yaklas skorlar=hayatta_kal:0.080,ritmi_boz:0.080,takimi_ayir:0.040,tuket:0.030,yaklas:0.450
+UTILITY did=21 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=22 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+BLOK_OK aktif=false peer_id=1
+UTILITY did=23 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=17 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=18 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=19 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=14 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=20 strateji=BLIND_SPOT secilen=yaklas skorlar=hayatta_kal:0.080,ritmi_boz:0.080,takimi_ayir:0.040,tuket:0.030,yaklas:0.450
+UTILITY did=21 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=22 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=23 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=17 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+SALDIRI_OK tip=normal hit_count=1 stamina=100
+VISUAL_EVENT_APPLIED event=39 source=authority
+VISUAL_EVENT_APPLIED event=40 source=authority
+UTILITY did=18 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=19 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=14 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=21 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=22 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=23 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=17 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+SALDIRI_OK tip=hiper hit_count=0 stamina=80
+UTILITY did=18 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=19 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=14 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=21 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=22 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=23 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=17 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=18 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=19 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+BLOK_OK aktif=true peer_id=1
+UTILITY did=14 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=21 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=22 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=23 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=17 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=18 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=19 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=14 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+BLOK_OK aktif=false peer_id=1
+UTILITY did=21 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=22 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=23 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=17 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=18 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=19 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=14 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=21 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=22 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=23 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+SALDIRI_OK tip=normal hit_count=0 stamina=100
+UTILITY did=17 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=18 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=19 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=14 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=21 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=22 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=23 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+SALDIRI_OK tip=hiper hit_count=0 stamina=80
+UTILITY did=17 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=18 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+UTILITY did=19 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+DALGA_HIZLI_BITIR wave=3
+BLOK_OK aktif=true peer_id=1
+BLOK_OK aktif=false peer_id=1
+DALGA_BASLADI wave=4 yaratik=12
+UTILITY did=24 strateji=BLIND_SPOT secilen= skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000

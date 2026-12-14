@@ -7,18 +7,26 @@ const PROFILLER := {
 	"KILIC_YANKISI": {"break_rhythm": 1.5},
 }
 const HEDEF_SIRASI := ["hayatta_kal", "ritmi_boz", "takimi_ayir", "tuket", "yaklas"]
+const GOAL_WEIGHT_TO_GOAL := {
+	"survive": "hayatta_kal",
+	"blind_angle": "yaklas",
+	"exhaust": "tuket",
+	"break_rhythm": "ritmi_boz",
+	"separate": "takimi_ayir",
+}
 
 
 # Uyarlandı: godot-utility-ai/addons/utility_ai/core/utility_ai_behavior.gd (MIT) — ağırlıklı toplam skor fikri; yeniden yazıldı
 func hedef_sec(durum: Dictionary, agirliklar: Dictionary) -> Dictionary:
 	var mesafe: float = float(durum.get("distance", 0.0))
 	var dusuk: bool = String(durum.get("stamina_band", "orta")) == "dusuk"
+	var takim_arasi_acik: bool = bool(durum.get("takim_arasi_acik", false))
 	var puanlar: Dictionary = {
 		"yaklas": (1.0 + (0.5 if mesafe > 2.2 else 0.0)) * _agirlik(agirliklar, "blind_angle"),
 		"tuket": (0.3 + (0.6 if dusuk else 0.0)) * _agirlik(agirliklar, "exhaust"),
 		"hayatta_kal": (0.4 + (0.3 if dusuk else 0.0)) * _agirlik(agirliklar, "survive"),
 		"ritmi_boz": 0.4 * _agirlik(agirliklar, "break_rhythm"),
-		"takimi_ayir": 0.2 * _agirlik(agirliklar, "separate"),
+		"takimi_ayir": (1.2 if takim_arasi_acik else 0.2) * _agirlik(agirliklar, "separate"),
 	}
 	var secilen := ""
 	var en: float = -INF
@@ -27,7 +35,7 @@ func hedef_sec(durum: Dictionary, agirliklar: Dictionary) -> Dictionary:
 		if float(puanlar[hedef]) > en:
 			en = float(puanlar[hedef])
 			secilen = hedef
-	return {"target_id": int(durum.get("target_id", -1)), "goal": secilen, "score": en}
+	return {"target_id": int(durum.get("target_id", -1)), "goal": secilen, "score": en, "scores": puanlar}
 
 
 # Uyarlandı: YOK — glue: profil adından ağırlık sözlüğü (varsayılan 1.0; üç profil)

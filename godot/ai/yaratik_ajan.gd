@@ -48,6 +48,8 @@ func karar_ver(girdi: Dictionary) -> Dictionary:
 	var hedef: Dictionary = _en_yakin_hedef(taze, dusman_konumu)
 	var seed := int(girdi.get("seed", 0))
 	var durum: Dictionary = _inanc.dunya_durumu(hedef, dusman_konumu, int(girdi.get("enemy_id", -1)), seed)
+	# Uyarlandı: YOK — glue: iki algılanan oyuncunun arası açıksa SEPARATE için gerçek dünya sinyali sağlar
+	durum["takim_arasi_acik"] = _takim_arasi_acik(taze)
 	# Uyarlandı: YOK — glue: komutan ağırlıkları (host'ta doğrulanmış tek paket) kişilik ağırlığıyla çarpılır
 	var agirlik: Dictionary = _utility.komutan_carp(_utility.profil_agirliklari(String(girdi.get("profile", VARSAYILAN_PROFIL))), girdi.get("komut_agirliklari", {}))
 	var karar: Dictionary = _utility.hedef_sec(durum, agirlik)
@@ -58,9 +60,22 @@ func karar_ver(girdi: Dictionary) -> Dictionary:
 		"authority": "host",
 		"target_id": int(hedef["player_id"]),
 		"goal": karar["goal"],
+		"dusunce_kodu": karar["goal"],
+		"scores": karar["scores"],
 		"plan": plan,
 		"max_depth": PLANLAYICI.MAX_DERINLIK,
 	}
+
+
+# Uyarlandı: YOK — glue: adil algı kayıtlarındaki oyuncu konumlarından takım açıklığını ölçer
+func _takim_arasi_acik(taze: Array) -> bool:
+	for i in range(taze.size()):
+		for j in range(i + 1, taze.size()):
+			var ilk: Vector3 = taze[i]["position"]
+			var ikinci: Vector3 = taze[j]["position"]
+			if ilk.distance_to(ikinci) >= 6.0:
+				return true
+	return false
 
 
 # Uyarlandı: YOK — glue: dalga başı bayrak okuma; planner kapalıysa Faz 1 yolu, EVREN kapalıysa yerel planner

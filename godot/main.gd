@@ -92,6 +92,7 @@ var komutan_strateji := "BALANCED"
 var komutan_agirliklari: Dictionary = {}  # host: son uygulanan doğrulanmış goal_weights (boşsa nötr 1.0)
 var komutan_bekleyen: Dictionary = {}     # host: gelen ama henüz uygulanmamış cevap (sonraki dalga başında uygulanır)
 var komutan_loglari: Array = []           # host: uygulama logları (test ve kanıt için)
+var utility_log_zamani: Dictionary = {}    # host: did -> son UTILITY log zamanı (en çok 1 Hz)
 var gecen_sure := 0.0
 var takim_can := 10
 var skor := 0
@@ -1074,10 +1075,11 @@ func yaratik_zihni_adim(did: int, dt: float) -> Dictionary:
 		algilananlar.append({"id": pid, "visible": d.pos.distance_to(o.position) <= ALGI_MESAFESI, "position": o.position})
 	var karar: Dictionary = ajan.karar_ver({"host": true, "now": _simdi(), "enemy_id": did, "enemy_pos": d.pos, "seed": did, "players": algilananlar, "komut_agirliklari": komutan_agirliklari})
 	var hedef_id := int(karar.get("target_id", -1))
-	var kod := String(karar.get("goal", ""))
+	var kod := String(karar.get("dusunce_kodu", karar.get("goal", "")))
 	if kod != "" and kod != String(d.get("dusunce_kodu", "")):
 		d["dusunce_kodu"] = kod
 		_dusunce_yayinla(did, kod)
+	_utility_logla(did, karar)
 	var hareket := false
 	if hedef_id >= 0 and oyuncular.has(hedef_id):
 		var eski: Vector3 = d.pos
@@ -1085,6 +1087,19 @@ func yaratik_zihni_adim(did: int, dt: float) -> Dictionary:
 		d.pos = ajan.hareket_hesapla(d.pos, oyuncular[hedef_id].position, hiz, dt, karar.get("plan", []))
 		hareket = d.pos.distance_to(eski) > 0.0001
 	return {"authority": "host", "perceived_player_id": hedef_id, "agent_moved": hareket}
+
+
+# Uyarlandı: YOK — glue: host utility kararını yaratık başına en çok saniyede bir kez tanı loguna yazar
+func _utility_logla(did: int, karar: Dictionary) -> void:
+	var simdi := _simdi()
+	if simdi - float(utility_log_zamani.get(did, -INF)) < 1.0:
+		return
+	utility_log_zamani[did] = simdi
+	var skorlar: Dictionary = karar.get("scores", {})
+	var parcalar := PackedStringArray()
+	for hedef in ["hayatta_kal", "ritmi_boz", "takimi_ayir", "tuket", "yaklas"]:
+		parcalar.append("%s:%.3f" % [hedef, float(skorlar.get(hedef, 0.0))])
+	print("UTILITY did=%d strateji=%s secilen=%s skorlar=%s" % [did, komutan_strateji, String(karar.get("goal", "")), ",".join(parcalar)])
 
 # Uyarlandı: YOK — glue: ölüm olayını yayınlar; test modunda RPC yerine kayda yazar
 func _olum_yayinla(event_id: int, did: int, aci: float, konum: Vector3) -> void:

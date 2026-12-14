@@ -24,7 +24,9 @@
 | F2.9 | 🟡 | Godot HTTP isteği: `EVREN_HTTP_ERROR code=0` | Haiku | Kök: `result=TIMEOUT` (4.8 enum TIMEOUT=13; motor 60 sn yerine 14 sn'de düşürdü). Düzeltme: motor timeout 0, süre komutan gerçek saniye sayacında. Canlı istek 200 (8.4 sn). 3×171/0, kapı GEÇTİ. Açık: `EVREN_STRATEGY_APPLIED` görülmedi (API 429 eşzamanlı 2 sınırı). Rapor: `f29-rapor.md`. Commit/push YOK |
 | F2.10 | 🟡 | Komutan için yerel model: Ollama `qwen3:4b` (sıra: ollama → evren → BALANCED) | Haiku | 187/0 ×3, kapı GEÇTİ, canlı ollama SUCCESS. Gerçek host koşusunda dalga 1 cevabı gelmedi (EVREN_STRATEGY_APPLIED kanıtlanmadı). Rapor: `artifacts/yaratik-zihni/f210-rapor.md`. Commit/push YOK |
 | F2.11 | ✅ | Demo `--dalga-hizli`: dalga ≤20 sn, ara 2 sn | Codex | Claude doğruladı: 190/0, kapı GEÇTİ. Gerçek koşu: 4 dalga, `EVREN_STRATEGY_APPLIED strategy=SEPARATE` (ollama), log `kanit/f211_host.log` |
-| F2.12 | ⬜ | Strateji uygulanıyor ama düşünceler hep `yaklas` (36/36) — ağırlıklar hedef seçimini değiştirmiyor ya da düşünce kodu hedefi yansıtmıyor | Codex | Önce teşhis: SEPARATE altında utility skorları; hangi hedefler aday? |
+| F2.12 | ✅ | Strateji ağırlıkları hedef seçimini değiştiriyor | Codex | Kök neden: puan ölçeği (uzak oyuncuda yaklas 2,25, takimi_ayir separate=2 ile bile 0,4). Eşleme: blind_angle→yaklas, exhaust→tuket, break_rhythm→ritmi_boz, separate→takimi_ayir, survive→hayatta_kal. 193/0, kapı GEÇTİ. Canlı koşuda model BLIND_SPOT seçti → yaklas beklenen; `UTILITY` logu var |
+| F2.13 | ⬜ | Canlı koşuda kararların ~%54'ünde `secilen=` boş, tüm skorlar 0 (`kanit/f212_host.log`) | | Hedef yok mu (AI_TARGET_UNAVAILABLE) yoksa hata mı? Teşhis |
+| F2.14 | ⬜ | Strateji çeşitliliğini canlı görmek: 2 oyunculu dalga-hızlı koşu + komutan istemi iyileştirme (qwen çoğunlukla EXHAUSTION/BLIND_SPOT seçiyor) | | takimi_ayir için 2 oyuncu şart |
 | G1 | ⬜ | Hile açığı: host oyuncu konum/koşu hızını denetlemiyor | | Ayrı ATDD turu |
 | G2 | ⏸ ERTELENDİ | Görsel tur: soluk palet, toon shader + dış çizgi | | |
 | A1 | ✅ BİTTİ | DeepWiki bu repoyu dizine ekledi | Kullanıcı | Test: hiper stamina + EVREN anahtarı soruları grep ile doğrulandı. Push sonrası otomatik yeniden dizinleme belirsiz. |
@@ -53,6 +55,8 @@ Durum simgeleri: ⬜ yapılmadı · 🟡 sürüyor · ✅ bitti · ⏸ ertelendi
 ## 6. Günlük (en yeni üstte; her ajan 1 satır ekler)
 | Tarih | Kim | Ne yaptı | Sonuç / sonraki |
 |---|---|---|---|
+| 2026-12-14 | Claude | F2.12 doğrulandı (Codex): 193/0, canlı 4 dalga, strateji UTILITY loguna geçiyor; F2.13/F2.14 açıldı | — |
+| 2026-12-14 | Codex | F2.12 utility skor ölçeği, hedef tabanlı düşünce kodu, 1 Hz host UTILITY logu ve 3 regresyon vakası | Kod yazıldı; Godot çalıştırılmadı, doğrulama Claude'da |
 | 2026-12-14 | Claude | F2.11 doğrulandı (Codex'in ilk turu): yerel model stratejisi gerçek oyunda uygulandı; F2.12 açıldı | — |
 | 2026-12-14 | Codex | F2.11 `--demo --dalga-hizli`: gerçek saatle 20 sn dalga sınırı, 2 sn ara ve 3 regresyon vakası eklendi | Kod yazıldı; Godot çalıştırılmadı, doğrulama Claude'da |
 | 2026-12-14 | Claude | F2.10 doğrulandı (187/0); iş bölümü: kodu artık Codex yazar | Sıradaki F2.11 (Codex) |
