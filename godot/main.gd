@@ -134,6 +134,10 @@ var son_yayin_zamani := -INF
 var demo_kose := false
 var demo_kose_sure := 0.0
 var demo_kose_faz := -1
+var hile_isinla := false
+var hile_isinla_sayac := 10.0
+var hile_isinla_yapildi := false
+var konum_durumlari: Dictionary = {}   # host: peer -> son geçerli konum/zaman, atılma ve red penceresi
 var kamera_modu := "CENTER"
 var kamera_gecis_baslangici := {"yukseklik": 10.0, "pitch": 45.0, "fov": 58.0}
 var kamera_hedef := {"yukseklik": 10.0, "pitch": 45.0, "fov": 58.0}
@@ -223,6 +227,7 @@ func _ready() -> void:
 	_dalga_hizli_ayarla(arg)
 	if "--demo-kose" in arg:
 		demo_kose = true
+	_hile_isinla_ayarla(arg)
 	if "--host" in arg:
 		_kur.call_deferred()
 	elif "--join" in arg:
@@ -451,6 +456,7 @@ func _sunucu_koptu() -> void:
 # Uyarlandı: godot-demo-projects/networking/multiplayer_bomber/gamestate.gd (MIT) — peer koptuğunda oyuncu kaydını temizleme kalıbı; dövüş durumu temizliği eklendi
 func _ag_peer_koptu(id: int) -> void:
 	dovus_durumlari.erase(id)
+	konum_durumlari.erase(id)
 	_oyuncu_sil(id)
 	print("NETWORK_DISCONNECTED peer=%d" % id)
 
@@ -584,14 +590,96 @@ func _gorus_uc_noktasi(oyuncu: Node3D, aci: float) -> Vector3:
 	return yerel_yon * uzunluk
 
 
-# Uyarlandı: YOK — glue: konum RPC'si; host yaw'ı 20 Hz'de kabul eder (saldırı yaw sınırının referansı)
+# Uyarlandı: YOK — glue: istemci konumunu hız, atılma ve arena sınırıyla saf biçimde doğrular
+func konum_dogrula(son_konum: Vector3, yeni_konum: Vector3, dt: float, atilma_hazir: bool) -> Dictionary:
+	var sinirli_dt: float = clampf(dt, 0.0, 0.5)
+	var temel_izin: float = KOSMA_HIZ * 1.3 * sinirli_dt + 0.5
+	var atilma_izni: float = ATILMA_HIZ * ATILMA_SURE * 1.2 if atilma_hazir else 0.0
+	var izin: float = temel_izin + atilma_izni
+	var mesafe: float = son_konum.distance_to(yeni_konum)
+	if not son_konum.is_finite() or not yeni_konum.is_finite():
+		return {"kabul": false, "izin": izin, "mesafe": mesafe, "neden": "gecersiz", "atilma_kullanildi": false}
+	if Vector2(yeni_konum.x, yeni_konum.z).length() > ARENA_APOTEM or absf(yeni_konum.y) > 0.5:
+		return {"kabul": false, "izin": izin, "mesafe": mesafe, "neden": "sinir_disi", "atilma_kullanildi": false}
+	var kabul: bool = mesafe <= izin + 0.0001
+	return {"kabul": kabul, "izin": izin, "mesafe": mesafe, "neden": "" if kabul else "hiz", "atilma_kullanildi": kabul and mesafe > temel_izin}
+
+
+# Uyarlandı: YOK — glue: peer başına son geçerli konum, gerçek saat, atılma beklemesi ve 10 saniyelik red penceresini tutar
+func _konum_host_uygula(id: int, p: Vector3, yon: float, simdi_ms: int, host_id: int = 1) -> Dictionary:
+	if id == host_id:
+		return {"kabul": true, "neden": "host_yerel"}
+	if not oyuncular.has(id):
+		return {"kabul": false, "neden": "oyuncu_yok"}
+	if not konum_durumlari.has(id):
+		konum_durumlari[id] = {"son_konum": oyuncular[id].position, "son_zaman": simdi_ms, "son_atilma_zamani": simdi_ms - int(ATILMA_BEKLEME * 1000.0), "red_zamanlari": [], "suphe_loglandi": false, "son_hile_log_zamani": -1000}
+	var durum: Dictionary = konum_durumlari[id]
+	var dt: float = maxf(0.0, float(simdi_ms - int(durum.son_zaman)) / 1000.0)
+	var atilma_hazir: bool = simdi_ms - int(durum.son_atilma_zamani) >= int(ATILMA_BEKLEME * 1000.0)
+	var karar: Dictionary = konum_dogrula(durum.son_konum, p, dt, atilma_hazir)
+	if not is_finite(yon):
+		karar.kabul = false
+		karar.neden = "gecersiz"
+	if karar.kabul:
+		oyuncular[id].position = p
+		oyuncular[id].rotation.y = yon
+		durum.son_konum = p
+		durum.son_zaman = simdi_ms
+		if karar.atilma_kullanildi:
+			durum.son_atilma_zamani = simdi_ms
+		return karar
+	_konum_red_kaydet(id, durum, simdi_ms, karar)
+	_konum_duzelt_gonder(id, durum.son_konum)
+	return karar
+
+
+# Uyarlandı: YOK — glue: reddedilen konumları kayan pencerede sayar ve peer başına logları hız sınırlar
+func _konum_red_kaydet(id: int, durum: Dictionary, simdi_ms: int, karar: Dictionary) -> bool:
+	var suphe_yazildi: bool = false
+	var redler: Array = durum.red_zamanlari
+	redler.append(simdi_ms)
+	while not redler.is_empty() and simdi_ms - int(redler[0]) > 10000:
+		redler.pop_front()
+	if simdi_ms - int(durum.son_hile_log_zamani) >= 1000:
+		var ek: String = " neden=%s" % karar.neden if karar.neden in ["gecersiz", "sinir_disi"] else ""
+		print("HILE_KONUM peer=%d mesafe=%.2f izin=%.2f%s" % [id, float(karar.mesafe), float(karar.izin), ek])
+		durum.son_hile_log_zamani = simdi_ms
+	if redler.size() >= 5 and not bool(durum.suphe_loglandi):
+		print("HILE_SUPHESI peer=%d" % id)
+		durum.suphe_loglandi = true
+		suphe_yazildi = true
+	return suphe_yazildi
+
+
+# Uyarlandı: YOK — glue: host düzeltmesini yalnız reddedilen peer'a yollar; test modunda yayını kaydeder
+func _konum_duzelt_gonder(id: int, p: Vector3) -> void:
+	if test_modu:
+		yayin_kayitlari.append(["konum_duzelt", id, p])
+	else:
+		konum_duzelt.rpc_id(id, p)
+
+
+# Uyarlandı: YOK — glue: authority düzeltmesini alan istemci yalnız kendi oyuncusunu son geçerli konuma alır
+@rpc("authority", "reliable")
+func konum_duzelt(p: Vector3) -> void:
+	var id: int = multiplayer.get_unique_id()
+	if oyuncular.has(id) and p.is_finite():
+		oyuncular[id].position = p
+
+
+# Uyarlandı: YOK — glue: konum RPC'sini yalnız host işler ve gönderen peer kimliğini hedef oyuncu olarak kullanır
 @rpc("any_peer", "unreliable")
 func konum(p: Vector3, yon: float) -> void:
-	var id := multiplayer.get_remote_sender_id()
+	if not multiplayer.is_server():
+		return
+	var id: int = multiplayer.get_remote_sender_id()
+	if id <= 1:
+		return
 	if not oyuncular.has(id):
 		_oyuncu_ekle(id)
-	oyuncular[id].position = p
-	oyuncular[id].rotation.y = yon
+	var karar: Dictionary = _konum_host_uygula(id, p, yon, Time.get_ticks_msec())
+	if not karar.kabul:
+		return
 	# Host yaw'ı en fazla YAW_YAYIN_ARALIK'ta bir kabul eder (20 Hz); saldırı yaw sınırı buna göre hesaplanır.
 	if multiplayer.is_server() and is_finite(yon):
 		var d: Dictionary = _durum(id)
@@ -720,6 +808,7 @@ func _process(dt: float) -> void:
 				var hiz := KOSMA_HIZ if Input.is_key_pressed(KEY_SHIFT) else YURUME_HIZ
 				ben.position += g.normalized() * hiz * dt
 		ben.position = ben.position.limit_length(11.0)
+		_hile_isinla_adim(ben, dt)
 		konum.rpc(ben.position, ben.rotation.y)
 		_sarsinti_temizle()
 		if ozellikler.camera_fx:
@@ -943,6 +1032,21 @@ func _dalga_hizli_ayarla(arg: PackedStringArray) -> void:
 	dalga_hizli = "--demo" in arg and "--dalga-hizli" in arg
 	if dalga_hizli:
 		print("DALGA_HIZLI aktif=true")
+
+
+# Uyarlandı: YOK — glue: ışınlanma kanıt bayrağını yalnız demo istemcisinde etkinleştirir
+func _hile_isinla_ayarla(arg: Array) -> void:
+	hile_isinla = "--demo" in arg and "--hile-isinla" in arg and "--join" in arg and not "--host" in arg
+
+
+# Uyarlandı: YOK — glue: demo istemcisinin onuncu saniyede tek seferlik 30 m hatalı konum göndermesini sağlar
+func _hile_isinla_adim(ben: Node3D, dt: float) -> void:
+	if not hile_isinla or hile_isinla_yapildi or multiplayer.is_server():
+		return
+	hile_isinla_sayac -= dt
+	if hile_isinla_sayac <= 0.0:
+		hile_isinla_yapildi = true
+		konum.rpc(ben.position + Vector3(30.0, 0.0, 0.0), ben.rotation.y)
 
 
 # Uyarlandı: YOK — glue: hızlı demo için gerçek saat dolunca normal boş-dalga yolunu hazırlar
@@ -1854,6 +1958,7 @@ func _kaynaklari_temizle() -> void:
 	uygulanan_eventler.clear()
 	uygulanan_event_sirasi.clear()
 	dovus_durumlari.clear()
+	konum_durumlari.clear()
 	oyuncu_sahne = null
 	katana_sahne = null
 	arena_sahne = null

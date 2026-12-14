@@ -29,7 +29,7 @@
 | F2.14 | ✅ | Gerçek dalga özeti + ağırlıklar strateji tablosundan (kullanıcı kararı 2026-12-15, ATDD AC-11 notu) | Codex | 202/0, kapı GEÇTİ. Canlı 2 oyuncu: SEPARATE tablodan uygulandı, hata 0. Model çeşitliliği 3/5 (modelin sınırı) |
 | F2.15 | ✅ | Strateji hedef seçimini canlıda değiştiriyor | Codex | Kök neden: takimi_ayir uzakken yükseliyordu, yaklas koşulsuz yüksek tabandaydı. Taban skorlar ATDD koşullarına bağlandı. Canlı 2 oyuncu: BLIND_SPOT→yaklas 118/118, SEPARATE→takimi_ayir 168/168; düşünce 21 takimi_ayir + 11 yaklas (`kanit/f215_host_2oyuncu.log`) |
 | F2.16 | ✅ | Godot→Ollama 34 sn → ~5 sn | Codex+Claude | Kök neden (Claude ölçtü): Ollama yalnız IPv4 127.0.0.1 dinliyor, Godot `localhost`'u önce IPv6 deneyip ~30 sn bekliyordu. Varsayılan URL 127.0.0.1 |
-| G1 | ⬜ | Hile açığı: host oyuncu konum/koşu hızını denetlemiyor | | Ayrı ATDD turu |
+| G1 | ✅ | Host konum/hız denetimi (ATDD `artifacts/hile-konum/atdd.md`) | Codex | 221/0, kapı GEÇTİ. Canlı: normal 2 oyuncu HILE_KONUM 0; `--hile-isinla` 30 m → reddedildi (izin 3,8 m). Açık: demo oyuncuları az koşuyor → gerçek koşu+atılmada yanlış alarm insan testiyle doğrulanmalı; istemci düzeltmesi kareyle doğrulanmadı |
 | G2 | ⏸ ERTELENDİ | Görsel tur: soluk palet, toon shader + dış çizgi | | |
 | A1 | ✅ BİTTİ | DeepWiki bu repoyu dizine ekledi | Kullanıcı | Test: hiper stamina + EVREN anahtarı soruları grep ile doğrulandı. Push sonrası otomatik yeniden dizinleme belirsiz. |
 
@@ -57,6 +57,8 @@ Durum simgeleri: ⬜ yapılmadı · 🟡 sürüyor · ✅ bitti · ⏸ ertelendi
 ## 6. Günlük (en yeni üstte; her ajan 1 satır ekler)
 | Tarih | Kim | Ne yaptı | Sonuç / sonraki |
 |---|---|---|---|
+| 2026-12-15 | Claude | G1 doğrulandı: hile ışınlanması yakalandı, normal oyunda yanlış alarm yok | — |
+| 2026-12-15 | Codex | G1 host konum/hız denetimi, reliable düzeltme RPC'si, peer red penceresi ve `--demo --hile-isinla` kanıt bayrağını ekledi | 9 g1 regresyon vakası yazıldı; Godot çalıştırılmadı, doğrulama Claude'da |
 | 2026-12-15 | Claude | F2.15+F2.16 doğrulandı: 212/0, kapı GEÇTİ, canlıda strateji→hedef→düşünce zinciri çalışıyor, komutan cevabı ~5 sn | Faz 2 çekirdeği tamam |
 | 2026-12-15 | Codex | F2.16 varsayılan Ollama adresini IPv4'e çevirdi; silinen `_takim_arasi_acik()` fonksiyonunu HEAD'den geri ekledi | URL regresyon testi eklendi; Godot çalıştırılmadı, commit yapılmadı |
 | 2026-12-15 | Codex | F2.15 koşulsuz utility tabanlarını düşürdü; F212 fark senaryosunu oyuncular >5 m olacak şekilde güncelledi | Beklenti korundu; Godot çalıştırılmadı, doğrulama Claude'da |

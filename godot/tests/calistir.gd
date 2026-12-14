@@ -42,7 +42,7 @@ func _ana_kosucu() -> void:
 	var calistirilabilir := OS.get_executable_path()
 	var proje_yolu := ProjectSettings.globalize_path("res://")
 	var headless := DisplayServer.get_name() == "headless"
-	var vaka_sayilari := {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2}
+	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9}
 	for suite in vaka_sayilari:
 		for vaka in vaka_sayilari[suite]:
 			var cikti: Array = []
@@ -143,6 +143,8 @@ func _alt_kosucu(suite: String) -> void:
 			_f215_testleri()
 		"f216":
 			_f216_testleri()
+		"g1":
+			_g1_testleri()
 		_:
 			_basarisiz("suite_%s" % suite, "bilinmeyen suite")
 
@@ -366,7 +368,7 @@ func _main_testleri(kaynak: Variant) -> void:
 
 	if _vaka_sec():
 		var vaka := "gorus_konisi_sekizgen_disina_tasmaz"
-		var oyuncu := Node3D.new()
+		var oyuncu: Node3D = Node3D.new()
 		root.add_child(oyuncu)
 		oyuncu.position = Vector3(10.5, 0, 0)
 		var uc = _cagir(m, "_gorus_uc_noktasi", [oyuncu, PI / 2.0], vaka)
@@ -1494,6 +1496,81 @@ func _f216_testleri() -> void:
 		if e != null:
 			var url := String(e.get("_ollama_url"))
 			_esit_dogrula(v, [url.contains("127.0.0.1"), url.contains("localhost")], [true, false])
+
+
+# Uyarlandı: YOK — glue: G1 host konum doğrulamasının hız, atılma, red, sınır ve peer sahipliği sözleşmesini sınar
+func _g1_testleri() -> void:
+	var kaynak = _yukle("res://main.gd", "G1_MAIN_YUKLENIR")
+	var m = _nesne(kaynak, "G1_MAIN_ORNEK") if kaynak != null else null
+	if m == null:
+		return
+	m.test_modu = true
+	var v := "G1_AC1_NORMAL_KOSU_KABUL"
+	if _vaka_sec():
+		var r: Dictionary = _d(_cagir(m, "konum_dogrula", [Vector3.ZERO, Vector3(1.5, 0, 0), 0.1, false], v))
+		_esit_dogrula(v, [r.kabul, r.neden], [true, ""])
+
+	v = "G1_AC1_SINIRDA_KABUL"
+	if _vaka_sec():
+		var izin: float = 8.5 * 1.3 * 0.1 + 0.5
+		var r: Dictionary = _d(_cagir(m, "konum_dogrula", [Vector3.ZERO, Vector3(izin, 0, 0), 0.1, false], v))
+		_esit_dogrula(v, r.kabul, true)
+
+	v = "G1_AC1_ASIMDA_RED"
+	if _vaka_sec():
+		var izin: float = 8.5 * 1.3 * 0.1 + 0.5
+		var r: Dictionary = _d(_cagir(m, "konum_dogrula", [Vector3.ZERO, Vector3(izin + 0.01, 0, 0), 0.1, false], v))
+		_esit_dogrula(v, [r.kabul, r.neden], [false, "hiz"])
+
+	v = "G1_AC2_ATILMA_HAZIR_KABUL_BEKLEMEDE_RED"
+	if _vaka_sec():
+		var oyuncu: Node3D = Node3D.new()
+		m.oyuncular[2] = oyuncu
+		var ilk: Dictionary = _d(_cagir(m, "_konum_host_uygula", [2, Vector3(3.0, 0, 0), 0.0, 1000, 1], v))
+		var ikinci: Dictionary = _d(_cagir(m, "_konum_host_uygula", [2, Vector3(6.0, 0, 0), 0.0, 1100, 1], v))
+		_esit_dogrula(v, [ilk.kabul, ilk.atilma_kullanildi, ikinci.kabul, oyuncu.position], [true, true, false, Vector3(3.0, 0, 0)])
+
+	v = "G1_AC3_RED_SON_GECERLI_KONUMU_KORUR"
+	if _vaka_sec():
+		var oyuncu: Node3D = Node3D.new()
+		oyuncu.position = Vector3(1, 0, 0)
+		m.oyuncular[2] = oyuncu
+		m.konum_durumlari[2] = {"son_konum": Vector3(1, 0, 0), "son_zaman": 1000, "son_atilma_zamani": 1000, "red_zamanlari": [], "suphe_loglandi": false, "son_hile_log_zamani": -1000}
+		_cagir(m, "_konum_host_uygula", [2, Vector3(30, 0, 0), 0.0, 1100, 1], v)
+		_esit_dogrula(v, [oyuncu.position, m.konum_durumlari[2].son_konum, m.yayin_kayitlari.back()], [Vector3(1, 0, 0), Vector3(1, 0, 0), ["konum_duzelt", 2, Vector3(1, 0, 0)]])
+
+	v = "G1_AC4_BES_RED_SUPHE_BIR_KEZ"
+	if _vaka_sec():
+		var durum: Dictionary = {"red_zamanlari": [], "suphe_loglandi": false, "son_hile_log_zamani": -1000}
+		var karar: Dictionary = {"neden": "hiz", "mesafe": 30.0, "izin": 1.0}
+		var suphe_sayisi: int = 0
+		for i in 6:
+			if bool(_cagir(m, "_konum_red_kaydet", [2, durum, 1000 + i * 100, karar], v)):
+				suphe_sayisi += 1
+		_esit_dogrula(v, [durum.red_zamanlari.size(), durum.suphe_loglandi, suphe_sayisi], [6, true, 1])
+
+	v = "G1_AC5_NAN_RED"
+	if _vaka_sec():
+		var konum_karari: Dictionary = _d(_cagir(m, "konum_dogrula", [Vector3.ZERO, Vector3(NAN, 0, 0), 0.1, false], v))
+		var oyuncu: Node3D = Node3D.new()
+		m.oyuncular[4] = oyuncu
+		var yon_karari: Dictionary = _d(_cagir(m, "_konum_host_uygula", [4, Vector3(0.1, 0, 0), NAN, 1000, 1], v))
+		_esit_dogrula(v, [konum_karari.kabul, konum_karari.neden, yon_karari.kabul, yon_karari.neden], [false, "gecersiz", false, "gecersiz"])
+
+	v = "G1_AC5_ARENA_SINIR_DISI_RED"
+	if _vaka_sec():
+		var r: Dictionary = _d(_cagir(m, "konum_dogrula", [Vector3(10.9, 0, 0), Vector3(11.01, 0, 0), 0.1, false], v))
+		_esit_dogrula(v, [r.kabul, r.neden], [false, "sinir_disi"])
+
+	v = "G1_AC6_PEER_SAHIPLIK_AC7_HOST_ATLANIR"
+	if _vaka_sec():
+		var peer2: Node3D = Node3D.new()
+		var peer3: Node3D = Node3D.new()
+		m.oyuncular[2] = peer2
+		m.oyuncular[3] = peer3
+		var peer_karar: Dictionary = _d(_cagir(m, "_konum_host_uygula", [2, Vector3(0.4, 0, 0), 0.2, 1000, 1], v))
+		var host_karar: Dictionary = _d(_cagir(m, "_konum_host_uygula", [1, Vector3(30, 0, 0), NAN, 1000, 1], v))
+		_esit_dogrula(v, [peer_karar.kabul, peer2.position, peer3.position, host_karar.neden], [true, Vector3(0.4, 0, 0), Vector3.ZERO, "host_yerel"])
 
 # F2.10: yerel model (Ollama) sağlayıcı sırası, istek gövdesi, ısınma (RED önce yazıldı)
 func _d(x: Variant) -> Dictionary:
