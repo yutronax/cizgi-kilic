@@ -56,6 +56,14 @@ const DOVUS := preload("res://dovus.gd")
 const EVREN_KOMUTAN := preload("res://ai/evren_komutan.gd")  # host-only LLM komutan; anahtar yoksa devre dışı
 const YARATIK_AJAN := preload("res://ai/yaratik_ajan.gd")  # yaratık zihni (host-only); planner kapalıysa kullanılmaz
 const ALGI_MESAFESI := 14.0            # yaratığın oyuncuyu algıladığı azami mesafe (m)
+const DUSUNCE_GOSTERIM_SURESI := 2.5
+const DUSUNCE_SOLMA_SURESI := 0.5
+const DUSUNCE_KUME_MESAFESI := 2.5
+const DUSUNCE_KATMAN_YUKSEKLIGI := 0.35
+const DUSUNCE_ETIKETLERI := {
+	"yaklas": "Yaklaş", "takimi_ayir": "Ayır", "tuket": "Yor",
+	"ritmi_boz": "Ritmi boz", "hayatta_kal": "Geri çekil", "gozle": "Gözle",
+}
 const RENKLER := [Color(0.3, 0.6, 1), Color(1, 0.4, 0.3), Color(0.4, 0.9, 0.4), Color(0.9, 0.5, 1)]
 
 var oyuncu_sahne: PackedScene
@@ -86,6 +94,8 @@ var komutan = null                    # evren_komutan.gd örneği (yalnız host)
 var komutan_bekliyor := false
 var dusunce_durumu: Dictionary = {}     # host: did -> güncel düşünce kodu (her durum paketinde gider; geç katılan istemci de görür)
 var bekleyen_dusunce: Dictionary = {}  # henüz düğümü olmayan yaratık için düşünce metni
+var dusunce_gosterimleri: Dictionary = {} # her eşte did -> {kod, baslangic}; aynı kod paketleri süreyi yenilemez
+var dusunce_son_kod: Dictionary = {}    # her eşte did -> son kod; gösterim temizlense de aynı kodu yeniden tetiklemez
 var evren_durumu := ""                # son dalga başı EVREN sonuç kodu (log/test için)
 var komutan_dalga := -1
 var komutan_strateji := "BALANCED"
@@ -778,6 +788,7 @@ func _yon_girdisi() -> Vector3:
 # Uyarlandı: saltmire-juice/addons/saltmire_juice/juice.gd (MIT) — kare sürelerini azaltıp süresi dolan efekt durumunu temizleme kalıbı
 # Uyarlandı: YOK — glue: her karede HUD ipucu, hit-stop/efekt sürelerini, dövüş adımını (stamina, çift tık bekleme), yerel hareket/kamera ve host düşman adımını çalıştırır
 func _process(dt: float) -> void:
+	_dusunce_gosterimleri_guncelle()
 	_ipucu_guncelle()
 	fx_yas += dt
 	_imlec_guncelle()
@@ -1182,30 +1193,113 @@ func _dusunce_yayinla(did: int, kod: String) -> void:
 	dusunce_goster.rpc(did, kod)
 
 
-# Uyarlandı: YOK — glue: yaratığın kafası üstünde Label3D ile düşünce kodu (her istemcide)
+# Uyarlandı: YOK — glue: ağdan gelen düşünceyi yalnız kod değiştiğinde yerel süreli gösterime alır
 @rpc("authority", "unreliable", "call_local")
 func dusunce_goster(did: int, kod: String) -> void:
+	if String(dusunce_son_kod.get(did, "")) == kod:
+		return
+	dusunce_son_kod[did] = kod
+	dusunce_gosterimleri[did] = {"kod": kod, "baslangic": _simdi()}
 	if not dusmanlar.has(did):
 		bekleyen_dusunce[did] = kod  # düğüm durum() ile oluşunca uygulanır
 		return
-	_dusunce_etiketi_yaz(dusmanlar[did], kod)
+	_dusunce_etiketi_hazirla(dusmanlar[did])
+	_dusunce_gosterimleri_guncelle()
 
 
-# Uyarlandı: YOK — glue: düğümün altında Dusunce Label3D'yi oluşturur/günceller (kafa üstü, her zaman görünür)
-func _dusunce_etiketi_yaz(n: Node3D, kod: String) -> void:
-	var etiket := n.find_child("Dusunce", false, false) as Label3D
+# Uyarlandı: YOK — glue: düşünce Label3D'sini F2.8 boyutlarıyla tek yerde oluşturur
+func _dusunce_etiketi_hazirla(n: Node3D) -> Label3D:
+	var etiket: Label3D = n.find_child("Dusunce", false, false) as Label3D
 	if etiket == null:
 		etiket = Label3D.new()
 		etiket.name = "Dusunce"
-		etiket.position = Vector3(0, 2.2, 0)
+		etiket.position = Vector3(0, 1.9, 0)
 		etiket.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		etiket.no_depth_test = true
-		etiket.font_size = 64
-		etiket.pixel_size = 0.01
-		etiket.outline_size = 10
-		etiket.visible = true
+		etiket.font_size = 32
+		etiket.pixel_size = 0.006
+		etiket.outline_size = 6
+		etiket.visible = false
 		n.add_child(etiket)
-	etiket.text = kod
+	return etiket
+
+
+# Uyarlandı: YOK — glue: iç düşünce kodunu yalnız ekranda kısa Türkçe etikete çevirir
+func _dusunce_gorunum_metni(kod: String) -> String:
+	return String(DUSUNCE_ETIKETLERI.get(kod, kod))
+
+
+# Uyarlandı: YOK — glue: aynı kodlu yakın yaratıkları bağlı bileşen olarak kümeler
+func _dusunce_ayni_kod_kumesi(baslangic: int, adaylar: Array[int]) -> Array[int]:
+	var sonuc: Array[int] = [baslangic]
+	var kuyruk: Array[int] = [baslangic]
+	while not kuyruk.is_empty():
+		var did: int = kuyruk.pop_front()
+		var kod: String = String((dusunce_gosterimleri.get(did, {}) as Dictionary).get("kod", ""))
+		for diger: int in adaylar:
+			if sonuc.has(diger) or not dusmanlar.has(diger):
+				continue
+			var diger_kod: String = String((dusunce_gosterimleri.get(diger, {}) as Dictionary).get("kod", ""))
+			if diger_kod == kod and (dusmanlar[did] as Node3D).global_position.distance_to((dusmanlar[diger] as Node3D).global_position) < DUSUNCE_KUME_MESAFESI:
+				sonuc.append(diger)
+				kuyruk.append(diger)
+	return sonuc
+
+
+# Uyarlandı: YOK — glue: süre/solma, aynı kod kümelemesi ve farklı kod dikey katmanını her eşte uygular
+func _dusunce_gosterimleri_guncelle() -> void:
+	var simdi: float = _simdi()
+	var aktifler: Array[int] = []
+	for anahtar: Variant in dusunce_gosterimleri.keys():
+		var did: int = int(anahtar)
+		var kayit: Dictionary = dusunce_gosterimleri[did]
+		var yas: float = simdi - float(kayit.get("baslangic", simdi))
+		if dusmanlar.has(did):
+			var etiket: Label3D = _dusunce_etiketi_hazirla(dusmanlar[did])
+			etiket.visible = false
+			etiket.modulate.a = 1.0
+			etiket.outline_modulate.a = 1.0
+			etiket.position.y = 1.9
+		if yas >= DUSUNCE_GOSTERIM_SURESI or (not dusmanlar.has(did) and not bekleyen_dusunce.has(did)):
+			dusunce_gosterimleri.erase(did)
+			if not dusmanlar.has(did) and not bekleyen_dusunce.has(did):
+				dusunce_son_kod.erase(did)
+			continue
+		if dusmanlar.has(did):
+			aktifler.append(did)
+	var islenen: Dictionary = {}
+	var temsilciler: Array[int] = []
+	var kume_boyutlari: Dictionary = {}
+	aktifler.sort()
+	for did: int in aktifler:
+		if islenen.has(did):
+			continue
+		var kume: Array[int] = _dusunce_ayni_kod_kumesi(did, aktifler)
+		for uye: int in kume:
+			islenen[uye] = true
+		var temsilci: int = int(kume.min())
+		temsilciler.append(temsilci)
+		kume_boyutlari[temsilci] = kume.size()
+	for temsilci: int in temsilciler:
+		var temsilci_kayit: Dictionary = dusunce_gosterimleri[temsilci]
+		var kod: String = String(temsilci_kayit.get("kod", ""))
+		var etiket: Label3D = _dusunce_etiketi_hazirla(dusmanlar[temsilci])
+		var adet: int = int(kume_boyutlari[temsilci])
+		etiket.text = _dusunce_gorunum_metni(kod) + (" ×%d" % adet if adet > 1 else "")
+		var katman: int = 0
+		for onceki: int in temsilciler:
+			if onceki == temsilci:
+				break
+			var onceki_kod: String = String((dusunce_gosterimleri[onceki] as Dictionary).get("kod", ""))
+			if onceki_kod != kod and (dusmanlar[onceki] as Node3D).global_position.distance_to((dusmanlar[temsilci] as Node3D).global_position) < DUSUNCE_KUME_MESAFESI:
+				katman += 1
+		etiket.position.y = 1.9 + float(katman) * DUSUNCE_KATMAN_YUKSEKLIGI
+		var yas: float = simdi - float(temsilci_kayit.get("baslangic", simdi))
+		if yas > DUSUNCE_GOSTERIM_SURESI - DUSUNCE_SOLMA_SURESI:
+			var alfa: float = clampf((DUSUNCE_GOSTERIM_SURESI - yas) / DUSUNCE_SOLMA_SURESI, 0.0, 1.0)
+			etiket.modulate.a = alfa
+			etiket.outline_modulate.a = alfa
+		etiket.visible = true
 
 
 func _en_yakin_oyuncu(p: Vector3) -> Node3D:
@@ -1752,8 +1846,7 @@ func durum(ids: PackedInt32Array, konumlar: PackedVector3Array, tipler: PackedBy
 	if bilgi != null:
 		bilgi.text = hud_bilgi_satiri()
 	for k in dusunceler.keys():
-		if dusmanlar.has(k):
-			_dusunce_etiketi_yaz(dusmanlar[k], String(dusunceler[k]))
+		dusunce_goster(int(k), String(dusunceler[k]))
 	var gorulen := {}
 	for i in ids.size():
 		var did := ids[i]
@@ -1763,7 +1856,7 @@ func durum(ids: PackedInt32Array, konumlar: PackedVector3Array, tipler: PackedBy
 			add_child(n)
 			dusmanlar[did] = n
 			if bekleyen_dusunce.has(did):
-				_dusunce_etiketi_yaz(n, String(bekleyen_dusunce[did]))
+				_dusunce_etiketi_hazirla(n)
 				bekleyen_dusunce.erase(did)
 		dusmanlar[did].position = konumlar[i]
 		dusmanlar[did].rotate_y(0.05)
@@ -1772,6 +1865,9 @@ func durum(ids: PackedInt32Array, konumlar: PackedVector3Array, tipler: PackedBy
 			dusmanlar[did].queue_free()
 			dusmanlar.erase(did)
 			bekleyen_dusunce.erase(did)
+			dusunce_gosterimleri.erase(did)
+			dusunce_son_kod.erase(did)
+	_dusunce_gosterimleri_guncelle()
 
 
 ## Kılıç ucu çizilen çizgiyi baştan sona takip eder (her ekranda aynı).

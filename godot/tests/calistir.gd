@@ -42,7 +42,7 @@ func _ana_kosucu() -> void:
 	var calistirilabilir := OS.get_executable_path()
 	var proje_yolu := ProjectSettings.globalize_path("res://")
 	var headless := DisplayServer.get_name() == "headless"
-	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9}
+	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 10, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9}
 	for suite in vaka_sayilari:
 		for vaka in vaka_sayilari[suite]:
 			var cikti: Array = []
@@ -133,6 +133,8 @@ func _alt_kosucu(suite: String) -> void:
 			await _dalga_testleri()
 		"f27":
 			_f27_testleri()
+		"f28":
+			_f28_testleri()
 		"f210":
 			_f210_testleri()
 		"f212":
@@ -1102,7 +1104,8 @@ func _etiket_saglam(m, did: int, kod: String) -> bool:
 	var e = m.dusmanlar[did].find_child("Dusunce", false, false)
 	if e == null or not (e is Label3D):
 		return false
-	return e.visible and e.text == kod and e.no_depth_test and e.billboard != BaseMaterial3D.BILLBOARD_DISABLED and e.position.y >= 1.5
+	# F2.8: eski kalıcı/büyük etiket beklentisi süreli, küçük ve Türkçe görünümle güncellendi.
+	return e.visible and e.text == m._dusunce_gorunum_metni(kod) and e.no_depth_test and e.billboard != BaseMaterial3D.BILLBOARD_DISABLED and is_equal_approx(e.position.y, 1.9) and e.font_size == 32 and is_equal_approx(e.pixel_size, 0.006) and e.outline_size == 6
 
 
 func _dalga_testleri() -> void:
@@ -1744,3 +1747,121 @@ func _f210_testleri() -> void:
 			saat["now"] = 61.0
 			_cagir(e, "zaman_asimi_denetle", [], v)
 			_esit_dogrula(v, [_f210_boyut(t), _f210_istek(t, 1).get("saglayici")], [2, "evren"])
+
+
+# Uyarlandı: YOK — glue: F2.8 düşünce görünümü kabul ölçütlerini gerçek main sahnesinde sınar
+func _f28_testleri() -> void:
+	var v := "F28_ETIKET_BOYUT_AYARLARI"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m.durum(PackedInt32Array([1]), PackedVector3Array([Vector3.ZERO]), PackedByteArray([0]), 10, 0, 0, {})
+		m.dusunce_goster(1, "yaklas")
+		var e: Label3D = m.dusmanlar[1].find_child("Dusunce", false, false) as Label3D
+		_esit_dogrula(v, [e.font_size, is_equal_approx(e.pixel_size, 0.006), e.outline_size, is_equal_approx(e.position.y, 1.9)], [32, true, 6, true])
+		m.free()
+
+	v = "F28_KOD_DEGISIR_TEKRAR_TETIKLENMEZ"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m.durum(PackedInt32Array([1]), PackedVector3Array([Vector3.ZERO]), PackedByteArray([0]), 10, 0, 0, {})
+		m.dusunce_goster(1, "yaklas")
+		var ilk: float = float((m.dusunce_gosterimleri[1] as Dictionary).get("baslangic"))
+		m.zaman_kaydirma += 1.0
+		m.dusunce_goster(1, "yaklas")
+		var ayni: float = float((m.dusunce_gosterimleri[1] as Dictionary).get("baslangic"))
+		m.dusunce_goster(1, "gozle")
+		var degisen: float = float((m.dusunce_gosterimleri[1] as Dictionary).get("baslangic"))
+		var e: Label3D = m.dusmanlar[1].find_child("Dusunce", false, false) as Label3D
+		_esit_dogrula(v, [ayni == ilk, degisen > ilk, e.visible, e.text], [true, true, true, "Gözle"])
+		m.free()
+
+	v = "F28_2_5_SN_SONRA_GIZLI"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m.durum(PackedInt32Array([1]), PackedVector3Array([Vector3.ZERO]), PackedByteArray([0]), 10, 0, 0, {})
+		m.dusunce_goster(1, "yaklas")
+		m.zaman_kaydirma += 2.1
+		m._dusunce_gosterimleri_guncelle()
+		var e: Label3D = m.dusmanlar[1].find_child("Dusunce", false, false) as Label3D
+		var soluk: bool = e.visible and e.modulate.a < 1.0 and e.modulate.a > 0.0 and is_equal_approx(e.outline_modulate.a, e.modulate.a)
+		m.zaman_kaydirma += 0.4
+		m._dusunce_gosterimleri_guncelle()
+		_esit_dogrula(v, [soluk, e.visible], [true, false])
+		m.free()
+
+	v = "F28_OLEN_YARATIK_GOSTERIM_KAYDI_TEMIZLENIR"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m.durum(PackedInt32Array([1]), PackedVector3Array([Vector3.ZERO]), PackedByteArray([0]), 10, 0, 0, {})
+		m.dusunce_goster(1, "yaklas")
+		m.durum(PackedInt32Array(), PackedVector3Array(), PackedByteArray(), 10, 0, 0, {})
+		_esit_dogrula(v, [m.dusunce_gosterimleri.has(1), m.dusunce_son_kod.has(1)], [false, false])
+		m.free()
+
+	v = "F28_SURESI_DOLAN_KAYIT_AYNI_KODU_TETIKLEMEZ"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m.durum(PackedInt32Array([1]), PackedVector3Array([Vector3.ZERO]), PackedByteArray([0]), 10, 0, 0, {})
+		m.dusunce_goster(1, "yaklas")
+		m.zaman_kaydirma += 2.5
+		m._dusunce_gosterimleri_guncelle()
+		var temizlendi: bool = not m.dusunce_gosterimleri.has(1)
+		m.dusunce_goster(1, "yaklas")
+		_esit_dogrula(v, [temizlendi, m.dusunce_son_kod.get(1), m.dusunce_gosterimleri.has(1)], [true, "yaklas", false])
+		m.free()
+
+	v = "F28_UC_YAKIN_AYNI_KOD_TEK_ETIKET"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m.durum(PackedInt32Array([1, 2, 3]), PackedVector3Array([Vector3.ZERO, Vector3(1, 0, 0), Vector3(2, 0, 0)]), PackedByteArray([0, 0, 0]), 10, 0, 0, {})
+		for did: int in [1, 2, 3]:
+			m.dusunce_goster(did, "yaklas")
+		m._dusunce_gosterimleri_guncelle()
+		var gorunen: Array[String] = []
+		for did: int in [1, 2, 3]:
+			var e: Label3D = m.dusmanlar[did].find_child("Dusunce", false, false) as Label3D
+			if e.visible:
+				gorunen.append(e.text)
+		_esit_dogrula(v, gorunen, ["Yaklaş ×3"])
+		m.free()
+
+	v = "F28_UZAK_AYNI_KOD_AYRI"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m.durum(PackedInt32Array([1, 2]), PackedVector3Array([Vector3.ZERO, Vector3(3, 0, 0)]), PackedByteArray([0, 0]), 10, 0, 0, {})
+		m.dusunce_goster(1, "yaklas")
+		m.dusunce_goster(2, "yaklas")
+		m._dusunce_gosterimleri_guncelle()
+		var e1: Label3D = m.dusmanlar[1].find_child("Dusunce", false, false) as Label3D
+		var e2: Label3D = m.dusmanlar[2].find_child("Dusunce", false, false) as Label3D
+		_esit_dogrula(v, [e1.visible, e1.text, e2.visible, e2.text], [true, "Yaklaş", true, "Yaklaş"])
+		m.free()
+
+	v = "F28_SOZLUK_ESLEMESI"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		var kodlar: Array[String] = ["yaklas", "takimi_ayir", "tuket", "ritmi_boz", "hayatta_kal", "gozle", "bilinmeyen"]
+		var metinler: Array[String] = []
+		for kod: String in kodlar:
+			metinler.append(m._dusunce_gorunum_metni(kod))
+		_esit_dogrula(v, metinler, ["Yaklaş", "Ayır", "Yor", "Ritmi boz", "Geri çekil", "Gözle", "bilinmeyen"])
+		m.free()
+
+	v = "F28_DUSUNCE_KODU_AG_VERISI_DEGISMEZ"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m._dusunce_yayinla(9, "takimi_ayir")
+		_esit_dogrula(v, [m.dusunce_durumu.get(9), m.yayin_kayitlari.back()], ["takimi_ayir", ["dusunce", 9, "takimi_ayir"]])
+		m.free()
+
+	v = "F28_FARKLI_KOD_DIKEY_KATMAN"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m.durum(PackedInt32Array([1, 2]), PackedVector3Array([Vector3.ZERO, Vector3(1, 0, 0)]), PackedByteArray([0, 0]), 10, 0, 0, {})
+		m.dusunce_goster(1, "yaklas")
+		m.dusunce_goster(2, "gozle")
+		m._dusunce_gosterimleri_guncelle()
+		var e1: Label3D = m.dusmanlar[1].find_child("Dusunce", false, false) as Label3D
+		var e2: Label3D = m.dusmanlar[2].find_child("Dusunce", false, false) as Label3D
+		_esit_dogrula(v, [e1.visible, e2.visible, is_equal_approx(absf(e1.position.y - e2.position.y), 0.35)], [true, true, true])
+		m.free()
