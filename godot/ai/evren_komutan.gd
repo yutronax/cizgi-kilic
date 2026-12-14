@@ -13,6 +13,8 @@ const SEMA_ALANLARI := ["schema_version", "strategy", "goal_weights", "reason_tr
 const GEREKCE_MAKS := 120
 const GIRDI_MAKS := 200
 const OZET_MAKS := 400
+# HTTPRequest.Result enum sırasıyla (teşhis logu için; anahtar/başlık loglanmaz)
+const SONUC_ADLARI := ["SUCCESS", "CHUNKED_BODY_SIZE_MISMATCH", "CANT_CONNECT", "CANT_RESOLVE", "CONNECTION_ERROR", "TLS_HANDSHAKE_ERROR", "NO_RESPONSE", "BODY_SIZE_LIMIT_EXCEEDED", "BODY_DECOMPRESS_FAILED", "REQUEST_FAILED", "DOWNLOAD_FILE_CANT_OPEN", "DOWNLOAD_FILE_WRITE_ERROR", "REDIRECT_LIMIT_REACHED", "TIMEOUT"]
 
 var _anahtar := ""
 var _test_modu := false
@@ -53,7 +55,8 @@ func ebeveyn_ayarla(ebeveyn: Node) -> void:
 	if _http != null:
 		return
 	_http = HTTPRequest.new()
-	_http.timeout = TOPLAM_SURE
+	# F2.9: motor zaman aşımı kapalı (0). Motor sayacı kare süresine bağlı kalıp 60 sn dolmadan RESULT_TIMEOUT veriyordu (movie/fixed-fps koşusunda 14 sn). Süre denetimi gerçek saniyede zaman_asimi_denetle / sure_kontrol ile TOPLAM_SURE.
+	_http.timeout = 0.0
 	ebeveyn.add_child(_http)
 	_http.request_completed.connect(_on_yanit)
 
@@ -86,10 +89,14 @@ func dalga_cagir(dalga: int, host: bool, ozet: Dictionary) -> Dictionary:
 
 
 # Uyarlandı: YOK — glue: HTTP durumu, JSON ayrıştırma ve şema doğrulaması; geçersiz yanıt hiçbir ağırlığı uygulamaz
-func yanit_isle(dalga: int, http_kod: int, govde: String) -> Dictionary:
+func yanit_isle(dalga: int, http_kod: int, govde: String, sonuc_adi: String = "") -> Dictionary:
 	_bekleyen = false
 	if http_kod < 200 or http_kod >= 300:
-		return _kayit_et({"ok": false, "code": "EVREN_HTTP_ERROR", "http_code": http_kod, "retry": false, "fallback": "planner", "log": "EVREN_HTTP_ERROR code=%d fallback=planner wave=%d" % [http_kod, dalga]})
+		var satir := "EVREN_HTTP_ERROR code=%d" % http_kod
+		if not sonuc_adi.is_empty():
+			satir += " result=%s" % sonuc_adi
+		satir += " fallback=planner wave=%d" % dalga
+		return _kayit_et({"ok": false, "code": "EVREN_HTTP_ERROR", "http_code": http_kod, "retry": false, "fallback": "planner", "log": satir})
 	if govde.strip_edges().is_empty():
 		return _kayit_et({"ok": false, "code": "EVREN_EMPTY_RESPONSE", "fallback": "BALANCED", "log": "EVREN_EMPTY_RESPONSE wave=%d" % dalga})
 	var ayristirici := JSON.new()
@@ -239,7 +246,9 @@ func _on_yanit(sonuc: int, kod: int, _basliklar: PackedStringArray, govde: Packe
 	if not _bekleyen:
 		return
 	var http_kod := kod if sonuc == HTTPRequest.RESULT_SUCCESS else 0
-	yanit_isle(_bekleyen_dalga, http_kod, govde.get_string_from_utf8())
+	var adi: String = SONUC_ADLARI[sonuc] if sonuc >= 0 and sonuc < SONUC_ADLARI.size() else "KOD_%d" % sonuc
+	adi += " sure=%.1fs" % (_simdi_sn() - _istek_baslangic)
+	yanit_isle(_bekleyen_dalga, http_kod, govde.get_string_from_utf8(), adi)
 
 
 # Uyarlandı: YOK — glue: geçerli cevap bekleyen host için tek seferlik okuma (geç cevap da burada alınır)
