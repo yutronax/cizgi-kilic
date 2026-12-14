@@ -16,11 +16,11 @@
 | F2.1 | ⬜ | Çelişen testler AC_S1↔AC_18, AC_S5↔AC_14: birebir eşitlik yerine zorunlu anahtar kontrolü | | AC_S5 çıktısında pending, resources_released, game_blocked olsun |
 | F2.2 | ⬜ | Kararsız zamanlama testleri (0,149 vs 0,15): 1e-3 tolerans | | 3 kez üst üste FAIL 0 |
 | F2.3 | ⬜ | Dalga sistemi: dalga N'de 4+2N yaratık, ölünce 5 sn ara, HUD "Dalga N" | | evren_komutan arka planda; geç cevap → sonraki dalga |
-| F2.4 | ⬜ | EVREN anahtarı: ortam değişkeni `EVREN_LLM_API_KEY` (yanlış: EVREN_API_KEY) | | Anahtar ASLA koda/loga; yoksa `KOMUTAN_DEVRE_DISI reason=anahtar_yok` |
+| F2.4 | ⬜ | EVREN anahtarı: ortam değişkeni `EVREN_LLM_API_KEY` (yanlış: EVREN_API_KEY) — DOĞRULANDI: `godot/ai/evren_komutan.gd:296` hâlâ `EVREN_API_KEY` okuyor | | Anahtar ASLA koda/loga; yoksa `KOMUTAN_DEVRE_DISI reason=anahtar_yok` |
 | F2.5 | ⬜ | Düşünce metni Label3D ile kafa üstünde; host'un kendi oyuncusu da algılansın | | Gerçek sahnede 5 sn içinde ≥1 düşünce |
 | G1 | ⬜ | Hile açığı: host oyuncu konum/koşu hızını denetlemiyor | | Ayrı ATDD turu |
 | G2 | ⏸ ERTELENDİ | Görsel tur: soluk palet, toon shader + dış çizgi | | |
-| A1 | 🟡 | DeepWiki bu repoyu dizine ekleyecek | Kullanıcı | deepwiki.com/yutronax/cizgi-kilic → "Index Repository" |
+| A1 | ✅ BİTTİ | DeepWiki bu repoyu dizine ekledi | Kullanıcı | Test: hiper stamina + EVREN anahtarı soruları grep ile doğrulandı. Push sonrası otomatik yeniden dizinleme belirsiz. |
 
 Durum simgeleri: ⬜ yapılmadı · 🟡 sürüyor · ✅ bitti · ⏸ ertelendi · ❌ iptal
 
@@ -46,6 +46,7 @@ Durum simgeleri: ⬜ yapılmadı · 🟡 sürüyor · ✅ bitti · ⏸ ertelendi
 ## 6. Günlük (en yeni üstte; her ajan 1 satır ekler)
 | Tarih | Kim | Ne yaptı | Sonuç / sonraki |
 |---|---|---|---|
+| 2026-12-14 | Claude + DeepWiki | DeepWiki ile repo testi | ✅ `dovus.gd` host_istek_dogrula/tik_ayir, `main.gd` HIPER_ESIK/HIPER_MALIYET doğru; F2.4 hatası teyit edildi |
 | 2026-12-14 | Claude | DURUM.md ortak hafıza kuruldu; repo GitHub'a açıldı | DeepWiki dizini bekleniyor (A1) |
 | 2026-12-14 | Claude | Manus→Notion köprüsü (`web_sor.py --notion`), DeepWiki MCP eklendi | Repo araştırmacı: Repomix + DeepWiki + Gitingest |
 | 2026-12-14 | Claude | HANDOFF.md yazıldı | Sıradaki: F2 alt işleri (Haiku) |
