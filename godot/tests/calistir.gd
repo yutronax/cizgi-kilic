@@ -42,7 +42,7 @@ func _ana_kosucu() -> void:
 	var calistirilabilir := OS.get_executable_path()
 	var proje_yolu := ProjectSettings.globalize_path("res://")
 	var headless := DisplayServer.get_name() == "headless"
-	var vaka_sayilari := {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 12, "evren": 25, "dalga": 7, "f27": 7, "f210": 16}
+	var vaka_sayilari := {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 12, "evren": 25, "dalga": 10, "f27": 7, "f210": 16}
 	for suite in vaka_sayilari:
 		for vaka in vaka_sayilari[suite]:
 			var cikti: Array = []
@@ -1133,6 +1133,44 @@ func _dalga_testleri() -> void:
 		ms.dusunce_goster(8, "hedefe_don")
 		_esit_dogrula(v, _etiket_saglam(ms, 8, "hedefe_don"), true)
 		ms.free()
+
+	v = "DALGA_HIZLI_BAYRAK_YOKKEN_20SN_BITIRMEZ"
+	if _vaka_sec():
+		var mn = _dovus_sahne_kur()
+		mn.dalga_no = 1
+		mn.dalga_durum = "AKTIF"
+		mn.sunucu_dusman[1] = {"pos": Vector3.ZERO, "tip": 0, "can": 1}
+		mn.dalga_baslangic_zamani = mn._simdi()
+		mn.zaman_kaydirma += 20.0
+		mn._dalga_adim(0.0)
+		_esit_dogrula(v, [mn.dalga_durum, mn.sunucu_dusman.size(), mn.dalga_ara], ["AKTIF", 1, 0.0])
+		mn.free()
+
+	v = "DALGA_HIZLI_20SN_BITIRIR_ARA_2SN"
+	if _vaka_sec():
+		var mh = _dovus_sahne_kur()
+		mh._dalga_hizli_ayarla(PackedStringArray(["--demo", "--dalga-hizli"]))
+		mh.dalga_no = 1
+		mh.dalga_durum = "AKTIF"
+		mh.sunucu_dusman[1] = {"pos": Vector3.ZERO, "tip": 0, "can": 1}
+		mh.dalga_baslangic_zamani = mh._simdi()
+		mh.zaman_kaydirma += 20.0
+		mh._dalga_adim(0.0)
+		_esit_dogrula(v, [mh.dalga_durum, mh.sunucu_dusman.is_empty(), mh.dalga_ara], ["ARA", true, 2.0])
+		mh.free()
+
+	v = "DALGA_HIZLI_DEMOSUZ_ETKISIZ"
+	if _vaka_sec():
+		var md = _dovus_sahne_kur()
+		md._dalga_hizli_ayarla(PackedStringArray(["--dalga-hizli"]))
+		md.dalga_no = 1
+		md.dalga_durum = "AKTIF"
+		md.sunucu_dusman[1] = {"pos": Vector3.ZERO, "tip": 0, "can": 1}
+		md.dalga_baslangic_zamani = md._simdi()
+		md.zaman_kaydirma += 20.0
+		md._dalga_adim(0.0)
+		_esit_dogrula(v, [md.dalga_hizli, md.dalga_durum, md.sunucu_dusman.size()], [false, "AKTIF", 1])
+		md.free()
 
 
 # F2.7: komutan cevabı yaratık davranışına bağlanır (RED önce yazıldı)

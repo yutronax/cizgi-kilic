@@ -73,11 +73,15 @@ var dogma_sayac := 0.0
 const DALGA_TABAN := 4
 const DALGA_ARTIS := 2
 const DALGA_ARA_SN := 5.0
+const DALGA_HIZLI_ARA_SN := 2.0
+const DALGA_HIZLI_AZAMI_SN := 20.0
 const KOMUTAN_ZAMAN_ASIMI := 60.0
 var dalga_no := 0
 var dalga_durum := "ARA"              # ARA | SPAWN | AKTIF
 var dalga_ara := 0.0
 var dalga_kalan := 0
+var dalga_hizli := false
+var dalga_baslangic_zamani := 0.0
 var komutan = null                    # evren_komutan.gd örneği (yalnız host)
 var komutan_bekliyor := false
 var dusunce_durumu: Dictionary = {}     # host: did -> güncel düşünce kodu (her durum paketinde gider; geç katılan istemci de görür)
@@ -211,6 +215,7 @@ func _ready() -> void:
 	# Test kolaylığı: godot -- --host  /  godot -- --join 127.0.0.1
 	if "--demo" in arg:
 		demo_sayac = 1.0
+	_dalga_hizli_ayarla(arg)
 	if "--demo-kose" in arg:
 		demo_kose = true
 	if "--host" in arg:
@@ -905,8 +910,10 @@ func _dalga_adim(dt: float) -> void:
 			dalga_no += 1
 			dalga_kalan = DALGA_TABAN + DALGA_ARTIS * dalga_no
 			dalga_durum = "SPAWN"
+			dalga_baslangic_zamani = _simdi()
 			_dalga_basladi()
 		return
+	_dalga_hizli_bitir_gerekirse()
 	if dalga_durum == "SPAWN":
 		if dogma_sayac <= 0:
 			dogma_sayac = max(0.35, 1.6 - gecen_sure * 0.01) / max(1, oyuncular.size() * 0.7)
@@ -919,7 +926,31 @@ func _dalga_adim(dt: float) -> void:
 		return
 	if sunucu_dusman.is_empty():
 		dalga_durum = "ARA"
-		dalga_ara = DALGA_ARA_SN
+		dalga_ara = _dalga_ara_suresi()
+
+
+# Uyarlandı: YOK — glue: komut satırı bayrağını yalnız demo ile birlikte etkinleştirir
+func _dalga_hizli_ayarla(arg: PackedStringArray) -> void:
+	dalga_hizli = "--demo" in arg and "--dalga-hizli" in arg
+	if dalga_hizli:
+		print("DALGA_HIZLI aktif=true")
+
+
+# Uyarlandı: YOK — glue: hızlı demo için gerçek saat dolunca normal boş-dalga yolunu hazırlar
+func _dalga_hizli_bitir_gerekirse() -> void:
+	if not dalga_hizli or dalga_durum == "ARA":
+		return
+	if _simdi() - dalga_baslangic_zamani < DALGA_HIZLI_AZAMI_SN:
+		return
+	print("DALGA_HIZLI_BITIR wave=%d" % dalga_no)
+	sunucu_dusman.clear()
+	dalga_kalan = 0
+	dalga_durum = "AKTIF"
+
+
+# Uyarlandı: YOK — glue: hızlı demoda dalgalar arası beklemeyi iki saniyeye indirir
+func _dalga_ara_suresi() -> float:
+	return DALGA_HIZLI_ARA_SN if dalga_hizli else DALGA_ARA_SN
 
 
 # Uyarlandı: YOK — glue: dalga numarasını tüm istemcilere yayınlar (HUD senkronu); test modunda kayda yazar

@@ -1,0 +1,222 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+DALGA_HIZLI aktif=true
+KOMUTAN_ISINMA_BASLADI ok=true code=KOMUTAN_ISINMA_BASLADI
+DALGA_BASLADI wave=1 yaratik=6
+KOMUTAN_CAGRI wave=1 model=qwen3:4b saglayici=ollama
+DUSUNCE did=0 kod=yaklas
+SALDIRI_OK tip=normal hit_count=0 stamina=100
+DUSUNCE did=1 kod=yaklas
+SALDIRI_OK tip=hiper hit_count=0 stamina=80
+BLOK_OK aktif=true peer_id=1
+DUSUNCE did=2 kod=yaklas
+BLOK_OK aktif=false peer_id=1
+DUSUNCE did=3 kod=yaklas
+SALDIRI_OK tip=normal hit_count=0 stamina=100
+DUSUNCE did=4 kod=yaklas
+SALDIRI_OK tip=hiper hit_count=1 stamina=80
+VISUAL_EVENT_APPLIED event=1 source=authority
+DUSUNCE did=5 kod=yaklas
+BLOK_OK aktif=true peer_id=1
+BLOK_OK aktif=false peer_id=1
+SALDIRI_OK tip=normal hit_count=2 stamina=100
+VISUAL_EVENT_APPLIED event=2 source=authority
+VISUAL_EVENT_APPLIED event=3 source=authority
+VISUAL_EVENT_APPLIED event=4 source=authority
+SALDIRI_OK tip=hiper hit_count=1 stamina=80
+VISUAL_EVENT_APPLIED event=5 source=authority
+VISUAL_EVENT_APPLIED event=6 source=authority
+BLOK_OK aktif=true peer_id=1
+BLOK_OK aktif=false peer_id=1
+SALDIRI_OK tip=normal hit_count=0 stamina=100
+SALDIRI_OK tip=hiper hit_count=0 stamina=80
+BLOK_OK aktif=true peer_id=1
+BLOK_OK aktif=false peer_id=1
+DALGA_HIZLI_BITIR wave=1
+SALDIRI_OK tip=normal hit_count=0 stamina=100
+SALDIRI_OK tip=hiper hit_count=0 stamina=80
+DALGA_BASLADI wave=2 yaratik=8
+DUSUNCE did=6 kod=yaklas
+BLOK_OK aktif=true peer_id=1
+DUSUNCE did=7 kod=yaklas
+BLOK_OK aktif=false peer_id=1
+DUSUNCE did=8 kod=yaklas
+SALDIRI_OK tip=normal hit_count=0 stamina=100
+SALDIRI_OK tip=hiper hit_count=0 stamina=80
+DUSUNCE did=9 kod=yaklas
+BLOK_OK aktif=true peer_id=1
+DUSUNCE did=10 kod=yaklas
+BLOK_OK aktif=false peer_id=1
+DUSUNCE did=11 kod=yaklas
+SALDIRI_OK tip=normal hit_count=0 stamina=100
+DUSUNCE did=12 kod=yaklas
+KOMUTAN_ISINMA sonuc=ok
+SALDIRI_OK tip=hiper hit_count=0 stamina=80
+DUSUNCE did=13 kod=yaklas
+BLOK_OK aktif=true peer_id=1
+BLOK_OK aktif=false peer_id=1
+EVREN_STRATEGY_APPLIED strategy=SEPARATE wave=1
+KOMUTAN_SAGLAYICI ad=ollama sonuc=ok
+KOMUTAN_CEVAP_GELDI wave=1 dalga=2
+SALDIRI_OK tip=normal hit_count=2 stamina=100
+VISUAL_EVENT_APPLIED event=7 source=authority
+VISUAL_EVENT_APPLIED event=8 source=authority
+SALDIRI_OK tip=hiper hit_count=2 stamina=80
+VISUAL_EVENT_APPLIED event=9 source=authority
+VISUAL_EVENT_APPLIED event=10 source=authority
+VISUAL_EVENT_APPLIED event=11 source=authority
+VISUAL_EVENT_APPLIED event=12 source=authority
+BLOK_OK aktif=true peer_id=1
+BLOK_OK aktif=false peer_id=1
+SALDIRI_OK tip=normal hit_count=0 stamina=100
+SALDIRI_OK tip=hiper hit_count=0 stamina=80
+BLOK_OK aktif=true peer_id=1
+DALGA_HIZLI_BITIR wave=2
+BLOK_OK aktif=false peer_id=1
+EVREN_STRATEGY_APPLIED strategy=SEPARATE wave=1 uygulandi_dalga=3
+DALGA_BASLADI wave=3 yaratik=10
+KOMUTAN_CAGRI wave=3 model=qwen3:4b saglayici=ollama
+DUSUNCE did=14 kod=yaklas
+SALDIRI_OK tip=normal hit_count=0 stamina=100
+DUSUNCE did=15 kod=yaklas
+SALDIRI_OK tip=hiper hit_count=0 stamina=80
+DUSUNCE did=16 kod=yaklas
+BLOK_OK aktif=true peer_id=1
+DUSUNCE did=17 kod=yaklas
+BLOK_OK aktif=false peer_id=1
+DUSUNCE did=18 kod=yaklas
+SALDIRI_OK tip=normal hit_count=0 stamina=100
+DUSUNCE did=19 kod=yaklas
+SALDIRI_OK tip=hiper hit_count=0 stamina=80
+DUSUNCE did=20 kod=yaklas
+BLOK_OK aktif=true peer_id=1
+DUSUNCE did=21 kod=yaklas
+BLOK_OK aktif=false peer_id=1
+DUSUNCE did=22 kod=yaklas
+SALDIRI_OK tip=normal hit_count=2 stamina=100
+VISUAL_EVENT_APPLIED event=13 source=authority
+VISUAL_EVENT_APPLIED event=14 source=authority
+DUSUNCE did=23 kod=yaklas
+SALDIRI_OK tip=hiper hit_count=2 stamina=80
+VISUAL_EVENT_APPLIED event=15 source=authority
+VISUAL_EVENT_APPLIED event=16 source=authority
+VISUAL_EVENT_APPLIED event=17 source=authority
+VISUAL_EVENT_APPLIED event=18 source=authority
+BLOK_OK aktif=true peer_id=1
+BLOK_OK aktif=false peer_id=1
+SALDIRI_OK tip=normal hit_count=1 stamina=100
+VISUAL_EVENT_APPLIED event=19 source=authority
+SALDIRI_OK tip=hiper hit_count=1 stamina=80
+VISUAL_EVENT_APPLIED event=20 source=authority
+VISUAL_EVENT_APPLIED event=21 source=authority
+BLOK_OK aktif=true peer_id=1
+BLOK_OK aktif=false peer_id=1
+SALDIRI_OK tip=normal hit_count=0 stamina=100
+DALGA_HIZLI_BITIR wave=3
+SALDIRI_OK tip=hiper hit_count=0 stamina=80
+BLOK_OK aktif=true peer_id=1
+DALGA_BASLADI wave=4 yaratik=12
+DUSUNCE did=24 kod=yaklas
+BLOK_OK aktif=false peer_id=1
+DUSUNCE did=25 kod=yaklas
+DUSUNCE did=26 kod=yaklas
+SALDIRI_OK tip=normal hit_count=0 stamina=100
+DUSUNCE did=27 kod=yaklas
+SALDIRI_OK tip=hiper hit_count=0 stamina=80
+DUSUNCE did=28 kod=yaklas
+BLOK_OK aktif=true peer_id=1
+DUSUNCE did=29 kod=yaklas
+DUSUNCE did=30 kod=yaklas
+BLOK_OK aktif=false peer_id=1
+DUSUNCE did=31 kod=yaklas
+SALDIRI_OK tip=normal hit_count=1 stamina=100
+VISUAL_EVENT_APPLIED event=22 source=authority
+DUSUNCE did=32 kod=yaklas
+SALDIRI_OK tip=hiper hit_count=2 stamina=80
+VISUAL_EVENT_APPLIED event=23 source=authority
+VISUAL_EVENT_APPLIED event=24 source=authority
+VISUAL_EVENT_APPLIED event=25 source=authority
+DUSUNCE did=33 kod=yaklas
+DUSUNCE did=34 kod=yaklas
+BLOK_OK aktif=true peer_id=1
+DUSUNCE did=35 kod=yaklas
+BLOK_OK aktif=false peer_id=1
+SALDIRI_OK tip=normal hit_count=2 stamina=100
+VISUAL_EVENT_APPLIED event=26 source=authority
+VISUAL_EVENT_APPLIED event=27 source=authority
+VISUAL_EVENT_APPLIED event=28 source=authority
+EVREN_STRATEGY_APPLIED strategy=SEPARATE wave=3
+KOMUTAN_SAGLAYICI ad=ollama sonuc=ok
+KOMUTAN_CEVAP_GELDI wave=3 dalga=4
+SALDIRI_OK tip=hiper hit_count=2 stamina=80
+VISUAL_EVENT_APPLIED event=29 source=authority
+VISUAL_EVENT_APPLIED event=30 source=authority
+VISUAL_EVENT_APPLIED event=31 source=authority
+BLOK_OK aktif=true peer_id=1
+ERROR: BUG: Unreferenced static string to 0: servers
+   at: unref (core/string/string_name.cpp:135)
+ERROR: BUG: Unreferenced static string to 0: luminance_buffers
+   at: unref (core/string/string_name.cpp:135)
+ERROR: BUG: Unreferenced static string to 0: color_upscaled
+   at: unref (core/string/string_name.cpp:135)
+ERROR: BUG: Unreferenced static string to 0: rb_sscs
+   at: unref (core/string/string_name.cpp:135)
+ERROR: BUG: Unreferenced static string to 0: sscs
+   at: unref (core/string/string_name.cpp:135)
+ERROR: BUG: Unreferenced static string to 0: mip_level
+   at: unref (core/string/string_name.cpp:135)
+ERROR: BUG: Unreferenced static string to 0: rb_ssr
+   at: unref (core/string/string_name.cpp:135)
+ERROR: BUG: Unreferenced static string to 0: ssr
+   at: unref (core/string/string_name.cpp:135)
+ERROR: BUG: Unreferenced static string to 0: rb_ssil
+   at: unref (core/string/string_name.cpp:135)
+ERROR: BUG: Unreferenced static string to 0: reflection
+   at: unref (core/string/string_name.cpp:135)
+ERROR: BUG: Unreferenced static string to 0: rb_ssao
+   at: unref (core/string/string_name.cpp:135)
+ERROR: BUG: Unreferenced static string to 0: final
+   at: unref (core/string/string_name.cpp:135)
+ERROR: BUG: Unreferenced static string to 0: blur_0
+   at: unref (core/string/string_name.cpp:135)
+ERROR: BUG: Unreferenced static string to 0: back_color
+   at: unref (core/string/string_name.cpp:135)
+ERROR: BUG: Unreferenced static string to 0: back_depth
+   at: unref (core/string/string_name.cpp:135)
+ERROR: BUG: Unreferenced static string to 0: normal_roughness
+   at: unref (core/string/string_name.cpp:135)
+ERROR: BUG: Unreferenced static string to 0: VRS
+   at: unref (core/string/string_name.cpp:135)
+ERROR: BUG: Unreferenced static string to 0: Fog
+   at: unref (core/string/string_name.cpp:135)
+ERROR: BUG: Unreferenced static string to 0: sdfgi
+   at: unref (core/string/string_name.cpp:135)
+ERROR: BUG: Unreferenced static string to 0: ..
+   at: unref (core/string/string_name.cpp:135)
+ERROR: BUG: Unreferenced static string to 0: .
+   at: unref (core/string/string_name.cpp:135)
+ERROR: BUG: Unreferenced static string to 0: _request_gizmo_for_id
+   at: unref (core/string/string_name.cpp:135)
+ERROR: BUG: Unreferenced static string to 0: Physics2DConstraintSolveIslands
+   at: unref (core/string/string_name.cpp:135)
+ERROR: BUG: Unreferenced static string to 0: Physics2DConstraintSetup
+   at: unref (core/string/string_name.cpp:135)
+ERROR: BUG: Unreferenced static string to 0: Physics3DConstraintSolveIslands
+   at: unref (core/string/string_name.cpp:135)
+ERROR: BUG: Unreferenced static string to 0: Physics3DConstraintSetup
+   at: unref (core/string/string_name.cpp:135)
+ERROR: BUG: Unreferenced static string to 0: Variant
+   at: unref (core/string/string_name.cpp:135)
+ERROR: BUG: Unreferenced static string to 0: @warning_ignore_restore
+   at: unref (core/string/string_name.cpp:135)
+ERROR: BUG: Unreferenced static string to 0: @warning_ignore_start
+   at: unref (core/string/string_name.cpp:135)
+ERROR: BUG: Unreferenced static string to 0: @warning_ignore
+   at: unref (core/string/string_name.cpp:135)
+ERROR: BUG: Unreferenced static string to 0: @icon
+   at: unref (core/string/string_name.cpp:135)
+ERROR: 7 RID allocations of type '23NavMeshGeometryParser2D' were leaked at exit.
+ERROR: 6 RID allocations of type '23NavMeshGeometryParser3D' were leaked at exit.
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools11BucketLargeE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
