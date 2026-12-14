@@ -1,0 +1,2 @@
+UYARI: EVREN dosya okuyamaz/kod tabanını göremez, ama prompt bunu bekliyor gibi: read-only, tests/behaviors/escape.tres, tests/behaviors/heal.tres, tests/test_aggregation.gd, tests/test_response_curve.gd
+  -> İçeriği prompt'a göm veya Codex/Claude kullan; aksi halde cevap UYDURMA olabilir.

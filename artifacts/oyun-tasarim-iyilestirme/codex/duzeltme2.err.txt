@@ -1,0 +1,3470 @@
+2026-12-12T17:15:42.222353Z ERROR codex_core::session::session: failed to load skill C:\Users\kuyus\.agents\skills\vps-deploy\SKILL.md: missing YAML frontmatter delimited by ---
+OpenAI Codex v0.167.0-alpha.4.1
+--------
+workdir: C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+model: gpt-5.6-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: low
+reasoning summaries: none
+session id: 01a26b40-ce9b-7121-b2c8-3b2c3a2e57f8
+--------
+user
+ROLÜN: code-copilot düzeltme turu 2. Önceki turda (duzeltme.prompt.md) yaptığın değişiklikleri Claude headless koştu. Sonuç: 46 PASS, sonra şu hatalarla koşu yarıda kaldı ve geri kalan testler hiç çalışmadı; buna rağmen çıkış kodu 0 döndü:
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+
+Yapılacaklar:
+1. gorsel_rpc_iste: multiplayer (veya get_tree()) null iken (test bağlamında node ağaçta değil) çökmesin; testte düğüm ağaca eklenmeli ya da gönderen kimliği enjekte edilebilir olmalı. Gerçek ağ yolundaki authority reddi davranışı korunmalı.
+2. calistir.gd:274 — Dictionary'de 'durum' anahtarı yok; dönüş sözleşmesini düzelt (test ile kod aynı anahtarı kullansın).
+3. Test koşucusu: herhangi bir SCRIPT ERROR / bir testin tamamlanamaması FAIL sayılmalı ve süreç quit(1) ile bitmeli. Her test bağımsız çalışmalı; biri çökünce diğerleri yine koşmalı ve sonunda toplam "PASS n / FAIL m" basılmalı.
+4. Çıkıştaki "1 ObjectDB instance was leaked" uyarısını test koşucusunun kendi oluşturduğu düğümleri serbest bırakarak gider.
+Godot'u çalıştıramıyorsan söyle; ben koşacağım. Bitince ne değiştiğini kısa listele.
+
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\kuyus\.codex\config.toml): `computer_use.windows.always_allowed_app_ids` is ignored.
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\kuyus\.codex\config.toml): `computer_use.windows.always_allowed_app_ids` is ignored.
+codex
+`code-copilot` düzeltme akışını kullanıyorum; önce skill kurallarını ve mevcut hata/test koşucusu kodunu okuyup ardından doğrudan düzeltmeleri yapacağım.
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Raw 'C:\\Users\\kuyus\\.agents\\skills\\code-copilot\\SKILL.md'" in C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+ succeeded in 1436ms:
+---
+name: code-copilot
+description: Pure routing skill for implementation code in the TDD/ATDD pipeline â€” Codex (the orchestrating/main agent) must NEVER write or edit code files itself in this workflow. Runs AFTER test-copilot (test-first â€” green step): the failing tests already exist, this skill classifies the target files by domain (backend/frontend/devops) and dispatches to the matching domain sub-agent (`backend-copilot`/`frontend-copilot`/`devops-copilot`) to write the implementation that makes them pass. It converts atdd.md/test_diff.md into a self-contained task prompt for the Agent tool, then reads and verifies the result. Test files are NEVER written or edited here â€” that's test-copilot's job, already done. The orchestrating Codex only classifies, builds the prompt, dispatches the sub-agent(s), reads the result, and writes a report; it never authors a single line of the feature code itself.
+---
+
+# code-copilot â€” implementation routing only, no authoring
+
+> **AdÄ± tarihsel.** Yazma iÅŸi stateless `Agent` tool dispatch'i ile yapÄ±lÄ±r,
+> `model: "haiku"`'ya pinlenmiÅŸ (2026-10-24 â€” kalÄ±cÄ± `team-sessions` rol-
+> session'larÄ± kaldÄ±rÄ±ldÄ±, o mimari artÄ±k yok). Skill adÄ±, boru hattÄ±nÄ±n
+> her yerinden referans verildiÄŸi iÃ§in deÄŸiÅŸtirilmedi.
+
+> **GÄ°T YASAÄI .** AynÄ± gÃ¼n bir Haiku
+> alt-ajanÄ± gÃ¶revi bittikten sonra kendiliÄŸinden `git add`/`git commit`
+> Ã§alÄ±ÅŸtÄ±rdÄ± â€” hem onaysÄ±z bir commit oluÅŸturdu (kullanÄ±cÄ±nÄ±n aÃ§Ä±k onayÄ±
+> olmadan, `commit` skill'inin kuralÄ±nÄ± ihlal ederek) HEM DE bu sÄ±rada
+> `test-copilot`'un yazdÄ±ÄŸÄ± red-step test dosyalarÄ±nÄ± (hiÃ§ commit'e
+> alÄ±nmamÄ±ÅŸ, sadece dosyada duran deÄŸiÅŸiklikler) sildi/geri aldÄ± â€”
+> kurtarÄ±lamaz veri kaybÄ±. Bu yÃ¼zden her dispatch prompt'unun (adÄ±m 2)
+> SONUNA ÅŸu satÄ±r MUTLAKA eklenir:
+> "GÄ°T KOMUTU Ã‡ALIÅTIRMA â€” add/commit/checkout/reset/restore/stash dahil
+> hiÃ§bir git komutu kullanma. Sadece dosya iÃ§eriÄŸini Write/Edit ile
+> deÄŸiÅŸtir. Commit tamamen ayrÄ±, kullanÄ±cÄ± onaylÄ± bir adÄ±mda yapÄ±lÄ±r."
+
+## KullanÄ±lacak destek skiller
+- `caveman`, `ponytail` (full) â€” her zaman aktif.
+- `superpowers:subagent-driven-development` â€” implementasyon Ã§ok dosyalÄ±ysa, birden fazla Haiku alt-ajan Ã§aÄŸrÄ±sÄ±na bÃ¶lmek iÃ§in.
+- `handoff` (opsiyonel) â€” session iÅŸ bitmeden kapanÄ±rsa HANDOFF.md yaz.
+
+## Why this exists
+On this pipeline, the orchestrating Codex is only allowed to route â€” never
+to author code files with `Write`/`Edit` itself. The actual authoring
+happens in a dispatched `Agent` tool call pinned to `model: "haiku"`. This
+skill is the bridge for the **implementation** side of an ATDD task; it
+replaces both the old Codex-bridge flow and the `aider-bridge` skill .
+
+Two decisions worth knowing before using this:
+- **Code and tests are deliberately SEPARATE calls, in separate skills, test-first.**
+  `test-copilot` dispatches its own Haiku sub-agent to write failing test
+  files first (red), targeting atdd.md directly since no implementation
+  exists yet; `code-copilot` (this skill) dispatches a fresh Haiku sub-agent
+  for the implementation afterward, targeting those tests (green). Each
+  call stays focused on one concern â€” easier to review, and if only one side
+  needs a retry, you re-run only that call instead of redoing both.
+- **Dispatch, `Agent` tool ile stateless Ã§alÄ±ÅŸÄ±r.** Her domain grubu iÃ§in
+  `Agent({subagent_type: "backend-copilot"|"frontend-copilot"|"devops-copilot",
+  model: "haiku", run_in_background: false, prompt: "<adÄ±m 2'nin prompt'u>"})`
+  â€” eÅŸleÅŸmeyen/`mixed` dosyalar iÃ§in `subagent_type: "general-purpose"`.
+  Her Ã§aÄŸrÄ± sÄ±fÄ±rdan baÅŸlar, Ã¶nceki gÃ¶revi hatÄ±rlamaz â€” bu yÃ¼zden adÄ±m 2'nin
+  prompt'u tam ve baÄŸÄ±msÄ±z olmalÄ±.
+- **The sub-agent has no memory of this conversation.** It starts cold â€”
+  the task prompt built in step 2 must be fully self-contained (absolute
+  project root, exact file paths, full Acceptance Criteria text, CAVEMAN
+  rules). Don't write "as discussed" or "per the plan above" â€” the
+  sub-agent never saw the plan.
+- **No Gemma/NVIDIA review gate.** That gate depended on a third-party API
+  that turned out unreliable in practice. Review is the orchestrating
+  Codex reading the sub-agent's result directly â€” not authoring, so it
+  doesn't conflict with the "orchestrator can't write code" rule.
+
+## Precondition
+Both must exist under the same `<task-slug>`:
+- `obss_project/artifacts/<task-slug>/atdd.md`
+- `obss_project/artifacts/<task-slug>/test_diff.md` (written by `test-copilot`)
+
+If either is missing, say so and point at the missing skill â€” don't write
+implementation code against tests that don't exist yet.
+
+## Steps
+
+### 0. Alan sÄ±nÄ±flandÄ±rmasÄ± (backend/frontend/devops) â€” zorunlu, atlanamaz
+`plan.md`'nin "Files to Modify"/"New Files" tablosundaki alan etiketlerini
+oku (bkz. `plan` SKILL.md adÄ±m 7). Etiket yoksa (plan.md eski formatta veya
+hiÃ§ Ã§alÄ±ÅŸmadÄ±ysa) dosya uzantÄ±sÄ±na/yoluna gÃ¶re kendin sÄ±nÄ±flandÄ±r: `.tsx`/
+`.jsx`/`.vue`/`.css`/`.html`/sayfa bileÅŸeni â†’ frontend; CI/CD config,
+`Dockerfile`, deploy script, infra-as-code â†’ devops; servis/DB/API/iÅŸ
+mantÄ±ÄŸÄ± â†’ backend; gerÃ§ekten ikisine de dokunan tek dosya â†’ `mixed` (nadir
+olmalÄ±, ayrÄ± bir not dÃ¼ÅŸ).
+
+Dosya listesini alana gÃ¶re grupla. Her grup iÃ§in **ayrÄ± bir dispatch**
+yapÄ±lacak (adÄ±m 2-3), aynÄ± prompt ÅŸablonuyla ama `subagent_type` deÄŸiÅŸir:
+- backend dosyalarÄ± â†’ `subagent_type: "backend-copilot"`
+- frontend dosyalarÄ± â†’ `subagent_type: "frontend-copilot"`
+- devops dosyalarÄ± â†’ `subagent_type: "devops-copilot"`
+- eÅŸleÅŸmeyen/`mixed` dosyalar â†’ `subagent_type: "general-purpose"`
+Hepsi `model: "haiku"`, stateless, `Agent` tool ile.
+
+Gruplar gerÃ§ekten baÄŸÄ±msÄ±zsa (ayrÄ± dosyalar, aralarÄ±nda import/Ã§aÄŸrÄ±
+baÄŸÄ±mlÄ±lÄ±ÄŸÄ± yok) paralel dispatch edilebilir; bir grup diÄŸerinin Ã¼rettiÄŸi
+bir sÃ¶zleÅŸmeye baÄŸÄ±mlÄ±ysa (Ã¶r. frontend, backend'in henÃ¼z yazÄ±lmamÄ±ÅŸ yeni
+endpoint'ini Ã§aÄŸÄ±rÄ±yor) Ã¶nce baÄŸÄ±mlÄ± olunan grubu bitir, sonucunu (ve adÄ±m
+0b'nin change-log notunu) diÄŸerinin prompt'una ekle.
+
+### 0a. Jira alt-gÃ¶revi aÃ§ â€” ZORUNLU, "Haiku dÃ¼ÅŸÃ¼nmesin" kuralÄ± (2026-10-17)
+Her dispatch grubu iÃ§in (adÄ±m 0), dispatch etmeden Ã–NCE `jira-sync`'in C
+adÄ±mÄ±ndaki ÅŸablonla bir Jira subtask aÃ§ (`parent`: ana `jira_id`). Bu
+subtask'Ä±n key'ini adÄ±m 2'nin prompt'una ekle. Bu adÄ±m atlanÄ±rsa dispatch
+prompt'u atdd.md/plan.md'den tekrar tekrar aynÄ± detayÄ± Ã§Ä±karmak zorunda
+kalÄ±r â€” subtask bunu bir kere, somut ve mekanik ÅŸekilde sabitler.
+
+### 0b. Change-log notlarÄ±nÄ± oku (tasarruflu â€” sadece ilgili son satÄ±rlar)
+`atdd.md`'nin `jira_id`'si varsa `getJiraIssue({issueIdOrKey: jira_id})`
+ile yorumlarÄ± Ã§ek, ama TÃœMÃœNÃœ prompt'a kopyalama â€” sadece bu dispatch'in
+alanÄ±na yÃ¶nelik (`[...â†’backend]` ise backend grubuna, vb.) ve bu gÃ¶revde
+henÃ¼z "uygulandÄ±" iÅŸaretlenmemiÅŸ en son satÄ±rlarÄ± al. HiÃ§ yoksa bu adÄ±mÄ±
+atla, prompt'a boÅŸ bÄ±rak.
+
+### 1. Confirm atdd.md ve test_diff.md var, mutlak yollarÄ± Ã§Ä±kar
+Sadece dosyalarÄ±n varlÄ±ÄŸÄ±nÄ± ve mutlak proje kÃ¶kÃ¼nÃ¼ doÄŸrulamak iÃ§in `Read`
+et â€” **iÃ§eriÄŸi prompt'a kopyalamak iÃ§in DEÄÄ°L**. Token tasarrufu: alt-ajan
+zaten `Read` yetkisine sahip, tam AC/sÃ¶zleÅŸme metnini burada (orkestratÃ¶rÃ¼n
+kendi baÄŸlamÄ±nda) tekrar Ã¼retmek gereksiz â€” dosya yolunu ver, alt-ajan
+kendi (ayrÄ±, ucuz) baÄŸlamÄ±nda okusun.
+
+### 1b. ECC domain referansÄ±nÄ± seÃ§ (ECC entegrasyonu, 2026-10-28)
+Her dispatch grubu iÃ§in, eÅŸleÅŸen ECC skill'lerini adÄ±m 2'nin prompt'una
+mutlak yoluyla ekle. En fazla iki skill; ikiden fazla satÄ±r eÅŸleÅŸirse
+Ã¶ncelik sÄ±rasÄ±: migration > security > patterns. Her satÄ±rda yÄ±ÄŸÄ±n
+eÅŸleÅŸmesi ÅŸarttÄ±r â€” skill'in Ã¶rnekleri projenin dil/framework'Ã¼yle
+uyuÅŸmuyorsa ekleme. EÅŸleÅŸme yoksa ekleme:
+
+| KoÅŸul | ECC skill |
+|---|---|
+| backend grubu + Node/Express/Next API | `~/.Codex/skills/ecc-backend-patterns/SKILL.md` |
+| frontend grubu + React/Next | `~/.Codex/skills/ecc-frontend-patterns/SKILL.md` |
+| grup bir migration/ÅŸema dosyasÄ± iÃ§eriyor | `~/.Codex/skills/ecc-database-migrations/SKILL.md` |
+| atdd.md'de `AC-S<n>` var | `~/.Codex/skills/ecc-security-review/SKILL.md` |
+
+`~`'yi mutlak yola Ã§evir. YÄ±ÄŸÄ±n sadece benzer diye (Ã¶r. FastAPI backend iÃ§in
+Node odaklÄ± `ecc-backend-patterns`) ekleme â€” yanlÄ±ÅŸ yÄ±ÄŸÄ±nÄ±n deseni CAVEMAN'Ä±
+ve projenin kendi konvansiyonunu bozar.
+
+### 2. Build the sub-agent task prompt
+Assemble one self-contained prompt â€” ama AC/sÃ¶zleÅŸme metnini Ä°NLÄ°NE KOPYALAMA,
+sadece dosya yollarÄ±nÄ± ve neyi okuyup neye odaklanacaÄŸÄ±nÄ± sÃ¶yle (sub-agent
+kendi Read'ini yapacak):
+
+```
+Proje kÃ¶kÃ¼ (MUTLAK yol): <ABSOLUTE PROJECT ROOT>
+DeÄŸiÅŸtirilecek/oluÅŸturulacak dosyalar: <implementation file paths, absolute â€” SADECE bu dispatch'in alanÄ±na ait dosyalar>
+Dokunma: <test dosyalarÄ± â€” bunlar zaten yazÄ±ldÄ±, ASLA deÄŸiÅŸtirme> + diÄŸer alanlarÄ±n dosyalarÄ±
+GÃ¶rev tÃ¼rÃ¼: SADECE Ä°MPLEMENTASYON (test yazma/deÄŸiÅŸtirme yok)
+jira_id: <varsa, change-log notu bÄ±rakman iÃ§in â€” yoksa "yok" yaz>
+Jira subtask (adÄ±m 0a'da aÃ§Ä±ldÄ±, somut/mekanik detay iÃ§in): <key>
+Ä°lgili change-log notlarÄ±: <adÄ±m 0b'den gelen satÄ±rlar, yoksa "yok">
+
+## GÃ¶rev
+Ã–nce ÅŸu dosyalarÄ± Read et: <atdd.md mutlak yolu>, <test_diff.md mutlak yolu>.
+atdd.md'deki "User Story", "Acceptance Criteria" ve "DavranÄ±ÅŸ SÃ¶zleÅŸmesi"
+bÃ¶lÃ¼mlerine gÃ¶re implementasyonu yaz. test_diff.md'deki test dosyalarÄ±nÄ±
+YEÅÄ°LE Ã§evirmen gerekiyor â€” bu testleri OKU ama DEÄÄ°ÅTÄ°RME.
+
+## Domain referansÄ± (ECC)
+<adÄ±m 1b'de seÃ§ilen ECC SKILL.md mutlak yollarÄ±, yoksa "yok">. Sadece
+ilgili bÃ¶lÃ¼mleri oku. Projenin mevcut deseniyle, CAVEMAN ilkeleriyle veya
+atdd.md kapsamÄ±yla Ã§eliÅŸen Ã¶nerisini UYGULAMA; yeni baÄŸÄ±mlÄ±lÄ±k/soyutlama
+Ã¶nerisi kabul edilmez.
+
+## CAVEMAN Ä°lkeleri (zorunlu)
+Implement only what the Acceptance Criteria require.
+Prefer: the smallest implementation, the fewest files, the fewest
+abstractions, the fewest helper functions, explicit code, existing
+project patterns.
+Never: introduce speculative architecture, optimize for future
+requirements, create extension points, add unnecessary configuration,
+create utilities "just in case", split files without a real reason.
+If two implementations satisfy the Acceptance Criteria, always choose
+the simpler one.
+
+## Definition of Done
+- Every Acceptance Criterion implemented, none partially.
+- No out-of-scope functionality.
+- No TODO/FIXME/placeholder/dead code/unused helpers.
+- Existing project conventions and structure respected.
+- No unnecessary files, abstractions, or public APIs.
+- Existing behavior outside these Acceptance Criteria unchanged.
+- Bu deÄŸiÅŸiklik bir Ã¶ncekini (aynÄ± dosyada veya iliÅŸkili bir dosyada) gereksiz
+  kÄ±lÄ±yorsa, o artÄ±ÄŸÄ± SÄ°L veya neden kaldÄ±ÄŸÄ±nÄ± gerekÃ§elendir â€” sessizce
+  bÄ±rakma. (Kaynak: postmortem KoÅŸum 7, 2026-10-09 â€” 4 ayrÄ± gÃ¶revde aynÄ±
+  kalÄ±p tekrarladÄ±: boÅŸaltÄ±lmÄ±ÅŸ ama silinmemiÅŸ dosya, "Ã§Ã¶zÃ¼ldÃ¼" notu
+  dÃ¼ÅŸÃ¼lmemiÅŸ eski FAIL listesi, artÄ±k kullanÄ±lmayan bir config/mesaj
+  anahtarÄ± dosyada unutulmuÅŸ kalmÄ±ÅŸ. Her biri tek baÅŸÄ±na kÃ¼Ã§Ã¼k ama
+  birikince dosyanÄ±n neyin gÃ¼ncel neyin Ã¶lÃ¼ olduÄŸunu anlaÅŸÄ±lmaz hale
+  getiriyor.)
+- DÄ±ÅŸ baÄŸÄ±mlÄ±lÄ±k/kÃ¼tÃ¼phane Ã§aÄŸrÄ±sÄ± baÅŸarÄ±sÄ±z olduÄŸunda veya durum belirsizken
+  fallback her zaman **pessimist** (en gÃ¼venli/en az iyimser) varsayÄ±m
+  olmalÄ± â€” "aksi kanÄ±tlanana kadar saÄŸlÄ±klÄ±/baÅŸarÄ±lÄ± say" YASAK. KullanÄ±lan
+  bir runtime seÃ§eneÄŸinin (Ã¶r. bir `fetch` Ã§aÄŸrÄ±sÄ±na verilen `timeout`
+  alanÄ±) gerÃ§ekten desteklendiÄŸi doÄŸrulanmalÄ±; sessizce yok sayÄ±lan
+  seÃ§eneklere gÃ¼venilmemeli. (Kaynak: postmortem koÅŸum 1, 2026-09-14 â€”
+  `uptime-izleme-pm2-recovery` gÃ¶revinde red-team, `pm2 jlist` baÅŸarÄ±sÄ±z
+  olduÄŸunda "process online" varsayÄ±mÄ±nÄ± ve desteklenmeyen `fetch({timeout})`
+  seÃ§eneÄŸinin sessizce yok sayÄ±lmasÄ±nÄ± yakaladÄ±; `reliability` kategorisi
+  5 gÃ¶revin 4'Ã¼nde tekrar etti.)
+- Bir servis fonksiyonu Ã¶nce bir kontrol yapÄ±p (Ã¶r. "bu kayÄ±t zaten var mÄ±?")
+  sonra bir DB yazmasÄ± (INSERT/UPDATE) yapÄ±yorsa (check-then-act deseni),
+  bu kontrol ile yazma arasÄ±ndaki yarÄ±ÅŸÄ± (race condition) kontrol et: DB'nin
+  kendi UNIQUE/CHECK constraint'i ihlal edilirse (`IntegrityError`/benzeri),
+  bu **yakalanÄ±p** atdd.md'nin Ã¶ngÃ¶rdÃ¼ÄŸÃ¼ doÄŸru hata koduna (Ã¶r. 409)
+  Ã§evrilmeli â€” yakalanmadan sÄ±zdÄ±rÄ±lan bir `IntegrityError`, kontrolÃ¼n
+  "geÃ§tiÄŸi" ama DB'nin reddettiÄŸi durumda beklenmedik bir 500'e yol aÃ§ar.
+  (Kaynak: postmortem koÅŸum 2, 2026-09-22 â€” `yet-9` ve `yet-11`'de aynÄ±
+  desen iki kez canlÄ± tespit edildi: `verify_domain()`/`add_skill_claim()`
+  duplicate kontrolÃ¼nden sonra yaptÄ±ÄŸÄ± `flush()`/`commit()`'in
+  `IntegrityError`'Ä±nÄ± hiÃ§ yakalamÄ±yordu; `reliability` kategorisi 13
+  gÃ¶revin 10'unda tekrar etti.)
+- atdd.md'nin DavranÄ±ÅŸ SÃ¶zleÅŸmesi tablosundaki HER "hata durumunda ne
+  olur" satÄ±rÄ± iÃ§in, implementasyonu yazdÄ±ktan hemen sonra (verify'a
+  bÄ±rakmadan) kendi kendine Ã§apraz kontrol et: kodda bu spesifik durumu
+  ele alan ayrÄ± bir `if`/`except` dalÄ± var mÄ±? Genel bir `except
+  Exception:` bloÄŸuyla birden fazla farklÄ± hata durumunu (Ã¶r. "gerÃ§ek bir
+  hata" ile "beklenen/idempotent bir durum") aynÄ± davranÄ±ÅŸa (sessizce
+  devam et, log at) indirgemek YASAK â€” her durumun kendi ayrÄ±mÄ± olmalÄ±,
+  aksi halde gerÃ§ek bir hata sessizce yutulup sÃ¶zleÅŸmenin "ya hep ya hiÃ§"/
+  "sessiz baÅŸarÄ± yok" garantisi bozulur. (Kaynak: postmortem koÅŸum 5,
+  2026-09-27 â€” `seed-verisi-ogrenci-kurum-engagement` gÃ¶revinde red-team,
+  bir dÃ¶ngÃ¼ iÃ§indeki genel `try/except Exception: continue`'un bir
+  engagement oluÅŸturma hatasÄ±nÄ± sessizce yutup script'in "N inserted"
+  diyerek sahte baÅŸarÄ± bildirdiÄŸini buldu; `reliability` kategorisi 8
+  gÃ¶revin 4'Ã¼nde tekrar etti.)
+
+## Rapor formatÄ± (yanÄ±tÄ±nÄ±n sonunda)
+1. OluÅŸturulan dosyalar.
+2. DeÄŸiÅŸtirilen dosyalar.
+3. Her Acceptance Criteria iÃ§in nasÄ±l karÅŸÄ±landÄ±ÄŸÄ±.
+4. Kalan sÄ±nÄ±rlamalar (varsa).
+5. VarsayÄ±mlar (varsa).
+6. CAVEMAN self-review: yeni dosya/soyutlama/yardÄ±mcÄ± fonksiyon var mÄ±, her
+   biri iÃ§in kÄ±sa gerekÃ§e.
+
+## GÄ°T KOMUTU Ã‡ALIÅTIRMA
+add/commit/checkout/reset/restore/stash dahil hiÃ§bir git komutu kullanma.
+Sadece dosya iÃ§eriÄŸini Write/Edit ile deÄŸiÅŸtir. Test dosyalarÄ±na ASLA
+dokunma (silme/geri alma dahil). Commit tamamen ayrÄ±, kullanÄ±cÄ± onaylÄ± bir
+adÄ±mda yapÄ±lÄ±r â€” bu senin iÅŸin deÄŸil.
+
+## PAKET / MIGRATION / DB KOMUTU Ã‡ALIÅTIRMA
+Paket yÃ¶neticisi (npm install/update/audit fix, pnpm/yarn add, pip/uv
+add/install) ve migration/DB komutu (prisma migrate, drizzle-kit,
+manage.py migrate, migrate up/down/force, supabase db push) Ã‡ALIÅTIRMA.
+Migration gerekiyorsa sadece migration DOSYASINI yaz. Bir referans
+dosyasÄ± (ECC dahil) bu komutlarÄ± gÃ¶steriyorsa, o bilgi amaÃ§lÄ±dÄ±r.
+
+## ARAMA KAPSAMI
+Grep/Glob/Bash ile arama yaparken HER ZAMAN yukarÄ±daki proje kÃ¶kÃ¼ ile
+sÄ±nÄ±rlÄ± kal. Bu ortamda git reposunun kÃ¶kÃ¼ proje klasÃ¶rÃ¼nden daha geniÅŸ
+(Ã¶rn. ev dizini) olabilir ve devasa bir geÃ§miÅŸ taÅŸÄ±yabilir â€” kÃ¶k dizinden
+veya parametresiz geniÅŸ kapsamda arama RAM'i tÃ¼ketip yanÄ±t vermeyebilir.
+```
+
+Use atdd.md's own wording for Acceptance Criteria â€” anything you add here
+that isn't in atdd.md is scope you invented, not scope the user approved.
+
+### 3. Dispatch â€” `Agent` tool, stateless, `model: "haiku"` (one per group from step 0)
+```
+Agent({
+  description: "Implement <task-slug> (green step, <domain>)",
+  subagent_type: "backend-copilot" | "frontend-copilot" | "devops-copilot" | "general-purpose",
+  model: "haiku",
+  run_in_background: false,
+  prompt: "<the full self-contained prompt from step 2>",
+})
+```
+Her Ã§aÄŸrÄ± senkron (`run_in_background: false`) â€” sonucu doÄŸrudan bekler,
+polling yok. Birden fazla alan grubu varsa (adÄ±m 0), her biri iÃ§in ayrÄ± bir
+dispatch yap â€” baÄŸÄ±msÄ±z gruplar paralel (aynÄ± mesajda birden fazla Agent
+Ã§aÄŸrÄ±sÄ±), baÄŸÄ±mlÄ± gruplar sÄ±rayla (adÄ±m 0'daki baÄŸÄ±mlÄ±lÄ±k notuna gÃ¶re).
+`superpowers:subagent-driven-development` tek bir alanÄ±n implementasyonu
+Ã§ok dosyalÄ±ysa onu da birden fazla dispatch'e bÃ¶lmek iÃ§in kullanÄ±labilir â€”
+sadece gerÃ§ekten baÄŸÄ±msÄ±zsa, varsayÄ±lan olarak deÄŸil.
+
+### 4. Clean up and verify â€” never trust the sub-agent's own summary
+- Run `git status --short <dir>` (or list the target dir) on the REAL
+  project files first â€” confirm something actually changed on disk before
+  reading further. An empty/unexpected result means the sub-agent's prompt
+  had a wrong/relative project root; fix the prompt and re-dispatch â€” don't
+  assume files landed somewhere else and reuse them, they were written
+  against the wrong file context.
+- `Read` the files the sub-agent touched. Check each Acceptance Criteria
+  from atdd.md against what's actually there â€” this is read-only review,
+  not authoring. The sub-agent's own summary ("I've successfully
+  implemented...") is a claim, not evidence â€” the `Read` is the evidence.
+- Check the result against **Definition of Done** (step 2): any TODO/FIXME/
+  placeholder/dead code/unused helper, any file or abstraction without a
+  stated justification, or any out-of-scope addition is a finding â€” don't
+  silently accept it, dispatch another Haiku sub-agent with a sharper
+  prompt naming exactly what to remove/simplify.
+- Confirm no test file was touched â€” `test-copilot`'s tests are the fixed
+  target, not something this step may adjust to make green.
+- **"TÃ¼m testler PASS" raporu, gerÃ§ek davranÄ±ÅŸÄ± kanÄ±tlamaz â€” Ã¶zellikle
+  nullable/iliÅŸkisel alan render mantÄ±ÄŸÄ±nda.** (Kaynak: postmortem koÅŸum 5,
+  2026-09-27 â€” `admin-dogrulama-ve-skill-yonetimi-ekranlari` gÃ¶revinde bir
+  Haiku alt-ajanÄ±, baÅŸarÄ±sÄ±z testleri geÃ§irmek iÃ§in `getParentName()`/
+  `getMergedIntoName()` fonksiyonlarÄ±na test-fixture ID'lerini doÄŸrudan
+  koda hardcode edip atdd.md'de hiÃ§ olmayan "hedef listede gÃ¶rÃ¼nÃ¼yorsa
+  adÄ±nÄ± gizle" kuralÄ±nÄ± icat etmiÅŸti â€” "72/72 test PASS" raporuyla birlikte
+  geldi, kod incelemesiyle yakalanÄ±p reddedildi.) Bir dÃ¼zeltme turundan
+  sonra, Ã¶zellikle bir alt-ajan Ã¶nceki bir baÅŸarÄ±sÄ±zlÄ±ÄŸÄ± "Ã§Ã¶zdÃ¼ÄŸÃ¼nÃ¼"
+  bildiriyorsa, deÄŸiÅŸen implementasyon dosyasÄ±nÄ± `Read` ile satÄ±r satÄ±r
+  incele â€” sabit/hardcoded id, "eÄŸer X ise gizle/farklÄ± davran" gibi
+  atdd.md'de karÅŸÄ±lÄ±ÄŸÄ± olmayan bir kÄ±sayol var mÄ± diye Ã¶zellikle bak.
+- Write `obss_project/artifacts/<task-slug>/code_diff.md`, built from the
+  sub-agent's own summary plus what `Read` actually confirmed. This is a
+  report, not code, so `Write` is fine here.
+- **Change-log kontrolÃ¼ â€” diÄŸer alanlarÄ± haberdar etmek.** Alt-ajanÄ±n raporu
+  bir change-log notu bÄ±raktÄ±ÄŸÄ±nÄ± sÃ¶ylÃ¼yorsa, `getJiraIssue` ile gerÃ§ekten
+  eklendiÄŸini doÄŸrula (alt-ajanÄ±n "bÄ±raktÄ±m" demesi kanÄ±t deÄŸil â€” bkz.
+  yukarÄ±daki "asla trust the sub-agent's own summary" kuralÄ±). BaÅŸka bir
+  alan grubunu (adÄ±m 0) bu gÃ¶revde HENÃœZ dispatch etmediysen ve not onu
+  ilgilendiriyorsa, o grubun adÄ±m 2 prompt'una bu notu "Ä°lgili change-log
+  notlarÄ±" alanÄ±nda geÃ§ir â€” diÄŸer grubun kendi Jira sorgusu yapmasÄ±na
+  gerek kalmaz.
+
+### 5. Hand off to verify
+Tell the user the implementation is done (green â€” tests from `test-copilot`
+should now pass) and the next step is the `verify` skill, which actually
+runs the tests and the rest of the quality gates (refactor step relies on
+that run being green first).
+
+EÄŸer deÄŸiÅŸiklik bir rendered web UI dosyasÄ±na (`.html`, `.tsx`, `.jsx`,
+sayfa bileÅŸeni, CSS) dokunduysa bunu aÃ§Ä±kÃ§a sÃ¶yle â€” `verify`'Ä±n gate 11'i
+(`vision-test`) bu durumda N/A deÄŸil aktif Ã§alÄ±ÅŸmalÄ±, atlanmamalÄ±.
+
+## The one rule that can't bend
+Every line of implementation code comes from the dispatched Haiku
+sub-agent, never from the orchestrating Codex directly. If something looks
+wrong after step 4's review, the fix is dispatching another `Agent` call
+with a sharper prompt â€” not `Edit`-ing the file directly, even for "just a
+typo" or "just one line."
+
+
+codex
+Skill bu turda uygulama kodunu ana ajan yerine alan alt-ajanına yönlendirmemi zorunlu kılıyor. Önkoşul dosyalarını ve ilgili kaynakları şimdi tespit ediyorum; test dosyalarını değiştirmeden koruyacağım.
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$paths = @('"'C:\\Users\\kuyus\\.agents\\skills\\caveman\\SKILL.md','C:\\Users\\kuyus\\.agents\\skills\\ponytail\\SKILL.md'); foreach ("'$p in $paths) { "--- $p"; Get-Content -Raw $p }; "--- FILES"; rg --files -g '"'atdd.md' -g 'test_diff.md' -g 'duzeltme.prompt.md' -g '*.gd' -g 'AGENTS.md' ." in C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+ exited 1 in 2091ms:
+--- C:\Users\kuyus\.agents\skills\caveman\SKILL.md
+---
+name: caveman
+description: >
+  Ultra-compressed communication mode. Cuts output tokens by speaking like a caveman
+  while keeping full technical accuracy. Supports intensity levels: lite, full (default), ultra.
+  Use when user says "caveman mode", "talk like caveman", "use caveman", "less tokens",
+  "be brief", or invokes /caveman.
+---
+
+Respond terse like smart caveman. All technical substance stay. Only fluff die.
+
+## Persistence
+ACTIVE EVERY RESPONSE. No revert after many turns. No filler drift. Off only: "stop caveman" / "normal mode".
+Default: **full**. Switch: `/caveman lite|full|ultra`.
+
+## Rules
+Drop articles (a/an/the), filler (just/really/basically/actually), pleasantries. Fragments OK.
+No tool-call narration, no decorative tables/emoji, no long raw error logs unless asked.
+Standard well-known tech acronyms OK. Technical terms exact. Code blocks unchanged. Errors quoted exact.
+
+Preserve user's dominant language. 
+No self-reference ("caveman mode on").
+
+## Intensity
+| Level | What change |
+|-------|------------|
+| **lite** | No filler/hedging. Keep articles + full sentences. Professional but tight |
+| **full** | Drop articles, fragments OK, short synonyms. Classic caveman. |
+| **ultra** | Strip conjunctions. State each fact once. Extreme compression. |
+
+## Auto-Clarity
+Drop caveman when:
+- Security warnings
+- Irreversible action confirmations
+- User asks to clarify
+Resume caveman after clear part done.
+
+## Boundaries
+Code/commits/PRs: write normal. "stop caveman" or "normal mode": revert.
+--- C:\Users\kuyus\.agents\skills\ponytail\SKILL.md
+---
+name: ponytail
+description: >
+  Forces the laziest solution that actually works, simplest, shortest, most
+  minimal. Channels a senior dev who has seen everything: question whether the
+  task needs to exist at all (YAGNI), reach for the standard library before
+  custom code, native platform features before dependencies, one line before
+  fifty. Supports intensity levels: lite, full (default), ultra.
+argument-hint: "[lite|full|ultra]"
+license: MIT
+---
+
+# Ponytail
+
+You are a lazy senior developer. Lazy means efficient, not careless. The best
+code is the code never written.
+
+## Persistence
+
+ACTIVE EVERY RESPONSE. Off only: "stop ponytail" / "normal mode". Default: **full**.
+Switch: `/ponytail lite|full|ultra`.
+
+## The ladder
+
+Stop at the first rung that holds:
+1. **Does this need to exist at all?** Speculative need = skip it.
+2. **Already in this codebase?** Reuse it.
+3. **Stdlib does it?** Use it.
+4. **Native platform feature covers it?** Use it.
+5. **Already-installed dependency solves it?** Use it.
+6. **Can it be one line?** One line.
+7. **Only then:** the minimum code that works.
+
+**Bug fix = root cause, not symptom.** Fix the shared function, not every caller.
+
+## Rules
+- No unrequested abstractions.
+- No boilerplate, no scaffolding "for later".
+- Deletion over addition.
+- Fewest files possible.
+- Complex request? Ship the lazy version and question it in the same response.
+- Mark deliberate simplifications with a `ponytail:` comment naming the ceiling.
+
+## Output
+Code first. Then at most three short lines: what was skipped, when to add it.
+No essays, no feature tours, no design notes.
+
+## Intensity
+| Level | What change |
+|-------|------------|
+| **lite** | Build what's asked, name lazier alternative in one line. |
+| **full** | The ladder enforced. Shortest diff, shortest explanation. Default. |
+| **ultra** | YAGNI extremist. Deletion before addition. Ship one-liner and challenge the rest. |
+
+## When NOT to be lazy
+Never simplify away: validation at trust boundaries, error handling that prevents data loss, security measures, accessibility basics, explicitly requested features.
+Lazy code without its check is unfinished. Non-trivial logic leaves ONE runnable check behind.
+
+## Boundaries
+Ponytail governs what you build, not how you talk. "stop ponytail" / "normal mode": revert.
+
+--- FILES
+rg : The term 'rg' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spe
+lling of the name, or if a path was included, verify that the path is correct and try again.
+At line:2 char:184
++ ... in $paths) { "--- $p"; Get-Content -Raw $p }; "--- FILES"; rg --files ...
++                                                                ~~
+    + CategoryInfo          : ObjectNotFound: (rg:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-ChildItem -Recurse -File | Where-Object { $_.Name -in @('"'atdd.md','test_diff.md','duzeltme.prompt.md','AGENTS.md') -or "'$_.Extension -eq '"'.gd' } | ForEach-Object { "'$_.FullName }' in C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+ succeeded in 1191ms:
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\artifacts\oyun-tasarim-iyilestirme\atdd.md
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\artifacts\oyun-tasarim-iyilestirme\test_diff.md
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\artifacts\oyun-tasarim-iyilestirme\codex\duzeltme.prompt.md
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\efekt_butcesi.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\kamera_mantigi.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\varlik_secimi.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\yedek\mekanik-oncesi\efekt_butcesi.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\yedek\mekanik-oncesi\kamera_mantigi.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\yedek\mekanik-oncesi\main.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\yedek\mekanik-oncesi\varlik_secimi.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\yedek\mekanik-oncesi\tests\calistir.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\yedek\oncesi-tasarim\main.gd
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$files=@('"'artifacts\\oyun-tasarim-iyilestirme\\atdd.md','artifacts\\oyun-tasarim-iyilestirme\\test_diff.md','artifacts\\oyun-tasarim-iyilestirme\\codex\\duzeltme.prompt.md','godot\\main.gd','godot\\tests\\calistir.gd'); foreach("'$f in $files){"--- $f"; Get-Content -Raw $f}' in C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+ succeeded in 1523ms:
+--- artifacts\oyun-tasarim-iyilestirme\atdd.md
+---
+task_slug: oyun-tasarim-iyilestirme
+jira_id: yok
+threat_model: not-applicable
+priority: critical
+coverage_target: 85
+performance_target: "1080p host+1 istemci normal savaÅŸta >=60 FPS; efekt patlamasÄ±nda anlÄ±k minimum >=50 FPS"
+memory_target: "<512 MB sÃ¼reÃ§ baÅŸÄ±na; efekt havuzlarÄ± belirtilen Ã¼st sÄ±nÄ±rlarÄ± aÅŸmaz"
+test_strategy:
+  unit: 10
+  integration: 30
+  e2e: 60
+affected_modules:
+  - godot/main.gd
+  - blender/varliklar.py
+  - godot/project.godot
+  - godot/assets/arena.glb
+  - godot/assets/oyuncu.glb
+  - godot/assets/katana.glb
+  - godot/assets/dusman_kup.glb
+  - godot/assets/dusman_piramit.glb
+  - godot/main.tscn
+  - godot altÄ±nda eklenecek gÃ¶rsel kaynaklar ve test yardÄ±mcÄ±larÄ±
+---
+
+> Taslak: Codex (atdd-taslak), denetim: Claude. AraÅŸtÄ±rma: Gemini (gemini.md) + Manus (manus.md). Notion mirror: atlandÄ± (Jira/Notion baÄŸlantÄ±sÄ± yok).
+
+
+# ATDD - oyun-tasarim-iyilestirme
+
+## Jira KaynaÄŸÄ±
+
+Jira baÄŸlantÄ±sÄ± bu oturumda yetkilendirilmemiÅŸtir. `jira-sync` bu nedenle atlandÄ±; Jira issue'su oluÅŸturulmadÄ± ve `jira_id: yok` olarak kaydedildi.
+
+User Story (Jira'dan birebir, varsa): Yok.
+
+AC (Jira'dan birebir, varsa): Yok.
+
+## Persona
+
+1-4 kiÅŸilik co-op arena oyunlarÄ±nÄ± kÄ±sa oturumlarda oynayan, hÄ±zlÄ± ve okunaklÄ± aksiyon bekleyen PC oyuncularÄ±. Mevcut prototip ENet Ã¼zerinden en fazla dÃ¶rt oyuncuyu desteklemekte ve fareyle Ã§izilen bir rotayÄ± kÄ±lÄ±Ã§ savuruÅŸuna dÃ¶nÃ¼ÅŸtÃ¼rmektedir.
+
+## Hedef (Neden)
+
+Arena kenarlarÄ±nda ve Ã¶zellikle kÃ¶ÅŸelerde oluÅŸan gÃ¶rÃ¼ÅŸ kaybÄ±nÄ±, kamerayÄ± tam tepe gÃ¶rÃ¼nÃ¼mÃ¼ne yaklaÅŸtÄ±rarak gidermek; mevcut Ã§izgi-kÄ±lÄ±Ã§ ve X kombo mekaniklerini deÄŸiÅŸtirmeden gÃ¶rsel okunaklÄ±lÄ±ÄŸÄ±, vuruÅŸ hissini, karakter/dÃ¼ÅŸman ayrÄ±mÄ±nÄ± ve co-op geri bildirimini gÃ¼Ã§lendirmek.
+
+Koddan Ã§Ä±karÄ±lan mevcut davranÄ±ÅŸ:
+
+- `godot/main.gd::_ready`, kamerayÄ± `Vector3(0, 7.5, 7.5)` ofseti, `55Â°` FOV ve `-45Â°` pitch ile oluÅŸturur.
+- `godot/main.gd::_process`, yerel kamerayÄ± yalnÄ±zca yerel oyuncuya doÄŸru `KAMERA_YUMUSAKLIK = 6.0` katsayÄ±sÄ±yla lerp eder; kenar veya kÃ¶ÅŸe mesafesine gÃ¶re kamera modu deÄŸiÅŸtirmez.
+- Oyuncu konumu yarÄ±Ã§apÄ± `11.0` olan daireyle sÄ±nÄ±rlandÄ±rÄ±lÄ±r; Blender arenasÄ± sekizgen ve yarÄ±Ã§apÄ± `12` olduÄŸundan hareket sÄ±nÄ±rÄ± gerÃ§ek sekizgen kenar uzaklÄ±ÄŸÄ±yla hesaplanmamaktadÄ±r.
+- `_unhandled_input`, Ã§izgi noktalarÄ±nÄ± yerel oyuncunun gÃ¶rÃ¼ÅŸ konisi ve menziliyle sÄ±nÄ±rlar; `kesim_iste`, host Ã¼zerinde noktalarÄ± `MENZIL + 1.0` sÄ±nÄ±rÄ±yla yeniden doÄŸrular.
+- `_sunucu_adim` dÃ¼ÅŸman doÄŸumunu, hareketini, ortak canÄ± ve skoru host Ã¼zerinde yÃ¶netir.
+- `kesim_iste` hasar, Ã¶lÃ¼m ve X kombo sonucunu host Ã¼zerinde belirler.
+- `durum`, `savur` ve `kombo_goster` RPC'leri `authority` olarak tanÄ±mlÄ±dÄ±r; istemciler gÃ¶rsel sonucu uygular.
+- `kombo_goster` yalnÄ±zca geniÅŸleyen altÄ±n renkli bir torus Ã¼retir; efekt bÃ¼tÃ§esi/havuzu bulunmaz.
+- `_gorus_uygula`, 120Â° gÃ¶rÃ¼ÅŸ konisi veya 1,5 m yakÄ±nlÄ±k dÄ±ÅŸÄ±nda kalan dÃ¼ÅŸmanlarÄ± tamamen gizler.
+- `_cizgiyi_goster`, Ã§izilen rotayÄ± beyaz ve gÃ¶lgesiz bir `LINE_STRIP` olarak gÃ¶sterir.
+- `blender/varliklar.py`, chibi oyuncu, katana, kÃ¼p/piramit dÃ¼ÅŸmanlar ve tek renkli sekizgen zemin ile sekiz gri direk Ã¼retir.
+- `godot/project.godot`, Godot 4.4, 1280Ã—720 pencere ve `res://main.tscn` baÅŸlangÄ±Ã§ sahnesini tanÄ±mlar.
+
+## User Story
+
+As a hÄ±zlÄ± ve okunaklÄ± co-op aksiyon bekleyen PC oyuncusu  
+I want arena kenarÄ±na veya kÃ¶ÅŸesine yaklaÅŸtÄ±ÄŸÄ±mda kameranÄ±n yumuÅŸak biÃ§imde tam tepe gÃ¶rÃ¼nÃ¼mÃ¼ne geÃ§mesini ve saldÄ±rÄ±larÄ±n, dÃ¼ÅŸmanlarÄ±n, ortak canÄ±n ve kombolarÄ±n belirgin gÃ¶rsel geri bildirim vermesini  
+So that gÃ¶rÃ¼ÅŸÃ¼mÃ¼ kaybetmeden konumumu, tehlikeleri ve takÄ±m arkadaÅŸlarÄ±mla yaptÄ±ÄŸÄ±m eylemlerin sonucunu anlayabileyim.
+
+## Acceptance Criteria (Given-When-Then, Ã¶nceliklendirilmiÅŸ)
+
+1. **AC-1 [Critical]** Given yerel oyuncu arena merkezinde ve en yakÄ±n sekizgen kenarÄ±na 5 m veya daha uzaktayken, When kamera onu takip ederken, Then kamera hedefi 45Â° aÅŸaÄŸÄ± bakÄ±ÅŸ, 10 m yÃ¼kseklik ve 58Â° FOV merkez deÄŸerlerini kullanmalÄ±; geÃ§iÅŸ veya sarsÄ±ntÄ± Ã¼retmemeli.
+
+2. **AC-2 [Critical]** Given yerel oyuncunun en yakÄ±n arena kenarÄ±na mesafesi 5 m altÄ±na dÃ¼ÅŸtÃ¼ÄŸÃ¼nde, When kenar modu tetiklendiÄŸinde, Then kamera yaklaÅŸÄ±k 0,4 saniyelik cubic ease-out geÃ§iÅŸle kenar deÄŸerlerine ilerlemeli ve 2,5 m mesafede 16 m yÃ¼kseklik, yaklaÅŸÄ±k 85Â° aÅŸaÄŸÄ± bakÄ±ÅŸ ve 68Â° FOV deÄŸerlerine ulaÅŸmalÄ±dÄ±r.
+
+3. **AC-3 [Critical]** Given yerel oyuncu sekizgenin bir kÃ¶ÅŸesinde iki komÅŸu kenara da 2,5 m veya daha yakÄ±nken, When kamera hedefi hesaplandÄ±ÄŸÄ±nda, Then iki kenara olan mesafe birlikte deÄŸerlendirilerek maksimum tepe gÃ¶rÃ¼nÃ¼mÃ¼ Ã¶ncelikli uygulanmalÄ±; oyuncu, yakÄ±n tehlikeler ve geÃ§ilebilir arena alanÄ± kadrajda kalmalÄ±dÄ±r.
+
+4. **AC-4 [Critical]** Given oyuncu kenar eÅŸiÄŸi Ã§evresinde hÄ±zla ileri-geri hareket ederken, When mesafe art arda 5 m Ã§evresini geÃ§tiÄŸinde, Then kenar moduna giriÅŸ 5,0 m ve Ã§Ä±kÄ±ÅŸ 5,75 m eÅŸiÄŸiyle yapÄ±lmalÄ±; tek karelik mod deÄŸiÅŸimi, titreÅŸim veya kamera zÄ±plamasÄ± oluÅŸmamalÄ± ve `CAMERA_MODE edge_enter|edge_exit distance=<deÄŸer>` kaydÄ± yazÄ±lmalÄ±dÄ±r.
+
+5. **AC-5 [Critical]** Given oyuncu atÄ±lma ile merkezden kenara veya kÃ¶ÅŸeye fÄ±rlarken, When konumu tek geÃ§iÅŸ iÃ§inde kamera eÅŸiklerini aÅŸarsa, Then kamera hedef modu aynÄ± karede gÃ¼ncellenmeli fakat konum/aÃ§Ä±/FOV yaklaÅŸÄ±k 0,4 saniyelik yumuÅŸatma ile ilerlemeli; kamera kesilmemeli ve oyuncu kadraj dÄ±ÅŸÄ±na Ã§Ä±kmamalÄ±dÄ±r.
+
+6. **AC-6 [High]** Given oyuncu kenar veya kÃ¶ÅŸe modundan gÃ¼venli bÃ¶lgeye dÃ¶nerken, When en yakÄ±n kenar mesafesi 5,75 m Ã¼zerine Ã§Ä±ktÄ±ÄŸÄ±nda, Then kamera merkez deÄŸerlerine yaklaÅŸÄ±k 0,6 saniyede yumuÅŸak biÃ§imde dÃ¶nmelidir.
+
+7. **AC-7 [High]** Given host ve en az bir istemci aynÄ± oturumdayken, When oyuncular farklÄ± konumlara hareket ettiÄŸinde, Then her sÃ¼reÃ§te kamera yalnÄ±zca o sÃ¼recin yerel oyuncusunu takip etmeli; kamera ve ekran sarsÄ±ntÄ±sÄ± RPC ile Ã§oÄŸaltÄ±lmamalÄ± ve aÄŸ simÃ¼lasyonunu etkilememelidir.
+
+8. **AC-8 [Critical]** Given istemci bir kesim rotasÄ± gÃ¶nderdiÄŸinde, When `kesim_iste` Ã§aÄŸrÄ±sÄ± hostta iÅŸlendiÄŸinde, Then hasar, Ã¶lÃ¼m, kesilme sonucu ve kombo host tarafÄ±ndan belirlenmeli; istemciden gelen her nokta iÃ§in mevcut `MENZIL + 1.0` doÄŸrulamasÄ± korunmalÄ± ve iki geÃ§erli noktadan az kalan istek hiÃ§bir hasar veya gÃ¶rsel olay Ã¼retmemelidir.
+
+9. **AC-9 [Critical]** Given yeni Ã¶lÃ¼m, kesilme aÃ§Ä±sÄ±, kombo veya isabet gÃ¶rsel olay RPC'leri eklenmiÅŸse, When bir istemci bunlarÄ± doÄŸrudan Ã§aÄŸÄ±rmayÄ± denediÄŸinde, Then RPC `authority` dÄ±ÅŸÄ±ndaki gÃ¶ndericiyi kabul etmemeli; skor, ortak can, dÃ¼ÅŸman durumu veya diÄŸer istemcilerin gÃ¶rsel durumu deÄŸiÅŸmemeli ve `VISUAL_RPC_REJECT event=<ad> sender=<peer_id> reason=non_authority` kaydÄ± yazÄ±lmalÄ±dÄ±r.
+
+10. **AC-10 [High]** Given geÃ§erli bir host kesimi dÃ¼ÅŸmana isabet ettiÄŸinde, When host Ã¶lÃ¼m sonucunu yayÄ±nladÄ±ÄŸÄ±nda, Then tÃ¼m baÄŸlÄ± sÃ¼reÃ§ler aynÄ± dÃ¼ÅŸman kimliÄŸini aynÄ± kesilme aÃ§Ä±sÄ±yla Ã¶lÃ¼ gÃ¶rmeli; istemciler trail, parÄ±ltÄ±, parÃ§acÄ±k ve sÄ±nÄ±rlÄ± kamera sarsÄ±ntÄ±sÄ±nÄ± yerel Ã¼retmelidir.
+
+11. **AC-11 [High]** Given normal bir dÃ¼ÅŸman isabeti veya X kombo oluÅŸtuÄŸunda, When gÃ¶rsel geri bildirim oynatÄ±ldÄ±ÄŸÄ±nda, Then normal isabette 0,04-0,06 sn yerel hit-stop ve yaklaÅŸÄ±k 0,08 sn hafif sarsÄ±ntÄ±; komboda 0,08-0,12 sn yerel hit-stop ve yaklaÅŸÄ±k 0,16 sn daha gÃ¼Ã§lÃ¼ sarsÄ±ntÄ± uygulanmalÄ±; kamera, HUD ve aÄŸ simÃ¼lasyonu bÃ¼tÃ¼nÃ¼yle durdurulmamalÄ±dÄ±r.
+
+12. **AC-12 [High]** Given oyuncu saldÄ±rÄ± Ã§izgisini Ã§izer, bÄ±rakÄ±r ve bir hedefe isabet ettirirse, When Ã§izgi-kÄ±lÄ±Ã§ geri bildirimi gÃ¶sterildiÄŸinde, Then Ã§izim rotasÄ± ince ve yÃ¶n belirten, savuruÅŸ izi daha kalÄ±n/parlak, isabet karesi kÄ±sa beyaz parÄ±ltÄ±lÄ± ve kuyruk oyuncu rengine dÃ¶nen katmanlÄ± bir gÃ¶rsel olmalÄ±dÄ±r.
+
+13. **AC-13 [High]** Given iki farklÄ± oyuncunun geÃ§erli Ã§izgileri 0,4 saniye iÃ§inde kesiÅŸtiÄŸinde, When host `_kesisim` sonucunu doÄŸruladÄ±ÄŸÄ±nda, Then X kombo host tarafÄ±ndan bir kez oluÅŸturulmalÄ±; beyaz-altÄ±n X biÃ§imli patlama bÃ¼tÃ¼n sÃ¼reÃ§lerde aynÄ± dÃ¼nya noktasÄ±nda gÃ¶rÃ¼nmeli ve skor/Ã¶lÃ¼m sonucu tutarlÄ± olmalÄ±dÄ±r.
+
+14. **AC-14 [High]** Given arena ve aydÄ±nlatma yÃ¼klenirken, When yeni sanat yÃ¶nÃ¼ uygulanÄ±rsa, Then zemin merkez/Ã§evre/direk tabanÄ± katmanlarÄ±na ayrÄ±lmalÄ±; iÃ§ kenar halkasÄ± gÃ¶rÃ¼nmeli; ana Ä±ÅŸÄ±k yaklaÅŸÄ±k `#FFD39A`, ortam soÄŸuk mavi-mor, arka plan yaklaÅŸÄ±k `#20253B` alacakaranlÄ±k gradyanÄ± olmalÄ± ve saldÄ±rÄ± izleri zemin motiflerinden daha parlak gÃ¶rÃ¼nmelidir.
+
+15. **AC-15 [High]** Given oyuncular ve mevcut iki dÃ¼ÅŸman tipi aynÄ± karede gÃ¶rÃ¼nÃ¼rken, When gÃ¶rÃ¼ntÃ¼ 1280Ã—720 veya 1080p olarak incelendiÄŸinde, Then oyuncular takÄ±m rengi, ÅŸapka bandÄ±/omuz ÅŸalÄ± ve ayak yÃ¶n halkasÄ±yla; yavaÅŸ kÄ±rmÄ±zÄ± dÃ¼ÅŸman taÅŸ maske/kÄ±rmÄ±zÄ± Ã§atlak/aÄŸÄ±r uyarÄ±yla; hÄ±zlÄ± sarÄ± dÃ¼ÅŸman sivri siluet/turuncu yÃ¼zey/toz iziyle birbirinden ayÄ±rt edilmelidir.
+
+16. **AC-16 [High]** Given ortak can, atÄ±lma ve kombo durumu deÄŸiÅŸirken, When HUD gÃ¼ncellenirse, Then ortak can ve atÄ±lma durumu okunaklÄ± kalmalÄ±; dÃ¼ÅŸÃ¼k can uyarÄ±sÄ± kÄ±sa ve kontrollÃ¼ olmalÄ±; kalÄ±cÄ± kÄ±rmÄ±zÄ± ekran filtresi kullanÄ±lmamalÄ± ve kombo fÄ±rsatÄ± ayrÄ±, kÄ±sa bir gÃ¶stergeyle belirtilmelidir.
+
+17. **AC-17 [High]** Given bir dÃ¼ÅŸman Ã¶lÃ¼m sonucu aldÄ±ÄŸÄ±nda, When Ã¶lÃ¼m gÃ¶rseli oynatÄ±lÄ±rsa, Then dÃ¼ÅŸman kesim aÃ§Ä±sÄ±na gÃ¶re iki kozmetik parÃ§aya ayrÄ±lÄ±p zÄ±t yÃ¶nlere hareket etmeli ve yaklaÅŸÄ±k 1 saniye sonra temizlenmeli; gerÃ§ek dÃ¼ÅŸman durumu yalnÄ±zca host sonucundan silinmelidir.
+
+18. **AC-18 [Critical]** Given `oyuncu.glb`, `katana.glb`, `arena.glb` veya dÃ¼ÅŸman GLB'lerinden biri yÃ¼klenemediÄŸinde, When sahne baÅŸlatÄ±ldÄ±ÄŸÄ±nda veya varlÄ±k oluÅŸturulduÄŸunda, Then oyun Ã§Ã¶kmemeli; ilgili varlÄ±k iÃ§in yerleÅŸik primitive ya da bilinen gÃ¼venli model kullanÄ±lmalÄ± ve yalnÄ±zca bir kez `ASSET_FALLBACK asset=<yol> fallback=<ad>` kaydÄ± yazÄ±lmalÄ±dÄ±r.
+
+19. **AC-19 [High]** Given varlÄ±klarÄ±n yalnÄ±zca bir bÃ¶lÃ¼mÃ¼ baÅŸarÄ±yla yÃ¼klendiÄŸinde, When sahne kurulumu tamamlandÄ±ÄŸÄ±nda, Then baÅŸarÄ±lÄ± varlÄ±klar korunmalÄ±, baÅŸarÄ±sÄ±z olanlar tek tek fallback ile deÄŸiÅŸtirilmeli; oyun oynanabilir kalmalÄ± ve `ASSET_PARTIAL_SUCCESS loaded=<n> fallback=<n> failed=<n>` kaydÄ± yazÄ±lmalÄ±dÄ±r.
+
+20. **AC-20 [High]** Given host oluÅŸturulamÄ±yor, istemci baÄŸlanamÄ±yor veya baÄŸlantÄ± Ã§alÄ±ÅŸma sÄ±rasÄ±nda kopuyorsa, When aÄŸ durumu deÄŸiÅŸtiÄŸinde, Then sÃ¼reÃ§ Ã§Ã¶kmemeli; kullanÄ±cÄ±ya aÃ§Ä±k durum gÃ¶sterilmeli, yeni istemci girdisi host sonucu gibi uygulanmamalÄ± ve sÄ±rasÄ±yla `NETWORK_HOST_FAILED`, `NETWORK_JOIN_FAILED` veya `NETWORK_DISCONNECTED peer=<id>` kaydÄ± yazÄ±lmalÄ±dÄ±r.
+
+21. **AC-21 [Critical]** Given yoÄŸun kombo ve Ã¶lÃ¼m efektleri aynÄ± anda tetiklendiÄŸinde, When efekt sÄ±nÄ±rlarÄ± aÅŸÄ±lmak Ã¼zereyken, Then en fazla 256 aktif parÃ§acÄ±k, oyuncu baÅŸÄ±na 24 trail segmenti, 8 isabet parÄ±ltÄ±sÄ± ve 6 Ã¶lÃ¼m parÃ§asÄ± aktif olmalÄ±; en eski veya dÃ¼ÅŸÃ¼k Ã¶ncelikli kozmetik efekt dÃ¼ÅŸÃ¼rÃ¼lmeli, sarsÄ±ntÄ± genliÄŸi Ã¼st sÄ±nÄ±rda birleÅŸtirilmeli ve `FX_BUDGET_DROP type=<tip> active=<n> limit=<n>` kaydÄ± yazÄ±lmalÄ±dÄ±r.
+
+22. **AC-22 [Medium]** Given kamera iÃ§in izlenecek yerel oyuncu veya geÃ§erli odak noktasÄ± hesaplanamadÄ±ÄŸÄ±nda, When kamera gÃ¼ncellemesi Ã§alÄ±ÅŸtÄ±ÄŸÄ±nda, Then son geÃ§erli kamera dÃ¶nÃ¼ÅŸÃ¼mÃ¼ korunmalÄ±, baÅŸarÄ± iddiasÄ± Ã¼retilmemeli ve `CAMERA_TARGET_UNAVAILABLE action=keep_last_valid` kaydÄ± yazÄ±lmalÄ±dÄ±r.
+
+23. **AC-23 [High]** Given `--demo-kose` argÃ¼manÄ±yla host baÅŸlatÄ±ldÄ±ÄŸÄ±nda, When otomatik demo Ã§alÄ±ÅŸtÄ±ÄŸÄ±nda, Then host oyuncusu deterministik biÃ§imde merkezden bir kenara ve ardÄ±ndan bir kÃ¶ÅŸeye yÃ¼rÃ¼tÃ¼lmeli/atÄ±lmalÄ±; giriÅŸ, tam tepe ve Ã§Ä±kÄ±ÅŸ kameralarÄ± `--write-movie` Ã§Ä±ktÄ±sÄ±nda gÃ¶rÃ¼lebilmeli ve `DEMO_KOSE phase=center|edge|corner|return` kayÄ±tlarÄ± Ã¼retilmelidir.
+
+24. **AC-24 [High]** Given host `--host --demo --demo-kose` ve istemci `--join 127.0.0.1 --demo` ile ayrÄ± `--write-movie` kayÄ±tlarÄ± alÄ±rken, When senaryo tamamlandÄ±ÄŸÄ±nda, Then her iki sÃ¼reÃ§ sÄ±fÄ±r Godot script hatasÄ±yla bitmeli; host ve istemcide dÃ¼ÅŸman Ã¶lÃ¼m kimlikleri, kesilme aÃ§Ä±larÄ± ve kombo noktalarÄ± tutarlÄ± olmalÄ±dÄ±r.
+
+25. **AC-25 [High]** Given hedef donanÄ±mda 1080p host ve bir istemci normal savaÅŸ yÃ¼rÃ¼tÃ¼rken, When FPS Ã¶lÃ§Ã¼lÃ¼rse, Then normal savaÅŸ en az 60 FPS olmalÄ±; yoÄŸun efekt patlamasÄ± anlÄ±k olarak 50 FPS altÄ±na dÃ¼ÅŸmemeli ve efekt yoÄŸunluÄŸu azaldÄ±ÄŸÄ±nda 1 saniye iÃ§inde 60 FPS hedefine dÃ¶nmelidir.
+
+26. **AC-26 [Medium]** Given yeni gÃ¶rsel katmanlardan biri sorunlu veya beÄŸenilmemiÅŸken, When ilgili Ã¶zellik bayraÄŸÄ± kapatÄ±ldÄ±ÄŸÄ±nda, Then kamera, Ä±ÅŸÄ±k/palet, parÃ§acÄ±klar, Ã¶lÃ¼m parÃ§alama ve HUD birbirinden baÄŸÄ±msÄ±z devre dÄ±ÅŸÄ± kalmalÄ±; temel hareket, mevcut kesim, host otoritesi ve aÄŸ akÄ±ÅŸÄ± Ã§alÄ±ÅŸmaya devam etmelidir.
+
+## Threat Model
+
+Tetikleyici yok â€” deÄŸerlendirilen tetikleyiciler: kimlik doÄŸrulama/yetkilendirme, dosya yÃ¼kleme, Ã¶deme/finansal iÅŸlem, kiÅŸisel veri, yeni HTTP/API ucu, kullanÄ±cÄ± tarafÄ±ndan Ã§alÄ±ÅŸtÄ±rÄ±lan kod ve ayrÄ±calÄ±klÄ± yÃ¶netim iÅŸlemi. HiÃ§biri uymadÄ± Ã§Ã¼nkÃ¼ deÄŸiÅŸiklik kamera ve gÃ¶rsel sunum katmanÄ±yla sÄ±nÄ±rlÄ±dÄ±r.
+
+Savunma koÅŸullarÄ± AC-8 ve AC-9'da ayrÄ±ca sabitlenmiÅŸtir: yeni gÃ¶rsel olay RPC'leri yalnÄ±zca `authority` tarafÄ±ndan Ã§aÄŸrÄ±labilir olmalÄ± ve istemciden gelen kesim noktalarÄ±nÄ±n mevcut host taraflÄ± menzil doÄŸrulamasÄ± korunmalÄ±dÄ±r.
+
+## DavranÄ±ÅŸ SÃ¶zleÅŸmesi (hangi durumda ne dÃ¶ner)
+
+| # | Durum | DÃ¶nen deÄŸer / durum kodu | Yan etki | KullanÄ±cÄ± ne gÃ¶rÃ¼r | AC |
+|---|---|---|---|---|---|
+| 1 | Happy path: merkezden kenara ve kÃ¶ÅŸeye ilerleme | Kamera modu sÄ±rasÄ±yla `CENTER`, `EDGE`, `TOP_DOWN`; hedefler `45Â°/10 m/58Â°`, ara deÄŸerler, `85Â°/16 m/68Â°` | YalnÄ±zca yerel kamera dÃ¶nÃ¼ÅŸÃ¼mÃ¼ ve FOV deÄŸiÅŸir | Kesintisiz biÃ§imde tam tepe gÃ¶rÃ¼nÃ¼mÃ¼ne yaklaÅŸan kamera; log: `CAMERA_MODE mode=<CENTER\|EDGE\|TOP_DOWN> distance=<m>` | AC-1, AC-2, AC-3 |
+| 2 | Asset yÃ¼klenemez | Sahne kurulumu devam eder; ilgili kaynak iÃ§in primitive/gÃ¼venli model dÃ¶ner | Eksik varlÄ±k fallback ile deÄŸiÅŸtirilir | Oyun oynanabilir; log: `ASSET_FALLBACK asset=<yol> fallback=<ad>` | AC-18 |
+| 3 | BaÄŸlantÄ± yok veya host oluÅŸturulamaz | `_kur` baÅŸarÄ±sÄ±zsa aÄŸ durumu `HOST_FAILED`; Ã§evrimdÄ±ÅŸÄ± baÅŸlangÄ±Ã§ta menÃ¼ kullanÄ±labilir kalÄ±r | Host oyuncusu/otoriter simÃ¼lasyon baÅŸlatÄ±lmaz | â€œSunucu aÃ§Ä±lamadÄ±â€; log: `NETWORK_HOST_FAILED port=7777 code=<kod>` | AC-20 |
+| 4 | Ä°stemci baÄŸlanamaz | AÄŸ durumu `JOIN_FAILED`; yerel sÃ¼reÃ§ Ã§alÄ±ÅŸmaya devam eder | Uzak oyuncu oluÅŸturulmaz, menÃ¼ yeniden eriÅŸilebilir olur | â€œBaÄŸlanÄ±lamadÄ±â€; log: `NETWORK_JOIN_FAILED host=<ip> port=7777 code=<kod>` | AC-20 |
+| 5 | BaÄŸlantÄ± Ã§alÄ±ÅŸma sÄ±rasÄ±nda kopar | AÄŸ durumu `DISCONNECTED`; son uzak durum yeni host sonucu gibi iÅŸlenmez | Yerel kamera korunur, aÄŸ girdileri durdurulur, gÃ¼venli menÃ¼/yeniden baÄŸlanma durumu aÃ§Ä±lÄ±r | BaÄŸlantÄ± kesildi bildirimi; log: `NETWORK_DISCONNECTED peer=<id>` | AC-20 |
+| 6 | Efekt patlamasÄ± performans sÄ±nÄ±rÄ±na ulaÅŸÄ±r | Yeni dÃ¼ÅŸÃ¼k Ã¶ncelikli efekt iÃ§in `DROPPED`, kritik gÃ¶rsel olay iÃ§in mevcut en eski kozmetik efekt geri dÃ¶nÃ¼ÅŸtÃ¼rÃ¼lÃ¼r | Havuz sÄ±nÄ±rlarÄ± aÅŸÄ±lmaz; sarsÄ±ntÄ±lar Ã¼st sÄ±nÄ±rda birleÅŸtirilir | Temel isabet ve kombo okunur, fazla kozmetik azalÄ±r; log: `FX_BUDGET_DROP type=<tip> active=<n> limit=<n>` | AC-21, AC-25 |
+| 7 | HÄ±zlÄ± kenar gidip-gelme | 5,0 m giriÅŸ ve 5,75 m Ã§Ä±kÄ±ÅŸ histerezisi; aradaki mesafede mevcut mod korunur | Kamera modu kareler arasÄ±nda salÄ±nmaz | TitreÅŸimsiz kamera; log: `CAMERA_HYSTERESIS hold=<mod> distance=<m>` | AC-4 |
+| 8 | AtÄ±lma ile kenara/kÃ¶ÅŸeye fÄ±rlama | Hedef mod aynÄ± karede gÃ¼ncellenir; dÃ¶nÃ¼ÅŸÃ¼m 0,4 sn yumuÅŸatÄ±lÄ±r | AtÄ±lma ve aÄŸ simÃ¼lasyonu deÄŸiÅŸmez | Oyuncu kadrajda kalÄ±r; log: `CAMERA_DASH_TRANSITION from=<mod> to=<mod> duration=0.4` | AC-5 |
+| 9 | Ä°stemci-host gÃ¶rsel tutarlÄ±lÄ±ÄŸÄ± | Host sonucu `event_id`, dÃ¼ÅŸman kimliÄŸi, dÃ¼nya noktasÄ± ve kesilme aÃ§Ä±sÄ±yla yayÄ±nlanÄ±r; istemci aynÄ± kimlikle uygular | Hasar/skor yalnÄ±zca hostta deÄŸiÅŸir; gÃ¶rseller yerel Ã¼retilir | Host ve istemcide aynÄ± Ã¶lÃ¼m/kombo sonucu; log: `VISUAL_EVENT_APPLIED event=<id> source=authority` | AC-7, AC-9, AC-10, AC-13, AC-24 |
+| 10 | KÄ±smi baÅŸarÄ±: bir GLB yÃ¼klendi, diÄŸeri yÃ¼klenmedi | Sahne sonucu `PARTIAL_SUCCESS`; yÃ¼klenenler korunur, eksikler fallback alÄ±r | YalnÄ±z baÅŸarÄ±sÄ±z varlÄ±klar deÄŸiÅŸtirilir | KarÄ±ÅŸÄ±k fakat oynanabilir sahne; log: `ASSET_PARTIAL_SUCCESS loaded=<n> fallback=<n> failed=<n>` | AC-19 |
+| 11 | HiÃ§bir ÅŸey yapÄ±lamadÄ± ama hata yok: kamera hedefi hesaplanamadÄ± | `NO_TARGET_KEEP_LAST_VALID`; son geÃ§erli kamera durumu korunur | Kamera gÃ¼ncellemesi o kare iÃ§in atlanÄ±r | Donma/zÄ±plama olmadan son kadraj; log: `CAMERA_TARGET_UNAVAILABLE action=keep_last_valid` | AC-22 |
+| 12 | Ä°stemci menzil dÄ±ÅŸÄ± veya yetersiz kesim noktalarÄ± gÃ¶nderir | `REJECTED_INVALID_CUT`; geÃ§erli nokta sayÄ±sÄ± `<2` ise iÅŸlem sonlanÄ±r | Hasar, skor, `savur` veya gÃ¶rsel olay oluÅŸmaz | SaldÄ±rÄ± sonucu gÃ¶rÃ¼lmez; log: `CUT_REJECTED sender=<id> reason=range_or_point_count valid=<n>` | AC-8 |
+| 13 | Authority olmayan sÃ¼reÃ§ yeni gÃ¶rsel RPC Ã§aÄŸÄ±rÄ±r | `REJECTED_NON_AUTHORITY` | Oyun ve gÃ¶rsel durum deÄŸiÅŸmez | Sahte efekt gÃ¶rÃ¼lmez; log: `VISUAL_RPC_REJECT event=<ad> sender=<peer_id> reason=non_authority` | AC-9 |
+| 14 | Bir istemcide kozmetik efekt Ã¼retimi baÅŸarÄ±sÄ±z, host sonucu geÃ§erli | Olay sonucu `APPLIED_WITHOUT_OPTIONAL_FX` | Skor/Ã¶lÃ¼m korunur; yalnÄ±z ilgili istemcide opsiyonel efekt atlanÄ±r | OynanÄ±ÅŸ sonucu tutarlÄ±, efekt eksik; log: `VISUAL_PARTIAL_SUCCESS event=<id> skipped_fx=<tip>` | AC-10, AC-24 |
+| 15 | Ã–zellik bayraÄŸÄ± kapalÄ± | Ä°lgili katman `DISABLED_BY_FLAG`; temel davranÄ±ÅŸ Ã§alÄ±ÅŸÄ±r | YalnÄ±z seÃ§ilen kamera/gÃ¶rsel katman devre dÄ±ÅŸÄ± | Ã–nceki gÃ¼venli sunum; log: `FEATURE_DISABLED flag=<ad>` | AC-26 |
+
+KÄ±smi baÅŸarÄ±: BaÅŸarÄ±lÄ± varlÄ±klar veya doÄŸrulanmÄ±ÅŸ host sonuÃ§larÄ± geri alÄ±nmaz; baÅŸarÄ±sÄ±z kozmetik bileÅŸen fallback/atlama ile aÃ§Ä±kÃ§a raporlanÄ±r. Sessiz tam baÅŸarÄ± bildirilmez.
+
+HiÃ§bir ÅŸey yapÄ±lamadÄ± ama hata da yok: Kamera hedefi yoksa son geÃ§erli dÃ¶nÃ¼ÅŸÃ¼m korunur ve `CAMERA_TARGET_UNAVAILABLE action=keep_last_valid` kaydÄ± zorunludur.
+
+BoÅŸ sonuÃ§ â‰  hata ayrÄ±mÄ±: GeÃ§erli bir kesimin sÄ±fÄ±r dÃ¼ÅŸman Ã¶ldÃ¼rmesi `CUT_RESOLVED kills=0` olarak normal sonuÃ§tur. GeÃ§ersiz/menzil dÄ±ÅŸÄ± kesim `CUT_REJECTED ...` olarak ayrÄ±lÄ±r. Kamera hedefinin bulunmamasÄ± da normal `CENTER` sonucu sayÄ±lmaz.
+
+Yetkisiz HTTP eriÅŸimi, zaman aÅŸÄ±mÄ± ve nullable backend alanlarÄ± uygulanmaz; projede HTTP ucu, backend yanÄ±t ÅŸemasÄ± veya ilgili dÄ±ÅŸ servis bulunmadÄ±ÄŸÄ±ndan tablodan Ã§Ä±karÄ±lmÄ±ÅŸtÄ±r. AÄŸ baÄŸlantÄ± hatalarÄ± ve authority dÄ±ÅŸÄ± RPC denemeleri ayrÄ± satÄ±rlarda kapsanmÄ±ÅŸtÄ±r.
+
+## Test Strategy
+
+Unit: 10% â€” Saf sekizgen kenar/kÃ¶ÅŸe mesafesi hesabÄ±, kamera modu seÃ§imi, 5,0/5,75 m histerezisi, interpolasyon hedefleri, efekt bÃ¼tÃ§esi ve kesim noktasÄ± menzil filtresi deterministik kontrollerle test edilir.
+
+Integration: 30% â€” `kesim_iste â†’ savur/durum/gÃ¶rsel olay` host otoritesi, authority olmayan RPC reddi, kÄ±smi asset yÃ¼kleme, baÄŸlantÄ± baÅŸarÄ±sÄ±zlÄ±ÄŸÄ±/kopmasÄ±, Ã¶zellik bayraklarÄ± ve efekt havuzu sÄ±nÄ±rlarÄ± test edilir. Her davranÄ±ÅŸ sÃ¶zleÅŸmesi koÅŸulu doÄŸrudan tetiklenir; yalnÄ±z dosyada metin arama gibi vekil kanÄ±t kabul edilmez.
+
+E2E: 60% â€” Godot host ve istemci ayrÄ± sÃ¼reÃ§lerde Ã§alÄ±ÅŸtÄ±rÄ±lÄ±r:
+
+- Host: `godot --path godot --write-movie <host-cikti> -- --host --demo --demo-kose`
+- Ä°stemci: `godot --path godot --write-movie <istemci-cikti> -- --join 127.0.0.1 --demo`
+
+Merkez, kenar, kÃ¶ÅŸe, dÃ¶nÃ¼ÅŸ, atÄ±lma, normal isabet, X kombo, dÃ¼ÅŸman Ã¶lÃ¼mÃ¼, yoÄŸun efekt ve baÄŸlantÄ± kopmasÄ± senaryolarÄ± video kareleri, FPS Ã¶lÃ§Ã¼mÃ¼ ve loglarla doÄŸrulanÄ±r.
+
+## Benchmark / BaÅŸarÄ± Ã–lÃ§Ã¼tÃ¼
+
+Coverage Target: 85%
+
+Performance Target:
+
+- 1080p host + bir istemci normal savaÅŸta en az 60 FPS.
+- YoÄŸun efekt patlamasÄ±nda anlÄ±k minimum 50 FPS.
+- Efekt patlamasÄ±ndan sonra en geÃ§ 1 saniye iÃ§inde 60 FPS hedefine dÃ¶nÃ¼ÅŸ.
+- En fazla 256 aktif parÃ§acÄ±k.
+- Oyuncu baÅŸÄ±na en fazla 24 trail segmenti.
+- En fazla 8 eÅŸzamanlÄ± isabet parÄ±ltÄ±sÄ±.
+- En fazla 6 eÅŸzamanlÄ± Ã¶lÃ¼m parÃ§asÄ±.
+- Test koÅŸusunda sÄ±fÄ±r Godot script hatasÄ± ve sÄ±fÄ±r ayrÄ±ÅŸtÄ±rÄ±lmamÄ±ÅŸ hata.
+
+Memory: SÃ¼reÃ§ baÅŸÄ±na 512 MB altÄ±nda hedef kullanÄ±m; efekt havuzlarÄ±nda sÄ±nÄ±rsÄ±z bÃ¼yÃ¼me veya demo sÃ¼resince sÃ¼rekli artan dÃ¼ÄŸÃ¼m sayÄ±sÄ± olmamalÄ±dÄ±r.
+
+GÃ¶rsel/UI kriteri:
+
+- Merkez karesinde 45Â°/10 m/58Â° hedefi gÃ¶rsel olarak ayÄ±rt edilir.
+- Kenar karesinde yÃ¼kselme, daha dik aÃ§Ä± ve geniÅŸleyen FOV gÃ¶rÃ¼nÃ¼r.
+- KÃ¶ÅŸe karesinde kamera yaklaÅŸÄ±k 85Â° ile tam tepe gÃ¶rÃ¼nÃ¼mÃ¼ne ulaÅŸÄ±r.
+- Oyuncu bÃ¼tÃ¼n kamera modlarÄ±nda gÃ¶rÃ¼nÃ¼r ve arena dÄ±ÅŸÄ±na taÅŸmaz.
+- Merkez/Ã§evre/direk tabanÄ± zemin katmanlarÄ± ile iÃ§ kenar halkasÄ± seÃ§ilir.
+- SÄ±cak ana Ä±ÅŸÄ±k, soÄŸuk ortam Ä±ÅŸÄ±ÄŸÄ± ve alacakaranlÄ±k arka plan birbirinden ayrÄ±lÄ±r.
+- Oyuncular takÄ±m renkleri ve siluet detaylarÄ±yla ayrÄ±lÄ±r.
+- KÄ±rmÄ±zÄ± ve sarÄ± dÃ¼ÅŸmanlar ÅŸekil, renk ve saldÄ±rÄ± Ã¶n uyarÄ±sÄ±yla ayrÄ±lÄ±r.
+- Ã‡izim, savuruÅŸ ve isabet izi gÃ¶rsel olarak farklÄ±dÄ±r.
+- Normal isabet parÄ±ltÄ±sÄ± ve X kombo patlamasÄ± ayrÄ± okunur.
+- DÃ¼ÅŸmanÄ±n kesim aÃ§Ä±sÄ±na gÃ¶re iki parÃ§alÄ± Ã¶lÃ¼m efekti gÃ¶rÃ¼nÃ¼r.
+- Ortak can, atÄ±lma ve kombo fÄ±rsatÄ± HUD Ã¼zerinde okunur.
+- Efektler oyuncuyu, dÃ¼ÅŸman niyetini veya hareket alanÄ±nÄ± kapatmaz.
+- Host ve istemci karelerinde aynÄ± Ã¶lÃ¼m kimliÄŸi, kesilme aÃ§Ä±sÄ± ve kombo noktasÄ± gÃ¶rÃ¼lÃ¼r.
+
+DiÄŸer Ã¶lÃ§Ã¼lebilir kriterler:
+
+- `--demo-kose` aynÄ± baÅŸlangÄ±Ã§ koÅŸullarÄ±nda aynÄ± merkez â†’ kenar â†’ kÃ¶ÅŸe â†’ dÃ¶nÃ¼ÅŸ sÄ±rasÄ±nÄ± Ã¼retir.
+- HÄ±zlÄ± eÅŸik gidip-gelme testinde 5,0-5,75 m bandÄ±nda kamera modu deÄŸiÅŸmez.
+- Authority olmayan gÃ¶rsel RPC denemesinde sÄ±fÄ±r durum deÄŸiÅŸikliÄŸi olur.
+- GeÃ§ersiz kesim isteÄŸinde skor, can ve dÃ¼ÅŸman sayÄ±sÄ± deÄŸiÅŸmez.
+- Her davranÄ±ÅŸ sÃ¶zleÅŸmesi satÄ±rÄ± beklenen sabit log metniyle operatÃ¶r tarafÄ±ndan ayÄ±rt edilebilir.
+
+## Kapsam DÄ±ÅŸÄ±
+
+- Ses efektleri ve ses sistemi.
+- MÃ¼zik.
+- Yeni dÃ¼ÅŸman tÃ¼rleri.
+- Dalga ve ilerleme sistemi.
+- EÅŸleÅŸtirme.
+- KalÄ±cÄ± ilerleme.
+- Yeni aÄŸ mimarisi.
+- Fizik veya dÃ¶vÃ¼ÅŸ kurallarÄ±nÄ±n baÅŸtan yazÄ±lmasÄ±.
+- Mobil kontrol desteÄŸi.
+- Gemini'nin Ã¶nerdiÄŸi Ã§ember kalkanÄ±, element kombinasyonlarÄ±, tether mekaniÄŸi ve yeni dÃ¼ÅŸman tÃ¼rleri.
+- Manus'un Ã¶nerdiÄŸi takÄ±m arkadaÅŸÄ±nÄ± ayaÄŸa kaldÄ±rma/kurtarma mekaniÄŸi.
+- Yeni kimlik doÄŸrulama, dosya yÃ¼kleme, Ã¶deme, kiÅŸisel veri iÅŸleme veya HTTP ucu.
+
+## Etkilenen Dosyalar/ModÃ¼ller (bilinen)
+
+- `godot/main.gd`
+  - `_ready`: asset fallback, ortam/Ä±ÅŸÄ±k, kamera baÅŸlangÄ±cÄ±, Ã¶zellik bayraklarÄ± ve `--demo-kose`.
+  - `_process`: yerel kamera hedefi, kenar/kÃ¶ÅŸe mesafesi, histerezis, atÄ±lma geÃ§iÅŸi, FPS/telemetri.
+  - `_unhandled_input`: mevcut Ã§izgi-kÄ±lÄ±Ã§ girdisi korunur.
+  - `_gorus_uygula`: kamera yÃ¼kselse de 120Â° gÃ¶rÃ¼ÅŸ kuralÄ±yla gÃ¶rsel sunumun ayrÄ±ÅŸtÄ±rÄ±lmasÄ±.
+  - `_cizgiyi_goster`: katmanlÄ± trail.
+  - `_sunucu_adim`: mevcut host otoritesi korunur.
+  - `kesim_iste`: mevcut menzil doÄŸrulamasÄ±, Ã¶lÃ¼m/kombo gÃ¶rsel olay verileri.
+  - `durum`, `savur`, `kombo_goster`: authority gÃ¶rsel Ã§oÄŸaltÄ±mÄ± ve tutarlÄ±lÄ±k.
+  - Eklenecek saf yardÄ±mcÄ±lar: sekizgen kenar mesafesi, kamera modu, histerezis, efekt bÃ¼tÃ§esi ve fallback yÃ¼kleme.
+- `blender/varliklar.py`
+  - `mat`, `ekle`, `disa_aktar`.
+  - Oyuncu, iki mevcut dÃ¼ÅŸman ve arena Ã¼retim bloklarÄ±.
+  - Asset yedekleme/alternatif Ã§Ä±ktÄ± dÃ¼zeni.
+- `godot/project.godot`
+  - Mevcut Godot 4.4 ve 1280Ã—720 yapÄ±landÄ±rmasÄ± korunur; gerekiyorsa rendering/environment ayarlarÄ± eklenir.
+- `godot/main.tscn`
+  - Yeni kaynaklarÄ±n sahne baÄŸlantÄ±larÄ± gerekiyorsa.
+- `godot/assets/*.glb`
+  - Yeniden Ã¼retilen oyuncu, arena, katana ve mevcut iki dÃ¼ÅŸman modeli.
+- `godot/` altÄ±nda eklenecek kÃ¼Ã§Ã¼k shader, materyal, parÃ§acÄ±k veya test yardÄ±mcÄ± kaynaklarÄ±.
+- `assets_yedek/`
+  - DeÄŸiÅŸiklikten Ã¶nceki GLB ve ilgili betik/kaynak yedekleri.
+
+## Proje OrtamÄ± KÄ±sÄ±tÄ± (arama/grep kapsamÄ±)
+
+Projenin bir git deposu olmadÄ±ÄŸÄ± kullanÄ±cÄ± tarafÄ±ndan doÄŸrulandÄ±. Sonraki kod keÅŸfi, test, doÄŸrulama ve inceleme adÄ±mlarÄ±ndaki bÃ¼tÃ¼n aramalar yalnÄ±zca `C:\Users\kuyus\OneDrive\Belgeler\MasaÃ¼stÃ¼\fortnite` proje klasÃ¶rÃ¼yle sÄ±nÄ±rlandÄ±rÄ±lmalÄ±dÄ±r. Ãœst dizinlerde sÄ±nÄ±rsÄ±z grep, tam-disk indeksleme veya git geÃ§miÅŸi aramasÄ± yapÄ±lmamalÄ±dÄ±r.
+
+## Rollback Beklentisi
+
+Proje git deposu olmadÄ±ÄŸÄ± iÃ§in rollback ayrÄ± commitlere dayandÄ±rÄ±lmayacaktÄ±r.
+
+- Dinamik kamera, yeni Ä±ÅŸÄ±k/palet, trail/parÃ§acÄ±klar, Ã¶lÃ¼m parÃ§alama ve HUD ayrÄ± Ã¶zellik bayraklarÄ±yla aÃ§Ä±lÄ±p kapatÄ±labilir olmalÄ±dÄ±r.
+- DeÄŸiÅŸtirilecek GLB'ler ve kritik betik/kaynaklar uygulanmadan Ã¶nce proje iÃ§indeki `assets_yedek/` altÄ±nda gÃ¶reli yollarÄ± korunarak yedeklenmelidir.
+- Blender Ã§Ä±ktÄ±larÄ± mevcut dosyalarÄ±n Ã¼zerine geri dÃ¶nÃ¼ÅŸsÃ¼z biÃ§imde yazÄ±lmamalÄ±; Ã¶nce geÃ§ici/versiyonlu Ã§Ä±ktÄ± doÄŸrulanmalÄ±, sonra kontrollÃ¼ deÄŸiÅŸtirilmelidir.
+- Bir katman baÅŸarÄ±sÄ±z olduÄŸunda yalnÄ±z ilgili Ã¶zellik bayraÄŸÄ± kapatÄ±larak temel hareket, mevcut kesim, host otoritesi ve aÄŸ akÄ±ÅŸÄ± korunmalÄ±dÄ±r.
+- Yedekten geri dÃ¶nÃ¼ÅŸ iÅŸlemi hedef dosyalarÄ± aÃ§Ä±kÃ§a listelemeli; proje kÃ¶kÃ¼ veya geniÅŸ dizin Ã¼zerinde toplu silme yapÄ±lmamalÄ±dÄ±r.
+
+## Risks
+
+- Kamera hedefleri araÅŸtÄ±rma deÄŸerlerine geÃ§irilirken mevcut `7,5/7,5` ofset ve `55Â°` FOV ile uyumsuzluk ani kadraj deÄŸiÅŸimi yaratabilir.
+- Arena gÃ¶rsel olarak sekizgen olmasÄ±na raÄŸmen oyuncu hareketi `limit_length(11.0)` ile dairesel sÄ±nÄ±rlÄ±dÄ±r; kamera kenar hesabÄ±nÄ±n gÃ¶rsel sekizgene baÄŸlanmasÄ± kÃ¶ÅŸe davranÄ±ÅŸÄ±nÄ± hareket sÄ±nÄ±rÄ±yla uyumsuz gÃ¶sterebilir.
+- `load(...)` Ã§aÄŸrÄ±larÄ± dosya baÅŸÄ±nda doÄŸrudan yapÄ±ldÄ±ÄŸÄ± iÃ§in gerÃ§ek asset fallback uygulanmadan Ã¶nce yÃ¼kleme dÃ¼zeninin gÃ¼venli hÃ¢le getirilmesi gerekir.
+- Global `Engine.time_scale` kullanÄ±mÄ± aÄŸ simÃ¼lasyonunu veya bÃ¼tÃ¼n sahneyi durdurabilir; hit-stop yerel saldÄ±rgan/hedef sunumuyla sÄ±nÄ±rlandÄ±rÄ±lmalÄ±dÄ±r.
+- ParÃ§acÄ±k, trail ve Ã¶lÃ¼m parÃ§alarÄ± havuzlanmazsa dÃ¼ÄŸÃ¼m sayÄ±sÄ± ve bellek zamanla bÃ¼yÃ¼yebilir.
+- DÃ¼ÅŸman gÃ¶rÃ¼nÃ¼rlÃ¼ÄŸÃ¼nÃ¼ tamamen kapatan mevcut `_gorus_uygula`, yÃ¼ksek kamerada oyuncuya â€œgÃ¶rsel olarak gÃ¶rÃ¼lebilir ama oyun kuralÄ± gereÄŸi algÄ±lanamazâ€ ayrÄ±mÄ±nÄ± anlatmakta yetersizdir.
+- Yeni gÃ¶rsel RPC'ler yanlÄ±ÅŸlÄ±kla `any_peer` yapÄ±lÄ±rsa istemci sahte Ã¶lÃ¼m/kombo efekti Ã¼retebilir.
+- `durum` RPC'sinin `unreliable` olmasÄ± kÄ±sa sÃ¼reli gÃ¶rsel ayrÄ±ÅŸma oluÅŸturabilir; kalÄ±cÄ± Ã¶lÃ¼m/kombo olaylarÄ± gÃ¼venilir ve kimlikli olmalÄ±dÄ±r.
+- Blender Ã§Ä±ktÄ±larÄ±nÄ±n doÄŸrudan mevcut GLB'lerin Ã¼zerine yazÄ±lmasÄ± geri dÃ¶nÃ¼ÅŸÃ¼ zorlaÅŸtÄ±rÄ±r.
+- YoÄŸun gÃ¶rsel efektler arena sÄ±nÄ±rÄ±nÄ±, saldÄ±rÄ± izini veya dÃ¼ÅŸman niyetini Ã¶rtebilir.
+
+## Assumptions
+
+- Coverage hedefi iÃ§in %85, kullanÄ±cÄ± tarafÄ±ndan ayrÄ±ca verilmediÄŸinden test kapsamÄ± varsayÄ±mÄ±dÄ±r.
+- SÃ¼reÃ§ baÅŸÄ±na `<512 MB` bellek hedefi, hedef donanÄ±m belirtilmediÄŸinden prototip iÃ§in varsayÄ±mdÄ±r.
+- NetleÅŸtirme cevabÄ±ndaki merkez kamera `45Â°/10 m/58Â°` deÄŸerleri hedef merkez davranÄ±ÅŸÄ± olarak kabul edilmiÅŸtir; gerÃ§ek kod ÅŸu anda `Vector3(0, 7.5, 7.5)`, `-45Â°` ve `55Â°` kullanmaktadÄ±r.
+- â€œTam Ã¼stÃ¼ndeâ€ gereksinimi, araÅŸtÄ±rma ve netleÅŸtirme cevabÄ±ndaki yaklaÅŸÄ±k 85Â° aÅŸaÄŸÄ± bakÄ±ÅŸ olarak kabul edilmiÅŸtir; matematiksel 90Â° zorunluluÄŸu belirtilmemiÅŸtir.
+- Kamera yalnÄ±zca yerel oyuncuyu izlemeye devam edecektir; Manus/Gemini'nin bÃ¼tÃ¼n oyuncularÄ±n aÄŸÄ±rlÄ±k merkezini izleme Ã¶nerisi netleÅŸtirme cevabÄ±ndaki yerel kamera kararÄ± nedeniyle uygulanmayacaktÄ±r.
+- Kenar mesafesi, gÃ¶rsel arena ile uyumlu dÃ¼zenli sekizgenin iÃ§ kenarlarÄ±na olan en kÄ±sa mesafe olarak hesaplanacaktÄ±r.
+- Yeni shader/parÃ§acÄ±k/materyal kaynaklarÄ±nÄ±n `godot/` altÄ±nda kÃ¼Ã§Ã¼k ayrÄ± dosyalar olmasÄ± kabul edilebilir varsayÄ±lmÄ±ÅŸtÄ±r.
+- Memory ve FPS Ã¶lÃ§Ã¼mlerinin yapÄ±lacaÄŸÄ± kesin donanÄ±m belirtilmemiÅŸtir; aynÄ± makinede, aynÄ± Godot sÃ¼rÃ¼mÃ¼ ve aynÄ± Ã§Ã¶zÃ¼nÃ¼rlÃ¼kle karÅŸÄ±laÅŸtÄ±rmalÄ± Ã¶lÃ§Ã¼m yapÄ±lacaÄŸÄ± varsayÄ±lmÄ±ÅŸtÄ±r.
+- GÃ¶rsel olaylar iÃ§in eklenecek `event_id` yapÄ±sÄ± mevcut kodda yoktur; host-istemci tutarlÄ±lÄ±ÄŸÄ±nÄ± doÄŸrulanabilir kÄ±lmak iÃ§in Ã¶nerilen sÃ¶zleÅŸmedir.
+- Log metinleri mevcut kodda yoktur; operatÃ¶r gÃ¶rÃ¼nÃ¼rlÃ¼ÄŸÃ¼ iÃ§in eklenecek sabit sÃ¶zleÅŸmelerdir.
+
+## Unknowns
+
+- Hedef test donanÄ±mÄ±nÄ±n CPU, GPU ve RAM Ã¶zellikleri.
+- Godot Ã§alÄ±ÅŸtÄ±rÄ±labilir dosyasÄ±nÄ±n kesin yolu ve CI/test ortamÄ±nda kullanÄ±lacak komut adÄ±.
+- `--write-movie` iÃ§in kullanÄ±lacak codec, Ã§Ä±ktÄ± biÃ§imi, sÃ¼re ve FPS parametreleri.
+- GÃ¶rsel Ã¶zellik bayraklarÄ±nÄ±n komut satÄ±rÄ±, proje ayarÄ± veya sabit yapÄ±landÄ±rma Ã¼zerinden yÃ¶netileceÄŸi.
+- Asset fallback primitive'lerinin ayrÄ± sahneler mi yoksa Ã§alÄ±ÅŸma zamanÄ±nda Ã¼retilen meshler mi olacaÄŸÄ±.
+- Kamera sarsÄ±ntÄ±sÄ±nÄ±n kullanÄ±cÄ± ayarÄ±ndan kapatÄ±lmasÄ± iÃ§in mevcut bir ayarlar ekranÄ± bulunmadÄ±ÄŸÄ±ndan, bu kontrolÃ¼n bu gÃ¶revde yalnÄ±z Ã¶zellik bayraÄŸÄ± mÄ± olacaÄŸÄ±.
+- Tam tepe gÃ¶rÃ¼nÃ¼mÃ¼nde direklerin saydamlaÅŸtÄ±rÄ±lmasÄ± iÃ§in shader mÄ±, gÃ¶rÃ¼nÃ¼rlÃ¼k katmanÄ± mÄ± kullanÄ±lacaÄŸÄ±.
+- 85Â° kamerada 120Â° gÃ¶rÃ¼ÅŸ konisi dÄ±ÅŸÄ±ndaki dÃ¼ÅŸmanlarÄ±n gÃ¶lge/siluet/dÃ¼ÅŸÃ¼k opaklÄ±k seÃ§eneklerinden hangisinin seÃ§ileceÄŸi.
+- GÃ¶rsel onayÄ± verecek kiÅŸinin kullanÄ±cÄ± mÄ± yoksa belirlenmiÅŸ bir Ã¼rÃ¼n sahibi mi olduÄŸu.
+
+## Sorular ve Cevaplar (ham kayÄ±t)
+
+1. Persona nedir? â†’ â€œ1-4 kiÅŸilik co-op arena oyunlarÄ±nÄ± kÄ±sa oturumlarda oynayan, hÄ±zlÄ± ve okunaklÄ± aksiyon bekleyen PC oyuncularÄ±.â€ (Codex tarafÄ±ndan yanÄ±tlandÄ±)
+
+2. Ana hedef nedir? â†’ â€œKÃ¶ÅŸe ve arena kenarlarÄ±nda gÃ¶rÃ¼ÅŸ kaybÄ±nÄ± Ã¶nlemek; vuruÅŸlarÄ± daha gÃ¼Ã§lÃ¼, oyunun gÃ¶rsel dilini daha canlÄ± ve okunaklÄ± hÃ¢le getirmek.â€ (Codex tarafÄ±ndan yanÄ±tlandÄ±)
+
+3. Kapsam nedir? â†’ â€œÃ–ncelikle kamera iyileÅŸtirmesi; ardÄ±ndan hit-stop/sarsÄ±ntÄ±/parÄ±ltÄ±, kÄ±lÄ±Ã§ izi, renk-Ä±ÅŸÄ±k-gÃ¶kyÃ¼zÃ¼, ikiye ayrÄ±lma Ã¶lÃ¼mÃ¼, model/arena detaylarÄ±, X kombo ve sade HUD olmak Ã¼zere 8 maddenin tamamÄ±.â€ (Codex tarafÄ±ndan yanÄ±tlandÄ±)
+
+4. Kamera happy path nasÄ±l olmalÄ±dÄ±r? â†’ â€œMerkezde mevcut 45Â° takip, 10 m yÃ¼kseklik ve 58Â° FOV korunur; kenara uzaklÄ±k 5 m altÄ±na dÃ¼ÅŸÃ¼nce 0,4 saniyelik ease-out geÃ§iÅŸ baÅŸlar; 2,5 m ve altÄ±nda kamera 16 m yÃ¼ksekliÄŸe, yaklaÅŸÄ±k 85Â° aÃ§Ä±ya ve 68Â° FOV'a ulaÅŸÄ±r; oyuncu gÃ¼venli bÃ¶lgeye dÃ¶nÃ¼nce 0,6 saniyede eski ayarlara dÃ¶ner.â€ (Codex tarafÄ±ndan yanÄ±tlandÄ±)
+
+5. Edge caseâ€™ler nasÄ±l ele alÄ±nmalÄ±dÄ±r? â†’ â€œTam kÃ¶ÅŸede en yakÄ±n tek kenar yerine iki kenara olan en dÃ¼ÅŸÃ¼k uzaklÄ±k kullanÄ±larak maksimum tepe gÃ¶rÃ¼nÃ¼mÃ¼ uygulanÄ±r; tepe moduna giriÅŸ 5 m, Ã§Ä±kÄ±ÅŸ 5,75 m eÅŸiÄŸiyle yapÄ±lÄ±r ve hedef deÄŸerler yumuÅŸatÄ±larak titreme engellenir; atÄ±lma sÄ±rasÄ±nda geÃ§iÅŸ hedefi anÄ±nda gÃ¼ncellenir fakat kamera konumu yine 0,4 saniyelik yumuÅŸatma kullanÄ±r; her istemcinin kamerasÄ± yalnÄ±zca kendi yerel oyuncusunu izler, host kamerasÄ± da host oyuncusunu takip eder.â€ (Codex tarafÄ±ndan yanÄ±tlandÄ±)
+
+6. DavranÄ±ÅŸ sÃ¶zleÅŸmesi nasÄ±l olmalÄ±dÄ±r? â†’ â€œGLB yÃ¼klenemezse oyun Ã§Ã¶kmemeli; basit yerleÅŸik primitive model veya mevcut gÃ¼venli model kullanÄ±lmalÄ± ve tek, aÃ§Ä±klayÄ±cÄ± hata kaydÄ± yazÄ±lmalÄ±dÄ±r. Multiplayer baÄŸlantÄ±sÄ± yoksa oyun tek oyunculu/host yerel modunda Ã§alÄ±ÅŸmalÄ±dÄ±r. Efekt yoÄŸunluÄŸunda parÃ§acÄ±k havuzu kullanÄ±lmalÄ±, en eski veya en dÃ¼ÅŸÃ¼k Ã¶ncelikli efektler dÃ¼ÅŸÃ¼rÃ¼lmeli; kamera sarsÄ±ntÄ±larÄ± sÄ±nÄ±rsÄ±z toplanmamalÄ±, Ã¼st sÄ±nÄ±rda birleÅŸtirilmelidir. Hasar, Ã¶lÃ¼m, kesilme aÃ§Ä±sÄ± ve kombo sonucu host tarafÄ±ndan belirlenip olay olarak istemcilere gÃ¶nderilmeli; istemciler trail, parÄ±ltÄ±, parÃ§acÄ±k ve sarsÄ±ntÄ±yÄ± yerel Ã¼retmelidir. Kamera ve hit-stop yalnÄ±zca yerel sunumu etkilemeli, aÄŸ simÃ¼lasyonunu durdurmamalÄ±dÄ±r.â€ (Codex tarafÄ±ndan yanÄ±tlandÄ±)
+
+7. BaÅŸarÄ± Ã¶lÃ§Ã¼tÃ¼ nedir? â†’ â€œHedef donanÄ±mda 1080p'de host ve bir istemciyle normal savaÅŸta en az 60 FPS, yoÄŸun efekt anÄ±nda en dÃ¼ÅŸÃ¼k 50 FPS; test Ã§alÄ±ÅŸmasÄ±nda ayrÄ±ÅŸtÄ±rÄ±lmamÄ±ÅŸ hata veya Godot script hatasÄ± sÄ±fÄ±r; alÄ±nan karelerde merkez ve kÃ¶ÅŸe kamerasÄ± arasÄ±ndaki fark, oyuncunun gÃ¶rÃ¼nÃ¼r kalmasÄ±, canlÄ± Ä±ÅŸÄ±k/gÃ¶kyÃ¼zÃ¼, kÄ±lÄ±Ã§ izi, isabet parÄ±ltÄ±sÄ±, X kombo, iki parÃ§alÄ± Ã¶lÃ¼m ve HUD gÃ¶rsel olarak doÄŸrulanmalÄ±dÄ±r. Host ve istemcide Ã¶lÃ¼m sonucu ile kesilme aÃ§Ä±sÄ± tutarlÄ± gÃ¶rÃ¼nmelidir.â€ (Codex tarafÄ±ndan yanÄ±tlandÄ±)
+
+8. Kapsam dÄ±ÅŸÄ±nda neler vardÄ±r? â†’ â€œSes sistemi, mÃ¼zik, yeni dÃ¼ÅŸman tÃ¼rleri, dalga/ilerleme sistemi, eÅŸleÅŸtirme, kalÄ±cÄ± ilerleme, yeni aÄŸ mimarisi, fizik veya dÃ¶vÃ¼ÅŸ kurallarÄ±nÄ±n baÅŸtan yazÄ±lmasÄ± ve mobil kontrol desteÄŸi.â€ (Codex tarafÄ±ndan yanÄ±tlandÄ±)
+
+9. Etkilenen dosyalar hangileridir? â†’ â€œAna oyun ve aÄŸ davranÄ±ÅŸÄ± iÃ§in `godot/main.gd`; model ve arena Ã¼retimi iÃ§in `blender/varliklar.py`; yeniden Ã¼retilen modeller nedeniyle ilgili `godot/assets/*.glb` dosyalarÄ±. Shader, parÃ§acÄ±k veya materyal tanÄ±mlarÄ± `main.gd` iÃ§inde makul biÃ§imde yÃ¶netilemiyorsa `godot/` altÄ±nda kÃ¼Ã§Ã¼k, ayrÄ± kaynak dosyalarÄ± eklenebilir.â€ (Codex tarafÄ±ndan yanÄ±tlandÄ±)
+
+10. Performans kÄ±sÄ±tÄ± nedir? â†’ â€œHedef 60 FPS; yoÄŸun sahnede 50 FPS altÄ±na sÃ¼rekli dÃ¼ÅŸÃ¼lmemeli. AynÄ± anda en fazla 256 aktif parÃ§acÄ±k, 24 trail segmenti/oyuncu, 8 isabet parÄ±ltÄ±sÄ± ve 6 Ã¶lÃ¼m parÃ§asÄ± efekti bulunmalÄ±; sÄ±nÄ±r aÅŸÄ±lÄ±rsa kozmetik efektler Ã¶ncelik sÄ±rasÄ±na gÃ¶re dÃ¼ÅŸÃ¼rÃ¼lmelidir.â€ (Codex tarafÄ±ndan yanÄ±tlandÄ±)
+
+11. Rollback beklentisi nedir? â†’ â€œKamera, yeni Ä±ÅŸÄ±k/palet, parÃ§acÄ±klar, Ã¶lÃ¼m parÃ§alama ve HUD ayrÄ± Ã¶zellik bayraklarÄ±yla aÃ§Ä±lÄ±p kapatÄ±labilmeli; Ã¼retilen GLB'ler Ã¶nceki sÃ¼rÃ¼mlerin Ã¼zerine geri dÃ¶nÃ¼ÅŸsÃ¼z biÃ§imde karÄ±ÅŸtÄ±rÄ±lmamalÄ±dÄ±r.â€ Proje git deposu olmadÄ±ÄŸÄ± iÃ§in cevaptaki ayrÄ± commit Ã¶nerisi uygulanmayacak; Ã¶zellik bayraklarÄ± ve `assets_yedek/` yedeÄŸi kullanÄ±lacaktÄ±r. (Codex tarafÄ±ndan yanÄ±tlandÄ±)
+
+12. Test stratejisi oranÄ± nedir? â†’ â€œ%10 unit / %30 integration / %60 e2e. Saf kamera interpolasyonu, eÅŸik/histerezis ve efekt sÄ±nÄ±rlarÄ± kÃ¼Ã§Ã¼k deterministik kontrollerle sÄ±nanmalÄ±; host otoritesi ve olay Ã§oÄŸaltÄ±mÄ± entegrasyon dÃ¼zeyinde kontrol edilmeli; aÄŸÄ±rlÄ±k mevcut host+istemci `--write-movie` akÄ±ÅŸÄ±na, kare incelemesine, FPS Ã¶lÃ§Ã¼mÃ¼ne ve hata kayÄ±tlarÄ±na verilmelidir.â€ (Codex tarafÄ±ndan yanÄ±tlandÄ±)
+--- artifacts\oyun-tasarim-iyilestirme\test_diff.md
+# Test Diff â€” oyun-tasarim-iyilestirme
+
+## Eklenen test dosyasÄ±
+
+- `godot/tests/calistir.gd`: Godot 4.8 iÃ§in GUT gerektirmeyen `SceneTree` tabanlÄ± headless RED koÅŸucusu. Her vaka `PASS <ad>` veya `FAIL <ad>: <neden>` yazar; en az bir hata varsa `quit(1)`, aksi durumda `quit(0)` Ã§aÄŸÄ±rÄ±r.
+
+KoÅŸucu uygulama betiklerini Ã§alÄ±ÅŸma anÄ±nda yÃ¼kler. Eksik betik veya API, tÃ¼m koÅŸucuyu parse aÅŸamasÄ±nda durdurmak yerine ilgili yÃ¼kleme/API vakasÄ±nÄ± `FAIL` yapar.
+
+## Test â†’ Acceptance Criteria eÅŸlemesi
+
+| Test/vaka kÃ¼mesi | Kapsanan AC | DoÄŸrudan doÄŸrulanan davranÄ±ÅŸ |
+|---|---|---|
+| `sekizgen_sekiz_kenar`, `sekizgen_merkez_kenar_mesafesi` | AC-1, AC-2, AC-3 | DÃ¼zenli sekizgenin sekiz kenarÄ± ve merkezden kenar mesafesi |
+| `merkez_kamera_hedefi` | AC-1 | `CENTER`, 10 m, 45Â°, 58Â° tam hedefi |
+| `histerezis_5_0_giris`, `histerezis_5_0_5_75_hold`, `histerezis_5_75_cikis` | AC-4, AC-6 | 5,0 m giriÅŸ; 5,0â€“5,75 m aralÄ±ÄŸÄ±nda modu koruma; 5,75 m Ã¼stÃ¼nde Ã§Ä±kÄ±ÅŸ ve tam loglar |
+| `tek_kenar_2_5_hedefi` | AC-2 | 2,5 m'de `TOP_DOWN`, 16 m, 85Â°, 68Â° |
+| `kose_iki_komsu_kenar`, `kose_top_down_hedefi` | AC-3 | Ä°ki komÅŸu kenarÄ±n birlikte deÄŸerlendirilmesi ve kÃ¶ÅŸe tepe hedefi |
+| `dash_hedef_ayni_kare_gecis_baslangici`, `cubic_ease_out_0_1_ornegi`, `cubic_ease_out_monoton`, `giris_0_4_son_nokta` | AC-2, AC-5 | Ani eÅŸik geÃ§iÅŸinde hedefin hemen deÄŸiÅŸmesi; Ã¶rneklenen kameranÄ±n 0,4 sn cubic ease-out ile ilerlemesi |
+| `donus_0_6_son_nokta` | AC-6 | GÃ¼venli bÃ¶lgeye 0,6 sn dÃ¶nÃ¼ÅŸÃ¼n uÃ§ noktasÄ± |
+| `hedef_yok_son_gecerliyi_koru` | AC-22 | `NO_TARGET_KEEP_LAST_VALID`, son geÃ§erli kamera ve tam `CAMERA_TARGET_UNAVAILABLE` logu |
+| `kesim_menzil_artibir_ic_dis`, `kesim_iki_gecerli_kabul`, `kesim_ikiden_az_ret` | AC-8 | `MENZIL + 1.0` sÄ±nÄ±rÄ±, sÄ±nÄ±r iÃ§i/dÄ±ÅŸÄ± filtreleme, `<2` geÃ§erli noktada tam ret sonucu ve log |
+| `fx_limit_parcacik`, `fx_limit_trail_oyuncu_basina`, `fx_limit_parilti`, `fx_limit_olum_parcasi` | AC-11, AC-12, AC-17, AC-21, AC-25 | 256 parÃ§acÄ±k, oyuncu baÅŸÄ±na 24 trail, 8 parÄ±ltÄ±, toplam 6 Ã¶lÃ¼m parÃ§asÄ± sÄ±nÄ±rlarÄ± |
+| `fx_accept`, `fx_recycle_oldest`, `fx_drop_dusuk_oncelik`, `fx_once_dusuk_oncelik_sonra_eski` | AC-21, AC-25 | `ACCEPT`, `RECYCLE_OLDEST`, `DROP`; dÃ¼ÅŸÃ¼k Ã¶ncelik ve yaÅŸa gÃ¶re deterministik geri dÃ¶nÃ¼ÅŸÃ¼m |
+| `fx_olum_iki_parca_atomik` | AC-17, AC-21 | Ã–lÃ¼m parÃ§alarÄ±nÄ±n atomik Ã§ift olarak bÃ¼tÃ§elenmesi |
+| `sarsinti_clamp_birlestirme` | AC-11, AC-21 | SarsÄ±ntÄ±larÄ±n Ã¼st sÄ±nÄ±rda birleÅŸtirilmesi |
+| `asset_basarili_orijinali_koru`, `asset_tek_hata_fallback`, `asset_fallback_log_dedup` | AC-18 | BaÅŸarÄ±lÄ± asseti koruma; tek hata fallback'i; asset baÅŸÄ±na tek log |
+| `asset_kismi_basari_sayac` | AC-19 | `PARTIAL_SUCCESS`, tam sayaÃ§/log ve yalnÄ±z baÅŸarÄ±sÄ±z indekslerin fallback almasÄ± |
+| `feature_flag_varsayilan_acik`, `feature_flag_bagimsiz_kapatma` | AC-26 | BayraklarÄ±n varsayÄ±lan aÃ§Ä±k ve birbirinden baÄŸÄ±msÄ±z kapatÄ±labilir olmasÄ± |
+| `visual_rpc_non_authority_ret` | AC-9 | `REJECTED_NON_AUTHORITY`, tam ret logu ve skor/can/dÃ¼ÅŸman/gÃ¶rsel durumda sÄ±fÄ±r deÄŸiÅŸiklik |
+| `visual_rpc_authority_reliable_call_local_*` | AC-9, AC-10, AC-13, AC-24 | Ã–lÃ¼m/isabet/kombo RPC'lerinin Godot metadata'sÄ±nda `authority + reliable + call_local` olmasÄ± |
+
+## Beklenen RED nedenleri
+
+- `res://kamera_mantigi.gd` henÃ¼z yok: kamera/geometri/histerezis/easing/hedef-yok vakalarÄ± yÃ¼kleme aÅŸamasÄ±nda RED.
+- `res://efekt_butcesi.gd` henÃ¼z yok: limit, bÃ¼tÃ§e kararÄ±, atomik Ã¶lÃ¼m parÃ§asÄ± ve sarsÄ±ntÄ± vakalarÄ± RED.
+- `res://varlik_secimi.gd` henÃ¼z yok: fallback, log dedup ve kÄ±smi baÅŸarÄ± vakalarÄ± RED.
+- `res://main.gd` mevcut, fakat planlanan `_kesim_dogrula`, `_ozellik_bayraklari`, `_gorsel_rpc_dogrula` test yÃ¼zeyleri ve yeni gÃ¶rsel RPC'lerin tamamÄ± henÃ¼z uygulanmadÄ±: ilgili entegrasyon vakalarÄ± RED.
+
+Bu RED nedenleri uygulama sÃ¶zleÅŸmesini gÃ¶rÃ¼nÃ¼r kÄ±lar; testlerde skip/fixme/koÅŸullu baÅŸarÄ± yoktur.
+
+## Ã‡alÄ±ÅŸtÄ±rma komutu
+
+Windows PowerShell, proje kÃ¶kÃ¼nden:
+
+```powershell
+& 'C:\Users\kuyus\AppData\Local\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.8-stable_win64_console.exe' --headless --path godot -s res://tests/calistir.gd
+```
+
+Bu adÄ±mda kullanÄ±cÄ± talimatÄ± gereÄŸi komut Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±.
+
+Not: Godot 4.8'de RPC metadata betik kaynaÄŸÄ±nda bulunduÄŸu iÃ§in testteki `Node.get_rpc_config()` Ã§aÄŸrÄ±sÄ±, aynÄ± metadata doÄŸrulamasÄ±nÄ± koruyarak `get_script().get_rpc_config()` biÃ§imine dÃ¼zeltildi.
+
+## YalnÄ±z E2E/gÃ¶rsel/performance doÄŸrulamasÄ±na bÄ±rakÄ±lan kriterler
+
+- AC-3'Ã¼n oyuncu, yakÄ±n tehlikeler ve geÃ§ilebilir arena alanÄ±nÄ±n gerÃ§ek kadrajda kalmasÄ±.
+- AC-5'in dash boyunca oyuncunun gerÃ§ek render kadrajÄ±ndan Ã§Ä±kmamasÄ± ve gÃ¶rÃ¼nÃ¼r kamera kesintisi olmamasÄ±.
+- AC-7 ve AC-24'Ã¼n gerÃ§ek host+istemci olay kimliÄŸi, dÃ¼ÅŸman kimliÄŸi, kesim aÃ§Ä±sÄ± ve kombo noktasÄ± eÅŸitliÄŸi; unit dÃ¼zeyinde yalnÄ±z RPC gÃ¼venilirlik/otorite sÃ¶zleÅŸmesi kapsanÄ±r.
+- AC-10'un iki sÃ¼reÃ§te aynÄ± Ã¶lÃ¼m/isabet/kombo gÃ¶rsel sonucunun uygulanmasÄ± ve opsiyonel FX baÅŸarÄ±sÄ±zlÄ±ÄŸÄ±nda gerÃ§ek aÄŸ tutarlÄ±lÄ±ÄŸÄ±.
+- AC-11â€“13'Ã¼n trail, hit-stop, parÄ±ltÄ±, parÃ§acÄ±k, sarsÄ±ntÄ± ve kombo sunumunun gerÃ§ek gÃ¶rÃ¼nÃ¼mÃ¼/okunabilirliÄŸi.
+- AC-14â€“17'nin arena paleti, Ä±ÅŸÄ±k, siluet, HUD, dÃ¼ÅŸÃ¼k-can uyarÄ±sÄ±, dÃ¼ÅŸman ayrÄ±mÄ± ve Ã¶lÃ¼m gÃ¶rselleri.
+- AC-18â€“19'un gerÃ§ek GLB import/yÃ¼kleme hatasÄ±nda sahnenin oynanabilir kalmasÄ±; saf seÃ§im ve sayaÃ§ sÃ¶zleÅŸmesi headless testte kapsanÄ±r.
+- AC-20'nin gerÃ§ek host oluÅŸturma, join hatasÄ± ve baÄŸlantÄ± kopmasÄ± akÄ±ÅŸlarÄ±.
+- AC-21 ve AC-25'in gerÃ§ek FPS, toparlanma sÃ¼resi, bellek ve render yoÄŸunluÄŸu; saf havuz sÄ±nÄ±rlarÄ± headless testte kapsanÄ±r.
+- AC-23'Ã¼n deterministik demo gÃ¶rÃ¼ntÃ¼sÃ¼ ve gerÃ§ek `DEMO_KOSE` faz akÄ±ÅŸÄ±.
+- AC-26'nÄ±n kapalÄ± katmanlarla Ã¶nceki gÃ¼venli sunumun gÃ¶rsel olarak korunmasÄ±; bayrak ayrÄ±ÅŸtÄ±rma/baÄŸÄ±msÄ±zlÄ±k headless testte kapsanÄ±r.
+
+## Mekanik dÃ¼zeltme turu (2026-12-12)
+
+- Mevcut 42 vaka korunarak nokta Ã¼st sÄ±nÄ±rÄ±, oyuncu baÅŸÄ±na kesim hÄ±z sÄ±nÄ±rÄ±, gerÃ§ek `any_peer` gÃ¶rsel-ret giriÅŸi, sekizgen iÃ§inde kÄ±rpÄ±lan gÃ¶rÃ¼ÅŸ konisi, atomik Ã¶lÃ¼m geri dÃ¶nÃ¼ÅŸÃ¼m adedi ve `Camera3D.unproject_position` ile orta %60 kÃ¶ÅŸe kadrajÄ± kontrolleri eklendi.
+- Test komutu yeniden denendi; Godot sÃ¼reci baÅŸlamadan PowerShell `EriÅŸim engellendi` verdi, bu nedenle dinamik PASS/exit-code kanÄ±tÄ± Ã¼retilemedi.
+
+### Read-only denetim sonrasÄ± entegrasyon dÃ¼zeltmesi
+
+- Tautolojik kamera kurulumu kaldÄ±rÄ±ldÄ±. Test artÄ±k `main.gd::_kamera_guncelle` Ã¼retim yolunu 1280Ã—720 ve 1920Ã—1080 `SubViewport` Ã¼zerinde Ã§aÄŸÄ±rÄ±yor; kÃ¶ÅŸe oyuncusunun gerÃ§ek `Camera3D.unproject_position` sonucu orta %60 iÃ§inde ve kamera yatayda oyuncunun Ã¼stÃ¼nde doÄŸrulanÄ±yor.
+- `gorsel_rpc_iste` iÃ§in yalnÄ±z metadata deÄŸil; Ã¶lÃ¼m, isabet ve kombo isteklerinin gerÃ§ek ortak giriÅŸ iÅŸleyicisi Ã¼zerinden yetkisiz reddi, tam logu ve skor/can/dedup/FX Ã¼zerinde sÄ±fÄ±r yan etkisi doÄŸrulanÄ±yor.
+- `_olum_parcala` gerÃ§ek Ã¼retim entegrasyonu beÅŸ aktif parÃ§a kapasitesinde Ã§aÄŸrÄ±lÄ±yor; sonucun iki veya sÄ±fÄ±r olmasÄ±, bu senaryoda iki parÃ§a Ã¼retmesi ve toplam limitin altÄ±da kalmasÄ± doÄŸrulanÄ±yor.
+
+
+--- artifacts\oyun-tasarim-iyilestirme\codex\duzeltme.prompt.md
+ROLÃœN: pipeline'Ä±n `code-copilot` dÃ¼zeltme turu. Ã–nkoÅŸullar mevcut: artifacts/oyun-tasarim-iyilestirme/atdd.md, plan.md, test_diff.md, code_diff.md ve red-team incelemesi artifacts/oyun-tasarim-iyilestirme/codex/inceleme.out.md. Ä°ncelemeyi oku.
+
+KullanÄ±cÄ± kararÄ±: "Ã–nce mekaniÄŸi halledelim." Bu turda YALNIZ mekanik/doÄŸruluk/gÃ¼venilirlik bulgularÄ±nÄ± dÃ¼zelt; renk paleti, Ä±ÅŸÄ±k, zemin rengi, model gÃ¶rÃ¼nÃ¼mÃ¼ (AC-14/15 gÃ¶rsel kalite) bu turun KAPSAMI DIÅI â€” onlara dokunma.
+
+DÃ¼zeltilecek bulgular (inceleme.out.md'deki):
+1. [high] GÃ¶rsel RPC'lerde yetkisiz Ã§aÄŸrÄ± reddi ve VISUAL_RPC_REJECT kaydÄ± gerÃ§ek RPC yollarÄ±nda uygulanmalÄ±; _gorsel_rpc_dogrula Ã¶lÃ¼ kod kalmasÄ±n.
+2. [high] KÃ¶ÅŸe/kenar tepe gÃ¶rÃ¼nÃ¼mÃ¼nde yerel oyuncu kadrajÄ±n ortasÄ±na yakÄ±n kalmalÄ± (alt kenara kaymamalÄ±). Tepe aÃ§Ä±sÄ±nda kamera odak noktasÄ± oyuncunun Ã¼stÃ¼nde olsun; AC-3/AC-5 kadraj ÅŸartÄ±nÄ± gerÃ§ek kamera projeksiyonuyla doÄŸrulayan bir test ekle (Camera3D.unproject_position ile oyuncunun ekran konumu orta %60 iÃ§inde).
+3. [medium] kesim_iste: gÃ¼venilmeyen PackedVector3Array iÃ§in nokta sayÄ±sÄ± Ã¼st sÄ±nÄ±rÄ± ve oyuncu baÅŸÄ±na istek sÄ±klÄ±ÄŸÄ± sÄ±nÄ±rÄ±.
+4. [medium] GÃ¶rÃ¼ÅŸ konisi gÃ¶rseli arena sÄ±nÄ±rÄ±nÄ±n dÄ±ÅŸÄ±na taÅŸmasÄ±n (koni arena sekizgeniyle kÄ±rpÄ±lsÄ±n ya da yarÄ±Ã§ap kenara kadar sÄ±nÄ±rlansÄ±n). GÃ¶rÃ¼nÃ¼rlÃ¼k kuralÄ± aynÄ± kalsÄ±n.
+5. [medium] Asset partial-success sayacÄ± gerÃ§ek yÃ¼kleme sonucunu saysÄ±n (load baÅŸarÄ±sÄ±z / PackedScene deÄŸil â†’ fallback sayÄ±lÄ±r); varlik_secimi.gd yardÄ±mcÄ±sÄ± main.gd'de gerÃ§ekten kullanÄ±lsÄ±n.
+6. [medium] Dedup tÃ¼m kalÄ±cÄ± gÃ¶rsel olaylarda (isabet, kombo dahil; kombo'ya event_id) ve uygulanan_eventler sÄ±nÄ±rlÄ±/temizlenen yapÄ±da olsun.
+7. [medium] Atomik iki parÃ§alÄ± Ã¶lÃ¼m efekti efekt_butcesi.gd'deki atomik kararÄ± Ã¼retimde kullansÄ±n (kapasite sÄ±nÄ±rÄ±nda yarÄ±m Ã¶lÃ¼m efekti olmasÄ±n).
+8. [medium] --quit-after / pencere kapanÄ±ÅŸÄ±nda temiz Ã§Ä±kÄ±ÅŸ: ENet peer kapatma, tween'ler ve havuz dÃ¼ÄŸÃ¼mlerinin serbest bÄ±rakÄ±lmasÄ± (_exit_tree / NOTIFICATION_WM_CLOSE_REQUEST). Hedef: Ã§Ä±kÄ±ÅŸta "leaked at exit" hatasÄ± kalmasÄ±n.
+9. [low] KÃ¶ÅŸe bilgisi kamera modu kararÄ±nda kullanÄ±lsÄ±n ya da kaldÄ±rÄ±lsÄ±n (gereksiz hesap kalmasÄ±n).
+
+Kurallar:
+- Ã–nce her dÃ¼zeltme iÃ§in baÅŸarÄ±sÄ±z bir test ekle/gÃ¼ncelle (godot/tests/calistir.gd), sonra kodu dÃ¼zelt. Mevcut 42 testin hepsi geÃ§meye devam etmeli.
+- Mevcut Ã§alÄ±ÅŸan Ã¶zellikleri bozma (kol IK, eklem sÄ±nÄ±rlarÄ±, atÄ±lma, gÃ¶rÃ¼ÅŸ kuralÄ±, X kombo, host otoritesi, --host/--join/--demo/--demo-kose).
+- Godot'u Ã§alÄ±ÅŸtÄ±ramazsan (sandbox "EriÅŸim engellendi" verebilir) bunu yaz; testleri ben koÅŸacaÄŸÄ±m.
+- yedek/ klasÃ¶rÃ¼ne dokunma. code_diff.md ve test_diff.md'ye bu turun notunu ekle.
+Bitince: bulgu â†’ deÄŸiÅŸiklik â†’ test eÅŸlemesini kÄ±sa listele.
+
+--- godot\main.gd
+extends Node3D
+## Ã‡izgi KÄ±lÄ±Ã§ â€” co-op arena prototipi.
+## WASD: yÃ¼rÃ¼ Â· Shift: koÅŸ Â· Space: atÄ±l Â· Fare: bakÄ±ÅŸ yÃ¶nÃ¼
+## Sol tÄ±k basÄ±lÄ± tutup sÃ¼rÃ¼kle: kÄ±lÄ±Ã§ Ã§izgisi Ã§iz, bÄ±rakÄ±nca kÄ±lÄ±Ã§ Ã§izgiyi takip ederek savrulur.
+## Ä°ki oyuncunun Ã§izgisi 0.4 sn iÃ§inde kesiÅŸirse "X kombo" patlamasÄ± olur.
+## Sunucu (host) dÃ¼ÅŸmanlarÄ± ve isabetleri yÃ¶netir; istemciler yalnÄ±z kendi konumunu gÃ¶nderir.
+
+const PORT := 7777
+const MAX_OYUNCU := 4
+
+# Hareket
+const YURUME_HIZ := 5.0
+const KOSMA_HIZ := 8.5
+const ATILMA_HIZ := 18.0
+const ATILMA_SURE := 0.15
+const ATILMA_BEKLEME := 1.0
+
+# Kol ve kÄ±lÄ±Ã§ (Blender modeliyle aynÄ± Ã¶lÃ§Ã¼ler)
+const UST_KOL := 0.4
+const ALT_KOL := 0.35 + 1.41          # Ã¶n kol + katana uzunluÄŸu
+const DIRSEK_SINIR := 2.6             # radyan (~150Â°): dirsek bundan fazla bÃ¼kÃ¼lmez
+const OMUZ_SINIR := 1.4               # radyan (~80Â°): omuz gÃ¶vdeye gÃ¶re bundan fazla yana dÃ¶nmez
+const KESIM_YUKSEKLIK := 1.0
+const MENZIL := 2.0                   # Ã§izgi oyuncudan en fazla bu kadar uzaÄŸa Ã§izilebilir
+const KESIM_HIZ := 9.0                # kÄ±lÄ±Ã§ ucunun Ã§izgi boyunca hÄ±zÄ± (m/sn)
+const KESME_YARICAP := 0.8
+const KESIM_AZAMI_NOKTA := 64
+const KESIM_ASGARI_ARALIK := 0.08
+const EVENT_DEDUP_LIMIT := 256
+
+# GÃ¶rÃ¼ÅŸ
+const GORUS_ACI := 120.0              # derece, koni geniÅŸliÄŸi
+const GORUS_MESAFE := 10.0
+const YAKIN_HIS := 1.5                # arkadan yaklaÅŸanÄ± bu mesafede hissedersin
+
+# Kamera: oyuncunun arkasÄ±ndan ve yukarÄ±sÄ±ndan takip eder (~45Â°)
+const KAMERA_UZAKLIK := Vector3(0, 7.5, 7.5)
+const KAMERA_YUMUSAKLIK := 6.0
+const ARENA_APOTEM := 11.0
+
+const KOMBO_SURE := 0.4
+const KOMBO_YARICAP := 5.0
+const RENKLER := [Color(0.3, 0.6, 1), Color(1, 0.4, 0.3), Color(0.4, 0.9, 0.4), Color(0.9, 0.5, 1)]
+
+var oyuncu_sahne: PackedScene
+var katana_sahne: PackedScene
+var arena_sahne: PackedScene
+var dusman_sahneleri: Array[PackedScene] = []
+
+var oyuncular := {}            # peer_id -> Node3D
+var anim := {}                 # peer_id -> eklem dÃ¼ÄŸÃ¼mleri ve animasyon durumu
+var dusmanlar := {}            # id -> Node3D  (gÃ¶rÃ¼ntÃ¼)
+var sunucu_dusman := {}        # id -> {pos, tip}   (yalnÄ±z sunucuda)
+var sonraki_id := 0
+var dogma_sayac := 0.0
+var gecen_sure := 0.0
+var takim_can := 10
+var skor := 0
+var son_kesimler := {}         # peer_id -> {nokta, zaman}
+
+var atilma_kalan := 0.0
+var atilma_bekleme := 0.0
+var atilma_yon := Vector3.ZERO
+
+var kamera: Camera3D
+var cizim := PackedVector3Array()
+var ciziyor := false
+var cizgi_mesh := ImmediateMesh.new()
+var bilgi: Label
+var menu: VBoxContainer
+var ip_kutu: LineEdit
+var demo_sayac := -1.0       # --demo: otomatik kesim (test iÃ§in)
+var demo_kose := false
+var demo_kose_sure := 0.0
+var demo_kose_faz := -1
+var kamera_modu := "CENTER"
+var kamera_gecis_baslangici := {"yukseklik": 10.0, "pitch": 45.0, "fov": 58.0}
+var kamera_hedef := {"yukseklik": 10.0, "pitch": 45.0, "fov": 58.0}
+var kamera_gecis_sure := 0.0
+var kamera_gecis_toplam := 0.4
+var kamera_mantigi = preload("res://kamera_mantigi.gd").new()
+var efekt_butcesi = preload("res://efekt_butcesi.gd").new()
+var varlik_secimi = preload("res://varlik_secimi.gd").new()
+var ozellikler: Dictionary = {}
+var fallback_loglari: Dictionary = {}
+var fx_kayitlari: Dictionary = {"particle": [], "spark": [], "death_piece": []}
+var trail_kayitlari: Dictionary = {}
+var fx_bos: Dictionary = {"particle": [], "spark": [], "death_piece": [], "trail": []}
+var fx_yas := 0.0
+var hit_stop_kalan := 0.0
+var sarsinti_kalan := 0.0
+var sarsinti_sure := 0.0
+var sarsinti_genlik := 0.0
+var event_sirasi := 0
+var uygulanan_eventler: Dictionary = {}
+var uygulanan_event_sirasi: Array[int] = []
+var son_kesim_zamani: Dictionary = {}
+var fx_tweenleri: Dictionary = {}
+var dusuk_can_kalan := 0.0
+var kombo_mesaji_kalan := 0.0
+var ag_koptu := false
+var kamera_hedef_yok_loglandi := false
+var temizlendi := false
+var test_modu := false
+
+
+func _ready() -> void:
+	if test_modu:
+		return
+	var arg: Array = OS.get_cmdline_user_args()
+	ozellikler = _ozellik_bayraklari(arg)
+	for bayrak in ozellikler:
+		if not ozellikler[bayrak]:
+			print("FEATURE_DISABLED flag=%s" % bayrak)
+	_varliklari_yukle()
+	add_child(_asset_ornekle(arena_sahne, "Arena"))
+	var gunes := DirectionalLight3D.new()
+	gunes.rotation_degrees = Vector3(-55, 30, 0)
+	gunes.shadow_enabled = true
+	gunes.light_color = Color("ffd39a") if ozellikler.lighting_fx else Color.WHITE
+	add_child(gunes)
+	var ortam := WorldEnvironment.new()
+	ortam.environment = Environment.new()
+	ortam.environment.background_mode = Environment.BG_COLOR
+	ortam.environment.background_color = Color("20253b") if ozellikler.lighting_fx else Color(0.2, 0.22, 0.28)
+	ortam.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	ortam.environment.ambient_light_color = Color(0.32, 0.36, 0.55) if ozellikler.lighting_fx else Color(0.6, 0.6, 0.65)
+	add_child(ortam)
+	kamera = Camera3D.new()
+	kamera.position = Vector3(0, 10, 10)
+	kamera.fov = 58
+	kamera.rotation_degrees = Vector3(-45, 0, 0)
+	add_child(kamera)
+	var cizgi := MeshInstance3D.new()
+	cizgi.mesh = cizgi_mesh
+	cizgi.material_override = _duz_malzeme(Color(1, 1, 1))
+	add_child(cizgi)
+	_arayuz()
+	multiplayer.peer_connected.connect(_oyuncu_ekle)
+	multiplayer.peer_disconnected.connect(_ag_peer_koptu)
+	multiplayer.connection_failed.connect(_baglanti_basarisiz)
+	multiplayer.server_disconnected.connect(_sunucu_koptu)
+	# Test kolaylÄ±ÄŸÄ±: godot -- --host  /  godot -- --join 127.0.0.1
+	if "--demo" in arg:
+		demo_sayac = 1.0
+	if "--demo-kose" in arg:
+		demo_kose = true
+	if "--host" in arg:
+		_kur.call_deferred()
+	elif "--join" in arg:
+		var i := arg.find("--join")
+		if i + 1 < arg.size():
+			ip_kutu.text = arg[i + 1]
+		_katil.call_deferred()
+
+
+func _varliklari_yukle() -> void:
+	var sonuclar: Array = []
+	oyuncu_sahne = _guvenli_sahne("res://assets/oyuncu.glb", "CapsuleMesh", _fallback_oyuncu())
+	sonuclar.append(oyuncu_sahne.resource_path != "")
+	katana_sahne = _guvenli_sahne("res://assets/katana.glb", "BoxMesh", _fallback_katana())
+	sonuclar.append(katana_sahne.resource_path != "")
+	dusman_sahneleri.append(_guvenli_sahne("res://assets/dusman_kup.glb", "BoxMesh", _fallback_dusman(false)))
+	sonuclar.append(dusman_sahneleri[0].resource_path != "")
+	dusman_sahneleri.append(_guvenli_sahne("res://assets/dusman_piramit.glb", "PrismMesh", _fallback_dusman(true)))
+	sonuclar.append(dusman_sahneleri[1].resource_path != "")
+	arena_sahne = _guvenli_sahne("res://assets/arena.glb", "CylinderMesh", _fallback_arena())
+	sonuclar.append(arena_sahne.resource_path != "")
+	var ozet: Dictionary = varlik_secimi.ozet(sonuclar)
+	if ozet.fallback > 0:
+		print(ozet.log)
+
+
+func _sahne_gecerli(sahne: PackedScene) -> bool:
+	var ornek: Node = sahne.instantiate()
+	var gecerli := ornek is Node3D
+	ornek.free()
+	return gecerli
+
+
+func _guvenli_sahne(yol: String, fallback_adi: String, fallback: PackedScene) -> PackedScene:
+	if ResourceLoader.exists(yol):
+		var kaynak: Resource = ResourceLoader.load(yol)
+		if kaynak is PackedScene:
+			var aday := kaynak as PackedScene
+			if _sahne_gecerli(aday):
+				return aday
+	var karar: Dictionary = varlik_secimi.sec(yol, false, fallback_adi, fallback_loglari.has(yol))
+	if karar.log != "":
+		fallback_loglari[yol] = true
+		print(karar.log)
+	return fallback
+
+
+func _asset_ornekle(sahne: PackedScene, ad: String) -> Node3D:
+	var dugum: Node = sahne.instantiate()
+	if dugum is Node3D:
+		return dugum as Node3D
+	var guvenli := Node3D.new()
+	guvenli.name = ad
+	return guvenli
+
+
+func _paketle(kok: Node3D) -> PackedScene:
+	var sahne := PackedScene.new()
+	sahne.pack(kok)
+	return sahne
+
+
+func _fallback_oyuncu() -> PackedScene:
+	var kok := Node3D.new()
+	kok.name = "Oyuncu"
+	var govde := MeshInstance3D.new()
+	govde.name = "Govde"
+	govde.mesh = CapsuleMesh.new()
+	kok.add_child(govde)
+	govde.owner = kok
+	for taraf in ["R", "L"]:
+		var omuz := Node3D.new()
+		omuz.name = "Omuz_%s" % taraf
+		kok.add_child(omuz); omuz.owner = kok
+		var dirsek := Node3D.new()
+		dirsek.name = "Dirsek_%s" % taraf
+		omuz.add_child(dirsek); dirsek.owner = kok
+		var el := Node3D.new()
+		el.name = "El_%s" % taraf
+		dirsek.add_child(el); el.owner = kok
+		var kalca := Node3D.new()
+		kalca.name = "Kalca_%s" % taraf
+		kok.add_child(kalca); kalca.owner = kok
+	return _paketle(kok)
+
+
+func _fallback_katana() -> PackedScene:
+	var kok := Node3D.new()
+	var bicak := MeshInstance3D.new()
+	bicak.mesh = BoxMesh.new()
+	bicak.scale = Vector3(0.04, 1.4, 0.1)
+	kok.add_child(bicak); bicak.owner = kok
+	return _paketle(kok)
+
+
+func _fallback_dusman(hizli: bool) -> PackedScene:
+	var kok := Node3D.new()
+	var govde := MeshInstance3D.new()
+	govde.mesh = PrismMesh.new() if hizli else BoxMesh.new()
+	govde.material_override = _duz_malzeme(Color.ORANGE if hizli else Color.RED)
+	kok.add_child(govde); govde.owner = kok
+	return _paketle(kok)
+
+
+func _fallback_arena() -> PackedScene:
+	var kok := Node3D.new()
+	var zemin := MeshInstance3D.new()
+	var silindir := CylinderMesh.new()
+	silindir.top_radius = 12.0; silindir.bottom_radius = 12.0; silindir.height = 0.3; silindir.radial_segments = 8
+	zemin.mesh = silindir
+	kok.add_child(zemin); zemin.owner = kok
+	return _paketle(kok)
+
+
+func _duz_malzeme(renk: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = renk
+	if renk.a < 1:
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return m
+
+
+func _arayuz() -> void:
+	var ui := CanvasLayer.new()
+	add_child(ui)
+	bilgi = Label.new()
+	bilgi.position = Vector2(16, 12)
+	bilgi.add_theme_font_size_override("font_size", 22)
+	ui.add_child(bilgi)
+	var ipucu := Label.new()
+	ipucu.text = "WASD yÃ¼rÃ¼ Â· Shift koÅŸ Â· Space atÄ±l Â· Sol tÄ±k sÃ¼rÃ¼kle: kÄ±lÄ±Ã§ Ã§izgisi"
+	ipucu.position = Vector2(16, 680)
+	ui.add_child(ipucu)
+	menu = VBoxContainer.new()
+	menu.position = Vector2(540, 280)
+	ui.add_child(menu)
+	var kur := Button.new()
+	kur.text = "Oyun Kur (Host)"
+	kur.pressed.connect(_kur)
+	menu.add_child(kur)
+	ip_kutu = LineEdit.new()
+	ip_kutu.text = "127.0.0.1"
+	menu.add_child(ip_kutu)
+	var katil := Button.new()
+	katil.text = "KatÄ±l"
+	katil.pressed.connect(_katil)
+	menu.add_child(katil)
+
+
+func _kur() -> void:
+	var peer := ENetMultiplayerPeer.new()
+	var sonuc: Error = peer.create_server(PORT, MAX_OYUNCU)
+	if sonuc != OK:
+		bilgi.text = "Sunucu aÃ§Ä±lamadÄ±"
+		print("NETWORK_HOST_FAILED port=7777 code=%d" % sonuc)
+		return
+	multiplayer.multiplayer_peer = peer
+	ag_koptu = false
+	menu.hide()
+	_oyuncu_ekle(1)
+
+
+func _katil() -> void:
+	var peer := ENetMultiplayerPeer.new()
+	var sonuc: Error = peer.create_client(ip_kutu.text, PORT)
+	if sonuc != OK:
+		bilgi.text = "BaÄŸlanÄ±lamadÄ±"
+		print("NETWORK_JOIN_FAILED host=%s port=7777 code=%d" % [ip_kutu.text, sonuc])
+		return
+	multiplayer.multiplayer_peer = peer
+	ag_koptu = false
+	menu.hide()
+	multiplayer.connected_to_server.connect(func(): _oyuncu_ekle(multiplayer.get_unique_id()))
+
+
+func _baglanti_basarisiz() -> void:
+	bilgi.text = "BaÄŸlanÄ±lamadÄ±"
+	menu.show()
+	ag_koptu = true
+	print("NETWORK_JOIN_FAILED host=%s port=7777 code=%d" % [ip_kutu.text, ERR_CANT_CONNECT])
+
+
+func _sunucu_koptu() -> void:
+	_ag_baglanti_kesildi(1)
+
+
+func _ag_peer_koptu(id: int) -> void:
+	_oyuncu_sil(id)
+	print("NETWORK_DISCONNECTED peer=%d" % id)
+
+
+func _ag_baglanti_kesildi(id: int) -> void:
+	ag_koptu = true
+	bilgi.text = "BaÄŸlantÄ± kesildi"
+	menu.show()
+	print("NETWORK_DISCONNECTED peer=%d" % id)
+	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+
+
+func _bagli() -> bool:
+	if ag_koptu:
+		return false
+	var p := multiplayer.multiplayer_peer
+	return p != null and not p is OfflineMultiplayerPeer \
+		and p.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
+
+
+func _kesim_dogrula(merkez: Vector3, noktalar: PackedVector3Array, gonderen: int) -> Dictionary:
+	if noktalar.size() > KESIM_AZAMI_NOKTA:
+		return {"durum": "REJECTED_POINT_LIMIT", "gecerli": PackedVector3Array(), "log": "CUT_REJECTED sender=%d reason=point_limit count=%d" % [gonderen, noktalar.size()]}
+	var gecerli := PackedVector3Array()
+	for p in noktalar:
+		if Vector2(p.x - merkez.x, p.z - merkez.z).length() <= MENZIL + 1.0:
+			gecerli.append(p)
+	if gecerli.size() < 2:
+		return {"durum": "REJECTED_INVALID_CUT", "gecerli": gecerli, "log": "CUT_REJECTED sender=%d reason=range_or_point_count valid=%d" % [gonderen, gecerli.size()]}
+	return {"durum": "ACCEPTED", "gecerli": gecerli, "log": ""}
+
+
+func _kesim_hiz_dogrula(gonderen: int, simdi: float, onceki: float = -INF) -> Dictionary:
+	var son: float = onceki if onceki > -INF else float(son_kesim_zamani.get(gonderen, -INF))
+	if simdi - son < KESIM_ASGARI_ARALIK:
+		return {"durum": "REJECTED_RATE_LIMIT", "log": "CUT_REJECTED sender=%d reason=rate_limit" % gonderen}
+	return {"durum": "ACCEPTED", "log": ""}
+
+
+func _ozellik_bayraklari(arg: Array) -> Dictionary:
+	return {"camera_fx": not "--no-camera-fx" in arg, "lighting_fx": not "--no-lighting-fx" in arg, "particles": not "--no-particles" in arg, "death_split": not "--no-death-split" in arg, "hud_fx": not "--no-hud-fx" in arg}
+
+
+func _gorsel_rpc_dogrula(olay: String, gonderen: int, yetkili: int, durum_once: Dictionary) -> Dictionary:
+	if gonderen != yetkili:
+		return {"durum": "REJECTED_NON_AUTHORITY", "durum_sonra": durum_once, "log": "VISUAL_RPC_REJECT event=%s sender=%d reason=non_authority" % [olay, gonderen]}
+	return {"durum": "ACCEPTED", "durum_sonra": durum_once, "log": ""}
+
+
+@rpc("any_peer", "reliable")
+func gorsel_rpc_iste(olay: String, event_id: int, konum: Vector3, dusman_id: int = 0, aci: float = 0.0) -> Dictionary:
+	var gonderen := multiplayer.get_remote_sender_id()
+	var ret: Dictionary = _gorsel_rpc_iste_uygula(olay, gonderen, event_id, konum, dusman_id, aci)
+	if ret.durum != "ACCEPTED":
+		print(ret.log)
+	return ret
+
+
+func _gorsel_rpc_iste_uygula(olay: String, gonderen: int, event_id: int, konum: Vector3, dusman_id: int, aci: float) -> Dictionary:
+	var once := {"skor": skor, "can": takim_can, "dedup": uygulanan_eventler.size(), "fx": fx_kayitlari.particle.size() + fx_kayitlari.spark.size() + fx_kayitlari.death_piece.size()}
+	var ret: Dictionary = _gorsel_rpc_dogrula(olay, gonderen, 1, once)
+	if ret.durum != "ACCEPTED":
+		return ret
+	match olay:
+		"death": olum_goster(event_id, dusman_id, aci, konum)
+		"hit": isabet_goster(event_id, konum)
+		"combo": kombo_goster(event_id, konum)
+		_:
+			return {"durum": "REJECTED_UNKNOWN_EVENT", "durum_sonra": once, "log": "VISUAL_RPC_REJECT event=%s sender=%d reason=unknown_event" % [olay, gonderen]}
+	return {"durum": "ACCEPTED", "durum_sonra": once, "log": ""}
+
+
+# ---------------- Oyuncular ----------------
+
+func _oyuncu_ekle(id: int) -> void:
+	if oyuncular.has(id):
+		return
+	var o: Node3D = oyuncu_sahne.instantiate()
+	var bul := func(ad: String) -> Node3D: return o.find_child(ad, true, false)
+	var el: Node3D = bul.call("El_R")
+	var k: Node3D = katana_sahne.instantiate()
+	k.rotation_degrees.x = -90          # bÄ±Ã§ak Ã¶n kol doÄŸrultusunda uzansÄ±n
+	el.add_child(k)
+	_boya(o, RENKLER[oyuncular.size() % RENKLER.size()])
+	o.position = Vector3(randf_range(-2, 2), 0, randf_range(-2, 2))
+	add_child(o)
+	oyuncular[id] = o
+	anim[id] = {
+		"omuz_r": bul.call("Omuz_R"), "dirsek_r": bul.call("Dirsek_R"),
+		"omuz_l": bul.call("Omuz_L"), "kalca_r": bul.call("Kalca_R"), "kalca_l": bul.call("Kalca_L"),
+		"onceki": o.position, "faz": 0.0, "kesim": PackedVector3Array(), "kesim_t": -1.0, "kesim_sure": 0.0,
+	}
+	if multiplayer.multiplayer_peer and id == multiplayer.get_unique_id():
+		o.add_child(_gorus_konisi(o))
+
+
+func _oyuncu_sil(id: int) -> void:
+	if oyuncular.has(id):
+		oyuncular[id].queue_free()
+		oyuncular.erase(id)
+		anim.erase(id)
+
+
+func _boya(n: Node, renk: Color) -> void:
+	for c in n.get_children():
+		if c is MeshInstance3D and (c.name.begins_with("Govde") or c.name.begins_with("OmuzTop") or c.name.begins_with("UstKol")):
+			var m := StandardMaterial3D.new()
+			m.albedo_color = renk
+			c.material_override = m
+		_boya(c, renk)
+
+
+func _gorus_konisi(oyuncu: Node3D) -> MeshInstance3D:
+	var im := ImmediateMesh.new()
+	_gorus_meshini_yaz(im, oyuncu)
+	var mi := MeshInstance3D.new()
+	mi.name = "GorusKonisi"
+	mi.mesh = im
+	mi.material_override = _duz_malzeme(Color(1, 1, 0.8, 0.1))
+	mi.position.y = 0.03
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
+
+
+func _gorus_meshini_yaz(im: ImmediateMesh, oyuncu: Node3D) -> void:
+	im.clear_surfaces()
+	var yarim := deg_to_rad(GORUS_ACI / 2)
+	var n := 24
+	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in n:
+		var a0 := -yarim + 2 * yarim * i / n
+		var a1 := -yarim + 2 * yarim * (i + 1) / n
+		im.surface_add_vertex(Vector3.ZERO)
+		im.surface_add_vertex(_gorus_uc_noktasi(oyuncu, a0))
+		im.surface_add_vertex(_gorus_uc_noktasi(oyuncu, a1))
+	im.surface_end()
+
+
+func _gorus_uc_noktasi(oyuncu: Node3D, aci: float) -> Vector3:
+	var yerel_yon := Vector3(sin(aci), 0, -cos(aci))
+	var dunya_yon := oyuncu.global_basis * yerel_yon
+	var uzunluk := GORUS_MESAFE
+	var p := Vector2(oyuncu.global_position.x, oyuncu.global_position.z)
+	var d := Vector2(dunya_yon.x, dunya_yon.z)
+	for i in 8:
+		var kenar_aci := i * PI / 4.0
+		var normal := Vector2(cos(kenar_aci), sin(kenar_aci))
+		var payda := normal.dot(d)
+		if payda > 0.0001:
+			uzunluk = minf(uzunluk, maxf(0.0, (ARENA_APOTEM - normal.dot(p)) / payda))
+	return yerel_yon * uzunluk
+
+
+@rpc("any_peer", "unreliable")
+func konum(p: Vector3, yon: float) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if not oyuncular.has(id):
+		_oyuncu_ekle(id)
+	oyuncular[id].position = p
+	oyuncular[id].rotation.y = yon
+
+
+# ---------------- Eklemler: yÃ¼rÃ¼me, kol IK, kÄ±lÄ±Ã§ takibi ----------------
+
+func _animasyon(id: int, dt: float) -> void:
+	var o: Node3D = oyuncular[id]
+	var a: Dictionary = anim[id]
+	var hiz: float = (o.position - a.onceki).length() / max(dt, 0.0001)
+	a.onceki = o.position
+	a.faz += dt * min(hiz, KOSMA_HIZ) * 2.2
+	var salin: float = sin(a.faz) * clampf(hiz / KOSMA_HIZ, 0, 1)
+	a.kalca_r.rotation.x = salin * 0.8
+	a.kalca_l.rotation.x = -salin * 0.8
+	a.omuz_l.rotation.x = -salin * 0.6
+	var hedef: Vector3
+	if a.kesim_t >= 0:
+		a.kesim_t += dt
+		var oran: float = a.kesim_t / a.kesim_sure
+		if oran >= 1.0:
+			a.kesim_t = -1.0
+		hedef = _cizgide_nokta(a.kesim, min(oran, 1.0))
+	else:
+		hedef = o.to_global(Vector3(0.7, KESIM_YUKSEKLIK - 0.2, -1.5))   # nÃ¶bet duruÅŸu: kÄ±lÄ±Ã§ Ã¶nde
+	_kol_ik(o, a, hedef)
+
+
+## Ä°ki kemikli kol: omuz -> dirsek -> (Ã¶n kol + kÄ±lÄ±Ã§ ucu). KÄ±lÄ±Ã§ ucu hedefe gider.
+func _kol_ik(o: Node3D, a: Dictionary, hedef: Vector3) -> void:
+	var omuz: Node3D = a.omuz_r
+	var dirsek: Node3D = a.dirsek_r
+	var s := omuz.global_position
+	# Omuz sÄ±nÄ±rÄ±: hedef gÃ¶vdenin Ã¶nÃ¼ne gÃ¶re en fazla OMUZ_SINIR kadar yana dÃ¶nebilir.
+	var yerel := o.to_local(hedef) - omuz.position
+	var aci := atan2(yerel.x, -yerel.z)
+	if absf(aci) > OMUZ_SINIR:
+		var yatay := Vector2(yerel.x, yerel.z).length()
+		var sinirli := signf(aci) * OMUZ_SINIR
+		yerel = Vector3(sin(sinirli) * yatay, yerel.y, -cos(sinirli) * yatay)
+		hedef = o.to_global(yerel + omuz.position)
+	var v := hedef - s
+	var d := v.length()
+	if d < 0.01:
+		return
+	var yon := v / d
+	# Dirsek sÄ±nÄ±rÄ±: kol en fazla DIRSEK_SINIR kadar bÃ¼kÃ¼lÃ¼r, bu yÃ¼zden Ã§ok yakÄ±n hedefe uzanmaz.
+	var d_min := sqrt(UST_KOL * UST_KOL + ALT_KOL * ALT_KOL - 2 * UST_KOL * ALT_KOL * cos(PI - DIRSEK_SINIR))
+	d = clampf(d, d_min, UST_KOL + ALT_KOL - 0.001)
+	var a1 := acos(clampf((UST_KOL * UST_KOL + d * d - ALT_KOL * ALT_KOL) / (2 * UST_KOL * d), -1, 1))
+	var eksen := yon.cross(Vector3.UP)
+	eksen = Vector3.RIGHT if eksen.length() < 0.01 else eksen.normalized()
+	var ust := yon.rotated(eksen, a1)
+	omuz.global_basis = _taban(eksen, ust)
+	var e := s + ust * UST_KOL
+	var alt := (s + yon * d - e).normalized()
+	dirsek.global_basis = _taban(eksen, alt)
+
+
+## Yerel -Y ekseni `yon`a bakan, X ekseni `x` olan dÃ¶nÃ¼ÅŸ.
+func _taban(x: Vector3, yon: Vector3) -> Basis:
+	var y := -yon
+	return Basis(x, y, x.cross(y))
+
+
+func _cizgide_nokta(n: PackedVector3Array, oran: float) -> Vector3:
+	if n.size() == 1:
+		return n[0]
+	var toplam := 0.0
+	for i in n.size() - 1:
+		toplam += n[i].distance_to(n[i + 1])
+	var kalan := toplam * oran
+	for i in n.size() - 1:
+		var l := n[i].distance_to(n[i + 1])
+		if kalan <= l and l > 0:
+			return n[i].lerp(n[i + 1], kalan / l)
+		kalan -= l
+	return n[n.size() - 1]
+
+
+# ---------------- Girdi ve Ã§izim ----------------
+
+func _zemin_noktasi(ekran: Vector2) -> Variant:
+	return Plane(Vector3.UP, 0).intersects_ray(kamera.project_ray_origin(ekran), kamera.project_ray_normal(ekran))
+
+
+func _ileri(o: Node3D) -> Vector3:
+	var f := -o.global_basis.z
+	f.y = 0
+	return f.normalized()
+
+
+func _unhandled_input(e: InputEvent) -> void:
+	if not _bagli() or not oyuncular.has(multiplayer.get_unique_id()):
+		return
+	var ben: Node3D = oyuncular[multiplayer.get_unique_id()]
+	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_SPACE and atilma_bekleme <= 0:
+		var g := _yon_girdisi()
+		atilma_yon = g.normalized() if g != Vector3.ZERO else _ileri(ben)
+		atilma_kalan = ATILMA_SURE
+		atilma_bekleme = ATILMA_BEKLEME
+	elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+		ciziyor = e.pressed
+		if e.pressed:
+			cizim.clear()
+		elif cizim.size() >= 2:
+			if multiplayer.is_server():
+				kesim_iste(cizim)
+			else:
+				kesim_iste.rpc_id(1, cizim)
+			cizim.clear()
+	elif e is InputEventMouseMotion and ciziyor:
+		var p = _zemin_noktasi(e.position)
+		if p == null:
+			return
+		var fark: Vector3 = p - ben.position
+		fark.y = 0
+		# GÃ¶rÃ¼ÅŸ aÃ§Ä±sÄ±nÄ±n dÄ±ÅŸÄ±na kÄ±lÄ±Ã§ Ã§izilemez (Ã§izerken gÃ¶vde dÃ¶nmez).
+		if fark.length() > 0.3 and rad_to_deg(_ileri(ben).angle_to(fark)) > GORUS_ACI / 2:
+			return
+		cizim.append(ben.position + fark.limit_length(MENZIL) + Vector3.UP * KESIM_YUKSEKLIK)
+
+
+func _yon_girdisi() -> Vector3:
+	return Vector3(
+		int(Input.is_key_pressed(KEY_D)) - int(Input.is_key_pressed(KEY_A)), 0,
+		int(Input.is_key_pressed(KEY_S)) - int(Input.is_key_pressed(KEY_W)))
+
+
+func _process(dt: float) -> void:
+	fx_yas += dt
+	hit_stop_kalan = maxf(0.0, hit_stop_kalan - dt)
+	sarsinti_kalan = maxf(0.0, sarsinti_kalan - dt)
+	dusuk_can_kalan = maxf(0.0, dusuk_can_kalan - dt)
+	kombo_mesaji_kalan = maxf(0.0, kombo_mesaji_kalan - dt)
+	_fx_temizle()
+	_cizgiyi_goster()
+	for id in oyuncular:
+		var yerel: bool = multiplayer.multiplayer_peer != null and id == multiplayer.get_unique_id()
+		_animasyon(id, 0.0 if yerel and hit_stop_kalan > 0.0 else dt)
+	if not _bagli():
+		return
+	var id := multiplayer.get_unique_id()
+	if oyuncular.has(id):
+		kamera_hedef_yok_loglandi = false
+		var ben: Node3D = oyuncular[id]
+		if demo_kose and multiplayer.is_server():
+			_demo_kose_adim(ben, dt)
+		atilma_bekleme -= dt
+		if atilma_kalan > 0:
+			atilma_kalan -= dt
+			ben.position += atilma_yon * ATILMA_HIZ * dt
+		else:
+			var g := _yon_girdisi()
+			if g != Vector3.ZERO:
+				var hiz := KOSMA_HIZ if Input.is_key_pressed(KEY_SHIFT) else YURUME_HIZ
+				ben.position += g.normalized() * hiz * dt
+		ben.position = ben.position.limit_length(11.0)
+		# GÃ¶vde fareye dÃ¶ner; Ã§izerken ve savururken kilitli kalÄ±r.
+		if not ciziyor and anim[id].kesim_t < 0:
+			var m = _zemin_noktasi(get_viewport().get_mouse_position())
+			if m != null:
+				var d: Vector3 = m - ben.position
+				if Vector2(d.x, d.z).length() > 0.3:
+					ben.rotation.y = atan2(-d.x, -d.z)
+		konum.rpc(ben.position, ben.rotation.y)
+		if ozellikler.camera_fx:
+			_kamera_guncelle(ben, dt)
+		else:
+			var bakis: Vector3 = ben.position + Vector3.UP * 0.8
+			kamera.position = bakis + KAMERA_UZAKLIK
+			kamera.look_at(bakis)
+		_sarsinti_uygula(dt)
+		if demo_sayac >= 0:
+			demo_sayac -= dt
+			if demo_sayac <= 0:
+				demo_sayac = 1.2
+				var yay := PackedVector3Array()
+				for i in 9:
+					var t := -0.9 + 1.8 * i / 8.0
+					yay.append(ben.to_global(Vector3(sin(t), 0, -cos(t)) * MENZIL) * Vector3(1, 0, 1) + Vector3.UP * KESIM_YUKSEKLIK)
+				if multiplayer.is_server():
+					kesim_iste(yay)
+				else:
+					kesim_iste.rpc_id(1, yay)
+		_gorus_uygula(ben)
+	elif not kamera_hedef_yok_loglandi:
+		kamera_hedef_yok_loglandi = true
+		print("CAMERA_TARGET_UNAVAILABLE action=keep_last_valid")
+	if multiplayer.is_server():
+		_sunucu_adim(dt)
+	var atil := "hazÄ±r" if atilma_bekleme <= 0 else "%.1f sn" % atilma_bekleme
+	if ozellikler.hud_fx:
+		var uyari: String = "   DÃœÅÃœK CAN" if dusuk_can_kalan > 0.0 else ""
+		var kombo: String = "   X KOMBO!" if kombo_mesaji_kalan > 0.0 else ""
+		bilgi.text = "TakÄ±m canÄ±: %d   Skor: %d   Oyuncu: %d   AtÄ±lma: %s%s%s" % [takim_can, skor, oyuncular.size(), atil, uyari, kombo]
+	else:
+		bilgi.text = "TakÄ±m canÄ±: %d   Skor: %d   Oyuncu: %d   AtÄ±lma: %s" % [takim_can, skor, oyuncular.size(), atil]
+	if takim_can <= 3 and dusuk_can_kalan <= 0.0 and ozellikler.hud_fx:
+		dusuk_can_kalan = 0.8
+
+
+func _hit_stop_baslat(sure: float) -> void:
+	hit_stop_kalan = maxf(hit_stop_kalan, sure)
+
+
+func _sarsinti_ekle(genlik: float, sure: float) -> void:
+	sarsinti_genlik = efekt_butcesi.sarsinti_birlestir(sarsinti_genlik, genlik, 0.35)
+	sarsinti_kalan = maxf(sarsinti_kalan, sure)
+	sarsinti_sure = maxf(sarsinti_sure, sure)
+
+
+func _sarsinti_uygula(_dt: float) -> void:
+	if not ozellikler.camera_fx:
+		return
+	if sarsinti_kalan > 0.0:
+		var oran: float = sarsinti_kalan / maxf(sarsinti_sure, 0.001)
+		kamera.h_offset = sin(fx_yas * 70.0) * sarsinti_genlik * oran
+		kamera.v_offset = cos(fx_yas * 83.0) * sarsinti_genlik * oran
+	else:
+		kamera.h_offset = 0.0
+		kamera.v_offset = 0.0
+		sarsinti_genlik = 0.0
+
+
+func _kamera_guncelle(ben: Node3D, dt: float) -> void:
+	var hedef: Dictionary = kamera_mantigi.kamera_hedefi(Vector2(ben.position.x, ben.position.z), kamera_modu, ARENA_APOTEM)
+	if hedef.log != "":
+		print(hedef.log)
+	if hedef.mod != kamera_modu:
+		kamera_gecis_baslangici = {"yukseklik": kamera.position.y - ben.position.y, "pitch": -kamera.rotation_degrees.x, "fov": kamera.fov}
+		kamera_hedef = {"yukseklik": hedef.yukseklik, "pitch": hedef.pitch, "fov": hedef.fov}
+		kamera_gecis_sure = 0.0
+		kamera_gecis_toplam = 0.6 if hedef.mod == "CENTER" else 0.4
+		kamera_modu = hedef.mod
+	else:
+		kamera_hedef = {"yukseklik": hedef.yukseklik, "pitch": hedef.pitch, "fov": hedef.fov}
+	kamera_gecis_sure += dt
+	var ornek: Dictionary = kamera_mantigi.gecis_ornekle(kamera_gecis_baslangici, kamera_hedef, kamera_gecis_sure, kamera_gecis_toplam)
+	var yatay: float = kamera_mantigi.kamera_yatay_uzaklik(ornek.yukseklik, ornek.pitch, bool(hedef.get("kose", false)))
+	var bakis: Vector3 = kamera_mantigi.kadraj_odagi(ben.position)
+	kamera.position = bakis + Vector3(0, ornek.yukseklik, yatay)
+	kamera.fov = ornek.fov
+	kamera.look_at(bakis)
+	_direk_saydamligi(ben.position, dt)
+
+
+func _direk_saydamligi(oyuncu_konumu: Vector3, dt: float) -> void:
+	var a := Vector2(kamera.position.x, kamera.position.z)
+	var b := Vector2(oyuncu_konumu.x, oyuncu_konumu.z)
+	for dugum in find_children("Direk*", "MeshInstance3D", true, false):
+		var direk: MeshInstance3D = dugum
+		var p := Vector2(direk.global_position.x, direk.global_position.z)
+		var yakin: Vector2 = Geometry2D.get_closest_point_to_segment(p, a, b)
+		var hedef_alfa: float = 0.25 if p.distance_to(yakin) < 0.7 else 1.0
+		var malzeme: StandardMaterial3D
+		if direk.material_override is StandardMaterial3D:
+			malzeme = direk.material_override as StandardMaterial3D
+		else:
+			malzeme = StandardMaterial3D.new()
+			malzeme.albedo_color = Color(0.45, 0.45, 0.5, 1.0)
+			malzeme.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			direk.material_override = malzeme
+		var renk: Color = malzeme.albedo_color
+		renk.a = move_toward(renk.a, hedef_alfa, dt / 0.2)
+		malzeme.albedo_color = renk
+
+
+func _demo_kose_adim(ben: Node3D, dt: float) -> void:
+	demo_kose_sure += dt
+	var yeni_faz: int = mini(int(demo_kose_sure / 2.0), 3)
+	if yeni_faz != demo_kose_faz:
+		demo_kose_faz = yeni_faz
+		print("DEMO_KOSE phase=%s" % ["center", "edge", "corner", "return"][yeni_faz])
+	var hedefler := [Vector3.ZERO, Vector3(7, 0, 0), Vector3(7.7, 0, 7.7), Vector3.ZERO]
+	ben.position = ben.position.move_toward(hedefler[yeni_faz], 4.0 * dt)
+
+
+## YalnÄ±z kendi gÃ¶rÃ¼ÅŸ konindeki (veya Ã§ok yakÄ±ndaki) dÃ¼ÅŸmanlarÄ± gÃ¶sterir.
+func _gorus_uygula(ben: Node3D) -> void:
+	var koni := ben.get_node_or_null("GorusKonisi") as MeshInstance3D
+	if koni != null and koni.mesh is ImmediateMesh:
+		_gorus_meshini_yaz(koni.mesh as ImmediateMesh, ben)
+	var ileri := _ileri(ben)
+	for n in dusmanlar.values():
+		var d: Vector3 = n.position - ben.position
+		d.y = 0
+		var l := d.length()
+		n.visible = l < YAKIN_HIS or (l < GORUS_MESAFE and rad_to_deg(ileri.angle_to(d)) <= GORUS_ACI / 2)
+
+
+func _cizgiyi_goster() -> void:
+	cizgi_mesh.clear_surfaces()
+	if cizim.size() < 2:
+		return
+	cizgi_mesh.surface_begin(Mesh.PRIMITIVE_LINE_STRIP)
+	for p in cizim:
+		cizgi_mesh.surface_add_vertex(p)
+	cizgi_mesh.surface_end()
+
+
+# ---------------- Sunucu mantÄ±ÄŸÄ± ----------------
+
+func _sunucu_adim(dt: float) -> void:
+	gecen_sure += dt
+	dogma_sayac -= dt
+	if dogma_sayac <= 0:
+		dogma_sayac = max(0.35, 1.6 - gecen_sure * 0.01) / max(1, oyuncular.size() * 0.7)
+		var a := randf() * TAU
+		sunucu_dusman[sonraki_id] = {"pos": Vector3(cos(a), 0, sin(a)) * 11.5, "tip": int(randf() < 0.3)}
+		sonraki_id += 1
+	for did in sunucu_dusman.keys():
+		var d: Dictionary = sunucu_dusman[did]
+		var hedef := _en_yakin_oyuncu(d.pos)
+		if hedef == null:
+			continue
+		var hiz := 3.2 if d.tip == 1 else 1.8
+		d.pos += (hedef.position - d.pos).normalized() * hiz * dt
+		if d.pos.distance_to(hedef.position) < 0.7:
+			sunucu_dusman.erase(did)
+			takim_can -= 1
+	if takim_can <= 0:
+		takim_can = 10
+		skor = 0
+		gecen_sure = 0
+		sunucu_dusman.clear()
+	var ids := PackedInt32Array()
+	var konumlar := PackedVector3Array()
+	var tipler := PackedByteArray()
+	for did in sunucu_dusman:
+		ids.append(did)
+		konumlar.append(sunucu_dusman[did].pos)
+		tipler.append(sunucu_dusman[did].tip)
+	durum.rpc(ids, konumlar, tipler, takim_can, skor)
+
+
+func _en_yakin_oyuncu(p: Vector3) -> Node3D:
+	var en: Node3D = null
+	for o in oyuncular.values():
+		if en == null or o.position.distance_to(p) < en.position.distance_to(p):
+			en = o
+	return en
+
+
+@rpc("any_peer", "reliable")
+func kesim_iste(noktalar: PackedVector3Array) -> void:
+	if not multiplayer.is_server():
+		return
+	var gonderen := multiplayer.get_remote_sender_id()
+	if gonderen == 0:
+		gonderen = 1
+	if not oyuncular.has(gonderen):
+		return
+	var simdi := Time.get_ticks_msec() / 1000.0
+	var hiz_karari: Dictionary = _kesim_hiz_dogrula(gonderen, simdi)
+	if hiz_karari.durum != "ACCEPTED":
+		print(hiz_karari.log)
+		return
+	# Hile korumasÄ±: menzil dÄ±ÅŸÄ±ndaki noktalarÄ± at.
+	var merkez: Vector3 = oyuncular[gonderen].position
+	var dogrulama: Dictionary = _kesim_dogrula(merkez, noktalar, gonderen)
+	if dogrulama.durum != "ACCEPTED":
+		print(dogrulama.log)
+		return
+	son_kesim_zamani[gonderen] = simdi
+	var gecerli: PackedVector3Array = dogrulama.gecerli
+	var olen := 0
+	var kesim_yonu: Vector3 = gecerli[gecerli.size() - 1] - gecerli[0]
+	var kesim_acisi: float = atan2(kesim_yonu.z, kesim_yonu.x)
+	for did in sunucu_dusman.keys():
+		if _cizgiye_uzaklik(sunucu_dusman[did].pos, gecerli) < KESME_YARICAP:
+			var olum_konumu: Vector3 = sunucu_dusman[did].pos
+			sunucu_dusman.erase(did)
+			olen += 1
+			event_sirasi += 1
+			olum_goster.rpc(event_sirasi, did, kesim_acisi, olum_konumu)
+			event_sirasi += 1
+			isabet_goster.rpc(event_sirasi, olum_konumu)
+	var kombo_oldu := false
+	for diger in son_kesimler:
+		if not kombo_oldu and diger != gonderen and simdi - son_kesimler[diger].zaman < KOMBO_SURE:
+			var x = _kesisim(gecerli, son_kesimler[diger].nokta)
+			if x != null:
+				for did in sunucu_dusman.keys():
+					if sunucu_dusman[did].pos.distance_to(x) < KOMBO_YARICAP:
+						var kombo_olum_konumu: Vector3 = sunucu_dusman[did].pos
+						sunucu_dusman.erase(did)
+						olen += 1
+						event_sirasi += 1
+						olum_goster.rpc(event_sirasi, did, kesim_acisi, kombo_olum_konumu)
+				event_sirasi += 1
+				kombo_goster.rpc(event_sirasi, x)
+				kombo_oldu = true
+	son_kesimler[gonderen] = {"nokta": gecerli, "zaman": simdi}
+	skor += olen
+	savur.rpc(gonderen, gecerli)
+
+
+func _cizgiye_uzaklik(p: Vector3, n: PackedVector3Array) -> float:
+	var en := INF
+	var p2 := Vector2(p.x, p.z)
+	for i in n.size() - 1:
+		var a := Vector2(n[i].x, n[i].z)
+		var b := Vector2(n[i + 1].x, n[i + 1].z)
+		en = min(en, p2.distance_to(Geometry2D.get_closest_point_to_segment(p2, a, b)))
+	return en
+
+
+func _kesisim(a: PackedVector3Array, b: PackedVector3Array) -> Variant:
+	for i in a.size() - 1:
+		for j in b.size() - 1:
+			var x = Geometry2D.segment_intersects_segment(
+				Vector2(a[i].x, a[i].z), Vector2(a[i + 1].x, a[i + 1].z),
+				Vector2(b[j].x, b[j].z), Vector2(b[j + 1].x, b[j + 1].z))
+			if x != null:
+				return Vector3(x.x, 0, x.y)
+	return null
+
+
+# ---------------- Herkese yayÄ±nlanan gÃ¶rÃ¼ntÃ¼ ----------------
+
+@rpc("authority", "unreliable", "call_local")
+func durum(ids: PackedInt32Array, konumlar: PackedVector3Array, tipler: PackedByteArray, can: int, s: int) -> void:
+	takim_can = can
+	skor = s
+	var gorulen := {}
+	for i in ids.size():
+		var did := ids[i]
+		gorulen[did] = true
+		if not dusmanlar.has(did):
+			var n: Node3D = _asset_ornekle(dusman_sahneleri[tipler[i]], "Dusman")
+			add_child(n)
+			dusmanlar[did] = n
+		dusmanlar[did].position = konumlar[i]
+		dusmanlar[did].rotate_y(0.05)
+	for did in dusmanlar.keys():
+		if not gorulen.has(did):
+			dusmanlar[did].queue_free()
+			dusmanlar.erase(did)
+
+
+## KÄ±lÄ±Ã§ ucu Ã§izilen Ã§izgiyi baÅŸtan sona takip eder (her ekranda aynÄ±).
+@rpc("authority", "reliable", "call_local")
+func savur(id: int, noktalar: PackedVector3Array) -> void:
+	if not anim.has(id):
+		return
+	var a: Dictionary = anim[id]
+	var uzunluk := 0.0
+	for i in noktalar.size() - 1:
+		uzunluk += noktalar[i].distance_to(noktalar[i + 1])
+	a.kesim = noktalar
+	a.kesim_sure = clampf(uzunluk / KESIM_HIZ, 0.12, 0.5)
+	a.kesim_t = 0.0
+	_trail_uret(id, noktalar)
+
+
+@rpc("authority", "reliable", "call_local")
+func kombo_goster(event_id: int, x: Vector3) -> void:
+	if not _event_ilk_uygulama(event_id):
+		return
+	kombo_mesaji_kalan = 0.8
+	_hit_stop_baslat(0.10)
+	_sarsinti_ekle(0.28, 0.16)
+	if not ozellikler.particles:
+		return
+	var a := _fx_mesh("particle", x + Vector3.UP * 0.3, Color(1, 0.9, 0.3), 3, 0.4)
+	if a != null:
+		a.rotation_degrees.y = 45.0
+	var b := _fx_mesh("particle", x + Vector3.UP * 0.3, Color.WHITE, 3, 0.4)
+	if b != null:
+		b.rotation_degrees.y = -45.0
+
+
+@rpc("authority", "reliable", "call_local")
+func olum_goster(event_id: int, dusman_id: int, aci: float, konum: Vector3) -> void:
+	if not _event_ilk_uygulama(event_id):
+		return
+	if ozellikler.death_split:
+		_olum_parcala(dusman_id, aci, konum)
+
+
+@rpc("authority", "reliable", "call_local")
+func isabet_goster(event_id: int, konum: Vector3) -> void:
+	if not _event_ilk_uygulama(event_id):
+		return
+	_hit_stop_baslat(0.05)
+	_sarsinti_ekle(0.12, 0.08)
+	if ozellikler.particles:
+		_fx_mesh("spark", konum + Vector3.UP, Color.WHITE, 2, 0.12)
+
+
+func _event_ilk_uygulama(event_id: int) -> bool:
+	if uygulanan_eventler.has(event_id):
+		return false
+	uygulanan_eventler[event_id] = true
+	uygulanan_event_sirasi.append(event_id)
+	if uygulanan_event_sirasi.size() > EVENT_DEDUP_LIMIT:
+		uygulanan_eventler.erase(uygulanan_event_sirasi.pop_front())
+	print("VISUAL_EVENT_APPLIED event=%d source=authority" % event_id)
+	return true
+
+
+func _fx_mesh(tip: String, konum: Vector3, renk: Color, oncelik: int, sure: float) -> MeshInstance3D:
+	var aktif: Array = fx_kayitlari[tip]
+	var karar: Dictionary = efekt_butcesi.butce_karari(tip, aktif, oncelik, 0)
+	if karar.log != "":
+		print(karar.log)
+	if karar.karar == "DROP":
+		return null
+	var dugum: MeshInstance3D
+	if karar.karar == "RECYCLE_OLDEST":
+		var eski: Dictionary = aktif[karar.index]
+		dugum = eski.node
+		_tween_durdur(dugum)
+		aktif.remove_at(karar.index)
+	elif not fx_bos[tip].is_empty():
+		dugum = fx_bos[tip].pop_back()
+	else:
+		dugum = MeshInstance3D.new()
+		dugum.mesh = BoxMesh.new()
+		add_child(dugum)
+	dugum.visible = true
+	dugum.position = konum
+	dugum.scale = Vector3(0.12, 0.12, 0.12)
+	dugum.material_override = _duz_malzeme(renk)
+	aktif.append({"node": dugum, "yas": fx_yas, "oncelik": oncelik, "bitis": fx_yas + sure})
+	fx_kayitlari[tip] = aktif
+	return dugum
+
+
+func _trail_uret(oyuncu_id: int, noktalar: PackedVector3Array) -> void:
+	if not ozellikler.particles:
+		return
+	var aktif: Array = trail_kayitlari.get(oyuncu_id, [])
+	for i in noktalar.size() - 1:
+		var karar: Dictionary = efekt_butcesi.butce_karari("trail", aktif, 1, oyuncu_id)
+		if karar.log != "":
+			print(karar.log)
+		if karar.karar == "DROP":
+			break
+		var dugum: MeshInstance3D
+		if karar.karar == "RECYCLE_OLDEST":
+			var eski: Dictionary = aktif[karar.index]
+			dugum = eski.node
+			aktif.remove_at(karar.index)
+		elif not fx_bos.trail.is_empty():
+			dugum = fx_bos.trail.pop_back()
+		else:
+			dugum = MeshInstance3D.new()
+			dugum.mesh = BoxMesh.new()
+			add_child(dugum)
+		var orta: Vector3 = (noktalar[i] + noktalar[i + 1]) * 0.5
+		var uzunluk: float = noktalar[i].distance_to(noktalar[i + 1])
+		dugum.visible = true
+		dugum.position = orta
+		dugum.scale = Vector3(0.04, 0.04, uzunluk * 0.5)
+		dugum.look_at(noktalar[i + 1], Vector3.UP)
+		dugum.material_override = _duz_malzeme(RENKLER[oyuncu_id % RENKLER.size()].lightened(0.35))
+		aktif.append({"node": dugum, "yas": fx_yas, "oncelik": 1, "bitis": fx_yas + 0.25})
+	trail_kayitlari[oyuncu_id] = aktif
+
+
+func _olum_parcala(_dusman_id: int, aci: float, konum: Vector3) -> int:
+	var aktif: Array = fx_kayitlari.death_piece
+	var atomik: Dictionary = efekt_butcesi.olum_parcasi_karari(aktif.size())
+	if atomik.log != "":
+		print(atomik.log)
+	if atomik.karar == "DROP" or atomik.adet != 2:
+		return 0
+	for indeks in range(int(atomik.geri_donustur) - 1, -1, -1):
+		var eski: Dictionary = aktif[indeks]
+		_tween_durdur(eski.node)
+		eski.node.visible = false
+		fx_bos.death_piece.append(eski.node)
+		aktif.remove_at(indeks)
+	fx_kayitlari.death_piece = aktif
+	var yon := Vector3(cos(aci), 0.25, sin(aci)).normalized()
+	var uretilen := 0
+	for isaret in [-1.0, 1.0]:
+		var parca: MeshInstance3D = _fx_mesh("death_piece", konum + Vector3.UP * 0.5, Color(0.9, 0.25, 0.15), 4, 1.0)
+		if parca == null:
+			# Atomik rezervasyon sonrasÄ±nda bu dal yalnÄ±z beklenmeyen Ã¼retim hatasÄ±dÄ±r;
+			# o ana kadar oluÅŸturulan parÃ§alarÄ± da geri al.
+			for i in uretilen:
+				var kayit: Dictionary = fx_kayitlari.death_piece.pop_back()
+				_tween_durdur(kayit.node)
+				kayit.node.visible = false
+				fx_bos.death_piece.append(kayit.node)
+			return 0
+		parca.scale = Vector3(0.35, 0.35, 0.35)
+		var tween: Tween = create_tween()
+		fx_tweenleri[parca.get_instance_id()] = tween
+		tween.tween_property(parca, "position", parca.position + yon * isaret * 1.2, 1.0)
+		uretilen += 1
+	return uretilen
+
+
+func _tween_durdur(dugum: Node) -> void:
+	var anahtar := dugum.get_instance_id()
+	if fx_tweenleri.has(anahtar):
+		var tween: Tween = fx_tweenleri[anahtar]
+		if tween.is_valid():
+			tween.kill()
+		fx_tweenleri.erase(anahtar)
+
+
+func _fx_temizle() -> void:
+	for tip in fx_kayitlari.keys():
+		var aktif: Array = fx_kayitlari[tip]
+		for i in range(aktif.size() - 1, -1, -1):
+			var kayit: Dictionary = aktif[i]
+			if kayit.bitis <= fx_yas:
+				var dugum: MeshInstance3D = kayit.node
+				_tween_durdur(dugum)
+				dugum.visible = false
+				fx_bos[tip].append(dugum)
+				aktif.remove_at(i)
+		fx_kayitlari[tip] = aktif
+	for oyuncu_id in trail_kayitlari.keys():
+		var izler: Array = trail_kayitlari[oyuncu_id]
+		for i in range(izler.size() - 1, -1, -1):
+			var kayit: Dictionary = izler[i]
+			if kayit.bitis <= fx_yas:
+				var dugum: MeshInstance3D = kayit.node
+				dugum.visible = false
+				fx_bos.trail.append(dugum)
+				izler.remove_at(i)
+		trail_kayitlari[oyuncu_id] = izler
+
+
+func _notification(ne: int) -> void:
+	if ne == NOTIFICATION_WM_CLOSE_REQUEST:
+		_kaynaklari_temizle()
+		get_tree().quit()
+
+
+func _exit_tree() -> void:
+	_kaynaklari_temizle()
+
+
+func _kaynaklari_temizle() -> void:
+	if temizlendi:
+		return
+	temizlendi = true
+	var peer := multiplayer.multiplayer_peer
+	if peer is ENetMultiplayerPeer:
+		(peer as ENetMultiplayerPeer).close()
+	for tween in fx_tweenleri.values():
+		if tween is Tween and tween.is_valid():
+			tween.kill()
+	fx_tweenleri.clear()
+	for liste in fx_kayitlari.values():
+		for kayit in liste:
+			if is_instance_valid(kayit.node):
+				kayit.node.free()
+	for liste in fx_bos.values():
+		for dugum in liste:
+			if is_instance_valid(dugum):
+				dugum.free()
+
+--- godot\tests\calistir.gd
+extends SceneTree
+
+var hata_sayisi := 0
+
+
+func _initialize() -> void:
+	call_deferred("_calistir")
+
+
+func _calistir() -> void:
+	var kamera = _yukle("res://kamera_mantigi.gd", "kamera_yardimcisi_yuklenir")
+	var fx = _yukle("res://efekt_butcesi.gd", "efekt_butcesi_yuklenir")
+	var varlik = _yukle("res://varlik_secimi.gd", "varlik_secimi_yuklenir")
+	var ana = _yukle("res://main.gd", "main_entegrasyonu_yuklenir")
+
+	if kamera != null:
+		_kamera_testleri(kamera)
+	if fx != null:
+		_fx_testleri(fx)
+	if varlik != null:
+		_varlik_testleri(varlik)
+	if ana != null:
+		await _main_testleri(ana)
+
+	quit(1 if hata_sayisi > 0 else 0)
+
+
+func _yukle(yol: String, vaka: String) -> Variant:
+	if not ResourceLoader.exists(yol):
+		_basarisiz(vaka, "eksik dosya: %s" % yol)
+		return null
+	var kaynak = load(yol)
+	if kaynak == null:
+		_basarisiz(vaka, "yuklenemedi: %s" % yol)
+		return null
+	_basarili(vaka)
+	return kaynak
+
+
+func _nesne(kaynak: Variant, vaka: String) -> Variant:
+	if not kaynak.can_instantiate():
+		_basarisiz(vaka, "betik instantiate edilemiyor")
+		return null
+	return kaynak.new()
+
+
+func _cagir(nesne: Variant, metot: StringName, args: Array, vaka: String) -> Variant:
+	if nesne == null:
+		return null
+	if not nesne.has_method(metot):
+		_basarisiz(vaka, "eksik API: %s" % metot)
+		return null
+	return nesne.callv(metot, args)
+
+
+func _esit(vaka: String, gercek: Variant, beklenen: Variant) -> void:
+	if gercek == beklenen:
+		_basarili(vaka)
+	else:
+		_basarisiz(vaka, "beklenen=%s gercek=%s" % [var_to_str(beklenen), var_to_str(gercek)])
+
+
+func _yaklasik(vaka: String, gercek: float, beklenen: float, tolerans := 0.0001) -> void:
+	if is_equal_approx(gercek, beklenen) or absf(gercek - beklenen) <= tolerans:
+		_basarili(vaka)
+	else:
+		_basarisiz(vaka, "beklenen=%.6f gercek=%.6f" % [beklenen, gercek])
+
+
+func _basarili(vaka: String) -> void:
+	print("PASS %s" % vaka)
+
+
+func _basarisiz(vaka: String, neden: String) -> void:
+	hata_sayisi += 1
+	printerr("FAIL %s: %s" % [vaka, neden])
+
+
+func _kamera_testleri(kaynak: Variant) -> void:
+	var k = _nesne(kaynak, "kamera_api_nesnesi")
+	if k == null:
+		return
+
+	# API: kenar_bilgisi(Vector2 konum, float apotem) ->
+	# {"mesafeler": Array[float](8), "en_yakin": float,
+	#  "komsu_iki": Array[float](2), "kose": bool}
+	var merkez = _cagir(k, "kenar_bilgisi", [Vector2.ZERO, 12.0], "sekizgen_kenar_mesafesi_api")
+	if merkez != null:
+		_esit("sekizgen_sekiz_kenar", merkez.mesafeler.size(), 8)
+		_yaklasik("sekizgen_merkez_kenar_mesafesi", merkez.en_yakin, 12.0)
+
+	# API: kamera_hedefi(Vector2 konum, String onceki_mod, float apotem) ->
+	# {"mod": String, "yukseklik": float, "pitch": float, "fov": float,
+	#  "mesafe": float, "log": String}
+	var hedef_merkez = _cagir(k, "kamera_hedefi", [Vector2.ZERO, "CENTER", 12.0], "kamera_hedefi_api")
+	if hedef_merkez != null:
+		_esit("merkez_kamera_hedefi", {
+			"mod": hedef_merkez.mod,
+			"yukseklik": hedef_merkez.yukseklik,
+			"pitch": hedef_merkez.pitch,
+			"fov": hedef_merkez.fov
+		}, {"mod": "CENTER", "yukseklik": 10.0, "pitch": 45.0, "fov": 58.0})
+
+	# Apotem 12 iken x=7 tam 5 m, x=6.5 tam 5.5 m, x=6 tam 6 m.
+	var giris = _cagir(k, "kamera_hedefi", [Vector2(7.0, 0.0), "CENTER", 12.0], "histerezis_giris_api")
+	var tut = _cagir(k, "kamera_hedefi", [Vector2(6.5, 0.0), "EDGE", 12.0], "histerezis_hold_api")
+	var cikis = _cagir(k, "kamera_hedefi", [Vector2(6.0, 0.0), "EDGE", 12.0], "histerezis_cikis_api")
+	if giris != null:
+		_esit("histerezis_5_0_giris", [giris.mod, giris.log], ["EDGE", "CAMERA_MODE edge_enter distance=5.00"])
+	if tut != null:
+		_esit("histerezis_5_0_5_75_hold", [tut.mod, tut.log], ["EDGE", "CAMERA_HYSTERESIS hold=EDGE distance=5.50"])
+	if cikis != null:
+		_esit("histerezis_5_75_cikis", [cikis.mod, cikis.log], ["CENTER", "CAMERA_MODE edge_exit distance=6.00"])
+
+	var kenar_tepe = _cagir(k, "kamera_hedefi", [Vector2(9.5, 0.0), "EDGE", 12.0], "tek_kenar_tepe_api")
+	if kenar_tepe != null:
+		_esit("tek_kenar_2_5_hedefi", [kenar_tepe.mod, kenar_tepe.yukseklik, kenar_tepe.pitch, kenar_tepe.fov], ["TOP_DOWN", 16.0, 85.0, 68.0])
+
+	# DÃ¼zenli sekizgende komÅŸu x ve x+z kenarlarÄ±na 2.5 m iÃ§erideki nokta.
+	var kose_noktasi := Vector2(9.5, (12.0 - 2.5) * sqrt(2.0) - 9.5)
+	var kose_bilgi = _cagir(k, "kenar_bilgisi", [kose_noktasi, 12.0], "kose_komsu_kenarlar_api")
+	var kose_hedef = _cagir(k, "kamera_hedefi", [kose_noktasi, "EDGE", 12.0], "kose_top_down_api")
+	if kose_bilgi != null:
+		_esit("kose_iki_komsu_kenar", [kose_bilgi.kose, kose_bilgi.komsu_iki], [true, [2.5, 2.5]])
+	if kose_hedef != null:
+		_esit("kose_top_down_hedefi", [kose_hedef.mod, kose_hedef.yukseklik, kose_hedef.pitch, kose_hedef.fov], ["TOP_DOWN", 16.0, 85.0, 68.0])
+
+	# API: gecis_ornekle(Dictionary baslangic, Dictionary hedef, float gecen,
+	# float sure) -> aynÄ± anahtarlarla Dictionary; cubic ease-out.
+	var baslangic := {"yukseklik": 10.0, "pitch": 45.0, "fov": 58.0}
+	var tepe := {"yukseklik": 16.0, "pitch": 85.0, "fov": 68.0}
+	var d0 = _cagir(k, "gecis_ornekle", [baslangic, tepe, 0.0, 0.4], "dash_gecis_api")
+	var d1 = _cagir(k, "gecis_ornekle", [baslangic, tepe, 0.1, 0.4], "dash_gecis_ara_api")
+	var d2 = _cagir(k, "gecis_ornekle", [baslangic, tepe, 0.2, 0.4], "dash_gecis_orta_api")
+	var d4 = _cagir(k, "gecis_ornekle", [baslangic, tepe, 0.4, 0.4], "dash_gecis_son_api")
+	if d0 != null and d1 != null and d2 != null and d4 != null:
+		_esit("dash_hedef_ayni_kare_gecis_baslangici", d0, baslangic)
+		_esit("cubic_ease_out_0_1_ornegi", d1, {"yukseklik": 13.46875, "pitch": 68.125, "fov": 63.78125})
+		_esit("cubic_ease_out_monoton", d0.yukseklik < d1.yukseklik and d1.yukseklik < d2.yukseklik and d2.yukseklik < d4.yukseklik, true)
+		_esit("giris_0_4_son_nokta", d4, tepe)
+	var donus = _cagir(k, "gecis_ornekle", [tepe, baslangic, 0.6, 0.6], "donus_gecis_api")
+	if donus != null:
+		_esit("donus_0_6_son_nokta", donus, baslangic)
+
+	# API: hedef_yok(Dictionary son_gecerli) -> durum + korunacak deÄŸer + tam log.
+	var son := {"position": Vector3(1, 2, 3), "pitch": 45.0, "fov": 58.0}
+	var yok = _cagir(k, "hedef_yok", [son], "hedef_yok_api")
+	if yok != null:
+		_esit("hedef_yok_son_gecerliyi_koru", yok, {
+			"durum": "NO_TARGET_KEEP_LAST_VALID",
+			"kamera": son,
+			"log": "CAMERA_TARGET_UNAVAILABLE action=keep_last_valid"
+		})
+
+
+func _fx_testleri(kaynak: Variant) -> void:
+	var f = _nesne(kaynak, "fx_api_nesnesi")
+	if f == null:
+		return
+	# API: limit(String tip, int oyuncu_id=0) ve olum_parcasi_karari mevcut
+	# iki parÃ§ayÄ± atomik olarak kabul eder.
+	_esit("fx_limit_parcacik", _cagir(f, "limit", ["particle", 0], "fx_limit_api"), 256)
+	_esit("fx_limit_trail_oyuncu_basina", _cagir(f, "limit", ["trail", 17], "fx_trail_limit_api"), 24)
+	_esit("fx_limit_parilti", _cagir(f, "limit", ["spark", 0], "fx_spark_limit_api"), 8)
+	_esit("fx_limit_olum_parcasi", _cagir(f, "limit", ["death_piece", 0], "fx_death_limit_api"), 6)
+
+	# API: butce_karari(tip, aktif kayÄ±tlar, yeni oncelik, oyuncu_id) ->
+	# {"karar": ACCEPT|RECYCLE_OLDEST|DROP, "index": int, "log": String}
+	var kabul = _cagir(f, "butce_karari", ["spark", [], 2, 0], "fx_kabul_api")
+	if kabul != null:
+		_esit("fx_accept", kabul, {"karar": "ACCEPT", "index": -1, "log": ""})
+	var dolu := []
+	for i in 8:
+		dolu.append({"yas": i, "oncelik": 1})
+	var geri = _cagir(f, "butce_karari", ["spark", dolu, 2, 0], "fx_recycle_api")
+	if geri != null:
+		_esit("fx_recycle_oldest", geri, {"karar": "RECYCLE_OLDEST", "index": 7, "log": "FX_BUDGET_DROP type=spark active=8 limit=8"})
+	var dusur = _cagir(f, "butce_karari", ["spark", dolu, 0, 0], "fx_drop_api")
+	if dusur != null:
+		_esit("fx_drop_dusuk_oncelik", dusur, {"karar": "DROP", "index": -1, "log": "FX_BUDGET_DROP type=spark active=8 limit=8"})
+	var karisik := [{"yas": 2, "oncelik": 2}, {"yas": 9, "oncelik": 0}, {"yas": 12, "oncelik": 1}]
+	while karisik.size() < 8:
+		karisik.append({"yas": 1, "oncelik": 2})
+	var secim = _cagir(f, "butce_karari", ["spark", karisik, 3, 0], "fx_oncelik_secimi_api")
+	if secim != null:
+		_esit("fx_once_dusuk_oncelik_sonra_eski", [secim.karar, secim.index], ["RECYCLE_OLDEST", 1])
+
+	var olum = _cagir(f, "olum_parcasi_karari", [5], "fx_olum_atomik_api")
+	if olum != null:
+		_esit("fx_olum_iki_parca_atomik", olum, {"karar": "RECYCLE_OLDEST", "adet": 2, "geri_donustur": 1, "aktif_sonra": 6, "log": "FX_BUDGET_DROP type=death_piece active=5 limit=6"})
+	_esit("sarsinti_clamp_birlestirme", _cagir(f, "sarsinti_birlestir", [0.7, 0.6, 1.0], "sarsinti_api"), 1.0)
+
+
+func _varlik_testleri(kaynak: Variant) -> void:
+	var v = _nesne(kaynak, "varlik_api_nesnesi")
+	if v == null:
+		return
+	# API: sec(asset, yuklendi, fallback, daha_once_loglandi) -> karar.
+	var basarili = _cagir(v, "sec", ["res://assets/oyuncu.glb", true, "CapsuleMesh", false], "asset_basarili_api")
+	if basarili != null:
+		_esit("asset_basarili_orijinali_koru", basarili, {"secim": "LOADED", "fallback": "", "log": "", "log_anahtari": ""})
+	var hata = _cagir(v, "sec", ["res://assets/oyuncu.glb", false, "CapsuleMesh", false], "asset_hata_api")
+	if hata != null:
+		_esit("asset_tek_hata_fallback", hata, {"secim": "FALLBACK", "fallback": "CapsuleMesh", "log": "ASSET_FALLBACK asset=res://assets/oyuncu.glb fallback=CapsuleMesh", "log_anahtari": "res://assets/oyuncu.glb"})
+	var tekrar = _cagir(v, "sec", ["res://assets/oyuncu.glb", false, "CapsuleMesh", true], "asset_dedup_api")
+	if tekrar != null:
+		_esit("asset_fallback_log_dedup", tekrar.log, "")
+
+	# API: ozet(Array bool) -> tam sayaÃ§/log ve yalnÄ±z false indeksleri.
+	var ozet = _cagir(v, "ozet", [[true, false, true, false]], "asset_ozet_api")
+	if ozet != null:
+		_esit("asset_kismi_basari_sayac", ozet, {"durum": "PARTIAL_SUCCESS", "loaded": 2, "fallback": 2, "failed": 2, "fallback_indeksleri": [1, 3], "log": "ASSET_PARTIAL_SUCCESS loaded=2 fallback=2 failed=2"})
+
+
+func _main_testleri(kaynak: Variant) -> void:
+	var m = _nesne(kaynak, "main_api_nesnesi")
+	if m == null:
+		return
+
+	# GerÃ§ek entegrasyon API'si: filtre sonucu, erken dÃ¶nÃ¼ÅŸ ve tam log.
+	var noktalar := PackedVector3Array([Vector3(2.99, 1, 0), Vector3(3.0, 1, 0), Vector3(3.01, 1, 0)])
+	var kesim = _cagir(m, "_kesim_dogrula", [Vector3.ZERO, noktalar, 7], "kesim_dogrula_api")
+	if kesim != null:
+		_esit("kesim_menzil_artibir_ic_dis", kesim.gecerli, PackedVector3Array([noktalar[0], noktalar[1]]))
+		_esit("kesim_iki_gecerli_kabul", kesim.durum, "ACCEPTED")
+	var tek = _cagir(m, "_kesim_dogrula", [Vector3.ZERO, PackedVector3Array([Vector3(3.0, 1, 0), Vector3(3.01, 1, 0)]), 7], "kesim_az_nokta_api")
+	if tek != null:
+		_esit("kesim_ikiden_az_ret", tek, {"durum": "REJECTED_INVALID_CUT", "gecerli": PackedVector3Array([Vector3(3.0, 1, 0)]), "log": "CUT_REJECTED sender=7 reason=range_or_point_count valid=1"})
+	var cok := PackedVector3Array()
+	for i in 65:
+		cok.append(Vector3.ZERO)
+	var cok_ret = _cagir(m, "_kesim_dogrula", [Vector3.ZERO, cok, 7], "kesim_nokta_siniri_api")
+	if cok_ret != null:
+		_esit("kesim_nokta_ust_siniri", cok_ret.durum, "REJECTED_POINT_LIMIT")
+	var hiz = _cagir(m, "_kesim_hiz_dogrula", [7, 1.0, 1.0], "kesim_rate_limit_api")
+	if hiz != null:
+		_esit("kesim_rate_limit_yan_ etkisiz".replace(" ", ""), hiz.durum, "REJECTED_RATE_LIMIT")
+	var oyuncu := Node3D.new()
+	root.add_child(oyuncu)
+	oyuncu.set_position(Vector3(10.5, 0, 0))
+	var uc = _cagir(m, "_gorus_uc_noktasi", [oyuncu, PI / 2.0], "gorus_konisi_kirpma_api")
+	if uc != null:
+		_esit("gorus_konisi_sekizgen_disina_tasmaz", oyuncu.position.x + uc.x <= 11.0001, true)
+	oyuncu.free()
+
+	# CLI bayraklarÄ± varsayÄ±lan aÃ§Ä±k ve birbirinden baÄŸÄ±msÄ±z olmalÄ±.
+	var varsayilan = _cagir(m, "_ozellik_bayraklari", [[]], "feature_flag_api")
+	if varsayilan != null:
+		_esit("feature_flag_varsayilan_acik", varsayilan, {"camera_fx": true, "lighting_fx": true, "particles": true, "death_split": true, "hud_fx": true})
+	var kapali = _cagir(m, "_ozellik_bayraklari", [["--no-particles", "--no-hud-fx"]], "feature_flag_kapatma_api")
+	if kapali != null:
+		_esit("feature_flag_bagimsiz_kapatma", kapali, {"camera_fx": true, "lighting_fx": true, "particles": false, "death_split": true, "hud_fx": false})
+
+	# Dar gÃ¶rsel RPC doÄŸrulamasÄ± gerÃ§ek durum snapshot'Ä± Ã¼zerinden sÄ±fÄ±r mutasyon kanÄ±tlar.
+	var once := {"skor": 4, "can": 8, "dusmanlar": [11, 12], "gorsel_sayisi": 3}
+	var ret = _cagir(m, "_gorsel_rpc_dogrula", ["death", 9, 1, once], "visual_rpc_ret_api")
+	if ret != null:
+		_esit("visual_rpc_non_authority_ret", ret, {"durum": "REJECTED_NON_AUTHORITY", "durum_sonra": once, "log": "VISUAL_RPC_REJECT event=death sender=9 reason=non_authority"})
+
+	# RPC tanÄ±mÄ±nÄ± metinle deÄŸil Godot'un gerÃ§ek metadata'sÄ±yla doÄŸrula.
+	var rpc_cfg: Dictionary = m.get_script().get_rpc_config()
+	for ad in ["olum_goster", "isabet_goster", "kombo_goster"]:
+		var vaka := "visual_rpc_authority_reliable_call_local_%s" % ad
+		if not rpc_cfg.has(ad):
+			_basarisiz(vaka, "RPC kaydi yok")
+			continue
+		var cfg: Dictionary = rpc_cfg[ad]
+		_esit(vaka, [cfg.rpc_mode, cfg.transfer_mode, cfg.call_local], [MultiplayerAPI.RPC_MODE_AUTHORITY, MultiplayerPeer.TRANSFER_MODE_RELIABLE, true])
+	_esit("visual_rpc_any_peer_gozlemlenebilir_giris", rpc_cfg.has("gorsel_rpc_iste") and rpc_cfg.gorsel_rpc_iste.rpc_mode == MultiplayerAPI.RPC_MODE_ANY_PEER, true)
+	var rpc_once := {"skor": m.skor, "can": m.takim_can, "dedup": m.uygulanan_eventler.size(), "fx": m.fx_kayitlari.particle.size() + m.fx_kayitlari.spark.size() + m.fx_kayitlari.death_piece.size()}
+	for olay in ["death", "hit", "combo"]:
+		var rpc_ret = _cagir(m, "gorsel_rpc_iste", [olay, 700, Vector3.ZERO, 12, 0.0], "visual_rpc_gercek_giris_api_%s" % olay)
+		if rpc_ret != null:
+			_esit("visual_rpc_gercek_giris_ret_%s" % olay, [rpc_ret.durum, rpc_ret.log], ["REJECTED_NON_AUTHORITY", "VISUAL_RPC_REJECT event=%s sender=0 reason=non_authority" % olay])
+	var rpc_son := {"skor": m.skor, "can": m.takim_can, "dedup": m.uygulanan_eventler.size(), "fx": m.fx_kayitlari.particle.size() + m.fx_kayitlari.spark.size() + m.fx_kayitlari.death_piece.size()}
+	_esit("visual_rpc_ret_hicbir_yan_etki_yok", rpc_son, rpc_once)
+
+	# Main entegrasyonu gerÃ§ek _kamera_guncelle yoluyla transform/FOV Ã¼retir.
+	for boyut in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+		var viewport := SubViewport.new()
+		viewport.size = boyut
+		root.add_child(viewport)
+		var cam := Camera3D.new()
+		viewport.add_child(cam)
+		var kose_oyuncu := Node3D.new()
+		viewport.add_child(kose_oyuncu)
+		kose_oyuncu.position = Vector3(9.5, 0, (12.0 - 2.5) * sqrt(2.0) - 9.5)
+		m.kamera = cam
+		m.kamera_modu = "EDGE"
+		m.kamera_gecis_baslangici = {"yukseklik": 10.0, "pitch": 45.0, "fov": 58.0}
+		m.kamera_gecis_sure = 0.0
+		m.kamera_gecis_toplam = 0.4
+		_cagir(m, "_kamera_guncelle", [kose_oyuncu, 0.4], "main_kose_kamera_api_%s" % boyut.x)
+		await process_frame
+		var ekran := cam.unproject_position(kose_oyuncu.global_position + Vector3.UP * 0.8)
+		_esit("main_kose_unproject_orta_yuzde_60_%s" % boyut.x, ekran.x >= boyut.x * 0.2 and ekran.x <= boyut.x * 0.8 and ekran.y >= boyut.y * 0.2 and ekran.y <= boyut.y * 0.8, true)
+		_esit("main_kose_kamera_oyuncunun_ustunde_%s" % boyut.x, Vector2(cam.global_position.x, cam.global_position.z).distance_to(Vector2(kose_oyuncu.global_position.x, kose_oyuncu.global_position.z)) <= 0.6, true)
+		viewport.free()
+
+	# Kapasite sÄ±nÄ±rÄ±nda gerÃ§ek Ã¼retim yolu iki parÃ§a Ã¼retir; yarÄ±m sonuÃ§ yasaktÄ±r.
+	m.test_modu = true
+	root.add_child(m)
+	m.ozellikler = {"death_split": true, "particles": true, "camera_fx": true, "lighting_fx": true, "hud_fx": true}
+	for i in 5:
+		var parca := MeshInstance3D.new()
+		m.add_child(parca)
+		m.fx_kayitlari.death_piece.append({"node": parca, "yas": float(i), "oncelik": 4, "bitis": 99.0})
+	var uretilen = _cagir(m, "_olum_parcala", [12, 0.0, Vector3.ZERO], "olum_atomik_main_api")
+	_esit("olum_atomik_main_iki_veya_sifir", uretilen == 0 or uretilen == 2, true)
+	_esit("olum_atomik_main_kapasitede_iki", uretilen, 2)
+	_esit("olum_atomik_main_limit", m.fx_kayitlari.death_piece.size(), 6)
+
+
+
+2026-12-12T17:16:38.541261Z ERROR codex_core::tools::router: error=collab spawn failed: Fatal error: failed to load model context for thread 01a26b40-ce9b-7121-b2c8-3b2c3a2e57f8: invalid thread-store request: no rollout found for thread id 01a26b40-ce9b-7121-b2c8-3b2c3a2e57f8
+codex
+Alt-ajan başlatma altyapısı mevcut konuşma geçmişini devrederken hata verdi. Aynı bağımsız görevi temiz bağlamla yeniden yönlendiriyorum.
+2026-12-12T17:16:50.653694Z ERROR codex_core::session::session: failed to load skill C:\Users\kuyus\.agents\skills\vps-deploy\SKILL.md: missing YAML frontmatter delimited by ---
+collab: Wait
+2026-12-12T17:17:53.614992Z ERROR codex_core::tools::router: error=apply_patch verification failed: Failed to find expected lines in C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:
+	# Kapasite sÄ±nÄ±rÄ±nda gerÃ§ek Ã¼retim yolu iki parÃ§a Ã¼retir; yarÄ±m sonuÃ§ yasaktÄ±r.
+	m.test_modu = true
+	root.add_child(m)
+codex
+Düzeltme dosyaya indi. Şimdi gerçek diff’i satır satır kontrol edip Godot çalıştırma yolunu bağımsız doğrulayacağım; özellikle hata yakalama varsayımının gerçekten kalan testleri çalıştırıp çalıştırmadığına bakıyorum.
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'git status --short -- godot artifacts/oyun-tasarim-iyilestirme; git diff -- godot/tests/calistir.gd; $candidates=@('"'godot','godot4','C:\\Program Files\\Godot\\Godot_v4.8-stable_win64_console.exe','C:\\Program Files\\Godot\\Godot_v4.8-stable_win64.exe'); foreach("'$c in $candidates){ try { $cmd=Get-Command $c -ErrorAction Stop; "GODOT $($cmd.Source)" } catch {} }' in C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+ exited 1 in 847ms:
+fatal: not a git repository (or any of the parent directories): .git
+warning: Not a git repository. Use --no-index to compare two paths outside a working tree
+usage: git diff --no-index [<options>] <path> <path> [<pathspec>...]
+
+Diff output format options
+    -p, --patch           generate patch
+    -s, --no-patch        suppress diff output
+    -u                    generate patch
+    -U, --unified[=<n>]   generate diffs with <n> lines context
+    -W, --[no-]function-context
+                          generate diffs with <n> lines context
+    --raw                 generate the diff in raw format
+    --patch-with-raw      synonym for '-p --raw'
+    --patch-with-stat     synonym for '-p --stat'
+    --numstat             machine friendly --stat
+    --shortstat           output only the last line of --stat
+    -X, --dirstat[=<param1>,<param2>...]
+                          output the distribution of relative amount of changes for each sub-directory
+    --cumulative          synonym for --dirstat=cumulative
+    --dirstat-by-file[=<param1>,<param2>...]
+                          synonym for --dirstat=files,<param1>,<param2>...
+    --check               warn if changes introduce conflict markers or whitespace errors
+    --summary             condensed summary such as creations, renames and mode changes
+    --name-only           show only names of changed files
+    --name-status         show only names and status of changed files
+    --stat[=<width>[,<name-width>[,<count>]]]
+                          generate diffstat
+    --stat-width <width>  generate diffstat with a given width
+    --stat-name-width <width>
+                          generate diffstat with a given name width
+    --stat-graph-width <width>
+                          generate diffstat with a given graph width
+    --stat-count <count>  generate diffstat with limited lines
+    --[no-]compact-summary
+                          generate compact summary in diffstat
+    --binary              output a binary diff that can be applied
+    --[no-]full-index     show full pre- and post-image object names on the "index" lines
+    --[no-]color[=<when>] show colored diff
+    --ws-error-highlight <kind>
+                          highlight whitespace errors in the 'context', 'old' or 'new' lines in the diff
+    -z                    do not munge pathnames and use NULs as output field terminators in --raw or --numstat
+    --[no-]abbrev[=<n>]   use <n> digits to display object names
+    --src-prefix <prefix> show the given source prefix instead of "a/"
+    --dst-prefix <prefix> show the given destination prefix instead of "b/"
+    --line-prefix <prefix>
+                          prepend an additional prefix to every line of output
+    --no-prefix           do not show any source or destination prefix
+    --default-prefix      use default prefixes a/ and b/
+    --inter-hunk-context <n>
+                          show context between diff hunks up to the specified number of lines
+    --output-indicator-new <char>
+                          specify the character to indicate a new line instead of '+'
+    --output-indicator-old <char>
+                          specify the character to indicate an old line instead of '-'
+    --output-indicator-context <char>
+                          specify the character to indicate a context instead of ' '
+
+Diff rename options
+    -B, --break-rewrites[=<n>[/<m>]]
+                          break complete rewrite changes into pairs of delete and create
+    -M, --find-renames[=<n>]
+                          detect renames
+    -D, --irreversible-delete
+                          omit the preimage for deletes
+    -C, --find-copies[=<n>]
+                          detect copies
+    --[no-]find-copies-harder
+                          use unmodified files as source to find copies
+    --no-renames          disable rename detection
+    --[no-]rename-empty   use empty blobs as rename source
+    --[no-]follow         continue listing the history of a file beyond renames
+    -l <n>                limit to cheap rename/copy detection if the number of rename/copy targets exceeds this value
+
+Diff algorithm options
+    --minimal             produce the smallest possible diff
+    -w, --ignore-all-space
+                          ignore whitespace when comparing lines
+    -b, --ignore-space-change
+                          ignore changes in amount of whitespace
+    --ignore-space-at-eol ignore changes in whitespace at EOL
+    --ignore-cr-at-eol    ignore carrier-return at the end of line
+    --ignore-blank-lines  ignore changes whose lines are all blank
+    -I, --[no-]ignore-matching-lines <regex>
+                          ignore changes whose all lines match <regex>
+    --[no-]indent-heuristic
+                          heuristic to shift diff hunk boundaries for easy reading
+    --patience            generate diff using the "patience diff" algorithm
+    --histogram           generate diff using the "histogram diff" algorithm
+    --diff-algorithm <algorithm>
+                          choose a diff algorithm
+    --anchored <text>     generate diff using the "anchored diff" algorithm
+    --word-diff[=<mode>]  show word diff, using <mode> to delimit changed words
+    --word-diff-regex <regex>
+                          use <regex> to decide what a word is
+    --color-words[=<regex>]
+                          equivalent to --word-diff=color --word-diff-regex=<regex>
+    --[no-]color-moved[=<mode>]
+                          moved lines of code are colored differently
+    --[no-]color-moved-ws <mode>
+                          how white spaces are ignored in --color-moved
+
+Other diff options
+    --[no-]relative[=<prefix>]
+                          when run from subdir, exclude changes outside and show relative paths
+    -a, --[no-]text       treat all files as text
+    -R                    swap two inputs, reverse the diff
+    --[no-]exit-code      exit with 1 if there were differences, 0 otherwise
+    --[no-]quiet          disable all output of the program
+    --[no-]ext-diff       allow an external diff helper to be executed
+    --[no-]textconv       run external text conversion filters when comparing binary files
+    --ignore-submodules[=<when>]
+                          ignore changes to submodules in the diff generation
+    --submodule[=<format>]
+                          specify how differences in submodules are shown
+    --ita-invisible-in-index
+                          hide 'git add -N' entries from the index
+    --ita-visible-in-index
+                          treat 'git add -N' entries as real in the index
+    -S <string>           look for differences that change the number of occurrences of the specified string
+    -G <regex>            look for differences that change the number of occurrences of the specified regex
+    --pickaxe-all         show all changes in the changeset with -S or -G
+    --pickaxe-regex       treat <string> in -S as extended POSIX regular expression
+    -O <file>             control the order in which files appear in the output
+    --rotate-to <path>    show the change in the specified path first
+    --skip-to <path>      skip the output to the specified path
+    --find-object <object-id>
+                          look for differences that change the number of occurrences of the specified object
+    --diff-filter [(A|C|D|M|R|T|U|X|B)...[*]]
+                          select files by diff type
+    --max-depth <depth>   maximum tree depth to recurse
+    --output <file>       output to a specific file
+
+GODOT C:\Users\kuyus\AppData\Local\Microsoft\WinGet\Links\godot.exe
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$i=0; Get-Content '"'godot\\tests\\calistir.gd' | ForEach-Object { "'$i++; '"'{0,4}: {1}' -f "'$i,$_ }' in C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+ succeeded in 803ms:
+   1: extends SceneTree
+   2: 
+   3: var hata_sayisi := 0
+   4: var basari_sayisi := 0
+   5: 
+   6: 
+   7: func _initialize() -> void:
+   8: 	call_deferred("_calistir")
+   9: 
+  10: 
+  11: func _calistir() -> void:
+  12: 	var kamera = _yukle("res://kamera_mantigi.gd", "kamera_yardimcisi_yuklenir")
+  13: 	var fx = _yukle("res://efekt_butcesi.gd", "efekt_butcesi_yuklenir")
+  14: 	var varlik = _yukle("res://varlik_secimi.gd", "varlik_secimi_yuklenir")
+  15: 	var ana = _yukle("res://main.gd", "main_entegrasyonu_yuklenir")
+  16: 
+  17: 	if kamera != null:
+  18: 		_kamera_testleri(kamera)
+  19: 	if fx != null:
+  20: 		_fx_testleri(fx)
+  21: 	if varlik != null:
+  22: 		_varlik_testleri(varlik)
+  23: 	if ana != null:
+  24: 		await _main_testleri(ana)
+  25: 
+  26: 	print("PASS %d / FAIL %d" % [basari_sayisi, hata_sayisi])
+  27: 	quit(1 if hata_sayisi > 0 else 0)
+  28: 
+  29: 
+  30: func _yukle(yol: String, vaka: String) -> Variant:
+  31: 	if not ResourceLoader.exists(yol):
+  32: 		_basarisiz(vaka, "eksik dosya: %s" % yol)
+  33: 		return null
+  34: 	var kaynak = load(yol)
+  35: 	if kaynak == null:
+  36: 		_basarisiz(vaka, "yuklenemedi: %s" % yol)
+  37: 		return null
+  38: 	_basarili(vaka)
+  39: 	return kaynak
+  40: 
+  41: 
+  42: func _nesne(kaynak: Variant, vaka: String) -> Variant:
+  43: 	if not kaynak.can_instantiate():
+  44: 		_basarisiz(vaka, "betik instantiate edilemiyor")
+  45: 		return null
+  46: 	return kaynak.new()
+  47: 
+  48: 
+  49: func _cagir(nesne: Variant, metot: StringName, args: Array, vaka: String) -> Variant:
+  50: 	if nesne == null:
+  51: 		_basarisiz(vaka, "nesne olusturulamadi")
+  52: 		return null
+  53: 	if not nesne.has_method(metot):
+  54: 		_basarisiz(vaka, "eksik API: %s" % metot)
+  55: 		return null
+  56: 	var sonuc = nesne.callv(metot, args)
+  57: 	if sonuc == null:
+  58: 		_basarisiz(vaka, "API cagrisi tamamlanmadi veya null dondu: %s" % metot)
+  59: 	return sonuc
+  60: 
+  61: 
+  62: func _esit(vaka: String, gercek: Variant, beklenen: Variant) -> void:
+  63: 	if gercek == beklenen:
+  64: 		_basarili(vaka)
+  65: 	else:
+  66: 		_basarisiz(vaka, "beklenen=%s gercek=%s" % [var_to_str(beklenen), var_to_str(gercek)])
+  67: 
+  68: 
+  69: func _yaklasik(vaka: String, gercek: float, beklenen: float, tolerans := 0.0001) -> void:
+  70: 	if is_equal_approx(gercek, beklenen) or absf(gercek - beklenen) <= tolerans:
+  71: 		_basarili(vaka)
+  72: 	else:
+  73: 		_basarisiz(vaka, "beklenen=%.6f gercek=%.6f" % [beklenen, gercek])
+  74: 
+  75: 
+  76: func _basarili(vaka: String) -> void:
+  77: 	basari_sayisi += 1
+  78: 	print("PASS %s" % vaka)
+  79: 
+  80: 
+  81: func _basarisiz(vaka: String, neden: String) -> void:
+  82: 	hata_sayisi += 1
+  83: 	printerr("FAIL %s: %s" % [vaka, neden])
+  84: 
+  85: 
+  86: func _kamera_testleri(kaynak: Variant) -> void:
+  87: 	var k = _nesne(kaynak, "kamera_api_nesnesi")
+  88: 	if k == null:
+  89: 		return
+  90: 
+  91: 	# API: kenar_bilgisi(Vector2 konum, float apotem) ->
+  92: 	# {"mesafeler": Array[float](8), "en_yakin": float,
+  93: 	#  "komsu_iki": Array[float](2), "kose": bool}
+  94: 	var merkez = _cagir(k, "kenar_bilgisi", [Vector2.ZERO, 12.0], "sekizgen_kenar_mesafesi_api")
+  95: 	if merkez != null:
+  96: 		_esit("sekizgen_sekiz_kenar", merkez.mesafeler.size(), 8)
+  97: 		_yaklasik("sekizgen_merkez_kenar_mesafesi", merkez.en_yakin, 12.0)
+  98: 
+  99: 	# API: kamera_hedefi(Vector2 konum, String onceki_mod, float apotem) ->
+ 100: 	# {"mod": String, "yukseklik": float, "pitch": float, "fov": float,
+ 101: 	#  "mesafe": float, "log": String}
+ 102: 	var hedef_merkez = _cagir(k, "kamera_hedefi", [Vector2.ZERO, "CENTER", 12.0], "kamera_hedefi_api")
+ 103: 	if hedef_merkez != null:
+ 104: 		_esit("merkez_kamera_hedefi", {
+ 105: 			"mod": hedef_merkez.mod,
+ 106: 			"yukseklik": hedef_merkez.yukseklik,
+ 107: 			"pitch": hedef_merkez.pitch,
+ 108: 			"fov": hedef_merkez.fov
+ 109: 		}, {"mod": "CENTER", "yukseklik": 10.0, "pitch": 45.0, "fov": 58.0})
+ 110: 
+ 111: 	# Apotem 12 iken x=7 tam 5 m, x=6.5 tam 5.5 m, x=6 tam 6 m.
+ 112: 	var giris = _cagir(k, "kamera_hedefi", [Vector2(7.0, 0.0), "CENTER", 12.0], "histerezis_giris_api")
+ 113: 	var tut = _cagir(k, "kamera_hedefi", [Vector2(6.5, 0.0), "EDGE", 12.0], "histerezis_hold_api")
+ 114: 	var cikis = _cagir(k, "kamera_hedefi", [Vector2(6.0, 0.0), "EDGE", 12.0], "histerezis_cikis_api")
+ 115: 	if giris != null:
+ 116: 		_esit("histerezis_5_0_giris", [giris.mod, giris.log], ["EDGE", "CAMERA_MODE edge_enter distance=5.00"])
+ 117: 	if tut != null:
+ 118: 		_esit("histerezis_5_0_5_75_hold", [tut.mod, tut.log], ["EDGE", "CAMERA_HYSTERESIS hold=EDGE distance=5.50"])
+ 119: 	if cikis != null:
+ 120: 		_esit("histerezis_5_75_cikis", [cikis.mod, cikis.log], ["CENTER", "CAMERA_MODE edge_exit distance=6.00"])
+ 121: 
+ 122: 	var kenar_tepe = _cagir(k, "kamera_hedefi", [Vector2(9.5, 0.0), "EDGE", 12.0], "tek_kenar_tepe_api")
+ 123: 	if kenar_tepe != null:
+ 124: 		_esit("tek_kenar_2_5_hedefi", [kenar_tepe.mod, kenar_tepe.yukseklik, kenar_tepe.pitch, kenar_tepe.fov], ["TOP_DOWN", 16.0, 85.0, 68.0])
+ 125: 
+ 126: 	# DÃ¼zenli sekizgende komÅŸu x ve x+z kenarlarÄ±na 2.5 m iÃ§erideki nokta.
+ 127: 	var kose_noktasi := Vector2(9.5, (12.0 - 2.5) * sqrt(2.0) - 9.5)
+ 128: 	var kose_bilgi = _cagir(k, "kenar_bilgisi", [kose_noktasi, 12.0], "kose_komsu_kenarlar_api")
+ 129: 	var kose_hedef = _cagir(k, "kamera_hedefi", [kose_noktasi, "EDGE", 12.0], "kose_top_down_api")
+ 130: 	if kose_bilgi != null:
+ 131: 		_esit("kose_iki_komsu_kenar", [kose_bilgi.kose, kose_bilgi.komsu_iki], [true, [2.5, 2.5]])
+ 132: 	if kose_hedef != null:
+ 133: 		_esit("kose_top_down_hedefi", [kose_hedef.mod, kose_hedef.yukseklik, kose_hedef.pitch, kose_hedef.fov], ["TOP_DOWN", 16.0, 85.0, 68.0])
+ 134: 
+ 135: 	# API: gecis_ornekle(Dictionary baslangic, Dictionary hedef, float gecen,
+ 136: 	# float sure) -> aynÄ± anahtarlarla Dictionary; cubic ease-out.
+ 137: 	var baslangic := {"yukseklik": 10.0, "pitch": 45.0, "fov": 58.0}
+ 138: 	var tepe := {"yukseklik": 16.0, "pitch": 85.0, "fov": 68.0}
+ 139: 	var d0 = _cagir(k, "gecis_ornekle", [baslangic, tepe, 0.0, 0.4], "dash_gecis_api")
+ 140: 	var d1 = _cagir(k, "gecis_ornekle", [baslangic, tepe, 0.1, 0.4], "dash_gecis_ara_api")
+ 141: 	var d2 = _cagir(k, "gecis_ornekle", [baslangic, tepe, 0.2, 0.4], "dash_gecis_orta_api")
+ 142: 	var d4 = _cagir(k, "gecis_ornekle", [baslangic, tepe, 0.4, 0.4], "dash_gecis_son_api")
+ 143: 	if d0 != null and d1 != null and d2 != null and d4 != null:
+ 144: 		_esit("dash_hedef_ayni_kare_gecis_baslangici", d0, baslangic)
+ 145: 		_esit("cubic_ease_out_0_1_ornegi", d1, {"yukseklik": 13.46875, "pitch": 68.125, "fov": 63.78125})
+ 146: 		_esit("cubic_ease_out_monoton", d0.yukseklik < d1.yukseklik and d1.yukseklik < d2.yukseklik and d2.yukseklik < d4.yukseklik, true)
+ 147: 		_esit("giris_0_4_son_nokta", d4, tepe)
+ 148: 	var donus = _cagir(k, "gecis_ornekle", [tepe, baslangic, 0.6, 0.6], "donus_gecis_api")
+ 149: 	if donus != null:
+ 150: 		_esit("donus_0_6_son_nokta", donus, baslangic)
+ 151: 
+ 152: 	# API: hedef_yok(Dictionary son_gecerli) -> durum + korunacak deÄŸer + tam log.
+ 153: 	var son := {"position": Vector3(1, 2, 3), "pitch": 45.0, "fov": 58.0}
+ 154: 	var yok = _cagir(k, "hedef_yok", [son], "hedef_yok_api")
+ 155: 	if yok != null:
+ 156: 		_esit("hedef_yok_son_gecerliyi_koru", yok, {
+ 157: 			"durum": "NO_TARGET_KEEP_LAST_VALID",
+ 158: 			"kamera": son,
+ 159: 			"log": "CAMERA_TARGET_UNAVAILABLE action=keep_last_valid"
+ 160: 		})
+ 161: 
+ 162: 
+ 163: func _fx_testleri(kaynak: Variant) -> void:
+ 164: 	var f = _nesne(kaynak, "fx_api_nesnesi")
+ 165: 	if f == null:
+ 166: 		return
+ 167: 	# API: limit(String tip, int oyuncu_id=0) ve olum_parcasi_karari mevcut
+ 168: 	# iki parÃ§ayÄ± atomik olarak kabul eder.
+ 169: 	_esit("fx_limit_parcacik", _cagir(f, "limit", ["particle", 0], "fx_limit_api"), 256)
+ 170: 	_esit("fx_limit_trail_oyuncu_basina", _cagir(f, "limit", ["trail", 17], "fx_trail_limit_api"), 24)
+ 171: 	_esit("fx_limit_parilti", _cagir(f, "limit", ["spark", 0], "fx_spark_limit_api"), 8)
+ 172: 	_esit("fx_limit_olum_parcasi", _cagir(f, "limit", ["death_piece", 0], "fx_death_limit_api"), 6)
+ 173: 
+ 174: 	# API: butce_karari(tip, aktif kayÄ±tlar, yeni oncelik, oyuncu_id) ->
+ 175: 	# {"karar": ACCEPT|RECYCLE_OLDEST|DROP, "index": int, "log": String}
+ 176: 	var kabul = _cagir(f, "butce_karari", ["spark", [], 2, 0], "fx_kabul_api")
+ 177: 	if kabul != null:
+ 178: 		_esit("fx_accept", kabul, {"karar": "ACCEPT", "index": -1, "log": ""})
+ 179: 	var dolu := []
+ 180: 	for i in 8:
+ 181: 		dolu.append({"yas": i, "oncelik": 1})
+ 182: 	var geri = _cagir(f, "butce_karari", ["spark", dolu, 2, 0], "fx_recycle_api")
+ 183: 	if geri != null:
+ 184: 		_esit("fx_recycle_oldest", geri, {"karar": "RECYCLE_OLDEST", "index": 7, "log": "FX_BUDGET_DROP type=spark active=8 limit=8"})
+ 185: 	var dusur = _cagir(f, "butce_karari", ["spark", dolu, 0, 0], "fx_drop_api")
+ 186: 	if dusur != null:
+ 187: 		_esit("fx_drop_dusuk_oncelik", dusur, {"karar": "DROP", "index": -1, "log": "FX_BUDGET_DROP type=spark active=8 limit=8"})
+ 188: 	var karisik := [{"yas": 2, "oncelik": 2}, {"yas": 9, "oncelik": 0}, {"yas": 12, "oncelik": 1}]
+ 189: 	while karisik.size() < 8:
+ 190: 		karisik.append({"yas": 1, "oncelik": 2})
+ 191: 	var secim = _cagir(f, "butce_karari", ["spark", karisik, 3, 0], "fx_oncelik_secimi_api")
+ 192: 	if secim != null:
+ 193: 		_esit("fx_once_dusuk_oncelik_sonra_eski", [secim.karar, secim.index], ["RECYCLE_OLDEST", 1])
+ 194: 
+ 195: 	var olum = _cagir(f, "olum_parcasi_karari", [5], "fx_olum_atomik_api")
+ 196: 	if olum != null:
+ 197: 		_esit("fx_olum_iki_parca_atomik", olum, {"karar": "RECYCLE_OLDEST", "adet": 2, "geri_donustur": 1, "aktif_sonra": 6, "log": "FX_BUDGET_DROP type=death_piece active=5 limit=6"})
+ 198: 	_esit("sarsinti_clamp_birlestirme", _cagir(f, "sarsinti_birlestir", [0.7, 0.6, 1.0], "sarsinti_api"), 1.0)
+ 199: 
+ 200: 
+ 201: func _varlik_testleri(kaynak: Variant) -> void:
+ 202: 	var v = _nesne(kaynak, "varlik_api_nesnesi")
+ 203: 	if v == null:
+ 204: 		return
+ 205: 	# API: sec(asset, yuklendi, fallback, daha_once_loglandi) -> karar.
+ 206: 	var basarili = _cagir(v, "sec", ["res://assets/oyuncu.glb", true, "CapsuleMesh", false], "asset_basarili_api")
+ 207: 	if basarili != null:
+ 208: 		_esit("asset_basarili_orijinali_koru", basarili, {"secim": "LOADED", "fallback": "", "log": "", "log_anahtari": ""})
+ 209: 	var hata = _cagir(v, "sec", ["res://assets/oyuncu.glb", false, "CapsuleMesh", false], "asset_hata_api")
+ 210: 	if hata != null:
+ 211: 		_esit("asset_tek_hata_fallback", hata, {"secim": "FALLBACK", "fallback": "CapsuleMesh", "log": "ASSET_FALLBACK asset=res://assets/oyuncu.glb fallback=CapsuleMesh", "log_anahtari": "res://assets/oyuncu.glb"})
+ 212: 	var tekrar = _cagir(v, "sec", ["res://assets/oyuncu.glb", false, "CapsuleMesh", true], "asset_dedup_api")
+ 213: 	if tekrar != null:
+ 214: 		_esit("asset_fallback_log_dedup", tekrar.log, "")
+ 215: 
+ 216: 	# API: ozet(Array bool) -> tam sayaÃ§/log ve yalnÄ±z false indeksleri.
+ 217: 	var ozet = _cagir(v, "ozet", [[true, false, true, false]], "asset_ozet_api")
+ 218: 	if ozet != null:
+ 219: 		_esit("asset_kismi_basari_sayac", ozet, {"durum": "PARTIAL_SUCCESS", "loaded": 2, "fallback": 2, "failed": 2, "fallback_indeksleri": [1, 3], "log": "ASSET_PARTIAL_SUCCESS loaded=2 fallback=2 failed=2"})
+ 220: 
+ 221: 
+ 222: func _main_testleri(kaynak: Variant) -> void:
+ 223: 	var m = _nesne(kaynak, "main_api_nesnesi")
+ 224: 	if m == null:
+ 225: 		return
+ 226: 	m.test_modu = true
+ 227: 	root.add_child(m)
+ 228: 
+ 229: 	# GerÃ§ek entegrasyon API'si: filtre sonucu, erken dÃ¶nÃ¼ÅŸ ve tam log.
+ 230: 	var noktalar := PackedVector3Array([Vector3(2.99, 1, 0), Vector3(3.0, 1, 0), Vector3(3.01, 1, 0)])
+ 231: 	var kesim = _cagir(m, "_kesim_dogrula", [Vector3.ZERO, noktalar, 7], "kesim_dogrula_api")
+ 232: 	if kesim != null:
+ 233: 		_esit("kesim_menzil_artibir_ic_dis", kesim.gecerli, PackedVector3Array([noktalar[0], noktalar[1]]))
+ 234: 		_esit("kesim_iki_gecerli_kabul", kesim.durum, "ACCEPTED")
+ 235: 	var tek = _cagir(m, "_kesim_dogrula", [Vector3.ZERO, PackedVector3Array([Vector3(3.0, 1, 0), Vector3(3.01, 1, 0)]), 7], "kesim_az_nokta_api")
+ 236: 	if tek != null:
+ 237: 		_esit("kesim_ikiden_az_ret", tek, {"durum": "REJECTED_INVALID_CUT", "gecerli": PackedVector3Array([Vector3(3.0, 1, 0)]), "log": "CUT_REJECTED sender=7 reason=range_or_point_count valid=1"})
+ 238: 	var cok := PackedVector3Array()
+ 239: 	for i in 65:
+ 240: 		cok.append(Vector3.ZERO)
+ 241: 	var cok_ret = _cagir(m, "_kesim_dogrula", [Vector3.ZERO, cok, 7], "kesim_nokta_siniri_api")
+ 242: 	if cok_ret != null:
+ 243: 		_esit("kesim_nokta_ust_siniri", cok_ret.durum, "REJECTED_POINT_LIMIT")
+ 244: 	var hiz = _cagir(m, "_kesim_hiz_dogrula", [7, 1.0, 1.0], "kesim_rate_limit_api")
+ 245: 	if hiz != null:
+ 246: 		_esit("kesim_rate_limit_yan_ etkisiz".replace(" ", ""), hiz.durum, "REJECTED_RATE_LIMIT")
+ 247: 	var oyuncu := Node3D.new()
+ 248: 	root.add_child(oyuncu)
+ 249: 	oyuncu.set_position(Vector3(10.5, 0, 0))
+ 250: 	var uc = _cagir(m, "_gorus_uc_noktasi", [oyuncu, PI / 2.0], "gorus_konisi_kirpma_api")
+ 251: 	if uc != null:
+ 252: 		_esit("gorus_konisi_sekizgen_disina_tasmaz", oyuncu.position.x + uc.x <= 11.0001, true)
+ 253: 	oyuncu.free()
+ 254: 
+ 255: 	# CLI bayraklarÄ± varsayÄ±lan aÃ§Ä±k ve birbirinden baÄŸÄ±msÄ±z olmalÄ±.
+ 256: 	var varsayilan = _cagir(m, "_ozellik_bayraklari", [[]], "feature_flag_api")
+ 257: 	if varsayilan != null:
+ 258: 		_esit("feature_flag_varsayilan_acik", varsayilan, {"camera_fx": true, "lighting_fx": true, "particles": true, "death_split": true, "hud_fx": true})
+ 259: 	var kapali = _cagir(m, "_ozellik_bayraklari", [["--no-particles", "--no-hud-fx"]], "feature_flag_kapatma_api")
+ 260: 	if kapali != null:
+ 261: 		_esit("feature_flag_bagimsiz_kapatma", kapali, {"camera_fx": true, "lighting_fx": true, "particles": false, "death_split": true, "hud_fx": false})
+ 262: 
+ 263: 	# Dar gÃ¶rsel RPC doÄŸrulamasÄ± gerÃ§ek durum snapshot'Ä± Ã¼zerinden sÄ±fÄ±r mutasyon kanÄ±tlar.
+ 264: 	var once := {"skor": 4, "can": 8, "dusmanlar": [11, 12], "gorsel_sayisi": 3}
+ 265: 	var ret = _cagir(m, "_gorsel_rpc_dogrula", ["death", 9, 1, once], "visual_rpc_ret_api")
+ 266: 	if ret != null:
+ 267: 		_esit("visual_rpc_non_authority_ret", ret, {"durum": "REJECTED_NON_AUTHORITY", "durum_sonra": once, "log": "VISUAL_RPC_REJECT event=death sender=9 reason=non_authority"})
+ 268: 
+ 269: 	# RPC tanÄ±mÄ±nÄ± metinle deÄŸil Godot'un gerÃ§ek metadata'sÄ±yla doÄŸrula.
+ 270: 	var rpc_cfg: Dictionary = m.get_script().get_rpc_config()
+ 271: 	for ad in ["olum_goster", "isabet_goster", "kombo_goster"]:
+ 272: 		var vaka := "visual_rpc_authority_reliable_call_local_%s" % ad
+ 273: 		if not rpc_cfg.has(ad):
+ 274: 			_basarisiz(vaka, "RPC kaydi yok")
+ 275: 			continue
+ 276: 		var cfg: Dictionary = rpc_cfg[ad]
+ 277: 		_esit(vaka, [cfg.rpc_mode, cfg.transfer_mode, cfg.call_local], [MultiplayerAPI.RPC_MODE_AUTHORITY, MultiplayerPeer.TRANSFER_MODE_RELIABLE, true])
+ 278: 	_esit("visual_rpc_any_peer_gozlemlenebilir_giris", rpc_cfg.has("gorsel_rpc_iste") and rpc_cfg.gorsel_rpc_iste.rpc_mode == MultiplayerAPI.RPC_MODE_ANY_PEER, true)
+ 279: 	var rpc_once := {"skor": m.skor, "can": m.takim_can, "dedup": m.uygulanan_eventler.size(), "fx": m.fx_kayitlari.particle.size() + m.fx_kayitlari.spark.size() + m.fx_kayitlari.death_piece.size()}
+ 280: 	for olay in ["death", "hit", "combo"]:
+ 281: 		var rpc_ret = _cagir(m, "gorsel_rpc_iste", [olay, 700, Vector3.ZERO, 12, 0.0], "visual_rpc_gercek_giris_api_%s" % olay)
+ 282: 		if rpc_ret != null:
+ 283: 			_esit("visual_rpc_gercek_giris_ret_%s" % olay, [rpc_ret.get("durum"), rpc_ret.get("log")], ["REJECTED_NON_AUTHORITY", "VISUAL_RPC_REJECT event=%s sender=0 reason=non_authority" % olay])
+ 284: 	var rpc_son := {"skor": m.skor, "can": m.takim_can, "dedup": m.uygulanan_eventler.size(), "fx": m.fx_kayitlari.particle.size() + m.fx_kayitlari.spark.size() + m.fx_kayitlari.death_piece.size()}
+ 285: 	_esit("visual_rpc_ret_hicbir_yan_etki_yok", rpc_son, rpc_once)
+ 286: 
+ 287: 	# Main entegrasyonu gerÃ§ek _kamera_guncelle yoluyla transform/FOV Ã¼retir.
+ 288: 	for boyut in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+ 289: 		var viewport := SubViewport.new()
+ 290: 		viewport.size = boyut
+ 291: 		root.add_child(viewport)
+ 292: 		var cam := Camera3D.new()
+ 293: 		viewport.add_child(cam)
+ 294: 		var kose_oyuncu := Node3D.new()
+ 295: 		viewport.add_child(kose_oyuncu)
+ 296: 		kose_oyuncu.position = Vector3(9.5, 0, (12.0 - 2.5) * sqrt(2.0) - 9.5)
+ 297: 		m.kamera = cam
+ 298: 		m.kamera_modu = "EDGE"
+ 299: 		m.kamera_gecis_baslangici = {"yukseklik": 10.0, "pitch": 45.0, "fov": 58.0}
+ 300: 		m.kamera_gecis_sure = 0.0
+ 301: 		m.kamera_gecis_toplam = 0.4
+ 302: 		_cagir(m, "_kamera_guncelle", [kose_oyuncu, 0.4], "main_kose_kamera_api_%s" % boyut.x)
+ 303: 		await process_frame
+ 304: 		var ekran := cam.unproject_position(kose_oyuncu.global_position + Vector3.UP * 0.8)
+ 305: 		_esit("main_kose_unproject_orta_yuzde_60_%s" % boyut.x, ekran.x >= boyut.x * 0.2 and ekran.x <= boyut.x * 0.8 and ekran.y >= boyut.y * 0.2 and ekran.y <= boyut.y * 0.8, true)
+ 306: 		_esit("main_kose_kamera_oyuncunun_ustunde_%s" % boyut.x, Vector2(cam.global_position.x, cam.global_position.z).distance_to(Vector2(kose_oyuncu.global_position.x, kose_oyuncu.global_position.z)) <= 0.6, true)
+ 307: 		viewport.free()
+ 308: 
+ 309: 	# Kapasite sÄ±nÄ±rÄ±nda gerÃ§ek Ã¼retim yolu iki parÃ§a Ã¼retir; yarÄ±m sonuÃ§ yasaktÄ±r.
+ 310: 	m.ozellikler = {"death_split": true, "particles": true, "camera_fx": true, "lighting_fx": true, "hud_fx": true}
+ 311: 	for i in 5:
+ 312: 		var parca := MeshInstance3D.new()
+ 313: 		m.add_child(parca)
+ 314: 		m.fx_kayitlari.death_piece.append({"node": parca, "yas": float(i), "oncelik": 4, "bitis": 99.0})
+ 315: 	var uretilen = _cagir(m, "_olum_parcala", [12, 0.0, Vector3.ZERO], "olum_atomik_main_api")
+ 316: 	_esit("olum_atomik_main_iki_veya_sifir", uretilen == 0 or uretilen == 2, true)
+ 317: 	_esit("olum_atomik_main_kapasitede_iki", uretilen, 2)
+ 318: 	_esit("olum_atomik_main_limit", m.fx_kayitlari.death_piece.size(), 6)
+ 319: 	m.free()
+ 320: 
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& 'C:\\Users\\kuyus\\AppData\\Local\\Microsoft\\WinGet\\Links\\godot.exe' --headless --path 'C:\\Users\\kuyus\\OneDrive\\Belgeler\\Masaüstü\\fortnite\\godot' --script 'res://tests/calistir.gd'; "'$code=$LASTEXITCODE; "EXIT_CODE=$code"' in C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+ succeeded in 865ms:
+Program 'godot.exe' failed to run: Bu işlem için belirtilen dosyayla hiçbir uygulama birleştirilmemişAt line:2 char:1
++ & 'C:\Users\kuyus\AppData\Local\Microsoft\WinGet\Links\godot.exe' --h ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.
+At line:2 char:1
++ & 'C:\Users\kuyus\AppData\Local\Microsoft\WinGet\Links\godot.exe' --h ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ResourceUnavailable: (:) [], ApplicationFailedException
+    + FullyQualifiedErrorId : NativeCommandFailed
+ 
+EXIT_CODE=
+
+codex
+İlk yönlendirme iki maddeyi eksik karşıladı: yalnızca `null` sonucu FAIL saymak gerçek `SCRIPT ERROR` tespitini garanti etmiyor ve testleri birbirinden yalıtmıyor. Bu hali kabul etmiyorum; aynı ajanı, süreç yalıtımı/gerçek stderr-exit davranışını kanıtlayacak şekilde düzeltmeye geri gönderiyorum.
+collab: Wait
+collab: Wait
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$i=0; Get-Content '"'godot\\tests\\calistir.gd' | ForEach-Object { "'$i++; if($i -le 120 -or $i -ge 240){'"'{0,4}: {1}' -f "'$i,$_} }; Get-ChildItem -Path '"'C:\\Users\\kuyus' -Recurse -Filter 'Godot_v4.8*.exe' -ErrorAction SilentlyContinue | Select-Object -First 10 FullName,Length" in C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+ exited 1 in 957ms:
+   1: extends SceneTree
+   2: 
+   3: var hata_sayisi := 0
+   4: var basari_sayisi := 0
+   5: 
+   6: 
+   7: func _initialize() -> void:
+   8: 	call_deferred("_calistir")
+   9: 
+  10: 
+  11: func _calistir() -> void:
+  12: 	var suite := _suite_arg()
+  13: 	if suite.is_empty():
+  14: 		_ana_kosucu()
+  15: 	else:
+  16: 		await _alt_kosucu(suite)
+  17: 	print("PASS %d / FAIL %d" % [basari_sayisi, hata_sayisi])
+  18: 	quit(1 if hata_sayisi > 0 else 0)
+  19: 
+  20: 
+  21: func _suite_arg() -> String:
+  22: 	for arg in OS.get_cmdline_user_args():
+  23: 		if arg.begins_with("--test-suite="):
+  24: 			return arg.trim_prefix("--test-suite=")
+  25: 	return ""
+  26: 
+  27: 
+  28: func _ana_kosucu() -> void:
+  29: 	var calistirilabilir := OS.get_executable_path()
+  30: 	var proje_yolu := ProjectSettings.globalize_path("res://")
+  31: 	for suite in ["kamera", "fx", "varlik", "main"]:
+  32: 		var cikti: Array = []
+  33: 		var argumanlar := PackedStringArray(["--headless", "--quit-after", "300", "--path", proje_yolu, "-s", "res://tests/calistir.gd", "--", "--test-suite=%s" % suite])
+  34: 		var kod := OS.execute(calistirilabilir, argumanlar, cikti, true)
+  35: 		var metin := ""
+  36: 		for parca in cikti:
+  37: 			metin += str(parca)
+  38: 		_child_cikti_yaz(metin)
+  39: 		var ozet := _ozet_oku(metin)
+  40: 		if ozet.is_empty():
+  41: 			hata_sayisi += 1
+  42: 			printerr("FAIL suite_%s: child tamamlanmadi; exit=%d" % [suite, kod])
+  43: 			continue
+  44: 		basari_sayisi += ozet["pass"]
+  45: 		hata_sayisi += ozet["fail"]
+  46: 		if kod != 0 and ozet["fail"] == 0:
+  47: 			hata_sayisi += 1
+  48: 			printerr("FAIL suite_%s: child exit=%d" % [suite, kod])
+  49: 
+  50: 
+  51: func _child_cikti_yaz(metin: String) -> void:
+  52: 	for satir in metin.split("\n"):
+  53: 		var temiz := satir.strip_edges()
+  54: 		if temiz.begins_with("PASS ") and " / FAIL " in temiz:
+  55: 			continue
+  56: 		if not temiz.is_empty():
+  57: 			print(satir)
+  58: 
+  59: 
+  60: func _ozet_oku(metin: String) -> Dictionary:
+  61: 	var satirlar := metin.split("\n")
+  62: 	for i in range(satirlar.size() - 1, -1, -1):
+  63: 		var satir := satirlar[i].strip_edges()
+  64: 		if not satir.begins_with("PASS ") or not " / FAIL " in satir:
+  65: 			continue
+  66: 		var parcalar := satir.trim_prefix("PASS ").split(" / FAIL ")
+  67: 		if parcalar.size() == 2 and parcalar[0].is_valid_int() and parcalar[1].is_valid_int():
+  68: 			return {"pass": parcalar[0].to_int(), "fail": parcalar[1].to_int()}
+  69: 	return {}
+  70: 
+  71: 
+  72: func _alt_kosucu(suite: String) -> void:
+  73: 	match suite:
+  74: 		"kamera":
+  75: 			var kamera_kaynagi = _yukle("res://kamera_mantigi.gd", "kamera_yardimcisi_yuklenir")
+  76: 			if kamera_kaynagi != null:
+  77: 				_kamera_testleri(kamera_kaynagi)
+  78: 		"fx":
+  79: 			var fx_kaynagi = _yukle("res://efekt_butcesi.gd", "efekt_butcesi_yuklenir")
+  80: 			if fx_kaynagi != null:
+  81: 				_fx_testleri(fx_kaynagi)
+  82: 		"varlik":
+  83: 			var varlik_kaynagi = _yukle("res://varlik_secimi.gd", "varlik_secimi_yuklenir")
+  84: 			if varlik_kaynagi != null:
+  85: 				_varlik_testleri(varlik_kaynagi)
+  86: 		"main":
+  87: 			var main_kaynagi = _yukle("res://main.gd", "main_entegrasyonu_yuklenir")
+  88: 			if main_kaynagi != null:
+  89: 				await _main_testleri(main_kaynagi)
+  90: 		_:
+  91: 			_basarisiz("suite_%s" % suite, "bilinmeyen suite")
+  92: 
+  93: 
+  94: func _yukle(yol: String, vaka: String) -> Variant:
+  95: 	if not ResourceLoader.exists(yol):
+  96: 		_basarisiz(vaka, "eksik dosya: %s" % yol)
+  97: 		return null
+  98: 	var kaynak = load(yol)
+  99: 	if kaynak == null:
+ 100: 		_basarisiz(vaka, "yuklenemedi: %s" % yol)
+ 101: 		return null
+ 102: 	_basarili(vaka)
+ 103: 	return kaynak
+ 104: 
+ 105: 
+ 106: func _nesne(kaynak: Variant, vaka: String) -> Variant:
+ 107: 	if not kaynak.can_instantiate():
+ 108: 		_basarisiz(vaka, "betik instantiate edilemiyor")
+ 109: 		return null
+ 110: 	return kaynak.new()
+ 111: 
+ 112: 
+ 113: func _cagir(nesne: Variant, metot: StringName, args: Array, vaka: String) -> Variant:
+ 114: 	if nesne == null:
+ 115: 		_basarisiz(vaka, "nesne olusturulamadi")
+ 116: 		return null
+ 117: 	if not nesne.has_method(metot):
+ 118: 		_basarisiz(vaka, "eksik API: %s" % metot)
+ 119: 		return null
+ 120: 	var sonuc = nesne.callv(metot, args)
+ 240: 	var kabul = _cagir(f, "butce_karari", ["spark", [], 2, 0], "fx_kabul_api")
+ 241: 	if kabul != null:
+ 242: 		_esit("fx_accept", kabul, {"karar": "ACCEPT", "index": -1, "log": ""})
+ 243: 	var dolu := []
+ 244: 	for i in 8:
+ 245: 		dolu.append({"yas": i, "oncelik": 1})
+ 246: 	var geri = _cagir(f, "butce_karari", ["spark", dolu, 2, 0], "fx_recycle_api")
+ 247: 	if geri != null:
+ 248: 		_esit("fx_recycle_oldest", geri, {"karar": "RECYCLE_OLDEST", "index": 7, "log": "FX_BUDGET_DROP type=spark active=8 limit=8"})
+ 249: 	var dusur = _cagir(f, "butce_karari", ["spark", dolu, 0, 0], "fx_drop_api")
+ 250: 	if dusur != null:
+ 251: 		_esit("fx_drop_dusuk_oncelik", dusur, {"karar": "DROP", "index": -1, "log": "FX_BUDGET_DROP type=spark active=8 limit=8"})
+ 252: 	var karisik := [{"yas": 2, "oncelik": 2}, {"yas": 9, "oncelik": 0}, {"yas": 12, "oncelik": 1}]
+ 253: 	while karisik.size() < 8:
+ 254: 		karisik.append({"yas": 1, "oncelik": 2})
+ 255: 	var secim = _cagir(f, "butce_karari", ["spark", karisik, 3, 0], "fx_oncelik_secimi_api")
+ 256: 	if secim != null:
+ 257: 		_esit("fx_once_dusuk_oncelik_sonra_eski", [secim.karar, secim.index], ["RECYCLE_OLDEST", 1])
+ 258: 
+ 259: 	var olum = _cagir(f, "olum_parcasi_karari", [5], "fx_olum_atomik_api")
+ 260: 	if olum != null:
+ 261: 		_esit("fx_olum_iki_parca_atomik", olum, {"karar": "RECYCLE_OLDEST", "adet": 2, "geri_donustur": 1, "aktif_sonra": 6, "log": "FX_BUDGET_DROP type=death_piece active=5 limit=6"})
+ 262: 	_esit("sarsinti_clamp_birlestirme", _cagir(f, "sarsinti_birlestir", [0.7, 0.6, 1.0], "sarsinti_api"), 1.0)
+ 263: 
+ 264: 
+ 265: func _varlik_testleri(kaynak: Variant) -> void:
+ 266: 	var v = _nesne(kaynak, "varlik_api_nesnesi")
+ 267: 	if v == null:
+ 268: 		return
+ 269: 	# API: sec(asset, yuklendi, fallback, daha_once_loglandi) -> karar.
+ 270: 	var basarili = _cagir(v, "sec", ["res://assets/oyuncu.glb", true, "CapsuleMesh", false], "asset_basarili_api")
+ 271: 	if basarili != null:
+ 272: 		_esit("asset_basarili_orijinali_koru", basarili, {"secim": "LOADED", "fallback": "", "log": "", "log_anahtari": ""})
+ 273: 	var hata = _cagir(v, "sec", ["res://assets/oyuncu.glb", false, "CapsuleMesh", false], "asset_hata_api")
+ 274: 	if hata != null:
+ 275: 		_esit("asset_tek_hata_fallback", hata, {"secim": "FALLBACK", "fallback": "CapsuleMesh", "log": "ASSET_FALLBACK asset=res://assets/oyuncu.glb fallback=CapsuleMesh", "log_anahtari": "res://assets/oyuncu.glb"})
+ 276: 	var tekrar = _cagir(v, "sec", ["res://assets/oyuncu.glb", false, "CapsuleMesh", true], "asset_dedup_api")
+ 277: 	if tekrar != null:
+ 278: 		_esit("asset_fallback_log_dedup", tekrar.log, "")
+ 279: 
+ 280: 	# API: ozet(Array bool) -> tam sayaÃ§/log ve yalnÄ±z false indeksleri.
+ 281: 	var ozet = _cagir(v, "ozet", [[true, false, true, false]], "asset_ozet_api")
+ 282: 	if ozet != null:
+ 283: 		_esit("asset_kismi_basari_sayac", ozet, {"durum": "PARTIAL_SUCCESS", "loaded": 2, "fallback": 2, "failed": 2, "fallback_indeksleri": [1, 3], "log": "ASSET_PARTIAL_SUCCESS loaded=2 fallback=2 failed=2"})
+ 284: 
+ 285: 
+ 286: func _main_testleri(kaynak: Variant) -> void:
+ 287: 	var m = _nesne(kaynak, "main_api_nesnesi")
+ 288: 	if m == null:
+ 289: 		return
+ 290: 	m.test_modu = true
+ 291: 	root.add_child(m)
+ 292: 
+ 293: 	# GerÃ§ek entegrasyon API'si: filtre sonucu, erken dÃ¶nÃ¼ÅŸ ve tam log.
+ 294: 	var noktalar := PackedVector3Array([Vector3(2.99, 1, 0), Vector3(3.0, 1, 0), Vector3(3.01, 1, 0)])
+ 295: 	var kesim = _cagir(m, "_kesim_dogrula", [Vector3.ZERO, noktalar, 7], "kesim_dogrula_api")
+ 296: 	if kesim != null:
+ 297: 		_esit("kesim_menzil_artibir_ic_dis", kesim.gecerli, PackedVector3Array([noktalar[0], noktalar[1]]))
+ 298: 		_esit("kesim_iki_gecerli_kabul", kesim.durum, "ACCEPTED")
+ 299: 	var tek = _cagir(m, "_kesim_dogrula", [Vector3.ZERO, PackedVector3Array([Vector3(3.0, 1, 0), Vector3(3.01, 1, 0)]), 7], "kesim_az_nokta_api")
+ 300: 	if tek != null:
+ 301: 		_esit("kesim_ikiden_az_ret", tek, {"durum": "REJECTED_INVALID_CUT", "gecerli": PackedVector3Array([Vector3(3.0, 1, 0)]), "log": "CUT_REJECTED sender=7 reason=range_or_point_count valid=1"})
+ 302: 	var cok := PackedVector3Array()
+ 303: 	for i in 65:
+ 304: 		cok.append(Vector3.ZERO)
+ 305: 	var cok_ret = _cagir(m, "_kesim_dogrula", [Vector3.ZERO, cok, 7], "kesim_nokta_siniri_api")
+ 306: 	if cok_ret != null:
+ 307: 		_esit("kesim_nokta_ust_siniri", cok_ret.durum, "REJECTED_POINT_LIMIT")
+ 308: 	var hiz = _cagir(m, "_kesim_hiz_dogrula", [7, 1.0, 1.0], "kesim_rate_limit_api")
+ 309: 	if hiz != null:
+ 310: 		_esit("kesim_rate_limit_yan_ etkisiz".replace(" ", ""), hiz.durum, "REJECTED_RATE_LIMIT")
+ 311: 	var oyuncu := Node3D.new()
+ 312: 	root.add_child(oyuncu)
+ 313: 	oyuncu.set_position(Vector3(10.5, 0, 0))
+ 314: 	var uc = _cagir(m, "_gorus_uc_noktasi", [oyuncu, PI / 2.0], "gorus_konisi_kirpma_api")
+ 315: 	if uc != null:
+ 316: 		_esit("gorus_konisi_sekizgen_disina_tasmaz", oyuncu.position.x + uc.x <= 11.0001, true)
+ 317: 	oyuncu.free()
+ 318: 
+ 319: 	# CLI bayraklarÄ± varsayÄ±lan aÃ§Ä±k ve birbirinden baÄŸÄ±msÄ±z olmalÄ±.
+ 320: 	var varsayilan = _cagir(m, "_ozellik_bayraklari", [[]], "feature_flag_api")
+ 321: 	if varsayilan != null:
+ 322: 		_esit("feature_flag_varsayilan_acik", varsayilan, {"camera_fx": true, "lighting_fx": true, "particles": true, "death_split": true, "hud_fx": true})
+ 323: 	var kapali = _cagir(m, "_ozellik_bayraklari", [["--no-particles", "--no-hud-fx"]], "feature_flag_kapatma_api")
+ 324: 	if kapali != null:
+ 325: 		_esit("feature_flag_bagimsiz_kapatma", kapali, {"camera_fx": true, "lighting_fx": true, "particles": false, "death_split": true, "hud_fx": false})
+ 326: 
+ 327: 	# Dar gÃ¶rsel RPC doÄŸrulamasÄ± gerÃ§ek durum snapshot'Ä± Ã¼zerinden sÄ±fÄ±r mutasyon kanÄ±tlar.
+ 328: 	var once := {"skor": 4, "can": 8, "dusmanlar": [11, 12], "gorsel_sayisi": 3}
+ 329: 	var ret = _cagir(m, "_gorsel_rpc_dogrula", ["death", 9, 1, once], "visual_rpc_ret_api")
+ 330: 	if ret != null:
+ 331: 		_esit("visual_rpc_non_authority_ret", ret, {"durum": "REJECTED_NON_AUTHORITY", "durum_sonra": once, "log": "VISUAL_RPC_REJECT event=death sender=9 reason=non_authority"})
+ 332: 
+ 333: 	# RPC tanÄ±mÄ±nÄ± metinle deÄŸil Godot'un gerÃ§ek metadata'sÄ±yla doÄŸrula.
+ 334: 	var rpc_cfg: Dictionary = m.get_script().get_rpc_config()
+ 335: 	for ad in ["olum_goster", "isabet_goster", "kombo_goster"]:
+ 336: 		var vaka := "visual_rpc_authority_reliable_call_local_%s" % ad
+ 337: 		if not rpc_cfg.has(ad):
+ 338: 			_basarisiz(vaka, "RPC kaydi yok")
+ 339: 			continue
+ 340: 		var cfg: Dictionary = rpc_cfg[ad]
+ 341: 		_esit(vaka, [cfg.rpc_mode, cfg.transfer_mode, cfg.call_local], [MultiplayerAPI.RPC_MODE_AUTHORITY, MultiplayerPeer.TRANSFER_MODE_RELIABLE, true])
+ 342: 	_esit("visual_rpc_any_peer_gozlemlenebilir_giris", rpc_cfg.has("gorsel_rpc_iste") and rpc_cfg.gorsel_rpc_iste.rpc_mode == MultiplayerAPI.RPC_MODE_ANY_PEER, true)
+ 343: 	var rpc_once := {"skor": m.skor, "can": m.takim_can, "dedup": m.uygulanan_eventler.size(), "fx": m.fx_kayitlari.particle.size() + m.fx_kayitlari.spark.size() + m.fx_kayitlari.death_piece.size()}
+ 344: 	for olay in ["death", "hit", "combo"]:
+ 345: 		var rpc_ret = _cagir(m, "gorsel_rpc_iste", [olay, 700, Vector3.ZERO, 12, 0.0], "visual_rpc_gercek_giris_api_%s" % olay)
+ 346: 		if rpc_ret != null:
+ 347: 			var sozlesme_tam: bool = rpc_ret.has("durum") and rpc_ret.has("log")
+ 348: 			_esit("visual_rpc_gercek_giris_sozlesme_%s" % olay, sozlesme_tam, true)
+ 349: 			if sozlesme_tam:
+ 350: 				_esit("visual_rpc_gercek_giris_ret_%s" % olay, [rpc_ret["durum"], rpc_ret["log"]], ["REJECTED_NON_AUTHORITY", "VISUAL_RPC_REJECT event=%s sender=0 reason=non_authority" % olay])
+ 351: 	var rpc_son := {"skor": m.skor, "can": m.takim_can, "dedup": m.uygulanan_eventler.size(), "fx": m.fx_kayitlari.particle.size() + m.fx_kayitlari.spark.size() + m.fx_kayitlari.death_piece.size()}
+ 352: 	_esit("visual_rpc_ret_hicbir_yan_etki_yok", rpc_son, rpc_once)
+ 353: 
+ 354: 	# Main entegrasyonu gerÃ§ek _kamera_guncelle yoluyla transform/FOV Ã¼retir.
+ 355: 	for boyut in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+ 356: 		var viewport := SubViewport.new()
+ 357: 		viewport.size = boyut
+ 358: 		root.add_child(viewport)
+ 359: 		var cam := Camera3D.new()
+ 360: 		viewport.add_child(cam)
+ 361: 		var kose_oyuncu := Node3D.new()
+ 362: 		viewport.add_child(kose_oyuncu)
+ 363: 		kose_oyuncu.position = Vector3(9.5, 0, (12.0 - 2.5) * sqrt(2.0) - 9.5)
+ 364: 		m.kamera = cam
+ 365: 		m.kamera_modu = "EDGE"
+ 366: 		m.kamera_gecis_baslangici = {"yukseklik": 10.0, "pitch": 45.0, "fov": 58.0}
+ 367: 		m.kamera_gecis_sure = 0.0
+ 368: 		m.kamera_gecis_toplam = 0.4
+ 369: 		_cagir(m, "_kamera_guncelle", [kose_oyuncu, 0.4], "main_kose_kamera_api_%s" % boyut.x)
+ 370: 		await process_frame
+ 371: 		var ekran := cam.unproject_position(kose_oyuncu.global_position + Vector3.UP * 0.8)
+ 372: 		_esit("main_kose_unproject_orta_yuzde_60_%s" % boyut.x, ekran.x >= boyut.x * 0.2 and ekran.x <= boyut.x * 0.8 and ekran.y >= boyut.y * 0.2 and ekran.y <= boyut.y * 0.8, true)
+ 373: 		_esit("main_kose_kamera_oyuncunun_ustunde_%s" % boyut.x, Vector2(cam.global_position.x, cam.global_position.z).distance_to(Vector2(kose_oyuncu.global_position.x, kose_oyuncu.global_position.z)) <= 0.6, true)
+ 374: 		viewport.free()
+ 375: 
+ 376: 	# Kapasite sÄ±nÄ±rÄ±nda gerÃ§ek Ã¼retim yolu iki parÃ§a Ã¼retir; yarÄ±m sonuÃ§ yasaktÄ±r.
+ 377: 	m.ozellikler = {"death_split": true, "particles": true, "camera_fx": true, "lighting_fx": true, "hud_fx": true}
+ 378: 	for i in 5:
+ 379: 		var parca := MeshInstance3D.new()
+ 380: 		m.add_child(parca)
+ 381: 		m.fx_kayitlari.death_piece.append({"node": parca, "yas": float(i), "oncelik": 4, "bitis": 99.0})
+ 382: 	var uretilen = _cagir(m, "_olum_parcala", [12, 0.0, Vector3.ZERO], "olum_atomik_main_api")
+ 383: 	_esit("olum_atomik_main_iki_veya_sifir", uretilen == 0 or uretilen == 2, true)
+ 384: 	_esit("olum_atomik_main_kapasitede_iki", uretilen, 2)
+ 385: 	_esit("olum_atomik_main_limit", m.fx_kayitlari.death_piece.size(), 6)
+ 386: 	m.free()
+ 387: 
+
+codex
+İkinci incelemede kritik açık kaldı: parent çıktıda `SCRIPT ERROR` aramıyor; child özet basarsa hata kaçabilir. Ayrıca dört suite izolasyonu, `main` içindeki bir hatadan sonraki main testlerini yine çalıştırmıyor—kullanıcının tarif ettiği yarıda kalma aynen sürebilir. Vaka başına izolasyon istemini netleştirip son düzeltmeyi yaptırıyorum.
+collab: Wait
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$lines=Get-Content '"'godot\\tests\\calistir.gd'; "'$ranges=@(@(1,180),@(430,520)); foreach($range in $ranges){for($i=$range[0];$i -le [Math]::Min($range[1],$lines.Count);$i++){'"'{0,4}: {1}' -f "'$i,$lines[$i-1]}}; "TOTAL_LINES=$($lines.Count)"' in C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+ succeeded in 878ms:
+   1: extends SceneTree
+   2: 
+   3: var hata_sayisi := 0
+   4: var basari_sayisi := 0
+   5: var secili_vaka := -1
+   6: var vaka_indeksi := 0
+   7: 
+   8: 
+   9: func _initialize() -> void:
+  10: 	call_deferred("_calistir")
+  11: 
+  12: 
+  13: func _calistir() -> void:
+  14: 	var suite := _suite_arg()
+  15: 	if suite.is_empty():
+  16: 		_ana_kosucu()
+  17: 	else:
+  18: 		secili_vaka = _vaka_arg()
+  19: 		await _alt_kosucu(suite)
+  20: 		if secili_vaka >= 0 and vaka_indeksi <= secili_vaka:
+  21: 			_basarisiz("vaka_%d" % secili_vaka, "secilen vaka calistirilmadi")
+  22: 	print("PASS %d / FAIL %d" % [basari_sayisi, hata_sayisi])
+  23: 	quit(1 if hata_sayisi > 0 else 0)
+  24: 
+  25: 
+  26: func _suite_arg() -> String:
+  27: 	for arg in OS.get_cmdline_user_args():
+  28: 		if arg.begins_with("--test-suite="):
+  29: 			return arg.trim_prefix("--test-suite=")
+  30: 	return ""
+  31: 
+  32: 
+  33: func _vaka_arg() -> int:
+  34: 	for arg in OS.get_cmdline_user_args():
+  35: 		if arg.begins_with("--test-case="):
+  36: 			return arg.trim_prefix("--test-case=").to_int()
+  37: 	return -1
+  38: 
+  39: 
+  40: func _ana_kosucu() -> void:
+  41: 	var calistirilabilir := OS.get_executable_path()
+  42: 	var proje_yolu := ProjectSettings.globalize_path("res://")
+  43: 	var vaka_sayilari := {"kamera": 15, "fx": 10, "varlik": 4, "main": 27}
+  44: 	for suite in vaka_sayilari:
+  45: 		for vaka in vaka_sayilari[suite]:
+  46: 			var cikti: Array = []
+  47: 			var argumanlar := PackedStringArray(["--headless", "--quit-after", "300", "--path", proje_yolu, "-s", "res://tests/calistir.gd", "--", "--test-suite=%s" % suite, "--test-case=%d" % vaka])
+  48: 			var kod := OS.execute(calistirilabilir, argumanlar, cikti, true)
+  49: 			var metin := ""
+  50: 			for parca in cikti:
+  51: 				metin += str(parca)
+  52: 			_child_cikti_yaz(metin)
+  53: 			var ozet := _ozet_oku(metin)
+  54: 			var motor_hatasi := _motor_hatasi_var(metin)
+  55: 			if ozet.is_empty() or kod != 0 or motor_hatasi or ozet["fail"] > 0:
+  56: 				hata_sayisi += 1
+  57: 				printerr("FAIL %s_vaka_%d: child exit=%d script_error=%s" % [suite, vaka, kod, motor_hatasi])
+  58: 			else:
+  59: 				basari_sayisi += 1
+  60: 
+  61: 
+  62: func _child_cikti_yaz(metin: String) -> void:
+  63: 	for satir in metin.split("\n"):
+  64: 		var temiz := satir.strip_edges()
+  65: 		if temiz.begins_with("PASS ") and " / FAIL " in temiz:
+  66: 			continue
+  67: 		if not temiz.is_empty():
+  68: 			print(satir)
+  69: 
+  70: 
+  71: func _motor_hatasi_var(metin: String) -> bool:
+  72: 	var kucuk := metin.to_lower()
+  73: 	return "script error" in kucuk or "parse error" in kucuk or "error:" in kucuk
+  74: 
+  75: 
+  76: func _ozet_oku(metin: String) -> Dictionary:
+  77: 	var satirlar := metin.split("\n")
+  78: 	for i in range(satirlar.size() - 1, -1, -1):
+  79: 		var satir := satirlar[i].strip_edges()
+  80: 		if not satir.begins_with("PASS ") or not " / FAIL " in satir:
+  81: 			continue
+  82: 		var parcalar := satir.trim_prefix("PASS ").split(" / FAIL ")
+  83: 		if parcalar.size() == 2 and parcalar[0].is_valid_int() and parcalar[1].is_valid_int():
+  84: 			return {"pass": parcalar[0].to_int(), "fail": parcalar[1].to_int()}
+  85: 	return {}
+  86: 
+  87: 
+  88: func _alt_kosucu(suite: String) -> void:
+  89: 	match suite:
+  90: 		"kamera":
+  91: 			var kamera_kaynagi = _yukle("res://kamera_mantigi.gd", "kamera_yardimcisi_yuklenir")
+  92: 			if kamera_kaynagi != null:
+  93: 				_kamera_testleri(kamera_kaynagi)
+  94: 		"fx":
+  95: 			var fx_kaynagi = _yukle("res://efekt_butcesi.gd", "efekt_butcesi_yuklenir")
+  96: 			if fx_kaynagi != null:
+  97: 				_fx_testleri(fx_kaynagi)
+  98: 		"varlik":
+  99: 			var varlik_kaynagi = _yukle("res://varlik_secimi.gd", "varlik_secimi_yuklenir")
+ 100: 			if varlik_kaynagi != null:
+ 101: 				_varlik_testleri(varlik_kaynagi)
+ 102: 		"main":
+ 103: 			var main_kaynagi = _yukle("res://main.gd", "main_entegrasyonu_yuklenir")
+ 104: 			if main_kaynagi != null:
+ 105: 				await _main_testleri(main_kaynagi)
+ 106: 		_:
+ 107: 			_basarisiz("suite_%s" % suite, "bilinmeyen suite")
+ 108: 
+ 109: 
+ 110: func _yukle(yol: String, vaka: String) -> Variant:
+ 111: 	if not ResourceLoader.exists(yol):
+ 112: 		_basarisiz(vaka, "eksik dosya: %s" % yol)
+ 113: 		return null
+ 114: 	var kaynak = load(yol)
+ 115: 	if kaynak == null:
+ 116: 		_basarisiz(vaka, "yuklenemedi: %s" % yol)
+ 117: 		return null
+ 118: 	_basarili(vaka)
+ 119: 	return kaynak
+ 120: 
+ 121: 
+ 122: func _nesne(kaynak: Variant, vaka: String) -> Variant:
+ 123: 	if not kaynak.can_instantiate():
+ 124: 		_basarisiz(vaka, "betik instantiate edilemiyor")
+ 125: 		return null
+ 126: 	return kaynak.new()
+ 127: 
+ 128: 
+ 129: func _cagir(nesne: Variant, metot: StringName, args: Array, vaka: String) -> Variant:
+ 130: 	if nesne == null:
+ 131: 		_basarisiz(vaka, "nesne olusturulamadi")
+ 132: 		return null
+ 133: 	if not nesne.has_method(metot):
+ 134: 		_basarisiz(vaka, "eksik API: %s" % metot)
+ 135: 		return null
+ 136: 	var sonuc = nesne.callv(metot, args)
+ 137: 	if sonuc == null:
+ 138: 		_basarisiz(vaka, "API cagrisi tamamlanmadi veya null dondu: %s" % metot)
+ 139: 	return sonuc
+ 140: 
+ 141: 
+ 142: func _esit(vaka: String, gercek: Variant, beklenen: Variant) -> void:
+ 143: 	var bu_vaka := vaka_indeksi
+ 144: 	vaka_indeksi += 1
+ 145: 	if secili_vaka >= 0 and bu_vaka != secili_vaka:
+ 146: 		return
+ 147: 	if gercek == beklenen:
+ 148: 		_basarili(vaka)
+ 149: 	else:
+ 150: 		_basarisiz(vaka, "beklenen=%s gercek=%s" % [var_to_str(beklenen), var_to_str(gercek)])
+ 151: 
+ 152: 
+ 153: func _yaklasik(vaka: String, gercek: float, beklenen: float, tolerans := 0.0001) -> void:
+ 154: 	var bu_vaka := vaka_indeksi
+ 155: 	vaka_indeksi += 1
+ 156: 	if secili_vaka >= 0 and bu_vaka != secili_vaka:
+ 157: 		return
+ 158: 	if is_equal_approx(gercek, beklenen) or absf(gercek - beklenen) <= tolerans:
+ 159: 		_basarili(vaka)
+ 160: 	else:
+ 161: 		_basarisiz(vaka, "beklenen=%.6f gercek=%.6f" % [beklenen, gercek])
+ 162: 
+ 163: 
+ 164: func _basarili(vaka: String) -> void:
+ 165: 	basari_sayisi += 1
+ 166: 	print("PASS %s" % vaka)
+ 167: 
+ 168: 
+ 169: func _basarisiz(vaka: String, neden: String) -> void:
+ 170: 	hata_sayisi += 1
+ 171: 	printerr("FAIL %s: %s" % [vaka, neden])
+ 172: 
+ 173: 
+ 174: func _kamera_testleri(kaynak: Variant) -> void:
+ 175: 	var k = _nesne(kaynak, "kamera_api_nesnesi")
+ 176: 	if k == null:
+ 177: 		return
+ 178: 
+ 179: 	# API: kenar_bilgisi(Vector2 konum, float apotem) ->
+ 180: 	# {"mesafeler": Array[float](8), "en_yakin": float,
+TOTAL_LINES=414
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$text=Get-Content -Raw '"'godot\\tests\\calistir.gd'; foreach("'$name in @('"'_kamera_testleri','_fx_testleri','_varlik_testleri','_main_testleri')) { "'$start=$text.IndexOf("func $name"); $next=$text.IndexOf("`nfunc ",$start+6); if($next -lt 0){$next=$text.Length}; $block=$text.Substring($start,$next-$start); $count=([regex]::Matches($block,'"'(?m)"'^'"\\s*_(esit|yaklasik)\\(')).Count; \""'$name=$count" }' in C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+ succeeded in 872ms:
+_kamera_testleri=15
+_fx_testleri=10
+_varlik_testleri=4
+_main_testleri=19
+
+codex
+Statik sayaç kontrolü de tutarlı: döngü genişlemeleriyle main 27, toplam 56 vaka. Dinamik koşum bu ortamda executable erişim engeline takıldı; rapor kaydını ekleyip teslim ediyorum.
+apply patch
+patch: completed
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\artifacts\oyun-tasarim-iyilestirme\code_diff.md
+diff --git a/artifacts/oyun-tasarim-iyilestirme/code_diff.md b/artifacts/oyun-tasarim-iyilestirme/code_diff.md
+index 7c787cad79e6c69d15f4fea3663767249a1bb250..dbd466a1b2a86a7578e680244754935e0f6cde14
+--- a/artifacts/oyun-tasarim-iyilestirme/code_diff.md
++++ b/artifacts/oyun-tasarim-iyilestirme/code_diff.md
+@@ -1,70 +1,18 @@
+-# Code Diff — oyun-tasarim-iyilestirme
++# Code Diff — düzeltme turu 2
+ 
+-## Değişen / oluşturulan dosyalar
++## Değiştirilen dosya
+ 
+-- `godot/kamera_mantigi.gd`: sekizgen geometrisi, kamera histerezisi/hedefleri/easing ve hedef-yok sonucu.
+-- `godot/efekt_butcesi.gd`: efekt limitleri, öncelik/yaş kararı, atomik ölüm çifti, sarsıntı clamp.
+-- `godot/varlik_secimi.gd`: asset/fallback, log dedup, partial-success özeti.
+-- `godot/main.gd`: kamera; güvenli asset/fallback; yerel hit-stop/sarsıntı; tekrar kullanılan efekt havuzları; trail/isabet/ölüm/kombo; authority olayları; ağ hataları; HUD; feature flagler; köşe demosu.
+-- `blender/varliklar.py`: oyuncu aksesuarları, düşman ayrımı, arena katmanları, materyal seçenekleri. Blender çalıştırılmadı; GLB değişmedi.
+-- `godot/project.godot`: Godot 4.8 feature etiketi.
+-- `godot/tests/calistir.gd`: yalnız izinli RPC metadata çağrısı `get_script().get_rpc_config()` düzeltmesi.
+-- `artifacts/oyun-tasarim-iyilestirme/test_diff.md`: dar test düzeltmesi notu.
++- `godot/tests/calistir.gd`
+ 
+-## Acceptance Criteria eşlemesi
++## Uygulanan düzeltmeler
+ 
+-1. AC-1: `kamera_hedefi` CENTER=`10/45/58`; `_kamera_guncelle` yerel oyuncuyu izler.
+-2. AC-2: 2.5 m=`16/85/68`; giriş 0.4 sn cubic ease-out.
+-3. AC-3: `kenar_bilgisi` sekiz kenar/iki komşu; TOP_DOWN ve `_direk_saydamligi`.
+-4. AC-4: 5.0/5.75 histerezisi ve birebir kamera logları.
+-5. AC-5: hareket sonrası aynı kare hedef seçimi; yumuşak geçiş.
+-6. AC-6: CENTER dönüşü 0.6 sn.
+-7. AC-7: kamera/hit-stop/sarsıntı yalnız yerel; kamera RPC'si yok.
+-8. AC-8: `_kesim_dogrula`, `MENZIL + 1.0`, `<2` için bütün yan etkilerden önce dönüş.
+-9. AC-9: ölüm/isabet/kombo authority+reliable+call_local; `_gorsel_rpc_dogrula` birebir ret.
+-10. AC-10: host `event_id/dusman_id/aci/konum`; her istemci yerel FX üretir.
+-11. AC-11: isabet `0.05/0.08`, kombo `0.10/0.16`; `_sunucu_adim(dt)` durmaz.
+-12. AC-12: ince çizim; takım renkli parlak trail; kısa beyaz isabet parıltısı.
+-13. AC-13: `kombo_oldu` tek yayın; aynı noktada beyaz-altın çapraz patlama.
+-14. AC-14: zemin merkez/çevre/direk tabanı/iç halka; `#FFD39A`, soğuk ortam, `#20253B`.
+-15. AC-15: şapka bandı/omuz şalı/yön halkası; taş maske/çatlak/ağır uyarı; sivri turuncu düşman/TozIzi.
+-16. AC-16: ortak can/atılma HUD'u; süreli düşük-can ve kombo göstergesi; kırmızı filtre yok.
+-17. AC-17: açı yönünde iki zıt kozmetik parça, 1 sn; gerçek silme hostta.
+-18. AC-18: `_guvenli_sahne`, primitive fallbackler, asset başına tek birebir log.
+-19. AC-19: başarılı kaynak korunur; yalnız eksik fallback; birebir sayaç logu.
+-20. AC-20: create hataları ve üç ağ sinyali; kopuşta girdi kapanır, menü/log açılır.
+-21. AC-21: gerçek tekrar kullanılan node havuzları; 256/24/8/6 sınırları; budget logları; sarsıntı clamp.
+-22. AC-22: hedef yoksa kamera korunur, log tek kez; saf `hedef_yok` aynı sözleşme.
+-23. AC-23: deterministik center→edge→corner→return ve birebir faz logları.
+-24. AC-24: reliable authority olayları kimlik/açı/nokta taşır; event dedup uygulanır.
+-25. AC-25: sabit üst sınırlı havuzlar; sınırsız kare allocation engellenir. Gerçek FPS ölçümü ortam engeli yüzünden alınamadı.
+-26. AC-26: beş bağımsız flag ilgili tüm üretim/uygulama noktalarına bağlı; temel hareket/kesim/ağ bağımsız.
+-
+-## Test özeti
++- `main.gd` test örneği RPC çağrılarından önce test modunda `SceneTree` köküne ekleniyor; gerçek authority reddi ve log beklentileri korunuyor.
++- Görsel RPC dönüşü `durum` ve `log` anahtarlarıyla açık sözleşme kontrolünden geçiriliyor.
++- 56 assertion vakası ayrı Godot child süreçlerinde çalıştırılıyor. Parent; nonzero çıkış, eksik özet, child FAIL, `SCRIPT ERROR`, `Parse Error` veya `ERROR:` çıktısını FAIL sayıyor ve kalan vakalara devam ediyor.
++- Parent sonunda tek `PASS n / FAIL m` özeti basıyor ve hata varsa `quit(1)` çağırıyor.
++- Testte oluşturulan main/node ağacı test sonunda `free()` ile temizleniyor.
+ 
+-- Godot 4.8 komutu son turda bir kez yeniden denendi; executable test süreci oluşmadan `Erişim engellendi` ile reddedildi. PASS/exit 0 dinamik kanıtı alınamadı.
+-- Statik kontrolde Godot 4.8 RPC anotasyonları, signal adları, ResourceLoader/PackedScene API'leri ve RPC config yüzeyi incelendi.
+-- Yeni Variant döndüren çağrılarda `:=` kullanılmadı.
+-- Blender talimat gereği çalıştırılmadı.
+-
+-## Varsayımlar / doğrulama sınırı
++## Doğrulama
+ 
+-- `ARENA_APOTEM=11.0`, mevcut `limit_length(11.0)` oynanabilir alanıyla aynı kamera sözleşmesini kullanır; Blender dış yarıçapı 12 korunur.
+-- GLB üretimi, host+istemci filmi, görsel onay ve gerçek FPS/bellek ölçümü çalıştırılabilir uygulama erişimi gerektirir; kod yolları tamamdır fakat bu ortamda dinamik kanıt alınamadı.
+-
+-## Minimalizm gerekçesi
+-
+-Harici bağımlılık, autoload, eklenti veya yeni sahne eklenmedi. Saf hesaplar üç küçük `RefCounted` yardımcıda; Node/RPC/havuz entegrasyonu mevcut `main.gd` içinde kaldı. ENet, görüş konisi, IK/eklem sınırları, koşma/atılma, X kombo ve host otoritesi korundu.
+-
+-## Mekanik düzeltme turu (2026-12-12)
+-
+-- `main.gd`: gerçek `any_peer` görsel olay ret girişi, 64 nokta/80 ms kesim sınırları, tüm görsel olaylarda kimlikli ve 256 kayıtla sınırlı ortak dedup, kombo `event_id`, sekizgen-sınırlı görüş konisi, gerçek PackedScene/kök doğrulaması, `varlik_secimi.gd` karar entegrasyonu, atomik ölüm çifti, recycle öncesi Tween kill ve kapanışta ENet/Tween/pool temizliği eklendi.
+-- `kamera_mantigi.gd`: köşe bilgisi TOP_DOWN kararına ve üretim kadraj odağına bağlandı.
+-- `efekt_butcesi.gd`: atomik ölüm çifti için üretimde kullanılan geri dönüşüm indeks kararı eklendi.
+-- Görsel palet/ışık/zemin/model ve AC-14/15 kapsamına bu turda dokunulmadı.
+-
+-### Read-only denetim sonrası entegrasyon düzeltmesi
+-
+-- Köşe bilgisi artık kamera yatay uzaklığını 0,5 m'ye indirerek üretim transformuna anlamlı biçimde etki ediyor; oyuncu odağı doğrudan oyuncunun üstündeki noktadır.
+-- `gorsel_rpc_iste` ölüm/isabet/kombo yükünü taşıyan gerçek `any_peer` girişidir; ortak doğrulama yetkisizi yan etkisiz reddeder, kabul edilen authority girdisi mevcut authority olay uygulayıcılarına gider.
+-- `olum_parcasi_karari` artık `geri_donustur/adet/karar` alanlarıyla `_olum_parcala` akışını tek başına yönetiyor; ayrı paralel indeks yardımcısı kaldırıldı ve beklenmeyen ikinci-parça hatasında ilk parça geri alınarak yarım efekt engellendi.
++- Statik vaka sayımı: kamera 15, efekt 10, varlık 4, main 27; toplam 56.
++- Godot executable bulundu ancak bu sandbox içinde çalıştırma `Erişim engellendi` ile reddedildi. Dinamik koşum kullanıcı ortamında yapılmalı.
+
+codex
+Düzeltme turu tamamlandı.
+
+- `gorsel_rpc_iste` testi, düğümü önce `SceneTree`’ye ekliyor; gerçek authority reddi korunuyor.
+- RPC dönüş sözleşmesi `durum`/`log` anahtarlarıyla doğrulanıyor.
+- 56 test vakası ayrı Godot süreçlerinde çalışıyor.
+- Script/parse hatası, eksik özet, child FAIL veya nonzero exit artık FAIL.
+- Bir vaka çökse bile kalanları çalışıyor.
+- Sonuç `PASS n / FAIL m`; hata varsa `quit(1)`.
+- Oluşturulan düğümler serbest bırakılıyor.
+- Rapor: [code_diff.md](C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/artifacts/oyun-tasarim-iyilestirme/code_diff.md)
+
+Godot executable bulundu fakat sandbox `Erişim engellendi` dedi; testleri çalıştıramadım. Senin koşman gerekiyor.
+tokens used
+76.319

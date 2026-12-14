@@ -1,0 +1,9 @@
+ROLÜN: pipeline `plan` + `test-copilot` (RED). Proje kökü bu klasör (Godot 4.8, GDScript 2, godot/).
+OKU: artifacts/yaratik-zihni/atdd.md (tek gerçek kaynak; EVREN zaman aşımı 60 sn arka planda — kullanıcı kararı), godot/main.gd (~1515 satır, Faz 1 dövüş), godot/dovus.gd, godot/tests/calistir.gd (120 PASS).
+REFERANS (yalnız oku, MIT): artifacts/samuray-yaratik/referans/repolar/godot-goap, artifacts/samuray-yaratik/referans/repolar/godot-utility-ai; EVREN özetleri artifacts/samuray-yaratik/referans/godot-goap-ozet.md, godot-utility-ai-ozet.md.
+YAP:
+1. artifacts/yaratik-zihni/plan.md: yeni dosyalar (godot/ai/ altında: algılama, inanç, utility hedef seçici, GOAP planlayıcı, yaratık ajanı, EVREN komutan istemcisi — HTTPRequest, host-only), main.gd'ye MİNİMAL entegrasyon noktaları (mevcut düşman doğma/hareket yerine ajan çağrısı), her fonksiyonun hangi referans DOSYA/fonksiyondan uyarlanacağı (gerçek yolu bul), AC eşlemesi, riskler. ZORUNLU: "Silinmeyecekler" bölümü — Faz 1 dövüş, kamera, efekt, ağ, HUD kodu SİLİNMEZ; main.gd satır sayısı ancak artabilir. Silinecek fonksiyon varsa adlarıyla listele (muhtemelen yalnız eski düşman yürüme fonksiyonu).
+2. godot/tests/calistir.gd'ye atdd.md AC'lerini (Critical + AC-S) DOĞRUDAN tetikleyen yeni testler ekle; henüz olmayan godot/ai/*.gd'yi kullananlar FAIL olmalı (RED). EVREN için gerçek ağ çağrısı YAPMA: komutan istemcisine enjekte edilebilir sahte yanıt (geçerli JSON, geçersiz JSON, şema dışı, zaman aşımı, prompt injection içeren oyuncu adı) ver. Ayrıca gerçek main.tscn host modunda düşmanların ajanla hareket ettiği ve HOST'UN KENDİ OYUNCUSUNU da algıladığı bir sahne testi ekle. Mevcut 120 testin HİÇBİRİNİ silme.
+3. artifacts/yaratik-zihni/test_diff.md: test→AC, beklenen RED nedeni.
+YASAK: uygulama kodu (godot/ai/*) yazma, main.gd'yi değiştirme, yedek/ dokunma. API anahtarını hiçbir dosyaya yazma.
+BİTİNCE 4 satır.

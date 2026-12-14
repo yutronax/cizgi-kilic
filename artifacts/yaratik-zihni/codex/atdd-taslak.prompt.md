@@ -1,0 +1,6 @@
+ROLÜN: Kıdemli ürün/test mimarı. artifacts/yaratik-zihni/atdd.md içeriğini Türkçe EKSİKSİZ yaz (yalnız çıktı ver, dosya yazma). Kodu ve referansları okuyabilirsin.
+Görev ve kullanıcı kararları: artifacts/yaratik-zihni/codex/atdd-sorular.prompt.md başındaki metin. Netleştirme cevapları (birebir, "(Codex tarafından yanıtlandı)" notuyla): artifacts/yaratik-zihni/codex/atdd-sorular.out.md
+task_slug: yaratik-zihni | jira_id: yok (Jira yetkisiz). threat_model: done — LLM çağrısı (prompt injection, şema doğrulama, anahtar yönetimi, zaman aşımı, maliyet/kota), host-only çağrı; AC-S<n> yaz. SKILL'deki LLM satırı kuralı: çıktı şeması + doğrulama, kullanıcı içeriği ayırma, index tabanı.
+Referanslar: godot-goap, godot-utility-ai (MIT) — kod bunlardan UYARLANACAK (referans-kod: '# Uyarlandı:' notu; silme kontrolü: Faz 1 kodu SİLİNMEYECEK) — Assumptions'a yaz.
+Şablon: C:/Users/kuyus/.claude/skills/atdd/SKILL.md "## ATDD Şablonu" başlıkları ve YAML AYNEN; "Agentic Değerlendirme Kriterleri" bölümü DOLU (LLM komutan). Her AC Given-When-Then + öncelik; Davranış Sözleşmesi kısmi başarı + "hiçbir şey yapılamadı ama hata yok" + log metinleri; ölçülebilir benchmark (ms/kare, LLM gecikmesi, düşünce metni görünürlüğü).
+Çıktı: YALNIZCA atdd.md içeriği.

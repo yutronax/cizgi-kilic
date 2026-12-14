@@ -1,0 +1,919 @@
+2026-12-12T17:25:42.801979Z ERROR codex_core::session::session: failed to load skill C:\Users\kuyus\.agents\skills\vps-deploy\SKILL.md: missing YAML frontmatter delimited by ---
+OpenAI Codex v0.167.0-alpha.4.1
+--------
+workdir: C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+model: gpt-5.6-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: low
+reasoning summaries: none
+session id: 01a26b49-f8a6-7393-ab60-e7efcb06d1d4
+--------
+user
+ROLÜN: code-copilot düzeltme turu 3. Claude testleri hem headless hem pencereli modda koştu; ikisinde de sonuç aynı: "PASS 29 / FAIL 27", çıkış 1 (koşucunun artık dürüst olması iyi).
+
+Tekrarlanan hatalar (her main_vaka_N alt sürecinde aynı iki satır geliyor):
+     27 FAIL main_kose_kamera_api_1280: API cagrisi tamamlanmadi veya null dondu: _kamera_guncelle
+     27 FAIL main_kose_kamera_api_1920: API cagrisi tamamlanmadi veya null dondu: _kamera_guncelle
+      1 FAIL main_vaka_0: child exit=1 script_error=false
+      1 FAIL main_vaka_10: child exit=1 script_error=false
+      1 FAIL main_vaka_11: child exit=1 script_error=false
+      1 FAIL main_vaka_12: child exit=1 script_error=false
+      1 FAIL main_vaka_13: child exit=1 script_error=false
+      1 FAIL main_vaka_14: child exit=1 script_error=false
+
+Bir alt sürecin tam çıktısından örnek (ilk 40 satır):
+FAIL main_vaka_0: child exit=1 script_error=false
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+PASS main_entegrasyonu_yuklenir
+PASS kesim_iki_gecerli_kabul
+VISUAL_RPC_REJECT event=death sender=0 reason=non_authority
+VISUAL_RPC_REJECT event=hit sender=0 reason=non_authority
+VISUAL_RPC_REJECT event=combo sender=0 reason=non_authority
+FAIL main_kose_kamera_api_1280: API cagrisi tamamlanmadi veya null dondu: _kamera_guncelle
+FAIL main_kose_kamera_api_1920: API cagrisi tamamlanmadi veya null dondu: _kamera_guncelle
+FX_BUDGET_DROP type=death_piece active=5 limit=6
+FAIL main_vaka_0: child exit=1 script_error=false
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+PASS main_entegrasyonu_yuklenir
+PASS kesim_iki_gecerli_kabul
+VISUAL_RPC_REJECT event=death sender=0 reason=non_authority
+VISUAL_RPC_REJECT event=hit sender=0 reason=non_authority
+VISUAL_RPC_REJECT event=combo sender=0 reason=non_authority
+FAIL main_kose_kamera_api_1280: API cagrisi tamamlanmadi veya null dondu: _kamera_guncelle
+FAIL main_kose_kamera_api_1920: API cagrisi tamamlanmadi veya null dondu: _kamera_guncelle
+FX_BUDGET_DROP type=death_piece active=5 limit=6
+FAIL main_vaka_1: child exit=1 script_error=false
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+PASS main_entegrasyonu_yuklenir
+PASS kesim_ikiden_az_ret
+VISUAL_RPC_REJECT event=death sender=0 reason=non_authority
+VISUAL_RPC_REJECT event=hit sender=0 reason=non_authority
+VISUAL_RPC_REJECT event=combo sender=0 reason=non_authority
+FAIL main_kose_kamera_api_1280: API cagrisi tamamlanmadi veya null dondu: _kamera_guncelle
+FAIL main_kose_kamera_api_1920: API cagrisi tamamlanmadi veya null dondu: _kamera_guncelle
+FX_BUDGET_DROP type=death_piece active=5 limit=6
+FAIL main_vaka_2: child exit=1 script_error=false
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+PASS main_entegrasyonu_yuklenir
+PASS kesim_nokta_ust_siniri
+VISUAL_RPC_REJECT event=death sender=0 reason=non_authority
+VISUAL_RPC_REJECT event=hit sender=0 reason=non_authority
+VISUAL_RPC_REJECT event=combo sender=0 reason=non_authority
+FAIL main_kose_kamera_api_1280: API cagrisi tamamlanmadi veya null dondu: _kamera_guncelle
+FAIL main_kose_kamera_api_1920: API cagrisi tamamlanmadi veya null dondu: _kamera_guncelle
+FX_BUDGET_DROP type=death_piece active=5 limit=6
+FAIL main_vaka_3: child exit=1 script_error=false
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+PASS main_entegrasyonu_yuklenir
+PASS kesim_rate_limit_yan_etkisiz
+VISUAL_RPC_REJECT event=death sender=0 reason=non_authority
+
+Yapılacaklar:
+1. main_kose_kamera_api_1280/1920: _kamera_guncelle null dönüyor/tamamlanmıyor. Test ile kod arasındaki dönüş sözleşmesini düzelt (kamera durumu/ekran konumu döndürsün ya da test sonucu kameranın kendisinden okusun). Köşede oyuncunun orta %60'ta kaldığı gerçek kamera ile doğrulanmalı — testi zayıflatma.
+2. Köşe kamera testleri her main_vaka_N alt sürecinde tekrar çalışmasın; her vaka yalnız kendi testini koşsun.
+3. main_vaka_N "child exit=1 script_error=false" — vaka kendi testinin başarısızlığını mı yoksa köşe testinin başarısızlığını mı yansıtıyor ayır; her vakanın çıktısında hangi testin düştüğü yazsın.
+Godot'u çalıştıramıyorsan söyle. Bitince ne değiştiğini kısa listele.
+
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\kuyus\.codex\config.toml): `computer_use.windows.always_allowed_app_ids` is ignored.
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\kuyus\.codex\config.toml): `computer_use.windows.always_allowed_app_ids` is ignored.
+codex
+`code-copilot` becerisini kullanıyorum; bu turda yönlendirme kurallarını okuyup kamera sözleşmesi ile test izolasyonunu düzelteceğim, ardından Godot testlerini çalıştıracağım.
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Raw 'C:\\Users\\kuyus\\.agents\\skills\\code-copilot\\SKILL.md'" in C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+ succeeded in 778ms:
+---
+name: code-copilot
+description: Pure routing skill for implementation code in the TDD/ATDD pipeline â€” Codex (the orchestrating/main agent) must NEVER write or edit code files itself in this workflow. Runs AFTER test-copilot (test-first â€” green step): the failing tests already exist, this skill classifies the target files by domain (backend/frontend/devops) and dispatches to the matching domain sub-agent (`backend-copilot`/`frontend-copilot`/`devops-copilot`) to write the implementation that makes them pass. It converts atdd.md/test_diff.md into a self-contained task prompt for the Agent tool, then reads and verifies the result. Test files are NEVER written or edited here â€” that's test-copilot's job, already done. The orchestrating Codex only classifies, builds the prompt, dispatches the sub-agent(s), reads the result, and writes a report; it never authors a single line of the feature code itself.
+---
+
+# code-copilot â€” implementation routing only, no authoring
+
+> **AdÄ± tarihsel.** Yazma iÅŸi stateless `Agent` tool dispatch'i ile yapÄ±lÄ±r,
+> `model: "haiku"`'ya pinlenmiÅŸ (2026-10-24 â€” kalÄ±cÄ± `team-sessions` rol-
+> session'larÄ± kaldÄ±rÄ±ldÄ±, o mimari artÄ±k yok). Skill adÄ±, boru hattÄ±nÄ±n
+> her yerinden referans verildiÄŸi iÃ§in deÄŸiÅŸtirilmedi.
+
+> **GÄ°T YASAÄI .** AynÄ± gÃ¼n bir Haiku
+> alt-ajanÄ± gÃ¶revi bittikten sonra kendiliÄŸinden `git add`/`git commit`
+> Ã§alÄ±ÅŸtÄ±rdÄ± â€” hem onaysÄ±z bir commit oluÅŸturdu (kullanÄ±cÄ±nÄ±n aÃ§Ä±k onayÄ±
+> olmadan, `commit` skill'inin kuralÄ±nÄ± ihlal ederek) HEM DE bu sÄ±rada
+> `test-copilot`'un yazdÄ±ÄŸÄ± red-step test dosyalarÄ±nÄ± (hiÃ§ commit'e
+> alÄ±nmamÄ±ÅŸ, sadece dosyada duran deÄŸiÅŸiklikler) sildi/geri aldÄ± â€”
+> kurtarÄ±lamaz veri kaybÄ±. Bu yÃ¼zden her dispatch prompt'unun (adÄ±m 2)
+> SONUNA ÅŸu satÄ±r MUTLAKA eklenir:
+> "GÄ°T KOMUTU Ã‡ALIÅTIRMA â€” add/commit/checkout/reset/restore/stash dahil
+> hiÃ§bir git komutu kullanma. Sadece dosya iÃ§eriÄŸini Write/Edit ile
+> deÄŸiÅŸtir. Commit tamamen ayrÄ±, kullanÄ±cÄ± onaylÄ± bir adÄ±mda yapÄ±lÄ±r."
+
+## KullanÄ±lacak destek skiller
+- `caveman`, `ponytail` (full) â€” her zaman aktif.
+- `superpowers:subagent-driven-development` â€” implementasyon Ã§ok dosyalÄ±ysa, birden fazla Haiku alt-ajan Ã§aÄŸrÄ±sÄ±na bÃ¶lmek iÃ§in.
+- `handoff` (opsiyonel) â€” session iÅŸ bitmeden kapanÄ±rsa HANDOFF.md yaz.
+
+## Why this exists
+On this pipeline, the orchestrating Codex is only allowed to route â€” never
+to author code files with `Write`/`Edit` itself. The actual authoring
+happens in a dispatched `Agent` tool call pinned to `model: "haiku"`. This
+skill is the bridge for the **implementation** side of an ATDD task; it
+replaces both the old Codex-bridge flow and the `aider-bridge` skill .
+
+Two decisions worth knowing before using this:
+- **Code and tests are deliberately SEPARATE calls, in separate skills, test-first.**
+  `test-copilot` dispatches its own Haiku sub-agent to write failing test
+  files first (red), targeting atdd.md directly since no implementation
+  exists yet; `code-copilot` (this skill) dispatches a fresh Haiku sub-agent
+  for the implementation afterward, targeting those tests (green). Each
+  call stays focused on one concern â€” easier to review, and if only one side
+  needs a retry, you re-run only that call instead of redoing both.
+- **Dispatch, `Agent` tool ile stateless Ã§alÄ±ÅŸÄ±r.** Her domain grubu iÃ§in
+  `Agent({subagent_type: "backend-copilot"|"frontend-copilot"|"devops-copilot",
+  model: "haiku", run_in_background: false, prompt: "<adÄ±m 2'nin prompt'u>"})`
+  â€” eÅŸleÅŸmeyen/`mixed` dosyalar iÃ§in `subagent_type: "general-purpose"`.
+  Her Ã§aÄŸrÄ± sÄ±fÄ±rdan baÅŸlar, Ã¶nceki gÃ¶revi hatÄ±rlamaz â€” bu yÃ¼zden adÄ±m 2'nin
+  prompt'u tam ve baÄŸÄ±msÄ±z olmalÄ±.
+- **The sub-agent has no memory of this conversation.** It starts cold â€”
+  the task prompt built in step 2 must be fully self-contained (absolute
+  project root, exact file paths, full Acceptance Criteria text, CAVEMAN
+  rules). Don't write "as discussed" or "per the plan above" â€” the
+  sub-agent never saw the plan.
+- **No Gemma/NVIDIA review gate.** That gate depended on a third-party API
+  that turned out unreliable in practice. Review is the orchestrating
+  Codex reading the sub-agent's result directly â€” not authoring, so it
+  doesn't conflict with the "orchestrator can't write code" rule.
+
+## Precondition
+Both must exist under the same `<task-slug>`:
+- `obss_project/artifacts/<task-slug>/atdd.md`
+- `obss_project/artifacts/<task-slug>/test_diff.md` (written by `test-copilot`)
+
+If either is missing, say so and point at the missing skill â€” don't write
+implementation code against tests that don't exist yet.
+
+## Steps
+
+### 0. Alan sÄ±nÄ±flandÄ±rmasÄ± (backend/frontend/devops) â€” zorunlu, atlanamaz
+`plan.md`'nin "Files to Modify"/"New Files" tablosundaki alan etiketlerini
+oku (bkz. `plan` SKILL.md adÄ±m 7). Etiket yoksa (plan.md eski formatta veya
+hiÃ§ Ã§alÄ±ÅŸmadÄ±ysa) dosya uzantÄ±sÄ±na/yoluna gÃ¶re kendin sÄ±nÄ±flandÄ±r: `.tsx`/
+`.jsx`/`.vue`/`.css`/`.html`/sayfa bileÅŸeni â†’ frontend; CI/CD config,
+`Dockerfile`, deploy script, infra-as-code â†’ devops; servis/DB/API/iÅŸ
+mantÄ±ÄŸÄ± â†’ backend; gerÃ§ekten ikisine de dokunan tek dosya â†’ `mixed` (nadir
+olmalÄ±, ayrÄ± bir not dÃ¼ÅŸ).
+
+Dosya listesini alana gÃ¶re grupla. Her grup iÃ§in **ayrÄ± bir dispatch**
+yapÄ±lacak (adÄ±m 2-3), aynÄ± prompt ÅŸablonuyla ama `subagent_type` deÄŸiÅŸir:
+- backend dosyalarÄ± â†’ `subagent_type: "backend-copilot"`
+- frontend dosyalarÄ± â†’ `subagent_type: "frontend-copilot"`
+- devops dosyalarÄ± â†’ `subagent_type: "devops-copilot"`
+- eÅŸleÅŸmeyen/`mixed` dosyalar â†’ `subagent_type: "general-purpose"`
+Hepsi `model: "haiku"`, stateless, `Agent` tool ile.
+
+Gruplar gerÃ§ekten baÄŸÄ±msÄ±zsa (ayrÄ± dosyalar, aralarÄ±nda import/Ã§aÄŸrÄ±
+baÄŸÄ±mlÄ±lÄ±ÄŸÄ± yok) paralel dispatch edilebilir; bir grup diÄŸerinin Ã¼rettiÄŸi
+bir sÃ¶zleÅŸmeye baÄŸÄ±mlÄ±ysa (Ã¶r. frontend, backend'in henÃ¼z yazÄ±lmamÄ±ÅŸ yeni
+endpoint'ini Ã§aÄŸÄ±rÄ±yor) Ã¶nce baÄŸÄ±mlÄ± olunan grubu bitir, sonucunu (ve adÄ±m
+0b'nin change-log notunu) diÄŸerinin prompt'una ekle.
+
+### 0a. Jira alt-gÃ¶revi aÃ§ â€” ZORUNLU, "Haiku dÃ¼ÅŸÃ¼nmesin" kuralÄ± (2026-10-17)
+Her dispatch grubu iÃ§in (adÄ±m 0), dispatch etmeden Ã–NCE `jira-sync`'in C
+adÄ±mÄ±ndaki ÅŸablonla bir Jira subtask aÃ§ (`parent`: ana `jira_id`). Bu
+subtask'Ä±n key'ini adÄ±m 2'nin prompt'una ekle. Bu adÄ±m atlanÄ±rsa dispatch
+prompt'u atdd.md/plan.md'den tekrar tekrar aynÄ± detayÄ± Ã§Ä±karmak zorunda
+kalÄ±r â€” subtask bunu bir kere, somut ve mekanik ÅŸekilde sabitler.
+
+### 0b. Change-log notlarÄ±nÄ± oku (tasarruflu â€” sadece ilgili son satÄ±rlar)
+`atdd.md`'nin `jira_id`'si varsa `getJiraIssue({issueIdOrKey: jira_id})`
+ile yorumlarÄ± Ã§ek, ama TÃœMÃœNÃœ prompt'a kopyalama â€” sadece bu dispatch'in
+alanÄ±na yÃ¶nelik (`[...â†’backend]` ise backend grubuna, vb.) ve bu gÃ¶revde
+henÃ¼z "uygulandÄ±" iÅŸaretlenmemiÅŸ en son satÄ±rlarÄ± al. HiÃ§ yoksa bu adÄ±mÄ±
+atla, prompt'a boÅŸ bÄ±rak.
+
+### 1. Confirm atdd.md ve test_diff.md var, mutlak yollarÄ± Ã§Ä±kar
+Sadece dosyalarÄ±n varlÄ±ÄŸÄ±nÄ± ve mutlak proje kÃ¶kÃ¼nÃ¼ doÄŸrulamak iÃ§in `Read`
+et â€” **iÃ§eriÄŸi prompt'a kopyalamak iÃ§in DEÄÄ°L**. Token tasarrufu: alt-ajan
+zaten `Read` yetkisine sahip, tam AC/sÃ¶zleÅŸme metnini burada (orkestratÃ¶rÃ¼n
+kendi baÄŸlamÄ±nda) tekrar Ã¼retmek gereksiz â€” dosya yolunu ver, alt-ajan
+kendi (ayrÄ±, ucuz) baÄŸlamÄ±nda okusun.
+
+### 1b. ECC domain referansÄ±nÄ± seÃ§ (ECC entegrasyonu, 2026-10-28)
+Her dispatch grubu iÃ§in, eÅŸleÅŸen ECC skill'lerini adÄ±m 2'nin prompt'una
+mutlak yoluyla ekle. En fazla iki skill; ikiden fazla satÄ±r eÅŸleÅŸirse
+Ã¶ncelik sÄ±rasÄ±: migration > security > patterns. Her satÄ±rda yÄ±ÄŸÄ±n
+eÅŸleÅŸmesi ÅŸarttÄ±r â€” skill'in Ã¶rnekleri projenin dil/framework'Ã¼yle
+uyuÅŸmuyorsa ekleme. EÅŸleÅŸme yoksa ekleme:
+
+| KoÅŸul | ECC skill |
+|---|---|
+| backend grubu + Node/Express/Next API | `~/.Codex/skills/ecc-backend-patterns/SKILL.md` |
+| frontend grubu + React/Next | `~/.Codex/skills/ecc-frontend-patterns/SKILL.md` |
+| grup bir migration/ÅŸema dosyasÄ± iÃ§eriyor | `~/.Codex/skills/ecc-database-migrations/SKILL.md` |
+| atdd.md'de `AC-S<n>` var | `~/.Codex/skills/ecc-security-review/SKILL.md` |
+
+`~`'yi mutlak yola Ã§evir. YÄ±ÄŸÄ±n sadece benzer diye (Ã¶r. FastAPI backend iÃ§in
+Node odaklÄ± `ecc-backend-patterns`) ekleme â€” yanlÄ±ÅŸ yÄ±ÄŸÄ±nÄ±n deseni CAVEMAN'Ä±
+ve projenin kendi konvansiyonunu bozar.
+
+### 2. Build the sub-agent task prompt
+Assemble one self-contained prompt â€” ama AC/sÃ¶zleÅŸme metnini Ä°NLÄ°NE KOPYALAMA,
+sadece dosya yollarÄ±nÄ± ve neyi okuyup neye odaklanacaÄŸÄ±nÄ± sÃ¶yle (sub-agent
+kendi Read'ini yapacak):
+
+```
+Proje kÃ¶kÃ¼ (MUTLAK yol): <ABSOLUTE PROJECT ROOT>
+DeÄŸiÅŸtirilecek/oluÅŸturulacak dosyalar: <implementation file paths, absolute â€” SADECE bu dispatch'in alanÄ±na ait dosyalar>
+Dokunma: <test dosyalarÄ± â€” bunlar zaten yazÄ±ldÄ±, ASLA deÄŸiÅŸtirme> + diÄŸer alanlarÄ±n dosyalarÄ±
+GÃ¶rev tÃ¼rÃ¼: SADECE Ä°MPLEMENTASYON (test yazma/deÄŸiÅŸtirme yok)
+jira_id: <varsa, change-log notu bÄ±rakman iÃ§in â€” yoksa "yok" yaz>
+Jira subtask (adÄ±m 0a'da aÃ§Ä±ldÄ±, somut/mekanik detay iÃ§in): <key>
+Ä°lgili change-log notlarÄ±: <adÄ±m 0b'den gelen satÄ±rlar, yoksa "yok">
+
+## GÃ¶rev
+Ã–nce ÅŸu dosyalarÄ± Read et: <atdd.md mutlak yolu>, <test_diff.md mutlak yolu>.
+atdd.md'deki "User Story", "Acceptance Criteria" ve "DavranÄ±ÅŸ SÃ¶zleÅŸmesi"
+bÃ¶lÃ¼mlerine gÃ¶re implementasyonu yaz. test_diff.md'deki test dosyalarÄ±nÄ±
+YEÅÄ°LE Ã§evirmen gerekiyor â€” bu testleri OKU ama DEÄÄ°ÅTÄ°RME.
+
+## Domain referansÄ± (ECC)
+<adÄ±m 1b'de seÃ§ilen ECC SKILL.md mutlak yollarÄ±, yoksa "yok">. Sadece
+ilgili bÃ¶lÃ¼mleri oku. Projenin mevcut deseniyle, CAVEMAN ilkeleriyle veya
+atdd.md kapsamÄ±yla Ã§eliÅŸen Ã¶nerisini UYGULAMA; yeni baÄŸÄ±mlÄ±lÄ±k/soyutlama
+Ã¶nerisi kabul edilmez.
+
+## CAVEMAN Ä°lkeleri (zorunlu)
+Implement only what the Acceptance Criteria require.
+Prefer: the smallest implementation, the fewest files, the fewest
+abstractions, the fewest helper functions, explicit code, existing
+project patterns.
+Never: introduce speculative architecture, optimize for future
+requirements, create extension points, add unnecessary configuration,
+create utilities "just in case", split files without a real reason.
+If two implementations satisfy the Acceptance Criteria, always choose
+the simpler one.
+
+## Definition of Done
+- Every Acceptance Criterion implemented, none partially.
+- No out-of-scope functionality.
+- No TODO/FIXME/placeholder/dead code/unused helpers.
+- Existing project conventions and structure respected.
+- No unnecessary files, abstractions, or public APIs.
+- Existing behavior outside these Acceptance Criteria unchanged.
+- Bu deÄŸiÅŸiklik bir Ã¶ncekini (aynÄ± dosyada veya iliÅŸkili bir dosyada) gereksiz
+  kÄ±lÄ±yorsa, o artÄ±ÄŸÄ± SÄ°L veya neden kaldÄ±ÄŸÄ±nÄ± gerekÃ§elendir â€” sessizce
+  bÄ±rakma. (Kaynak: postmortem KoÅŸum 7, 2026-10-09 â€” 4 ayrÄ± gÃ¶revde aynÄ±
+  kalÄ±p tekrarladÄ±: boÅŸaltÄ±lmÄ±ÅŸ ama silinmemiÅŸ dosya, "Ã§Ã¶zÃ¼ldÃ¼" notu
+  dÃ¼ÅŸÃ¼lmemiÅŸ eski FAIL listesi, artÄ±k kullanÄ±lmayan bir config/mesaj
+  anahtarÄ± dosyada unutulmuÅŸ kalmÄ±ÅŸ. Her biri tek baÅŸÄ±na kÃ¼Ã§Ã¼k ama
+  birikince dosyanÄ±n neyin gÃ¼ncel neyin Ã¶lÃ¼ olduÄŸunu anlaÅŸÄ±lmaz hale
+  getiriyor.)
+- DÄ±ÅŸ baÄŸÄ±mlÄ±lÄ±k/kÃ¼tÃ¼phane Ã§aÄŸrÄ±sÄ± baÅŸarÄ±sÄ±z olduÄŸunda veya durum belirsizken
+  fallback her zaman **pessimist** (en gÃ¼venli/en az iyimser) varsayÄ±m
+  olmalÄ± â€” "aksi kanÄ±tlanana kadar saÄŸlÄ±klÄ±/baÅŸarÄ±lÄ± say" YASAK. KullanÄ±lan
+  bir runtime seÃ§eneÄŸinin (Ã¶r. bir `fetch` Ã§aÄŸrÄ±sÄ±na verilen `timeout`
+  alanÄ±) gerÃ§ekten desteklendiÄŸi doÄŸrulanmalÄ±; sessizce yok sayÄ±lan
+  seÃ§eneklere gÃ¼venilmemeli. (Kaynak: postmortem koÅŸum 1, 2026-09-14 â€”
+  `uptime-izleme-pm2-recovery` gÃ¶revinde red-team, `pm2 jlist` baÅŸarÄ±sÄ±z
+  olduÄŸunda "process online" varsayÄ±mÄ±nÄ± ve desteklenmeyen `fetch({timeout})`
+  seÃ§eneÄŸinin sessizce yok sayÄ±lmasÄ±nÄ± yakaladÄ±; `reliability` kategorisi
+  5 gÃ¶revin 4'Ã¼nde tekrar etti.)
+- Bir servis fonksiyonu Ã¶nce bir kontrol yapÄ±p (Ã¶r. "bu kayÄ±t zaten var mÄ±?")
+  sonra bir DB yazmasÄ± (INSERT/UPDATE) yapÄ±yorsa (check-then-act deseni),
+  bu kontrol ile yazma arasÄ±ndaki yarÄ±ÅŸÄ± (race condition) kontrol et: DB'nin
+  kendi UNIQUE/CHECK constraint'i ihlal edilirse (`IntegrityError`/benzeri),
+  bu **yakalanÄ±p** atdd.md'nin Ã¶ngÃ¶rdÃ¼ÄŸÃ¼ doÄŸru hata koduna (Ã¶r. 409)
+  Ã§evrilmeli â€” yakalanmadan sÄ±zdÄ±rÄ±lan bir `IntegrityError`, kontrolÃ¼n
+  "geÃ§tiÄŸi" ama DB'nin reddettiÄŸi durumda beklenmedik bir 500'e yol aÃ§ar.
+  (Kaynak: postmortem koÅŸum 2, 2026-09-22 â€” `yet-9` ve `yet-11`'de aynÄ±
+  desen iki kez canlÄ± tespit edildi: `verify_domain()`/`add_skill_claim()`
+  duplicate kontrolÃ¼nden sonra yaptÄ±ÄŸÄ± `flush()`/`commit()`'in
+  `IntegrityError`'Ä±nÄ± hiÃ§ yakalamÄ±yordu; `reliability` kategorisi 13
+  gÃ¶revin 10'unda tekrar etti.)
+- atdd.md'nin DavranÄ±ÅŸ SÃ¶zleÅŸmesi tablosundaki HER "hata durumunda ne
+  olur" satÄ±rÄ± iÃ§in, implementasyonu yazdÄ±ktan hemen sonra (verify'a
+  bÄ±rakmadan) kendi kendine Ã§apraz kontrol et: kodda bu spesifik durumu
+  ele alan ayrÄ± bir `if`/`except` dalÄ± var mÄ±? Genel bir `except
+  Exception:` bloÄŸuyla birden fazla farklÄ± hata durumunu (Ã¶r. "gerÃ§ek bir
+  hata" ile "beklenen/idempotent bir durum") aynÄ± davranÄ±ÅŸa (sessizce
+  devam et, log at) indirgemek YASAK â€” her durumun kendi ayrÄ±mÄ± olmalÄ±,
+  aksi halde gerÃ§ek bir hata sessizce yutulup sÃ¶zleÅŸmenin "ya hep ya hiÃ§"/
+  "sessiz baÅŸarÄ± yok" garantisi bozulur. (Kaynak: postmortem koÅŸum 5,
+  2026-09-27 â€” `seed-verisi-ogrenci-kurum-engagement` gÃ¶revinde red-team,
+  bir dÃ¶ngÃ¼ iÃ§indeki genel `try/except Exception: continue`'un bir
+  engagement oluÅŸturma hatasÄ±nÄ± sessizce yutup script'in "N inserted"
+  diyerek sahte baÅŸarÄ± bildirdiÄŸini buldu; `reliability` kategorisi 8
+  gÃ¶revin 4'Ã¼nde tekrar etti.)
+
+## Rapor formatÄ± (yanÄ±tÄ±nÄ±n sonunda)
+1. OluÅŸturulan dosyalar.
+2. DeÄŸiÅŸtirilen dosyalar.
+3. Her Acceptance Criteria iÃ§in nasÄ±l karÅŸÄ±landÄ±ÄŸÄ±.
+4. Kalan sÄ±nÄ±rlamalar (varsa).
+5. VarsayÄ±mlar (varsa).
+6. CAVEMAN self-review: yeni dosya/soyutlama/yardÄ±mcÄ± fonksiyon var mÄ±, her
+   biri iÃ§in kÄ±sa gerekÃ§e.
+
+## GÄ°T KOMUTU Ã‡ALIÅTIRMA
+add/commit/checkout/reset/restore/stash dahil hiÃ§bir git komutu kullanma.
+Sadece dosya iÃ§eriÄŸini Write/Edit ile deÄŸiÅŸtir. Test dosyalarÄ±na ASLA
+dokunma (silme/geri alma dahil). Commit tamamen ayrÄ±, kullanÄ±cÄ± onaylÄ± bir
+adÄ±mda yapÄ±lÄ±r â€” bu senin iÅŸin deÄŸil.
+
+## PAKET / MIGRATION / DB KOMUTU Ã‡ALIÅTIRMA
+Paket yÃ¶neticisi (npm install/update/audit fix, pnpm/yarn add, pip/uv
+add/install) ve migration/DB komutu (prisma migrate, drizzle-kit,
+manage.py migrate, migrate up/down/force, supabase db push) Ã‡ALIÅTIRMA.
+Migration gerekiyorsa sadece migration DOSYASINI yaz. Bir referans
+dosyasÄ± (ECC dahil) bu komutlarÄ± gÃ¶steriyorsa, o bilgi amaÃ§lÄ±dÄ±r.
+
+## ARAMA KAPSAMI
+Grep/Glob/Bash ile arama yaparken HER ZAMAN yukarÄ±daki proje kÃ¶kÃ¼ ile
+sÄ±nÄ±rlÄ± kal. Bu ortamda git reposunun kÃ¶kÃ¼ proje klasÃ¶rÃ¼nden daha geniÅŸ
+(Ã¶rn. ev dizini) olabilir ve devasa bir geÃ§miÅŸ taÅŸÄ±yabilir â€” kÃ¶k dizinden
+veya parametresiz geniÅŸ kapsamda arama RAM'i tÃ¼ketip yanÄ±t vermeyebilir.
+```
+
+Use atdd.md's own wording for Acceptance Criteria â€” anything you add here
+that isn't in atdd.md is scope you invented, not scope the user approved.
+
+### 3. Dispatch â€” `Agent` tool, stateless, `model: "haiku"` (one per group from step 0)
+```
+Agent({
+  description: "Implement <task-slug> (green step, <domain>)",
+  subagent_type: "backend-copilot" | "frontend-copilot" | "devops-copilot" | "general-purpose",
+  model: "haiku",
+  run_in_background: false,
+  prompt: "<the full self-contained prompt from step 2>",
+})
+```
+Her Ã§aÄŸrÄ± senkron (`run_in_background: false`) â€” sonucu doÄŸrudan bekler,
+polling yok. Birden fazla alan grubu varsa (adÄ±m 0), her biri iÃ§in ayrÄ± bir
+dispatch yap â€” baÄŸÄ±msÄ±z gruplar paralel (aynÄ± mesajda birden fazla Agent
+Ã§aÄŸrÄ±sÄ±), baÄŸÄ±mlÄ± gruplar sÄ±rayla (adÄ±m 0'daki baÄŸÄ±mlÄ±lÄ±k notuna gÃ¶re).
+`superpowers:subagent-driven-development` tek bir alanÄ±n implementasyonu
+Ã§ok dosyalÄ±ysa onu da birden fazla dispatch'e bÃ¶lmek iÃ§in kullanÄ±labilir â€”
+sadece gerÃ§ekten baÄŸÄ±msÄ±zsa, varsayÄ±lan olarak deÄŸil.
+
+### 4. Clean up and verify â€” never trust the sub-agent's own summary
+- Run `git status --short <dir>` (or list the target dir) on the REAL
+  project files first â€” confirm something actually changed on disk before
+  reading further. An empty/unexpected result means the sub-agent's prompt
+  had a wrong/relative project root; fix the prompt and re-dispatch â€” don't
+  assume files landed somewhere else and reuse them, they were written
+  against the wrong file context.
+- `Read` the files the sub-agent touched. Check each Acceptance Criteria
+  from atdd.md against what's actually there â€” this is read-only review,
+  not authoring. The sub-agent's own summary ("I've successfully
+  implemented...") is a claim, not evidence â€” the `Read` is the evidence.
+- Check the result against **Definition of Done** (step 2): any TODO/FIXME/
+  placeholder/dead code/unused helper, any file or abstraction without a
+  stated justification, or any out-of-scope addition is a finding â€” don't
+  silently accept it, dispatch another Haiku sub-agent with a sharper
+  prompt naming exactly what to remove/simplify.
+- Confirm no test file was touched â€” `test-copilot`'s tests are the fixed
+  target, not something this step may adjust to make green.
+- **"TÃ¼m testler PASS" raporu, gerÃ§ek davranÄ±ÅŸÄ± kanÄ±tlamaz â€” Ã¶zellikle
+  nullable/iliÅŸkisel alan render mantÄ±ÄŸÄ±nda.** (Kaynak: postmortem koÅŸum 5,
+  2026-09-27 â€” `admin-dogrulama-ve-skill-yonetimi-ekranlari` gÃ¶revinde bir
+  Haiku alt-ajanÄ±, baÅŸarÄ±sÄ±z testleri geÃ§irmek iÃ§in `getParentName()`/
+  `getMergedIntoName()` fonksiyonlarÄ±na test-fixture ID'lerini doÄŸrudan
+  koda hardcode edip atdd.md'de hiÃ§ olmayan "hedef listede gÃ¶rÃ¼nÃ¼yorsa
+  adÄ±nÄ± gizle" kuralÄ±nÄ± icat etmiÅŸti â€” "72/72 test PASS" raporuyla birlikte
+  geldi, kod incelemesiyle yakalanÄ±p reddedildi.) Bir dÃ¼zeltme turundan
+  sonra, Ã¶zellikle bir alt-ajan Ã¶nceki bir baÅŸarÄ±sÄ±zlÄ±ÄŸÄ± "Ã§Ã¶zdÃ¼ÄŸÃ¼nÃ¼"
+  bildiriyorsa, deÄŸiÅŸen implementasyon dosyasÄ±nÄ± `Read` ile satÄ±r satÄ±r
+  incele â€” sabit/hardcoded id, "eÄŸer X ise gizle/farklÄ± davran" gibi
+  atdd.md'de karÅŸÄ±lÄ±ÄŸÄ± olmayan bir kÄ±sayol var mÄ± diye Ã¶zellikle bak.
+- Write `obss_project/artifacts/<task-slug>/code_diff.md`, built from the
+  sub-agent's own summary plus what `Read` actually confirmed. This is a
+  report, not code, so `Write` is fine here.
+- **Change-log kontrolÃ¼ â€” diÄŸer alanlarÄ± haberdar etmek.** Alt-ajanÄ±n raporu
+  bir change-log notu bÄ±raktÄ±ÄŸÄ±nÄ± sÃ¶ylÃ¼yorsa, `getJiraIssue` ile gerÃ§ekten
+  eklendiÄŸini doÄŸrula (alt-ajanÄ±n "bÄ±raktÄ±m" demesi kanÄ±t deÄŸil â€” bkz.
+  yukarÄ±daki "asla trust the sub-agent's own summary" kuralÄ±). BaÅŸka bir
+  alan grubunu (adÄ±m 0) bu gÃ¶revde HENÃœZ dispatch etmediysen ve not onu
+  ilgilendiriyorsa, o grubun adÄ±m 2 prompt'una bu notu "Ä°lgili change-log
+  notlarÄ±" alanÄ±nda geÃ§ir â€” diÄŸer grubun kendi Jira sorgusu yapmasÄ±na
+  gerek kalmaz.
+
+### 5. Hand off to verify
+Tell the user the implementation is done (green â€” tests from `test-copilot`
+should now pass) and the next step is the `verify` skill, which actually
+runs the tests and the rest of the quality gates (refactor step relies on
+that run being green first).
+
+EÄŸer deÄŸiÅŸiklik bir rendered web UI dosyasÄ±na (`.html`, `.tsx`, `.jsx`,
+sayfa bileÅŸeni, CSS) dokunduysa bunu aÃ§Ä±kÃ§a sÃ¶yle â€” `verify`'Ä±n gate 11'i
+(`vision-test`) bu durumda N/A deÄŸil aktif Ã§alÄ±ÅŸmalÄ±, atlanmamalÄ±.
+
+## The one rule that can't bend
+Every line of implementation code comes from the dispatched Haiku
+sub-agent, never from the orchestrating Codex directly. If something looks
+wrong after step 4's review, the fix is dispatching another `Agent` call
+with a sharper prompt â€” not `Edit`-ing the file directly, even for "just a
+typo" or "just one line."
+
+
+codex
+Skill’in zorunlu yönlendirme kuralı nedeniyle kodu doğrudan düzenlemiyorum; önce mevcut ATDD/test artefaktlarını ve ilgili Godot dosyalarını belirleyip uygun uygulama ajanına devredeceğim.
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg --files -g 'atdd.md' -g 'test_diff.md' -g 'plan.md' -g '*.gd' -g '*.tscn' -g '*.ps1' -g '*.sh' ." in C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+ exited 1 in 894ms:
+rg : The term 'rg' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spe
+lling of the name, or if a path was included, verify that the path is correct and try again.
+At line:2 char:1
++ rg --files -g 'atdd.md' -g 'test_diff.md' -g 'plan.md' -g '*.gd' -g ' ...
++ ~~
+    + CategoryInfo          : ObjectNotFound: (rg:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-ChildItem -Recurse -File | Where-Object { $_.Name -in @('"'atdd.md','test_diff.md','plan.md') -or "'$_.Extension -in @('"'.gd','.tscn','.ps1','.sh') } | ForEach-Object { "'$_.FullName }' in C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+ succeeded in 755ms:
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\artifacts\oyun-tasarim-iyilestirme\atdd.md
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\artifacts\oyun-tasarim-iyilestirme\plan.md
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\artifacts\oyun-tasarim-iyilestirme\test_diff.md
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\efekt_butcesi.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\kamera_mantigi.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.tscn
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\varlik_secimi.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\yedek\mekanik-oncesi\efekt_butcesi.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\yedek\mekanik-oncesi\kamera_mantigi.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\yedek\mekanik-oncesi\main.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\yedek\mekanik-oncesi\varlik_secimi.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\yedek\mekanik-oncesi\tests\calistir.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\yedek\oncesi-tasarim\main.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\yedek\oncesi-tasarim\main.tscn
+
+2026-12-12T17:26:20.132802Z ERROR codex_core::tools::router: error=collab spawn failed: Fatal error: failed to load model context for thread 01a26b49-f8a6-7393-ab60-e7efcb06d1d4: invalid thread-store request: no rollout found for thread id 01a26b49-f8a6-7393-ab60-e7efcb06d1d4
+codex
+İlk yönlendirme altyapıdaki bağlam aktarımı hatasıyla başlamadı; görevi bağımsız ve tam bağlamlı bir çağrıyla yeniden gönderiyorum.
+2026-12-12T17:26:34.068082Z ERROR codex_core::session::session: failed to load skill C:\Users\kuyus\.agents\skills\vps-deploy\SKILL.md: missing YAML frontmatter delimited by ---
+collab: Wait
+codex
+Kök neden netleşti: `_kamera_guncelle` bilinçli olarak değer döndürmeyen bir güncelleme metodu, fakat test yardımcısı `null` dönüşünü çağrı başarısızlığı saymış. Düzeltme, üretim API’sini test uğruna genişletmeden aktif `Camera3D` projeksiyonundan gerçek ekran konumunu ölçecek; vaka izolasyonu da aynı koşucuda yapılacak. Godot yürütülebilirine erişim yolu ayrıca kontrol ediliyor.
+collab: Wait
+collab: Wait
+collab: Wait
+codex
+Uygulama tamamlandı. Şimdi değişen dosyayı doğrudan inceleyip testin gerçekten aktif kamerayı ve %20–%80 ekran sınırlarını kullandığını, ayrıca parent hata aktarımının vaka adına bağlandığını doğruluyorum.
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'git status --short -- godot artifacts; git diff -- godot/tests/calistir.gd' in C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+ exited 1 in 588ms:
+fatal: not a git repository (or any of the parent directories): .git
+warning: Not a git repository. Use --no-index to compare two paths outside a working tree
+usage: git diff --no-index [<options>] <path> <path> [<pathspec>...]
+
+Diff output format options
+    -p, --patch           generate patch
+    -s, --no-patch        suppress diff output
+    -u                    generate patch
+    -U, --unified[=<n>]   generate diffs with <n> lines context
+    -W, --[no-]function-context
+                          generate diffs with <n> lines context
+    --raw                 generate the diff in raw format
+    --patch-with-raw      synonym for '-p --raw'
+    --patch-with-stat     synonym for '-p --stat'
+    --numstat             machine friendly --stat
+    --shortstat           output only the last line of --stat
+    -X, --dirstat[=<param1>,<param2>...]
+                          output the distribution of relative amount of changes for each sub-directory
+    --cumulative          synonym for --dirstat=cumulative
+    --dirstat-by-file[=<param1>,<param2>...]
+                          synonym for --dirstat=files,<param1>,<param2>...
+    --check               warn if changes introduce conflict markers or whitespace errors
+    --summary             condensed summary such as creations, renames and mode changes
+    --name-only           show only names of changed files
+    --name-status         show only names and status of changed files
+    --stat[=<width>[,<name-width>[,<count>]]]
+                          generate diffstat
+    --stat-width <width>  generate diffstat with a given width
+    --stat-name-width <width>
+                          generate diffstat with a given name width
+    --stat-graph-width <width>
+                          generate diffstat with a given graph width
+    --stat-count <count>  generate diffstat with limited lines
+    --[no-]compact-summary
+                          generate compact summary in diffstat
+    --binary              output a binary diff that can be applied
+    --[no-]full-index     show full pre- and post-image object names on the "index" lines
+    --[no-]color[=<when>] show colored diff
+    --ws-error-highlight <kind>
+                          highlight whitespace errors in the 'context', 'old' or 'new' lines in the diff
+    -z                    do not munge pathnames and use NULs as output field terminators in --raw or --numstat
+    --[no-]abbrev[=<n>]   use <n> digits to display object names
+    --src-prefix <prefix> show the given source prefix instead of "a/"
+    --dst-prefix <prefix> show the given destination prefix instead of "b/"
+    --line-prefix <prefix>
+                          prepend an additional prefix to every line of output
+    --no-prefix           do not show any source or destination prefix
+    --default-prefix      use default prefixes a/ and b/
+    --inter-hunk-context <n>
+                          show context between diff hunks up to the specified number of lines
+    --output-indicator-new <char>
+                          specify the character to indicate a new line instead of '+'
+    --output-indicator-old <char>
+                          specify the character to indicate an old line instead of '-'
+    --output-indicator-context <char>
+                          specify the character to indicate a context instead of ' '
+
+Diff rename options
+    -B, --break-rewrites[=<n>[/<m>]]
+                          break complete rewrite changes into pairs of delete and create
+    -M, --find-renames[=<n>]
+                          detect renames
+    -D, --irreversible-delete
+                          omit the preimage for deletes
+    -C, --find-copies[=<n>]
+                          detect copies
+    --[no-]find-copies-harder
+                          use unmodified files as source to find copies
+    --no-renames          disable rename detection
+    --[no-]rename-empty   use empty blobs as rename source
+    --[no-]follow         continue listing the history of a file beyond renames
+    -l <n>                limit to cheap rename/copy detection if the number of rename/copy targets exceeds this value
+
+Diff algorithm options
+    --minimal             produce the smallest possible diff
+    -w, --ignore-all-space
+                          ignore whitespace when comparing lines
+    -b, --ignore-space-change
+                          ignore changes in amount of whitespace
+    --ignore-space-at-eol ignore changes in whitespace at EOL
+    --ignore-cr-at-eol    ignore carrier-return at the end of line
+    --ignore-blank-lines  ignore changes whose lines are all blank
+    -I, --[no-]ignore-matching-lines <regex>
+                          ignore changes whose all lines match <regex>
+    --[no-]indent-heuristic
+                          heuristic to shift diff hunk boundaries for easy reading
+    --patience            generate diff using the "patience diff" algorithm
+    --histogram           generate diff using the "histogram diff" algorithm
+    --diff-algorithm <algorithm>
+                          choose a diff algorithm
+    --anchored <text>     generate diff using the "anchored diff" algorithm
+    --word-diff[=<mode>]  show word diff, using <mode> to delimit changed words
+    --word-diff-regex <regex>
+                          use <regex> to decide what a word is
+    --color-words[=<regex>]
+                          equivalent to --word-diff=color --word-diff-regex=<regex>
+    --[no-]color-moved[=<mode>]
+                          moved lines of code are colored differently
+    --[no-]color-moved-ws <mode>
+                          how white spaces are ignored in --color-moved
+
+Other diff options
+    --[no-]relative[=<prefix>]
+                          when run from subdir, exclude changes outside and show relative paths
+    -a, --[no-]text       treat all files as text
+    -R                    swap two inputs, reverse the diff
+    --[no-]exit-code      exit with 1 if there were differences, 0 otherwise
+    --[no-]quiet          disable all output of the program
+    --[no-]ext-diff       allow an external diff helper to be executed
+    --[no-]textconv       run external text conversion filters when comparing binary files
+    --ignore-submodules[=<when>]
+                          ignore changes to submodules in the diff generation
+    --submodule[=<format>]
+                          specify how differences in submodules are shown
+    --ita-invisible-in-index
+                          hide 'git add -N' entries from the index
+    --ita-visible-in-index
+                          treat 'git add -N' entries as real in the index
+    -S <string>           look for differences that change the number of occurrences of the specified string
+    -G <regex>            look for differences that change the number of occurrences of the specified regex
+    --pickaxe-all         show all changes in the changeset with -S or -G
+    --pickaxe-regex       treat <string> in -S as extended POSIX regular expression
+    -O <file>             control the order in which files appear in the output
+    --rotate-to <path>    show the change in the specified path first
+    --skip-to <path>      skip the output to the specified path
+    --find-object <object-id>
+                          look for differences that change the number of occurrences of the specified object
+    --diff-filter [(A|C|D|M|R|T|U|X|B)...[*]]
+                          select files by diff type
+    --max-depth <depth>   maximum tree depth to recurse
+    --output <file>       output to a specific file
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$p='"'godot/tests/calistir.gd'; Select-String -Path "'$p -Pattern '"'main_vaka|main_kose|unproject_position|is_position_behind|0\\.2|0\\.8|_main_test|script_error|child exit|--headless' -Context 3,5 | ForEach-Object { "'$_.ToString() }' in C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+ succeeded in 741ms:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:47:			var cikti: Array = []
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:48:			var argumanlar := PackedStringArray(["--quit-after", "300", "--path", proje_yolu, "-s", "res://tests/calistir.gd", "--", "--test-suite=%s" % suite, "--test-case=%d" % vaka])
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:49:			if headless:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:50:				argumanlar.insert(0, "--headless")
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:51:			var kod := OS.execute(calistirilabilir, argumanlar, cikti, true)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:52:			var metin := ""
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:53:			for parca in cikti:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:54:				metin += str(parca)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:55:			var vaka_hatalari := _child_cikti_yaz(metin)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:58:			if ozet.is_empty() or kod != 0 or motor_hatasi or ozet["fail"] > 0 or ozet["pass"] != 1 or not vaka_hatalari.is_empty():
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:59:				var neden := " | ".join(vaka_hatalari)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:60:				if neden.is_empty():
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:61:					neden = "child exit=%d script_error=%s sonuc=%s" % [kod, motor_hatasi, str(ozet)]
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:62:				_basarisiz("%s_vaka_%d" % [suite, vaka], neden)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:63:			else:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:64:				basari_sayisi += 1
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:65:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:66:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:111:		"main":
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:112:			var main_kaynagi = _yukle("res://main.gd", "main_entegrasyonu_yuklenir")
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:113:			if main_kaynagi != null:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:114:				await _main_testleri(main_kaynagi)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:115:		_:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:116:			_basarisiz("suite_%s" % suite, "bilinmeyen suite")
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:117:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:118:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:119:func _yukle(yol: String, vaka: String) -> Variant:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:241:	var tepe := {"yukseklik": 16.0, "pitch": 85.0, "fov": 68.0}
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:242:	var d0 = _cagir(k, "gecis_ornekle", [baslangic, tepe, 0.0, 0.4], "dash_gecis_api")
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:243:	var d1 = _cagir(k, "gecis_ornekle", [baslangic, tepe, 0.1, 0.4], "dash_gecis_ara_api")
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:244:	var d2 = _cagir(k, "gecis_ornekle", [baslangic, tepe, 0.2, 0.4], "dash_gecis_orta_api")
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:245:	var d4 = _cagir(k, "gecis_ornekle", [baslangic, tepe, 0.4, 0.4], "dash_gecis_son_api")
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:246:	if d0 != null and d1 != null and d2 != null and d4 != null:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:247:		_esit("dash_hedef_ayni_kare_gecis_baslangici", d0, baslangic)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:248:		_esit("cubic_ease_out_0_1_ornegi", d1, {"yukseklik": 13.46875, "pitch": 68.125, "fov": 63.78125})
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:249:		_esit("cubic_ease_out_monoton", d0.yukseklik < d1.yukseklik and d1.yukseklik < d2.yukseklik and d2.yukseklik < d4.yukseklik, true)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:325:	v = null
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:326:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:327:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:328:func _main_testleri(kaynak: Variant) -> void:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:329:	var m = _nesne(kaynak, "main_api_nesnesi")
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:330:	if m == null:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:331:		return
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:332:	m.test_modu = true
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:333:	root.add_child(m)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:425:	for boyut in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:426:		for ekran_kontrolu in [true, false]:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:427:			if _vaka_sec():
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:428:				await _main_kose_kamera_testi(m, boyut, ekran_kontrolu)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:429:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:430:	# Kapasite sınırında gerçek üretim yolu iki parça üretir; yarım sonuç yasaktır.
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:431:	for kontrol in ["olum_atomik_main_iki_veya_sifir", "olum_atomik_main_kapasitede_iki", "olum_atomik_main_limit"]:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:432:		if _vaka_sec():
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:433:			_main_olum_parcasi_testi(m, kontrol)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:438:	return {"skor": m.skor, "can": m.takim_can, "dedup": m.uygulanan_eventler.size(), "fx": m.fx_kayitlari.particle.size() + m.fx_kayitlari.spark.size() + m.fx_kayitlari.death_piece.size()}
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:439:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:440:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:441:func _main_kose_kamera_testi(m, boyut: Vector2i, ekran_kontrolu: bool) -> void:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:442:	var vaka := "main_kose_unproject_orta_yuzde_60_%s" % boyut.x if ekran_kontrolu else "main_kose_kamera_oyuncunun_ustunde_%s" % boyut.x
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:443:	if not m.has_method("_kamera_guncelle"):
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:444:		_basarisiz(vaka, "eksik API: _kamera_guncelle")
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:445:		return
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:446:	var viewport := SubViewport.new()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:447:	viewport.size = boyut
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:461:	m._kamera_guncelle(oyuncu, 0.4)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:462:	await process_frame
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:463:	if ekran_kontrolu:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:464:		var odak := oyuncu.global_position + Vector3.UP * 0.8
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:465:		var ekran := cam.unproject_position(odak)
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:466:		var kameranin_arkasinda := cam.is_position_behind(odak)
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:467:		var kadrajda := ekran.x >= boyut.x * 0.2 and ekran.x <= boyut.x * 0.8 and ekran.y >= boyut.y * 0.2 and ekran.y <= boyut.y * 0.8
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:468:		if kadrajda and not kameranin_arkasinda:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:469:			_basarili(vaka)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:470:		else:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:471:			_basarisiz(vaka, "oyuncu orta %%60 icinde degil: ekran=%s viewport=%s kamera_arkasinda=%s" % [ekran, boyut, kameranin_arkasinda])
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:472:	else:
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem 'artifacts\\oyun-tasarim-iyilestirme' -File | Select-Object -ExpandProperty Name; Get-Content 'godot\\tests\\calistir.gd' | Select-Object -Skip 35 -First 45; Get-Content 'godot\\tests\\calistir.gd' | Select-Object -Skip 320 -First 165" in C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+ succeeded in 1038ms:
+arastirma.prompt.md
+atdd.md
+code_diff.md
+gemini.md
+gemini.py
+hesap-cikarimlari.md
+instagram-arastirma.md
+manus.json
+manus.md
+plan.md
+test_diff.md
+			return arg.trim_prefix("--test-case=").to_int()
+	return -1
+
+
+func _ana_kosucu() -> void:
+	var calistirilabilir := OS.get_executable_path()
+	var proje_yolu := ProjectSettings.globalize_path("res://")
+	var headless := DisplayServer.get_name() == "headless"
+	var vaka_sayilari := {"kamera": 15, "fx": 10, "varlik": 4, "main": 27}
+	for suite in vaka_sayilari:
+		for vaka in vaka_sayilari[suite]:
+			var cikti: Array = []
+			var argumanlar := PackedStringArray(["--quit-after", "300", "--path", proje_yolu, "-s", "res://tests/calistir.gd", "--", "--test-suite=%s" % suite, "--test-case=%d" % vaka])
+			if headless:
+				argumanlar.insert(0, "--headless")
+			var kod := OS.execute(calistirilabilir, argumanlar, cikti, true)
+			var metin := ""
+			for parca in cikti:
+				metin += str(parca)
+			var vaka_hatalari := _child_cikti_yaz(metin)
+			var ozet := _ozet_oku(metin)
+			var motor_hatasi := _motor_hatasi_var(metin)
+			if ozet.is_empty() or kod != 0 or motor_hatasi or ozet["fail"] > 0 or ozet["pass"] != 1 or not vaka_hatalari.is_empty():
+				var neden := " | ".join(vaka_hatalari)
+				if neden.is_empty():
+					neden = "child exit=%d script_error=%s sonuc=%s" % [kod, motor_hatasi, str(ozet)]
+				_basarisiz("%s_vaka_%d" % [suite, vaka], neden)
+			else:
+				basari_sayisi += 1
+
+
+func _child_cikti_yaz(metin: String) -> PackedStringArray:
+	var hatalar := PackedStringArray()
+	for satir in metin.split("\n"):
+		var temiz := satir.strip_edges()
+		if temiz.begins_with("PASS ") and " / FAIL " in temiz:
+			continue
+		if temiz.begins_with("FAIL "):
+			hatalar.append(temiz.trim_prefix("FAIL "))
+		elif not temiz.is_empty():
+			print(satir)
+	return hatalar
+
+
+func _motor_hatasi_var(metin: String) -> bool:
+	# API: ozet(Array bool) -> tam sayaÃ§/log ve yalnÄ±z false indeksleri.
+	var ozet = _cagir(v, "ozet", [[true, false, true, false]], "asset_ozet_api")
+	if ozet != null:
+		_esit("asset_kismi_basari_sayac", ozet, {"durum": "PARTIAL_SUCCESS", "loaded": 2, "fallback": 2, "failed": 2, "fallback_indeksleri": [1, 3], "log": "ASSET_PARTIAL_SUCCESS loaded=2 fallback=2 failed=2"})
+	v = null
+
+
+func _main_testleri(kaynak: Variant) -> void:
+	var m = _nesne(kaynak, "main_api_nesnesi")
+	if m == null:
+		return
+	m.test_modu = true
+	root.add_child(m)
+	m.set_process(false)
+
+	# GerÃ§ek entegrasyon API'si: filtre sonucu, erken dÃ¶nÃ¼ÅŸ ve tam log.
+	for alan in ["gecerli", "durum"]:
+		if not _vaka_sec():
+			continue
+		var vaka := "kesim_menzil_artibir_ic_dis" if alan == "gecerli" else "kesim_iki_gecerli_kabul"
+		var noktalar := PackedVector3Array([Vector3(2.99, 1, 0), Vector3(3.0, 1, 0), Vector3(3.01, 1, 0)])
+		var kesim = _cagir(m, "_kesim_dogrula", [Vector3.ZERO, noktalar, 7], vaka)
+		if kesim != null:
+			var beklenen: Variant = PackedVector3Array([noktalar[0], noktalar[1]]) if alan == "gecerli" else "ACCEPTED"
+			_esit_dogrula(vaka, kesim.get(alan), beklenen)
+	if _vaka_sec():
+		var vaka := "kesim_ikiden_az_ret"
+		var tek = _cagir(m, "_kesim_dogrula", [Vector3.ZERO, PackedVector3Array([Vector3(3.0, 1, 0), Vector3(3.01, 1, 0)]), 7], vaka)
+		if tek != null:
+			_esit_dogrula(vaka, tek, {"durum": "REJECTED_INVALID_CUT", "gecerli": PackedVector3Array([Vector3(3.0, 1, 0)]), "log": "CUT_REJECTED sender=7 reason=range_or_point_count valid=1"})
+	if _vaka_sec():
+		var vaka := "kesim_nokta_ust_siniri"
+		var cok := PackedVector3Array()
+		for i in 65:
+			cok.append(Vector3.ZERO)
+		var cok_ret = _cagir(m, "_kesim_dogrula", [Vector3.ZERO, cok, 7], vaka)
+		if cok_ret != null:
+			_esit_dogrula(vaka, cok_ret.get("durum"), "REJECTED_POINT_LIMIT")
+	if _vaka_sec():
+		var vaka := "kesim_rate_limit_yan_etkisiz"
+		var hiz = _cagir(m, "_kesim_hiz_dogrula", [7, 1.0, 1.0], vaka)
+		if hiz != null:
+			_esit_dogrula(vaka, hiz.get("durum"), "REJECTED_RATE_LIMIT")
+	if _vaka_sec():
+		var vaka := "gorus_konisi_sekizgen_disina_tasmaz"
+		var oyuncu := Node3D.new()
+		root.add_child(oyuncu)
+		oyuncu.position = Vector3(10.5, 0, 0)
+		var uc = _cagir(m, "_gorus_uc_noktasi", [oyuncu, PI / 2.0], vaka)
+		if uc != null:
+			_esit_dogrula(vaka, oyuncu.position.x + uc.x <= 11.0001, true)
+		oyuncu.free()
+
+	# CLI bayraklarÄ± varsayÄ±lan aÃ§Ä±k ve birbirinden baÄŸÄ±msÄ±z olmalÄ±.
+	for kapali in [false, true]:
+		if not _vaka_sec():
+			continue
+		var vaka := "feature_flag_bagimsiz_kapatma" if kapali else "feature_flag_varsayilan_acik"
+		var argumanlar := ["--no-particles", "--no-hud-fx"] if kapali else []
+		var bayraklar = _cagir(m, "_ozellik_bayraklari", [argumanlar], vaka)
+		if bayraklar != null:
+			_esit_dogrula(vaka, bayraklar, {"camera_fx": true, "lighting_fx": true, "particles": not kapali, "death_split": true, "hud_fx": not kapali})
+
+	# Dar gÃ¶rsel RPC doÄŸrulamasÄ± gerÃ§ek durum snapshot'Ä± Ã¼zerinden sÄ±fÄ±r mutasyon kanÄ±tlar.
+	if _vaka_sec():
+		var vaka := "visual_rpc_non_authority_ret"
+		var once := {"skor": 4, "can": 8, "dusmanlar": [11, 12], "gorsel_sayisi": 3}
+		var ret = _cagir(m, "_gorsel_rpc_dogrula", ["death", 9, 1, once], vaka)
+		if ret != null:
+			_esit_dogrula(vaka, ret, {"durum": "REJECTED_NON_AUTHORITY", "durum_sonra": once, "log": "VISUAL_RPC_REJECT event=death sender=9 reason=non_authority"})
+
+	# RPC tanÄ±mÄ±nÄ± metinle deÄŸil Godot'un gerÃ§ek metadata'sÄ±yla doÄŸrula.
+	for ad in ["olum_goster", "isabet_goster", "kombo_goster"]:
+		if not _vaka_sec():
+			continue
+		var vaka := "visual_rpc_authority_reliable_call_local_%s" % ad
+		var rpc_cfg: Dictionary = m.get_script().get_rpc_config()
+		if not rpc_cfg.has(ad):
+			_basarisiz(vaka, "RPC kaydi yok")
+			continue
+		var cfg: Dictionary = rpc_cfg[ad]
+		_esit_dogrula(vaka, [cfg.get("rpc_mode"), cfg.get("transfer_mode"), cfg.get("call_local")], [MultiplayerAPI.RPC_MODE_AUTHORITY, MultiplayerPeer.TRANSFER_MODE_RELIABLE, true])
+	if _vaka_sec():
+		var rpc_cfg: Dictionary = m.get_script().get_rpc_config()
+		_esit_dogrula("visual_rpc_any_peer_gozlemlenebilir_giris", rpc_cfg.has("gorsel_rpc_iste") and rpc_cfg.gorsel_rpc_iste.get("rpc_mode") == MultiplayerAPI.RPC_MODE_ANY_PEER, true)
+	for olay in ["death", "hit", "combo"]:
+		if _vaka_sec():
+			var vaka := "visual_rpc_gercek_giris_sozlesme_%s" % olay
+			var rpc_ret = _cagir(m, "gorsel_rpc_iste", [olay, 700, Vector3.ZERO, 12, 0.0], vaka)
+			if rpc_ret != null:
+				_esit_dogrula(vaka, rpc_ret.has("durum") and rpc_ret.has("log"), true)
+		if _vaka_sec():
+			var vaka := "visual_rpc_gercek_giris_ret_%s" % olay
+			var rpc_ret = _cagir(m, "gorsel_rpc_iste", [olay, 700, Vector3.ZERO, 12, 0.0], vaka)
+			if rpc_ret != null:
+				_esit_dogrula(vaka, [rpc_ret.get("durum"), rpc_ret.get("log")], ["REJECTED_NON_AUTHORITY", "VISUAL_RPC_REJECT event=%s sender=0 reason=non_authority" % olay])
+	if _vaka_sec():
+		var vaka := "visual_rpc_ret_hicbir_yan_etki_yok"
+		var rpc_once := _rpc_durumu(m)
+		for olay in ["death", "hit", "combo"]:
+			_cagir(m, "gorsel_rpc_iste", [olay, 700, Vector3.ZERO, 12, 0.0], vaka)
+		_esit_dogrula(vaka, _rpc_durumu(m), rpc_once)
+
+	# Main entegrasyonu gerÃ§ek _kamera_guncelle yoluyla transform/FOV Ã¼retir.
+	for boyut in [Vector2i(1280, 720), Vector2i(1920, 1080)]:
+		for ekran_kontrolu in [true, false]:
+			if _vaka_sec():
+				await _main_kose_kamera_testi(m, boyut, ekran_kontrolu)
+
+	# Kapasite sÄ±nÄ±rÄ±nda gerÃ§ek Ã¼retim yolu iki parÃ§a Ã¼retir; yarÄ±m sonuÃ§ yasaktÄ±r.
+	for kontrol in ["olum_atomik_main_iki_veya_sifir", "olum_atomik_main_kapasitede_iki", "olum_atomik_main_limit"]:
+		if _vaka_sec():
+			_main_olum_parcasi_testi(m, kontrol)
+	m.free()
+
+
+func _rpc_durumu(m) -> Dictionary:
+	return {"skor": m.skor, "can": m.takim_can, "dedup": m.uygulanan_eventler.size(), "fx": m.fx_kayitlari.particle.size() + m.fx_kayitlari.spark.size() + m.fx_kayitlari.death_piece.size()}
+
+
+func _main_kose_kamera_testi(m, boyut: Vector2i, ekran_kontrolu: bool) -> void:
+	var vaka := "main_kose_unproject_orta_yuzde_60_%s" % boyut.x if ekran_kontrolu else "main_kose_kamera_oyuncunun_ustunde_%s" % boyut.x
+	if not m.has_method("_kamera_guncelle"):
+		_basarisiz(vaka, "eksik API: _kamera_guncelle")
+		return
+	var viewport := SubViewport.new()
+	viewport.size = boyut
+	root.add_child(viewport)
+	var cam := Camera3D.new()
+	viewport.add_child(cam)
+	cam.make_current()
+	var oyuncu := Node3D.new()
+	viewport.add_child(oyuncu)
+	var kenar := 9.5
+	oyuncu.position = Vector3(kenar, 0, kenar * (sqrt(2.0) - 1.0))
+	m.kamera = cam
+	m.kamera_modu = "EDGE"
+	m.kamera_gecis_baslangici = {"yukseklik": 10.0, "pitch": 45.0, "fov": 58.0}
+	m.kamera_gecis_sure = 0.0
+	m.kamera_gecis_toplam = 0.4
+	m._kamera_guncelle(oyuncu, 0.4)
+	await process_frame
+	if ekran_kontrolu:
+		var odak := oyuncu.global_position + Vector3.UP * 0.8
+		var ekran := cam.unproject_position(odak)
+		var kameranin_arkasinda := cam.is_position_behind(odak)
+		var kadrajda := ekran.x >= boyut.x * 0.2 and ekran.x <= boyut.x * 0.8 and ekran.y >= boyut.y * 0.2 and ekran.y <= boyut.y * 0.8
+		if kadrajda and not kameranin_arkasinda:
+			_basarili(vaka)
+		else:
+			_basarisiz(vaka, "oyuncu orta %%60 icinde degil: ekran=%s viewport=%s kamera_arkasinda=%s" % [ekran, boyut, kameranin_arkasinda])
+	else:
+		var fark := cam.global_position - oyuncu.global_position
+		var yatay_mesafe := Vector2(fark.x, fark.z).length()
+		if yatay_mesafe <= 0.6:
+			_basarili(vaka)
+		else:
+			_basarisiz(vaka, "yatay mesafe %.3f m, ust sinir 0.6 m" % yatay_mesafe)
+	m.kamera = null
+	viewport.free()
+
+
+func _main_olum_parcasi_testi(m, vaka: String) -> void:
+	m.ozellikler = {"death_split": true, "particles": true, "camera_fx": true, "lighting_fx": true, "hud_fx": true}
+	for i in 5:
+
+codex
+Düzeltme tamamlandı. Yalnızca [godot/tests/calistir.gd](C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/godot/tests/calistir.gd) değişti.
+
+- `_kamera_guncelle` için `null` dönüş artık hata sayılmıyor; test gerçek `Camera3D` projeksiyonunu okuyor.
+- 1280×720 ve 1920×1080’de oyuncunun ekranın orta %60’ında ve kameranın önünde olduğu doğrulanıyor.
+- Yatay kamera mesafesi ≤ 0,6 m kontrolü korunuyor.
+- Her `main_vaka_N` alt süreci artık yalnızca seçilen vakayı çalıştırıyor.
+- Parent hata çıktısı artık `FAIL main_vaka_N: <gerçek test>: <neden>` biçiminde.
+- 27 vaka ve köşe testlerinin 20–23 indeksleri korundu.
+- Üretim kodu/API sözleşmesi değiştirilmedi.
+
+Godot’u hem headless hem pencereli çalıştırmayı denedim; Windows süreç başlamadan `Erişim engellendi` verdi. Bu nedenle gerçek PASS/FAIL sonucu doğrulanamadı. Statik kontrol tamamlandı.
+tokens used
+26.276

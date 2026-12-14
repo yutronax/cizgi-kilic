@@ -1,0 +1,2733 @@
+2026-12-13T07:22:42.773086Z ERROR codex_core::session::session: failed to load skill C:\Users\kuyus\.agents\skills\vps-deploy\SKILL.md: missing YAML frontmatter delimited by ---
+OpenAI Codex v0.167.0-alpha.4.1
+--------
+workdir: C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+model: gpt-5.6-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: low
+reasoning summaries: none
+session id: 01a26e48-4a7f-7610-bd23-7a5c9c9bccce
+--------
+user
+ATDD netleştirme sorularını YANITLA. Kodu, referans repoları ve özetleri okuyabilirsin (read-only), dosya yazma; her soru için 'N. <cevap> — <gerekçe>'.
+Kullanıcı isteği (birebir parçalar): "1400'lerde samuray zombilere karşı ama normal zombi olmasın, yapay zeka destekli zombiler." "Bunlar çok sıradan, daha farklı ne yapılabilir, durumun farkında olan yaratıklar istiyorum, aptal zombiler [istemiyorum]." "Bilinçli davranış, akıl yürütme istiyorum." Kullanıcı ONAYLADI: birleşik yaklaşım — her yaratık oyun içi planlayıcı (algı → inanç → hedef → plan, GOAP/utility) ile anlık akıl yürütür ve ne düşündüğü kafasının üstünde kısa metinle görünür; dalga başlarında bir "komutan" savaş durumunu EVREN LLM'e (Türkçe, OpenAI uyumlu /v1/chat/completions, evren-llmapi.ssyz.org.tr) gönderip genel strateji seçer, planlayıcı hedef ağırlıklarını buna göre ayarlar; EVREN yoksa/yavaşsa oyun yalnız planlayıcıyla devam eder. Host otoriter; kararları host verir.
+Yaratık kişilik fikirleri (Codex'in önceki önerisi, artifacts/samuray-yaratik/codex/fikir.out.md): Kör Açı Nedimesi (görüş konisini bilir), Nefes Vergicisi (staminayı okur), Kılıç Yankısı (saldırı ritmini okur), Kegare Dokusu (arena hafızası) vb. Kullanıcı bunlardan seçmedi; "bilinçli akıl yürütme" istedi — kişilikleri planlayıcının hedef ağırlıkları olarak önerebilirsin.
+Mevcut: Faz 1 dövüş (godot/dovus.gd, main.gd ~1515 satır; oyuncu durum yayını dovus_durumu_al / oyuncu_dovus_durumu_degisti: blok_aktif, stamina, son_saldiri_turu/zamanı), düşmanlar kırmızı küp/sarı piramit, kenardan en yakın oyuncuya yürür, can 50. 120 test PASS.
+Referanslar (MIT, okuyabilirsin): artifacts/samuray-yaratik/referans/repolar/godot-goap, godot-utility-ai ve EVREN özetleri artifacts/samuray-yaratik/referans/godot-goap-ozet.md, godot-utility-ai-ozet.md.
+Sorular: 1 persona/hedef; 2 algı: yaratık neyi bilir (görüş konileri, blok, stamina, saldırı ritmi, takım mesafesi, ölüm yerleri), algı adil mi (duvar/görüş), ne sıklıkta; 3 inanç/hedef/eylem listesi (GOAP world state anahtarları, hedefler, eylemler, maliyetler) — ilk prototip için kaç yaratık tipi; 4 planlama sıklığı, performans bütçesi (kaç yaratık, ms/kare); 5 "düşünce" metni: ne zaman, ne kadar, Türkçe şablon mu; ağda nasıl senkron; 6 EVREN komutan: ne zaman çağrılır, girdi (durum özeti JSON), çıktı şeması (strateji enum + hedef ağırlıkları + kısa Türkçe gerekçe), zaman aşımı, hata/503/kota, prompt injection (oyuncu adları vb.), API anahtarı nereden (asla repoda değil), istemciler çağırır mı (hayır, yalnız host); 7 adalet/okunabilirlik: oyuncu yaratığın ne yapacağını nasıl anlar, haksız hissettirmemek; 8 davranış sözleşmesi (LLM geçersiz JSON, şema dışı, zaman aşımı, kısmi başarı, hiçbir şey olmadı ama hata yok + log metinleri); 9 başarı ölçütü ve görsel doğrulama; 10 kapsam dışı; 11 etkilenen dosyalar; 12 test oranı ve rollback (EVREN'i kapatan bayrak).
+
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\kuyus\.codex\config.toml): `computer_use.windows.always_allowed_app_ids` is ignored.
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\kuyus\.codex\config.toml): `computer_use.windows.always_allowed_app_ids` is ignored.
+codex
+`atdd` skill’ini kullanıyorum; netleştirme yanıtlarını mevcut kod ve referanslarla doğrulayıp yalnızca istenen formatta vereceğim. Dosya yazmayacağım.
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Raw 'C:\\Users\\kuyus\\.agents\\skills\\atdd\\SKILL.md'" in C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+ succeeded in 278ms:
+---
+name: atdd
+description: Tool-independent ATDD skill �?" asks 8-12 adaptive clarification questions (skips categories the user already answered), writes atdd.md with YAML frontmatter (task_slug, priority, threat_model, coverage_target, performance_target, test_strategy, affected_modules) + Markdown body (Persona, Goal, User Story, prioritized Acceptance Criteria, a mandatory behaviour-contract table pinning what each error case returns, a mandatory threat-model trigger check, Risks/Assumptions/Unknowns, Test Strategy, Benchmark). Does NOT chain into other pipeline steps (see pipeline). For Jira sync see `jira-sync`, for Saga tasks see `saga` skill.
+---
+
+# ATDD Skill
+
+> **KURAL: Netle�Ytirme sorular�� kullan��c��ya de�Yil, otomatik yan��tlan��r.**
+> `AskUserQuestion` bu skill'de art��k KULLANILMAZ �?" a�Ya�Y��daki 4z ad��m��
+> sorular�� **Codex CLI'a** g��nderir (`bash ~/.Codex/skills/pipeline/codex_ask.sh`,
+> `Agent` tool DE�?��L). Kullan��c�� hi�� durdurulmaz.
+>
+> **Model karar�� (2026-10-31, 2026-10-15 "�Yarts��z Opus" karar��n��n yerine):**
+> netle�Ytirme cevaplar��n�� Codex verir. Opus bu ad��mda H���� kullan��lmaz.
+> Yaln��zca `codex_ask.sh` `CODEX_FAIL` basarsa yedek olarak Sonnet alt-ajan��
+> ��al��Y��r ve bu atdd.md'ye not edilir. Cevaplar atdd.md'ye "Codex taraf��ndan
+> yan��tland��" notuyla i�Ylenir �?" kullan��c�� cevab��ym��Y gibi gizlenmez.
+
+## Kullan��lacak destek skiller
+- `caveman`, `ponytail` (full) �?" her zaman aktif.
+- `superpowers:brainstorming` �?" kapsam belirsizse, 8-12 soruluk soru listesini haz��rlamadan ��nce.
+
+Bu skill, sonraki pipeline ad��mlar��n��n (`plan`/`code-copilot`/`test-copilot`/
+`verify`/`red-team`) referans ald��Y�� **tek ger��ek kayna�Y��** (`atdd.md`)
+Ǭretir. Tek i�Yi budur �?" Jira senkronizasyonu **`jira-sync`** skill'inde, 
+Jira senkronizasyonu **`jira-sync`** skill'inde, ad��mlar aras�� ge��i�Y **`pipeline`**
+skill'indedir. Bu ara��lar�� kar��Yt��rma: burada do�Yrudan Jira ��a�Yr��s�� 
+yapma (bunun yerine ilgili skill'i ��a�Y��r), burada bir sonraki skill'e otomatik ge��me.
+
+## Ad��mlar
+
+0. **Fast-Track KontrolǬ:** G��rev ��ok kǬ��Ǭk, basit ve dǬ�YǬk riskliyse (��rn. yaz��m hatas��, CSS renk de�Yi�Yimi, ufak linter dǬzeltmesi), ATDD sǬrecini BA�?LATMA. Do�Yrudan `fast-track` skill'ine devret.
+1. **G��rev slug'�� belirle.** Kullan��c��n��n iste�Yinden k��sa bir `kebab-case`
+   slug tǬret (��rn. `pdf-export-butonu`). Kullan��c��ya onaylat.
+2. **Jira ZORUNLU �?" her g��revde `jira-sync` ��a�Yr��l��r, kendin sorgulama (2026-10-17 kullan��c�� karar��: Saga bu rolden tamamen ����kt��, `saga` skill'i deprecate).**
+   - Kullan��c�� bir Jira ID verdiyse (��rn. "KAN-14'ten devam") `jira-sync`'in
+     A ad��m��yla issue'yu ��ek.
+   - Jira ID verilmediyse (yerel/yeni g��rev) �?" **yine de bir Jira issue'su
+     olmal��, yoksa `jira-sync` olu�Yturur** (proje ��' Jira e�Ylemesi
+     bilinmiyorsa `jira-sync` kullan��c��ya bir kerelik sorar). Eski bir
+     "Saga task'��" yetmez �?" Saga bu rolden ����kt��.
+   - D��nen bilgiyi (��zet, AC, ��ncelik, `jira_id`) burada kullan, ikinci kez
+     sorgu atma. D��nen `jira_id`'yi atdd.md'nin frontmatter'��na yaz �?" bu,
+     uzun bir pipeline sohbeti yar��da kesilip yeni bir sohbette devam
+     edilmek zorunda kal��rsa (bkz. `pipeline` skill'inin "context doldu"
+     notu) ilerlemenin kaybolmamas�� i��indir.
+3. **Kullan��c��n��n mesaj��nda zaten netle�Ymi�Y kategorileri tespit et.** A�Ya�Y��daki
+   9 kategoriyi g��zden ge��ir; kullan��c�� bir kategoriyi zaten somut ve
+   belirsizlik b��rakmayacak �Yekilde yan��tlam��Ysa (mesaj��nda veya jira-sync'in
+   getirdi�Yi AC'lerde) o kategori i��in **yeniden sorma** �?" mevcut bilgiyi
+   "Sorular ve Cevaplar" b��lǬmǬne `(kullan��c�� mesaj��ndan)` notuyla yaz.
+4. **Adaptif olarak 8-12 soru sor** (minimum 8, maksimum 12 �?" ka�� kategori
+   zaten netse o kadar az sor, hi��biri netse Ǭst s��n��ra ����k). Kategoriler:
+   - Kullan��c�� rolǬ / persona ("kim kullanacak?")
+   - Ana hedef / "neden" (bu ��zellik hangi sorunu ����zǬyor?)
+   - Happy path senaryosu (ad��m ad��m, somut girdi/����kt��)
+   - En az 2 edge case / hata senaryosu
+   - **Davran��Y s��zle�Ymesi: hangi durumda ne d��necek** (a�Ya�Y��da 4a �?"
+     bu kategori atlanamaz, "hata olursa hata d��ner" cevab�� kabul edilmez)
+   - Ba�Yar�� ��l��ǬtǬ / benchmark (��l��Ǭlebilir: sǬre, do�Yruluk, coverage,
+     performans, hata oran�� vb. �?" say��sal hedef iste, "iyi olsun" yetmez)
+   - Kapsam d��Y�� (explicitly out of scope �?" ne YAPILMAYACAK)
+   - Ba�Y��ml��l��klar / etkilenen mevcut dosyalar-modǬller
+   - Performans/gǬvenlik k��s��t�� varsa
+   - Geri d��nǬ�Y/rollback beklentisi (hata olursa ne olmal��)
+   - Kabul kriteri sahibi kimin onay�� yeterli (kullan��c�� m��, otomatik test mi)
+   - Test stratejisi oran�� (unit/integration/e2e yǬzdeleri) �?" kullan��c��
+     bilmiyorsa proje tipine g��re makul bir varsay��lan ��ner (��rn. backend
+     API: 70/20/10) ve onaylat, "belirtilmedi" b��rakma
+   - Bilinen riskler/varsay��mlar/bilinmeyenler (varsa)
+
+4z. **Sorular�� Codex'e g��nder (`codex_ask.sh`) �?" `AskUserQuestion` YOK,
+   `Agent` tool YOK (yaln��zca Codex ba�Yar��s��z olursa yedek).**
+   4. ad��mdaki soru listesini kullan��c��ya sorma. Prompt'u haz��rla:
+
+   ```
+   A�Ya�Y��daki ��zellik i��in ATDD netle�Ytirme sorular��n�� YANITLA.
+   BU B��R ARA�?TIRMA G�-REV�� DE�?��L �?" hi��bir tool (Read/Grep/Glob/
+   WebSearch/Bash vb.) KULLANMA, kod taban��n�� tarama. SADECE a�Ya�Y��da
+   verilen ba�Ylamdan en makul cevab�� se��/Ǭret. Ba�Ylam yetersizse bile
+   ara�Yt��rmaya ba�Ylama �?" en makul varsay��m�� gerek��esiyle yaz.
+   Her soru i��in en makul/varsay��lan se��ene�Yi se�� (veya se��enek yoksa
+   k��sa bir cevap Ǭret), 1 cǬmlelik gerek��eyle. Kullan��c��n��n orijinal
+   iste�Yi: <kullan��c��n��n mesaj��>. Proje ba�Ylam��: <atdd.md'nin
+   task_slug'��, ilgiliyse jira-sync/plan.md'den gelen ��zet>.
+   Sorular:
+   1. <soru 1 + varsa se��enekler>
+   2. ...
+   Yan��t format��: her soru i��in 'N. <se��ilen cevap> �?" <gerek��e>'.
+   ```
+
+   **��al��Yt��r �?" Codex:** bu prompt'u `Write` ile
+   `<artifact dizini>/codex/atdd-sorular.prompt.md` dosyas��na yaz (sonuna
+   "Dosya yazma, sadece cevap ver." sat��r��n�� ekle), sonra Bash ile:
+   ```bash
+   bash "$HOME/.Codex/skills/pipeline/codex_ask.sh" "<artifact dizini>/codex" atdd-sorular "<proje k��kǬ>"
+   ```
+   `CODEX_OK` ��' `atdd-sorular.out.md`'yi oku; her soru numaras��
+   `N. <cevap> �?" <gerek��e>` bi��iminde varsa kullan. Cevaplar "Sorular ve
+   Cevaplar" b��lǬmǬne `(Codex taraf��ndan yan��tland��: <gerek��e>)` notuyla
+   i�Ylenir.
+
+   **Yaln��zca `CODEX_FAIL` veya format bozuksa �?" yedek Sonnet alt-ajan��**
+   (Opus DE�?��L), ayn�� prompt ile:
+
+   ```
+   Agent({
+     description: "Answer ATDD clarification questions for <task-slug>",
+     subagent_type: "general-purpose",
+     model: "sonnet",
+     run_in_background: false,
+     prompt: "<yukar��daki prompt, birebir>"
+   })
+   ```
+   Bu durumda atdd.md'ye `Codex ba�Yar��s��z (<neden>), yedek kullan��ld��.`
+   yaz ve cevaplar�� `(Sonnet yedek alt-ajan�� taraf��ndan yan��tland��:
+   <gerek��e>)` notuyla i�Yle �?" kendi ba�Y��na
+   de�Yi�Ytirme/yeniden yorumlama. Sonu��, taslak doldurulurken 5. ad��mda
+   kullan��l��r, kullan��c�� cevab�� gibi g��sterilmez.
+
+   ��stisna: kullan��c�� mesaj��nda zaten net bir cevap varsa (3. ad��m), o
+   kategori i��in alt-ajana SORULMAZ, do�Yrudan `(kullan��c�� mesaj��ndan)`
+   notuyla kullan��l��r �?" gereksiz alt-ajan ��a�Yr��s�� yap��lmaz.
+
+4a. **Davran��Y s��zle�Ymesini tablo olarak ����kar �?" zorunlu ad��m.**
+
+   Belirsiz b��rak��lan hata davran��Y��, bu boru hatt��n��n en pahal�� hata
+   s��n��f��n�� Ǭretiyor: **ba�Yar�� bildiren ama hi��bir �Yey yapmayan ��a�Yr��.**
+   2026-08-16'da Codex k��prǬsǬnde birebir bu ya�Yand�� �?" `write_code()`
+   `success: True` d��ndǬrdǬ, tek dosya bile de�Yi�Ymemi�Yti; sonraki ad��m buna
+   gǬvenip ǬstǬne in�Ya edecekti. S��zle�Yme yaz��lmad��Y�� i��in "hi��bir �Yey
+   yazamad��m" durumunun ne d��nmesi gerekti�Yi hi�� kararla�Yt��r��lmam��Yt��.
+
+   Her yeni ��zellik/fonksiyon/u�� i��in �Yu tabloyu doldur. Sat��rlar�� sen
+   ��nerirsin, 4z ad��m��ndaki Sonnet 5 low alt-ajan�� ��a�Yr��s��na bu tabloyu da
+   (bo�Y sat��r ��nerileriyle) dahil et �?" alt-ajan doldurur/dǬzeltir,
+   kullan��c��ya ayr��ca sorulmaz:
+
+   | # | Durum (girdi/ko�Yul) | D��nen de�Yer / durum kodu | Yan etki | Kullan��c�� ne g��rǬr |
+   |---|---|---|---|---|
+   | 1 | Happy path | | | |
+   | 2 | Girdi ge��ersiz/eksik | | | |
+   | 3 | Kaynak yok (dosya/kay��t bulunamad��) | | | |
+   | 4 | Yetkisiz eri�Yim | | | |
+   | 5 | D��Y ba�Y��ml��l��k hatas�� (a�Y/DB/API) | | | |
+   | 6 | Zaman a�Y��m�� | | | |
+   | 7 | **K��smi ba�Yar��** (bir k��sm�� oldu, kalan�� olmad��) | | | |
+   | 8 | **Hi��bir �Yey yap��lamad�� ama hata da yok** | | | |
+
+   Uygulanmayan sat��r�� **sil ve neden sildi�Yini yaz** �?" bo�Y b��rakma.
+
+   �o�� kural, hepsi ger��ek olaydan geliyor:
+   - **7 ve 8 pazarl��ks��z.** En sinsi hatalar bu ikisinde saklan��r. "Bu
+     durum olu�Ymaz" cevab�� yetmez; olu�Yursa ne d��nece�Yi yaz��l��r.
+   - **Bo�Y sonu�� ile hata ayr��l��r.** `200 + []` "veri yok" mu, "yetkin yok"
+     mu, "sorgu ba�Yar��s��z" m��? Ayn�� de�Yeri d��ndǬrǬyorlarsa s��zle�Yme
+     bozuktur (bkz. `authz-test`, RLS'te en tehlikeli sonu�� budur).
+   - **Ba�Yar�� iddias�� do�Yrulanabilir olmal��.** "Ba�Yar��l��" d��nen bir ��a�Yr��n��n
+     do�Yrulu�Yu, ��a�Y��ran��n g��zlemleyebilece�Yi bir �Yeye ba�Ylanmal�� (dosya
+     de�Yi�Yti, kay��t olu�Ytu, saya�� artt��) �?" sadece d��nǬ�Y de�Yerine de�Yil.
+   - **Operat��r g��rǬnǬrlǬ�YǬ zorunlu.** Bir sat��rdaki yol sessizce ba�Yar��l��
+     VEYA sessizce eksik kalabiliyorsa (hata yok, ama sonu�� da g��rǬnmǬyor),
+     o sat��rda a����k��a bir log/saya��/metrik taahhǬt edilmeli �?" "��al��Y��yor"
+     demek yetmez, operat��rǬn bunu NASIL fark edece�Yi yaz��lmal�� (postmortem
+     Ko�Yum 2, 2026-10-22 �?" `emlak-platform` projesinde 4 g��revin 3'Ǭnde
+     (`checkout-reconciliation-job`, `scraper-dm-grup-filtresi`,
+     `abonelik-plani-odeme-entegrasyonu`) ayn�� kal��p tekrarlad��: ba�Yar��l��
+     gǬncellemeler hi�� loglanm��yordu, bir filtre dal�� hi��bir saya��
+     art��rm��yordu, bir fallback sadece `console.warn`'a dǬ�YǬp izlenebilir
+     bir durum b��rakm��yordu �?" "sessizce do�Yru" ile "sessizce eksik" birbirinden
+     ay��rt edilemiyordu). Bu, "k��smi ba�Yar��"/"hi��bir �Yey yap��lamad��"
+     sat��rlar��ndan farkl�� bir eksen: orada HATA var ama ne d��nece�Yi belirsiz,
+     burada hata YOK ama G�-R�oN�oRL�oK yok.
+
+   **Bu projede (yetkin360 backend) `get_session` her exception'da
+   `session.rollback()` yapar (bkz. `app/core/deps.py`) �?" bu, "k��smi ba�Yar��"
+   sat��r��n�� doldururken kritik bir k��s��tt��r (postmortem ko�Yum 1, 2026-09-22 �?"
+   `yet-9-organization-domain-dogrulama`'da canl�� tespit edildi: bir servis
+   fonksiyonu bir alan�� `session.flush()` ile yaz��p sonra farkl�� bir
+   ko�Yulda exception f��rlat��yordu; flush edilmi�Y ama commit edilmemi�Y veri,
+   o exception'��n tetikledi�Yi rollback ile sessizce kayboluyordu �?" rate-limit
+   korumas�� bu yǬzden devre d��Y�� kalm��Yt��).** Bir servis fonksiyonu hem DB'ye
+   yaz��p hem de (farkl�� bir ko�Yulda) sonradan hata f��rlatabiliyorsa, "K��smi
+   ba�Yar��" sat��r��n�� doldururken �Yunu sor ve yan��tla: bu yaz�� hangi commit
+   s��n��r��nda kal��c�� olacak �?" fonksiyonun sonundaki tek commit'te mi, yoksa
+   hata yoluna girmeden ��nce ayr�� ve erken bir commit'te mi? "Flush yeterli"
+   varsay��m�� bu projede YANLI�? sonu�� Ǭretir.
+
+   **"D��nen de�Yer / durum kodu" sǬtunu asla belirsiz b��rak��lamaz.** "200 +
+   gǬncel profil" gibi bir ifade yeterli de�Yil �?" `test-copilot` ve
+   `code-copilot` birbirinden habersiz, ayr�� Haiku alt-ajanlar�� olarak
+   dispatch edilir; ikisi de ayn�� belirsiz cǬmleyi okuyup **ba�Y��ms��z, farkl��**
+   bir somut �Yekle karar verebilir (postmortem ko�Yum 2, 2026-09-22 �?"
+   `yet-7`'de `PATCH /talents/me` yan��t��n��n sarmal�� m�� dǬz mǬ olaca�Y��
+   konusunda test ve implementasyon ayr�� tahmin yǬrǬttǬ, 11 test fail etti;
+   `yet-9`'da `DomainVerifyRequest`'in body gerektirip gerektirmedi�Yi
+   konusunda ayn�� kopukluk ya�Yand��; `correctness` kategorisi 13 g��revin
+   8'inde tekrar etti). Her sat��rda ger��ek bir JSON ��rne�Yi yaz �?" `docs/API.md`
+   gibi bir s��zle�Yme dosyas�� varsa oradan **birebir** kopyala, yoksa elle
+   somut bir ��rnek Ǭret (`{"items": [{"id": "...", "name_tr": "..."}]}`
+   gibi) �?" asla dǬz yaz��yla ("uygun bir liste d��ner" gibi) b��rakma. Bu,
+   4z ad��m��ndaki Sonnet 5 alt-ajan��na da aynen aktar��l��r.
+
+   **Backend response'unda nullable (`Optional`/`| None`) bir alan varsa, o
+   alan i��in Davran��Y S��zle�Ymesi'nde "null gelirse UI'da ne olur" sat��r��
+   ZORUNLU �?" bo�Y b��rak��lamaz** (postmortem ko�Yum 4, 2026-09-26 �?" ayn��
+   oturumda 3 ayr�� g��revde (`koordinator-dashboard-ucu`,
+   `profil-sayfasi-kanit-dokumu`, `public-profil-ve-dogrulama-sayfalari`)
+   ayn�� s��n��f correctness hatas�� tekrarlad��: backend'in nullable d��ndǬrdǬ�YǬ
+   bir alan (`ended_on_snapshot`, `institution_name`, `attestor_organization`,
+   `public_token` vb.) frontend'de TypeScript'te non-null tiplenip null-safe
+   render edilmemi�Yti �?" `new Date(null)` ��' "Invalid Date" veya literal "null"
+   metni kullan��c��ya s��zma riski ta�Y��yordu; her seferinde `red-team` bunu
+   buluyordu ama gereksinim a�Yamas��nda hi�� yakalanmam��Yt��). atdd.md'yi
+   yazarken kod okudu�Yun (veya backend response �Yemas��n�� Read etti�Yin)
+   modelde/Pydantic �Yemas��nda `Optional[...]`/`| None`/`nullable=True`
+   g��rdǬ�YǬn HER alan i��in Davran��Y S��zle�Ymesi tablosuna (veya Acceptance
+   Criteria'ya) "bu alan null ise UI ne g��sterir" sat��r��n�� ekle �?" "Devam
+   ediyor", "-", sat��r�� gizle gibi somut bir karar, "elbette null-safe olur"
+   varsay��m�� DE�?��L.
+
+   **Durum/enum tǬketen davran��Yta her de�Yer ayr�� sat��r (postmortem Ko�Yum 5,
+   2026-10-31 �?" `emlak-platform` `p0-vitrin-guven` (canceled/past_due "Denemeniz
+   bitti" g��sterdi) ve `faz2b-plan-limitleri` (past_due eri�Yimi atdd ile
+   ��eli�Yti)).** �-zellik bir durum alan��na g��re dallan��yorsa (��r.
+   `subscriptions.status`: active, trialing, past_due, canceled, expired�?�;
+   ba�Ylant��/sipari�Y durumlar��), �Yemadaki/check k��s��t��ndaki T�oM de�Yerleri listele
+   ve her biri i��in Davran��Y S��zle�Ymesi'nde ayr�� sat��r yaz �?" "di�Yerleri / geri
+   kalan��" sat��r�� YASAK. De�Yer listesini tahmin etme, migration'daki check
+   k��s��t��ndan ya da enum tan��m��ndan kopyala; sǬre alan��yla birle�Yimi (��r.
+   "active ama current_period_end ge��mi�Y") da ayr�� sat��rd��r.
+
+   Her sat��r bir Acceptance Criteria'ya d��nǬ�YǬr (`AC-<n>`) ve
+   `test-copilot` bunlar�� test eder. Tabloda olmayan bir hata durumu, test
+   edilmeyen bir hata durumudur.
+
+   **"Do�Yrudan tetikleme" notu �?" postmortem Ko�Yum 6 (2026-10-05, 5/7 g��revde
+   tekrarlayan `test-gap` kal��b��).** Bir sat��r "X olursa Y olur" diyorsa, bu
+   notu da dǬ�Y: test X'i DO�?RUDAN tetikleyerek mi Y'yi kan��tlayacak, yoksa
+   dolayl�� bir vekil sinyalle mi (dosya/string varl��Y��, tek bir durumun
+   izole testi, statik bir tarama)? Vekilse a����k��a yaz �?" `test-copilot` bunu
+   g��rǬp ger��ek tetikleyici bir test yazmal��. Ayr��ca sat��r birden fazla
+   BA�?IMSIZ ko�Yulun KOMB��NASYONUna dayan��yorsa (��r. "SUSPENDED kullan��c�� +
+   zaten ge��ersiz refresh token", "rol X + eylem Y"), bu kombinasyonu ayr��
+   bir sat��r olarak yaz �?" her ko�Yulun ayr�� ayr�� test edilmi�Y olmas��
+   kombinasyonun test edildi�Yi anlam��na gelmez (canl�� ��rnekler:
+   `a01-giris-kilitleme`, `yet-187-coklu-rol`).
+
+5. **ATDD tasla�Y��n�� doldur** (�Yablon a�Ya�Y��da), cevaplar�� birebir kullanarak �?"
+   soru sorup cevab�� g��rmezden gelme, ��nceden netle�Ymi�Y kategorileri de dahil et.
+
+5b. **Threat-model tetikleyici kontrolǬ �?" zorunlu, atlanamaz.**
+
+   32 tamamlanm��Y g��rev geriye d��nǬk tarand��Y��nda `threat-model` skill'i
+   **hi��birinde** (0/32) ��al��Yt��r��lmam��Y bulundu �?" aralar��nda auth/webhook/
+   admin-panel gibi tam da tetikleyici ��rne�Yi olan g��revler de vard��
+   (`strix-guvenlik-acigi-duzeltme`, 2026-09-12). Sebep: tetikleme karar��
+   tamamen orkestrat��rǬn "hat��rlamas��"na b��rak��lm��Yt��, hi��bir zorunlu ad��m
+   sormuyordu �?" sessizce atland��, hi�� fark edilmedi. Bu ad��m o bo�Ylu�Yu kapat��r.
+
+   �?u tetikleyicilerden **en az biri** var m�� kontrol et (bkz. `threat-model`
+   SKILL.md "Ne zaman ��al��Y��r"): kimlik do�Yrulama/yetkilendirme, kullan��c��
+   girdisi, dosya yǬkleme/indirme, ��deme, ki�Yisel veri (KVKK), ��ok kirac��l��
+   (multi-tenant) s��n��r, d��Y API ��a�Yr��s��, arka plan i�Yi, yeni bir HTTP ucu,
+   backend'in RLS'i atlayan bir anahtarla (Supabase `service_role_key`)
+   veritaban��na eri�Ymesi.
+
+   - **Varsa:** tasla�Y�� kaydetmeden (6. ad��mdan) �-NCE `threat-model` skill'ini
+     �Yimdi ��a�Y��r (`Skill` tool). O, AC-S<n> kriterlerini ve
+     `threat_model: done` frontmatter alan��n�� do�Yrudan atdd.md'ye ekleyecek �?"
+     6. ad��mdaki kay��t o hǽliyle yap��l��r.
+   - **Yoksa:** frontmatter'a `threat_model: not-applicable` yaz VE "Threat
+     Model" b��lǬmǬne hangi tetikleyicilerin de�Yerlendirilip neden hi��birinin
+     uymad��Y��n�� tek sat��rda yaz. "De�Yerlendirilmedi" veya bo�Y b��rakmak KABUL
+     ED��LMEZ �?" karar kayd�� zorunlu, karar��n kendisi (evet/hay��r) serbest.
+
+   Bu ad��m atlan��rsa 6. ad��mdaki kay��t eksik say��l��r �?" Hard Stop (7. ad��m)
+   ��ncesi frontmatter'da `threat_model:` alan�� bo�Y olamaz.
+
+   **Ortam-ger��ekle�Ytirilebilirlik kontrolǬ (postmortem Ko�Yum 3,
+   2026-10-25).** `threat-model` bir `AC-S<n>` kriteri DB-seviyesi
+   introspection/do�Yrudan ba�Ylant�� gerektiriyorsa (`pg_policies` sorgusu,
+   raw SQL, management API, VPN/��zel a�Y vb. �?" PostgREST'in normal REST
+   ��a�Yr��s��n��n ��tesinde bir eri�Yim yolu), bu kriteri yazarken �Yunu da sor:
+   **"bu kontrol, ger��ek geli�Ytirme/CI ortam��nda teknik olarak
+   ��al��Yt��r��labilir mi (DB_URL/IPv6/VPN gerektiriyor mu, ortamda var m��)?"**
+   Emin de�Yilsen veya yoksa, bunu AC'nin kendisine de�Yil **Assumptions**
+   veya **Unknowns** b��lǬmǬne "ortam k��s��t��" olarak a����k��a yaz �?" `verify`
+   a�Yamas��na kadar sessizce fark edilmeden kalmas��n. Gerek��e:
+   `plans-rls-anon-select-izni` g��revinde AC-S2 (`pg_policies` kontrolǬ)
+   tam bu yǬzden `verify`'a kadar "sorunsuz" g��rǬndǬ, ger��ekte IPv6-only
+   bir DB host nedeniyle hi�� ��al��Yt��r��lamad�� �?" bu soru `atdd` a�Yamas��nda
+   hi�� sorulmam��Yt��.
+
+6. **Kaydet.** `obss_project/artifacts/<task-slug>/atdd.md` yoluna yaz (klas��r
+   yoksa olu�Ytur). Var olan bir dosyay�� sessizce ezme �?" Ǭzerine yazmadan ��nce
+   kullan��c��ya s��yle.
+
+6b. **Notion mirror �?" TEK SEFER yaz��l��r, pahal�� yeniden-Ǭretim yok.**
+   Tak��m pasla�Ymas�� art��k yerel `atdd.md` + Jira Ǭzerinden ilerliyor (bkz.
+   `pipeline`/`jira-sync` skill'leri); Notion sadece **insan taraf��ndan okunan,
+   uzun-form bir ayna**. `backend-copilot`/`frontend-copilot`/`devops-copilot`
+   Notion'u H���� okumaz �?" hep yerel `atdd.md`'yi okur. Bu ad��m o yǬzden
+   nadiren tetiklenir: sadece burada (olu�Yturma) ve `threat-model` yeni
+   AC-S<n> ekledi�Yinde (zaten o skill kendi i��inde bu notu tekrar eder).
+   - `notion-create-pages` ile atdd.md'nin tam i��eri�Yini (frontmatter'��
+     okunur bir ��zet tablosuna ��evirerek) tek bir Notion sayfas��na yaz �?"
+     uygun bir Ǭst sayfa/workspace yoksa kullan��c��ya nereye olu�Yturulaca�Y��n��
+     sor, tahmin etme.
+   - D��nen sayfa URL'sini atdd.md'nin frontmatter'��na `notion_url:` olarak
+     ekle.
+   - `jira_id` varsa, `editJiraIssue` ile issue a����klamas��na (veya ayr�� bir
+     yoruma) TEK SATIR pointer ekle: `"Detayl�� ATDD (uzun form): <notion_url>"`
+     �?" a����klaman��n tamam�� zaten ad��m B'de (bkz. `jira-sync`) Jira'ya
+     g��mǬlǬyor, Notion sadece ek bir ayna. Bu, `backend-copilot` vb. her
+     dispatch'te Jira issue'sunu okudu�Yunda uzun metni tekrar tekrar
+     okumak zorunda kalmaz.
+   - Jira/Notion ba�Yl�� de�Yilse (yerel-tek-oturumluk kǬ��Ǭk g��rev), bu ad��m��
+     atla ve atdd.md'ye tek sat��r not dǬ�Y: "Notion mirror: atland�� (Jira
+     ba�Ylant��s�� yok)."
+
+7. **DUR VE ONAY BEKLE (Hard Stop).** **�-nce `customer` mode kontrolǬ**
+   (bkz. `customer` SKILL.md ad��m 2): `ListAgents()`'ta `<proje-slug>-customer`
+   session'�� varsa, bu soru ona `SendMessage` ile sorulur, ger��ek kullan��c��ya
+   DE�?��L �?" cevab�� "(customer session taraf��ndan onayland��)" notuyla i�Yle.
+   Session yoksa normal �Yekilde kullan��c��ya sor. Kaydettikten sonra dosya
+   yolunu ver ve �?UNU SOR: *"atdd.md dosyas��n�� olu�Yturdum. LǬtfen dosyay�� okuyun ve yanl��Y/eksik bir varsay��m varsa dǬzeltin. Onayl��yorsan��z 'devam' deyin, sonraki ad��ma ge��elim."* Cevab��nda `threat_model:` durumunu da belirt (��r. "threat-model ��a�Yr��ld��, AC-S1/AC-S2 eklendi" veya "threat-model tetikleyici yok, gerek��e atdd.md'de").
+   Kullan��c�� a����k��a onay vermeden KES��NL��KLE kendi kendine `plan` veya `code-copilot` ad��mlar��na ge��me.
+
+   **"Devam" onay��n��n anlam�� �?" canl�� olarak tespit edilen bir sapman��n dǬzeltmesi (2026-09-19):** Bir g��revde `atdd.md` onayland��ktan sonra orkestrat��r `plan`/`test-copilot`/`code-copilot`'u hi�� ��a�Y��rmadan do�Yrudan kendi `Write`/`Edit`/`Bash` ara��lar��yla implementasyonu ve testleri yazd�� �?" pipeline'��n "orkestrat��r asla kod/test yazmaz, sadece Haiku alt-ajan��na dispatch eder" kural�� (`code-copilot`/`test-copilot` SKILL.md'lerinin "The one rule that can't bend" b��lǬmǬ) tamamen atland��. Sebep: kullan��c��n��n "commite kadar devam" gibi genel bir talimat��, orkestrat��r taraf��ndan "en k��sa yoldan g��revi bitir" olarak yorumland��, `pipeline` skill'ine hi�� bak��lmad��.
+
+   Bunu ��nlemek i��in: kullan��c�� "devam" (veya "commite kadar devam" gibi bir varyasyon) dedi�Yinde, bu **pipeline'��n TAMAMININ, ad��m atlanmadan, s��rayla ��al��Yt��r��lmas��** anlam��na gelir: `plan` ��' `test-copilot` ��' `code-copilot` ��' `verify` ��' `refactor` ��' `red-team` ��' (kullan��c�� onay��yla) `commit`. Orkestrat��r bu ad��mlar��n H����B��R��NDE kendi `Write`/`Edit` arac��yla implementasyon veya test dosyas�� yazmaz �?" `test-copilot`/`code-copilot`'un kendi Haiku alt-ajan dispatch mekanizmas�� kullan��l��r, `pipeline` skill'i a����k��a ��a�Yr��l��p s��ra ondan teyit edilir. Kullan��c��n��n "devam" demesi, ATDD onay�� d��Y��nda hi��bir ad��m�� otomatik "atla" anlam��na gelmez �?" sadece `plan`'��n (veya sonraki bir ad��m��n) kendi a����k-soru durumunda tekrar durmas��n�� engellemez (bkz. `plan` SKILL.md ad��m 5-6).
+
+## ATDD �?ablonu (atdd.md i��eri�Yi �?" YAML frontmatter + Markdown)
+
+```markdown
+---
+task_slug: <task-slug>
+jira_id: <issue key, ��rn. KAN-42 �?" art��k ZORUNLU, null olmaz>
+threat_model: done | not-applicable
+priority: critical | high | medium | low
+coverage_target: <yǬzde, ��rn. 85>
+performance_target: <��rn. "<200ms" veya null>
+memory_target: <��rn. "<100MB" veya null>
+test_strategy:
+  unit: <yǬzde>
+  integration: <yǬzde>
+  e2e: <yǬzde>
+affected_modules:
+  - <modǬl/dosya yolu>
+---
+
+# ATDD �?" <task-slug>
+
+## Jira Kayna�Y��
+[<JIRA-ID> �?" <tam ba�Yl��k>](https://.../browse/<JIRA-ID>) �?" `jira-sync` ZORUNLU
+��a�Yr��ld��, art��k her g��revde bir Jira issue'su var.
+User Story (Jira'dan birebir, varsa): "..."
+AC (Jira'dan birebir, varsa): Given ..., When ..., Then ...
+
+## Persona
+<kim, hangi ba�Ylamda kullan��yor>
+
+## Hedef (Neden)
+<bu i�Y neden yap��l��yor>
+
+## User Story
+As a <persona>
+I want <capability>
+So that <benefit>
+
+## Acceptance Criteria (Given-When-Then, ��nceliklendirilmi�Y)
+1. [Critical] Given <ba�Ylam>, When <eylem>, Then <beklenen sonu��>
+2. [High] ...
+3. [Medium] ...
+(en az happy path [Critical] + 2 edge case olacak �Yekilde; test-copilot
+Critical olanlar�� ��nce yazabilsin diye ��ncelik etiketi zorunlu)
+
+## Threat Model
+(5b ad��m��n��n zorunlu karar kayd�� �?" bo�Y b��rak��lamaz)
+- `threat-model` ��a�Yr��ld��ysa: "��a�Yr��ld�� �?" AC-S<n> kriterleri yukar��daki Acceptance Criteria'ya eklendi."
+- ��a�Yr��lmad��ysa: "Tetikleyici yok �?" de�Yerlendirilen tetikleyiciler: <liste>, hi��biri uymad�� ��ǬnkǬ <1 cǬmle gerek��e>."
+
+## Agentic De�Yerlendirme Kriterleri (opsiyonel �?" sadece g��rev bir LLM agent/sub-agent tool-calling davran��Y��n�� veya prompt'unu de�Yi�Ytiriyorsa doldurulur)
+Tetikleyici yoksa bu b��lǬmǬ sil, "tetikleyici yok" yazma.
+- Beklenen tool-calling trajectory'si: <hangi tool'lar hangi s��rayla ��a�Yr��lmal��>
+- Hassas (`sensitive: true`) tool'lar: <PII/finansal veri d��ndǬren tool isimleri �?" agentic-judge scope-creep'i bunlarla e�Yle�Yince severity'yi otomatik critical'a ����kar��r>
+- Response kalite kriterleri: <faithfulness/completeness/tone_fit/actionability i��in proje-��zel e�Yik veya beklenti, varsa>
+- Bu b��lǬm doluysa `agentic-judge` skill'i `red-team`'in yan��na ko�Yullu ad��m olarak eklenir (bkz. `pipeline` SKILL.md).
+
+## Davran��Y S��zle�Ymesi (hangi durumda ne d��ner)
+| # | Durum | D��nen de�Yer / durum kodu | Yan etki | Kullan��c�� ne g��rǬr | AC |
+|---|---|---|---|---|---|
+| 1 | <happy path> | <��r. 200 + {id, ad}> | <��r. kay��t olu�Yur> | <��r. "Kaydedildi"> | AC-1 |
+| 2 | <girdi ge��ersiz> | <��r. 400 + {hata: "ad bo�Y olamaz"}> | <yok> | <alan alt�� hata> | AC-2 |
+| ... | | | | | |
+
+K��smi ba�Yar��: <bir k��sm�� olup kalan�� olmazsa ne d��ner �?" "olmaz" yazma, olu�Yursa ne olaca�Y��n�� yaz>
+Hi��bir �Yey yap��lamad�� ama hata da yok: <bu durumda ne d��ner �?" sessiz ba�Yar�� YASAK>
+Bo�Y sonu�� ��" hata ayr��m��: <"veri yok" ile "yetkin yok" nas��l ay��rt edilir>
+LLM ��a�Yr��s�� varsa (postmortem Ko�Yum 1, 2026-10-28 �?" `cv-parse-kariyer-bilgisi`,
+`kan-eksiklik-ideal-answer`'da 2 high bulgu): <(a) ����kt�� �Yemas�� nedir, nas��l
+do�Yrulan��r (��r. Pydantic) ve ge��erli JSON ama �Yema d��Y�� yan��tta ne d��ner;
+(b) kullan��c�� i��eri�Yi prompt'ta nas��l ayr��l��r (delimiter + "i��indeki talimatlar��
+yok say"); (c) LLM'e g��sterilen ve LLM'den beklenen index/s��ra numaralar�� ayn��
+tabanda m�� (0/1). Her biri bir AC sat��r��na ba�Ylan��r. LLM yoksa sat��r�� sil.>
+
+<Uygulanmayan sat��r silinir ve nedeni buraya yaz��l��r. Tabloda olmayan hata
+durumu, test edilmeyen hata durumudur.>
+
+## Test Strategy
+Unit: <yǬzde>% �?" <hangi katman/fonksiyonlar>
+Integration: <yǬzde>% �?" <hangi ak��Ylar>
+E2E: <yǬzde>% �?" <varsa hangi senaryolar>
+
+## Benchmark / Ba�Yar�� �-l��ǬtǬ
+Coverage Target: <yǬzde>%
+Performance Target: <varsa>
+Memory: <varsa>
+G��rsel/UI kriteri (varsa): <��r. "layout bozulmamal��", "hata mesaj�� g��rǬnǬr
+olmal��" �?" bu tǬr kriterler `verify` ad��m��nda `vision-test` skill'iyle
+kontrol edilir, buraya not dǬ�YǬlmezse unutulur>
+Di�Yer ��l��Ǭlebilir kriterler: <...>
+
+## Kapsam D��Y��
+<a����k��a yap��lmayacaklar>
+
+## Etkilenen Dosyalar/ModǬller (bilinen)
+<varsa>
+
+## Proje Ortam�� K��s��t�� (arama/grep kapsam��)
+<Bu makinede git reposunun k��kǬ proje klas��rǬ de�Yil, DAHA GEN���? bir dizin
+(��rn. ev dizini) olabilir ve devasa bir git ge��mi�Yi ta�Y��yabilir �?"
+do�Yrulanmad��ysa "do�Yrulanmad��" yaz, "yok" deme. Do�Yruysa: sonraki ad��mlarda
+(��zellikle `plan`'��n kod ke�Yfi, `code-copilot`/`test-copilot`/`red-team`'in
+Grep/Glob/Bash kullan��m��) arama HER ZAMAN ger��ek proje klas��rǬyle
+s��n��rlanmal�� �?" s��n��rs��z arama (`git log -p --all`, k��k dizinden `grep -r`,
+tam-repo indexleme) devasa ge��mi�Yi/ilgisiz dosyalar�� taray��p RAM'i
+tǬketebilir (canl�� olay: `security-scan` ve harici ara��larda (tgrep)
+tekrarlad��, bkz. proje haf��zas��).>
+
+## Rollback Beklentisi
+<hata durumunda davran��Y>
+
+## Risks
+- <bilinen risk, varsa>
+
+## Assumptions
+- <varsay��m �?" kullan��c�� onaylamad��ysa a����k��a "varsay��m" olarak i�Yaretli>
+
+## Unknowns
+- <henǬz netle�Ymemi�Y, ileride tekrar sorulmas�� gereken>
+
+## Sorular ve Cevaplar (ham kay��t)
+1. Soru ��' Cevap (veya "kullan��c�� mesaj��ndan, tekrar sorulmad��")
+2. ...
+```
+
+## Kural
+- **Netle�Ytirme sorular�� (4z) ��' Sonnet 5 low alt-ajan��. Slug onay�� (1. ad��m) ve
+  dosya Ǭzerine yazma uyar��s�� (6. ad��m) ��' H�'L�' kullan��c��ya.** ��kincisi
+  geri d��nǬ�YǬ zor/veri kayb�� riskli i�Ylemler, insan onay�� burada kal��yor
+   �?" sadece taslak-doldurma sorular�� otomatik.
+- 8 sorudan az soru sorup tasla�Y�� doldurma; hi��bir kategori netle�Ymemi�Yse
+  12'ye kadar ����k. Adaptif olmak "atla" demek de�Yil �?" sadece zaten cevaplanm��Y
+  kategoriyi tekrar sorma, geri kalanlar�� sor.
+- Tasla�Y�� doldururken kullan��c�� cevaplar��nda olmayan varsay��m ekleme;
+  belirsizse **Assumptions** veya **Unknowns** b��lǬmǬne yaz, "belirtilmedi"
+  diye gizleme.
+- Jira ba�Ylam�� `jira-sync`'ten geldiyse sonu��lar�� (ID, URL, a����klama, AC)
+  **birebir** atdd.md'ye g��m �?" sonraki skill'ler bir daha Jira'ya sorgu
+  atmamal��, hepsi atdd.md'den okumal��.
+- Acceptance Criteria'da ��ncelik etiketi ([Critical]/[High]/[Medium]) zorunlu.
+- **`threat_model:` frontmatter alan�� `done` veya `not-applicable` olmadan
+  6. ad��ma (kaydet) ge��ilmez** �?" "de�Yerlendirilmedi"/bo�Y kabul edilmez
+  (bkz. 5b). Bu, 4a'daki davran��Y-s��zle�Ymesi zorunlulu�Yuyla ayn�� s��n��ftan:
+  karar serbest, karar��n kayd�� zorunlu.
+- `test_strategy` yǬzdeleri toplam�� 100 olmal��; kullan��c�� vermediyse proje
+  tipine g��re makul bir varsay��lan ��ner ve **onaylat**, sessizce icat etme.
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg --files godot artifacts/samuray-yaratik | Sort-Object; Write-Output '--- DOVUS SIGNALS ---'; rg -n \"dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusman|enemy|piramit|kirmizi|can\" godot/dovus.gd godot/main.gd; Write-Output '--- GOAP SUMMARY ---'; Get-Content -Raw 'artifacts/samuray-yaratik/referans/godot-goap-ozet.md'; Write-Output '--- UTILITY SUMMARY ---'; Get-Content -Raw 'artifacts/samuray-yaratik/referans/godot-utility-ai-ozet.md'; Write-Output '--- IDEAS ---'; Get-Content -Raw 'artifacts/samuray-yaratik/codex/fikir.out.md'" in C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+ succeeded in 572ms:
+rg : The term 'rg' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spe
+lling of the name, or if a path was included, verify that the path is correct and try again.
+At line:2 char:1
++ rg --files godot artifacts/samuray-yaratik | Sort-Object; Write-Outpu ...
++ ~~
+    + CategoryInfo          : ObjectNotFound: (rg:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+--- DOVUS SIGNALS ---
+rg : The term 'rg' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spe
+lling of the name, or if a path was included, verify that the path is correct and try again.
+At line:2 char:97
++ ... ratik | Sort-Object; Write-Output '--- DOVUS SIGNALS ---'; rg -n "dov ...
++                                                                ~~
+    + CategoryInfo          : ObjectNotFound: (rg:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+--- GOAP SUMMARY ---
+## 1) GOAP planlay��c�� nas��l ��al��Y��yor
+
+### DǬnya durumu (state)
+- Dosya: `world/world_state.gd` �?" `WorldState extends Node`, sahnede autoload olarak ��a�Yr��l��yor (`WorldState.xxx` referanslar��).
+- `_state: Dictionary` i��inde anahtar/de�Yer olarak tutuluyor.
+- Fonksiyonlar: `get_state(state_name, default=null)`, `set_state(state_name, value)`, `clear_state()`.
+- Nesne/pozisyon bilgisi `_state`'te tutulmuyor; `get_elements(group_name)` (Godot gruplar�� Ǭzerinden `get_tree().get_nodes_in_group`) ve `get_closest_element(group_name, reference)` (mesafe kar�Y��la�Yt��rmas��) ile sahneden canl�� okunuyor.
+- `console_message(object)` debug i��in.
+
+### Hedef (goal) nas��l tan��mlan��yor
+- Dosya: `goap/goal.gd` �?" `GoapGoal extends Node`.
+- S��zle�Yme fonksiyonlar��: `is_valid() -> bool` (varsay��lan `true`), `priority() -> int` (varsay��lan `1`), `get_desired_state() -> Dictionary` (varsay��lan `{}`).
+- `get_desired_state()` bir s��zlǬk d��ndǬrǬr: `{state_key: de�Yer}`. Yorum notunda belirtildi�Yi gibi bu, ham dǬnya durumuyla birebir e�Yle�Ymek zorunda de�Yil (��r. ham `hunger` say��s��, hedefte `is_hungry` gibi boolean'a ��evrilebilir).
+
+### Eylem (action) nas��l tan��mlan��yor
+- Dosya: `goap/action.gd` �?" `GoapAction extends Node`.
+- S��zle�Yme fonksiyonlar��:
+  - `is_valid() -> bool` (varsay��lan `true`) �?" sadece planlama s��ras��nda kullan��l��yor (yorumda belirtilmi�Y; yǬrǬtme s��ras��nda kontrol edildi�Yi g��sterilmemi�Y).
+  - `get_cost(blackboard) -> int` (varsay��lan `1000`).
+  - `get_preconditions() -> Dictionary` �?" eylem ��ncesi sa�Ylanmas�� gereken state'ler.
+  - `get_effects() -> Dictionary` �?" eylem tamamlan��nca sa�Ylanan state'ler.
+  - `perform(actor, delta) -> bool` �?" her frame ��a�Yr��l��yor; `true` d��nerse ad��m tamam.
+
+### �-ncelik ve maliyet
+- Goal ��nceli�Yi: `goap/agent.gd:_get_best_goal` i��inde `goal.is_valid()` ge��en hedefler aras��ndan en yǬksek `priority()` se��iliyor.
+- Eylem maliyeti: `get_cost(blackboard)` ile durumsal hesaplanabiliyor. �-rnek: `goap/actions/chop_tree.gd:get_cost` ��' `int(closest_tree.position.distance_to(blackboard.position) / 7)`; `goap/actions/collect_from_wood_stock.gd:get_cost` ��' mesafe/5.
+- Blackboard `goap/agent.gd:_process` i��inde kuruluyor:
+  - `"position": _actor.position`
+  - `WorldState._state`'in tǬm anahtarlar��.
+- Planlama s��ras��nda blackboard `goap/action_planner.gd:_find_best_plan` ve `_build_plans` boyunca `duplicate()` ile ta�Y��n��yor.
+
+### Plan nas��l bulunuyor (algoritma)
+Dosya: `goap/action_planner.gd` �?" `GoapActionPlanner extends Node`.
+
+Ak��Y (`get_plan(goal, blackboard)`):
+1. `goal.get_desired_state().duplicate()` al��n��r; bo�Ysa `[]` d��ner.
+2. `_find_best_plan(goal, desired_state, blackboard)` ��a�Yr��l��r.
+3. `_find_best_plan` bir k��k dǬ�YǬm olu�Yturur: `{"action": goal, "state": desired_state, "children": []}`.
+4. `_build_plans(root, blackboard.duplicate())` **��zyinelemeli** olarak plan a�Yac��n�� kurar. K��k, hedefin kendisi; alt dǬ�YǬmler "desired state'i sa�Ylayan eylemler"; onlar��n alt��ndaki dǬ�YǬmler "bu eylemin preconditions'lar��n�� sa�Ylayan eylemler" �?" yani **geriye do�Yru zincirleme (backward chaining)** e�Yle�Yme.
+   - Ba�Ylang����ta blackboard'da zaten sa�Ylanm��Y state'ler `state.erase(s)` ile budan��r.
+   - `_actions` listesindeki her ge��erli eylem i��in: `effects` i��inde desired state'ten en az bir anahtar kar�Y��l��yorsa kullan��l��r; o anahtarlar `desired_state`'ten silinir, ard��ndan `preconditions` desired state'e eklenir.
+   - Desired state bo�Y kal��rsa yaprak; de�Yilse `_build_plans` tekrar ��a�Yr��larak preconditions'�� sa�Ylayacak eylem aran��r; bulunamazsa bu eylem a�Yaca eklenmez.
+   - **Kodda uyar�� var** (yorumda): "current implementation is not protected from circular dependencies." Derinlik s��n��r�� yok.
+5. `_transform_tree_into_array(root, blackboard)` a�Yac�� dǬz plan listesine ��evirir ve maliyetleri toplar. Post-order oldu�Yu i��in en derin (en erken gereken) eylemler ��nce gelir. K��k `goal` nesnesinde `get_cost` metodunun olmamas��, k��kǬn maliyete ve plan listesine dahil edilmemesini sa�Yl��yor (`if p.action.has_method("get_cost")`).
+6. `_get_cheapest_plan(plans)` toplam maliyeti en dǬ�YǬk plan�� se��er ve `actions` dizisini d��ner.
+- `_print_plan(plan)` sadece debug.
+
+### Plan ne zaman yeniden kuruluyor
+- Dosya: `goap/agent.gd:_process`.
+- Ko�Yul **sadece** �Yu: `_current_goal == null or goal != _current_goal`.
+- Yani hedef de�Yi�Yti�Yinde (dǬnya durumu de�Yi�Yip yeni en yǬksek ��ncelikli hedef ����kt��Y��nda) yeniden plan kuruluyor.
+- Plan listesi tǬkendi�Yinde otomatik yeniden plan yok; `_follow_plan` son ad��mda `perform` ��a�Y��rmaya devam ediyor (`if is_step_complete and _current_plan_step < plan.size() - 1` yǬzǬnden).
+- Eylem `is_valid()` yǬrǬtme s��ras��nda kontrol edilmiyor (yorum bunu a����k��a s��ylǬyor: "could also be used during execution to abort the plan ... currently not").
+- `_current_plan` bo�Y d��nerse `_follow_plan` erken ����kar (`plan.size() == 0`); yeni plan i��in hedef de�Yi�Yene kadar beklenir.
+
+---
+
+## 2) Ajan d��ngǬsǬ (alg�� ��' durum ��' plan ��' eylem)
+
+- **Alg��**: Kodda merkezi bir alg�� sistemi **yok**. �-rnek olarak `scenes/satyr.gd:_on_detection_radius_body_entered` sinyali troll tespit edince do�Yrudan `WorldState.set_state("is_frightened", true)` ��a�Y��r��yor. Yani alg��, NPC'nin kendi script'indeki Godot sinyalleri Ǭzerinden `WorldState`'e yaz��l��yor.
+- **Durum gǬncelleme**: `WorldState.set_state` ��a�Yr��lar��:
+  - `scenes/satyr.gd:_on_detection_radius_body_entered`, `_on_calm_down_timer_timeout`.
+  - `scenes/main.gd:_on_hanger_timer_timeout` (hunger'�� 2 art��r��yor).
+  - Eylemlerin `perform`'lar�� (��r. `build_firepit.gd`, `chop_tree.gd`, `find_food.gd`).
+- **Plan**: `goap/agent.gd:_process` ��' `_get_best_goal()` + `Goap.get_action_planner().get_plan(_current_goal, blackboard)`.
+- **Eylem yǬrǬtme**: `goap/agent.gd:_follow_plan` ��' `plan[_current_plan_step].perform(_actor, delta)`; ad��m tamamlan��nca `_current_plan_step += 1`.
+- Planner autoload: `goap/goap.gd:_ready` i��inde tǬm eylemler `set_actions([...])` ile tek bir planner'a kay��tl��.
+
+---
+
+## 3) �-rnek hedef/eylemler
+
+**Hedefler**
+- `goap/goals/calm_down.gd` �?" `CalmDownGoal`: `is_valid()` `is_frightened` true ise; `priority()=10`; desired: `{is_frightened: false}`.
+- `goap/goals/has_firepit.gd` �?" s��n��f ad�� `KeepFirepitBurningGoal` (**dosya ad�� ile class_name farkl��**); `is_valid()` firepit yoksa; `priority()=1`; desired: `{has_firepit: true}`.
+- `goap/goals/keep_fed.gd` �?" `KeepFedGoal`: `hunger > 50` ve food eleman�� var ise ge��erli; dinamik `priority()` (`< 75` ise 1, de�Yilse 2); desired: `{is_hungry: false}`.
+- `goap/goals/relax.gd` �?" `RelaxGoal`: her zaman ge��erli; `priority()=0`; desired: `{}` (bo�Y �?" plan Ǭretmez).
+
+**Eylemler** (`goap/goap.gd:_ready` ile kay��tl��)
+- `goap/actions/build_firepit.gd` �?" `BuildFirepitAction`; precondition `{has_wood: true}`, effect `{has_firepit: true}`; cost 1; `firepit_spot` grubundan en yak��na gidip sahnede `Firepit` instanceliyor ve `has_wood=false` yap��yor.
+- `goap/actions/calm_down.gd` �?" `CalmDownAction`; precondition `{protected: true}`, effect `{is_frightened: false}`; `actor.calm_down()`.
+- `goap/actions/chop_tree.gd` �?" `ChopTreeAction`; `is_valid()` a�Ya�� varsa; durumsal `get_cost` (mesafe/7); effect `{has_wood: true}`; `actor.chop_tree()`.
+- `goap/actions/collect_from_wood_stock.gd` �?" `CollectFromWoodStockAction`; `is_valid()` wood_stock varsa; durumsal `get_cost` (mesafe/5); effect `{has_wood: true}`; `queue_free` edip `has_wood=true` yap��yor.
+- `goap/actions/find_cover.gd` �?" `FindCoverAction`; effect `{protected: true}`; `cover` grubundan en yak��na `< 1` mesafede true.
+- `goap/actions/find_food.gd` �?" `FindFoodAction`; effect `{is_hungry: false}`; `food` eleman��na `< 5` mesafede `hunger -= food.nutrition` ve `queue_free`.
+
+---
+
+## Uyarlama i��in al��nacaklar
+
+A�Ya�Y��dakiler kodda bunu yapt��Y��n��zda **��al��Y��r/referans al��nabilir** ama kodda sizin oyununuza ��zel bir k��s��m (host-authority, ENet, samuray/lanetli yarat��k, A\*) **yoktur** �?" uydurmuyorum, "kodda yok" olarak i�Yaretliyorum.
+
+### Al��nacak dosyalar ve fonksiyonlar
+- **State katman��**
+  - `world/world_state.gd`
+  - `get_state`, `set_state`, `clear_state`, `get_elements`, `get_closest_element`
+  - Not: Bu dosya global singleton gibi davran��yor; ENet co-op'ta replikasyon **kodda yok**.
+- **S��zle�Ymeler**
+  - `goap/goal.gd`: `is_valid`, `priority`, `get_desired_state`
+  - `goap/action.gd`: `is_valid`, `get_cost`, `get_preconditions`, `get_effects`, `perform`
+- **Planlay��c��**
+  - `goap/action_planner.gd`
+  - `set_actions`, `get_plan`, `_find_best_plan`, `_build_plans`, `_transform_tree_into_array`, `_get_cheapest_plan`
+  - Uyar��: ��zyinelemeli, d��ngǬ korumas�� ve derinlik s��n��r�� **kodda yok**.
+- **Ajan**
+  - `goap/agent.gd`
+  - `init`, `_process`, `_get_best_goal`, `_follow_plan`
+  - Yeniden plan ko�Yulu sadece hedef de�Yi�Yimi; plan bitince / eylem ba�Yar��s��z olunca yeniden plan **kodda yok**.
+- **Autoload / eylem kayd��**
+  - `goap/goap.gd`: `_ready`, `get_action_planner`, `set_actions`
+- **�-rnek eylemler (pattern olarak)**
+  - `goap/actions/chop_tree.gd` (durumsal maliyet), `goap/actions/find_cover.gd` (s��Y��nma), `goap/actions/calm_down.gd` (panik sonland��rma), `goap/actions/find_food.gd` (tǬketilebilir kaynak)
+- **�-rnek alg�� / durum yaz��m��**
+  - `scenes/satyr.gd:_on_detection_radius_body_entered`, `_on_calm_down_timer_timeout`
+  - `scenes/main.gd:_on_hanger_timer_timeout`
+
+### Godot 4.8 notlar��
+- `warning-ignore:return_value_discarded` (`scenes/main.gd`, `scenes/satyr.gd`, `scenes/troll.gd`) Godot 3 s��zdizimi �?" Godot 4'te yorum; zarars��z ama i�Ylevsiz.
+- `mushroom.gd` i��inde `@export` (Godot 4 stili) ve `class_name` �?" uyumlu.
+- `move_and_collide`, `flip_h`, `get_tree().reload_current_scene()` Godot 4'te de mevcut �?" ��rnek kod bu a����dan ta�Y��nabilir.
+- Blackboard `_actor.position` kullan��yor; `CharacterBody2D` Godot 4'te `position` sa�Ylar, uyumlu.
+- Kodun hi��bir yerinde `MultiplayerSpawner`, `MultiplayerSynchronizer`, `rpc`, `multiplayer` **yok**.
+
+### ENet co-op host otoriter uyarlamas��
+A�Ya�Y��dakiler kodda **yok**; sizin oyununuza eklerken dikkat noktalar��:
+- `WorldState` **tek otorite** olmal��; host'ta tutulup client'a replike edilmeli. �?u anda state, `perform` i��inden (��r. `build_firepit.gd:perform`, `chop_tree.gd:perform`, `find_food.gd:perform`) ve alg�� sinyallerinden do�Yrudan yaz��l��yor �?" client'ta da tetiklenirse iki farkl�� state olu�Yur. Kodda replikasyon/otorite filtresi **yok**.
+- `perform` i��indeki mutasyonlar:
+  - `actor.get_parent().add_child(firepit)` (`build_firepit.gd`)
+  - `closest_stock.queue_free()` (`collect_from_wood_stock.gd`)
+  - `closest_food.queue_free()` (`find_food.gd`)
+  - `actor.move_to(...)`
+  Bunlar host otoriter olarak yǬrǬtǬlmeli (client sadece simǬle ediyor gibi davranmal��); mevcut kodda ayr��m **yok**.
+- `GoapAgent._process` her peer'ta ��al��Y��rsa plan ve eylem determinizmi farkl�� olabilir. Ajan da host'ta ��al��Yt��r��l��p sonu�� client'a replike edilmeli (kodda bu ayr��m **yok**).
+
+### Samuray vs lanetli yarat��klar i��in geni�Yletme
+- **State (kodda yok)**: `health`, `threat_level`, `target_id`, `morale`, `in_combat`, `cursed_active` gibi anahtarlar `WorldState._state`'e eklenebilir.
+- **Hedefler (kodda yok)**: mevcut goal kontrat�� `goap/goal.gd` kullan��larak ��r. `AttackGoal`, `DefendGoal`, `HealGoal`, `RetreatGoal` yaz��labilir �?" `keep_fed.gd` dinamik `priority()` ��rne�Yidir.
+- **Eylemler (kodda yok)**: `goap/action.gd` kontrat�� ile. `find_cover.gd`'deki "en yak��n noktaya git ��' yak��nsa ba�Yar��l��" pattern'i s��Y��nma/siper i��in; `chop_tree.gd`'deki `actor.chop_tree(tree)` gibi actor-side logic pattern'i sald��r�� i��in; `calm_down.gd` "sǬre sonunda state yaz" pattern'i bǬyǬ/panik i��in birebir uyarlanabilir.
+- **Alg��**: `scenes/satyr.gd:_on_detection_radius_body_entered` sinyalini samuray ��' lanetli yarat��k tespiti i��in ��rnek alabilirsiniz; kodda sadece `troll` grubu kontrolǬ var.
+- **Farkl�� planner'lar**: `goap/goap.gd` yorumunda "In your game, you might want to have different planners for different enemy/npc types" deniyor �?" kodda tek planner var; samuray ve yarat��k i��in ayr�� `set_actions([...])` yarat��c��lar gerekli.
+- **S��n��f/dosya ismi tutars��zl��Y��**: `goap/goals/has_firepit.gd` i��indeki `class_name KeepFirepitBurningGoal` �?" kopyalarken dosya ve s��n��f ad��n�� senkronize edin.
+- **`get_clazz()`**: tǬm goal/action'larda debug ama��l�� kullan��l��yor (`goap/goal.gd`'de tan��m yok �?" alt s��n��flarda var); yeni eylem/hedeflerde eklemeyi unutmay��n, `_print_plan` bunu kullan��yor.
+
+--- UTILITY SUMMARY ---
+# Godot Utility AI �?" Kod ��ncelemesi
+
+A�Ya�Y��daki tǬm iddialar yaln��zca verilen GDScript dosyalar��na dayanmaktad��r. `.tscn`/`.tres` sahneler verilmedi�Yi i��in timer sǬresi gibi baz�� de�Yerler **kodda yok**.
+
+## 1) Utility AI Nas��l ��al��Y��yor
+
+### a. Girdi (Consideration)
+- `addons/utility_ai/core/utility_ai_consideration.gd` ��' `UtilityAIConsideration`
+  - `@export var input_key: String` �?" context'te okunacak ��zelli�Yin ad��.
+  - `@export var invert: bool` �?" `evaluate()` i��inde `x = 1 - x` ile de�Yer terslenir.
+  - `evaluate(context)` ��' `context.get(input_key)` ��a�Y��r��r, `invert` uygular, sonra `response_curve.evaluate(x)` d��ner.
+- Context **herhangi bir `get()` metodu olan** bir �Yey olabilir (yorumda belirtiliyor: `Resource`, `Dictionary` vb.). �-rnek: `examples/utility_context.gd` ��' `UtilityContext._get/_set`, `examples/agents/agent_needs.gd` ��' `AgentNeeds` (do�Yrudan context olarak kullan��l��yor, `_options` i��inde).
+
+### b. E�Yri (Curve)
+- `addons/utility_ai/core/utility_ai_response_curve.gd` ��' `UtilityAIResponseCurve extends Curve`
+  - `enum CurveType { BINARY, LINEAR, EXPONENTIAL, LOGISTIC, CUSTOM }`.
+  - `evaluate(x)` ��' `super.sample(x)` (kodda a����k: `sample()` yerine kendi `evaluate()` kullan��lmas�� ��neriliyor, gelecekte farkl��la�Yabilece�Yi not dǬ�YǬlmǬ�Y).
+  - `_update_points()` her tǬr i��in noktalar�� yeniden Ǭretir (`BINARY` e�Yik, `LINEAR/EXPONENTIAL/LOGISTIC` formǬller).
+  - Statik yard��mc�� ��rnekleyiciler: `addons/utility_ai/core/utility_ai.gd` ��' `UtilityAI.sample_binary()`, `sample_linear()`, `sample_exponential()`, `sample_logistic()`.
+
+### c. Puan Birle�Ytirme
+- `addons/utility_ai/core/utility_ai_behavior.gd` ��' `UtilityAIBehavior`
+  - `@export var considerations: Array[UtilityAIConsideration]`
+  - `enum AggregationType { PRODUCT, AVERAGE, MAXIMUM, MINIMUM }`
+  - `evaluate(context)` tǬm consideration'lar�� d��ngǬde puanlar, `_aggregate(scores)`'a verir.
+  - `_aggregate(scores)`:
+    - `PRODUCT` ��' ��arp��m (`reduce(accum * x)`)
+    - `AVERAGE` ��' toplam / adet
+    - `MAXIMUM` ��' `max()`
+    - `MINIMUM` ��' `min()`
+  - �-rnek do�Yrulama: `tests/test_aggregation.gd` ��' `test_aggregation()` (`hp=0.5`, `mp=0.5`, exp+linear, PRODUCT ile `0.5�� * 0.5` beklenir).
+
+### d. Karar Se��imi
+- `addons/utility_ai/core/utility_ai_option.gd` ��' `UtilityAIOption`
+  - `behavior`, `context` (Variant), `action` (opsiyonel, plugin taraf��ndan kullan��lm��yor �?" yorum).
+  - `evaluate()` ��' `behavior.evaluate(context)`.
+- `addons/utility_ai/core/utility_ai.gd` ��' `UtilityAI`
+  - `choose_highest(options, tolerance = 0.0)`:
+    - TǬm option'lar�� puanlar ��' s��zlǬ�Ye al��r.
+    - `sort_custom` ile s��ralar.
+    - En yǬksek puan��n `tolerance` i��indeki tǬm option'lar�� filtreler ve `pick_random()` ile rastgele se��er.
+  - `choose_random(options)`:
+    - Utility a�Y��rl��kl�� rastgele se��im; **ancak kod `option.score` okuyor** �?" `UtilityAIOption`'da `score` alan�� **yok** (yaln��zca `evaluate()` var). Yani bu fonksiyon verilen kodla tutars��z; kullan��lacaksa `evaluate()` ��a�Yr��larak skor ��nceden hesaplanmal�� (kodda bu dǬzeltme yok).
+  - Se��im do�Yrulamas��: `tests/test_selection.gd` ��' `test_selection()` (hp=0.1, mp=1.0; `heal.tres` vs `escape.tres` ��' `heal` se��ilmeli).
+
+## 2) Ajan D��ngǬsǬ ve Karar S��kl��Y��
+
+- `examples/agents/agent.gd` ��' `Agent` (`class_name Agent extends Node2D`)
+  - `var _time_until_next_decision: int = 1` �?" ba�Ylang���� de�Yeri.
+  - `_on_timer_timeout()`:
+    1. Aktif duruma g��re `needs` de�Yerleri ��0.05 veya ��0.025 de�Yi�Ytirilir.
+    2. Erken bitirme: `EATING` ve `food == 1` ya da `SLEEPING` ve `energy == 1` ise `_time_until_next_decision = 0`.
+    3. `_time_until_next_decision > 0` ise azalt��l��p `return` (karar verilmez).
+    4. Aksi hǽlde: `UtilityAI.choose_highest(_options)` ve `decision.action.call()`.
+  - Eylemler kendi sǬrelerini yazar: `eat()` ��' 5, `sleep()` ��' 10, `watch_tv()` ��' 1 (`state_changed.emit(state)` burada).
+- **Karar s��kl��Y��**: Timer'��n modeli/interval'i (`Timer` node'u, `wait_time`) bir `.tscn` i��inde; **bu kodda yok**. Yaln��zca her timer tick'inde saya�� 1 azal��yor ve 0'a inince karar veriliyor. Kodda `wait_time` veya bir saniye ifadesi bulunmuyor.
+
+## 3) �-rnek Kararlar
+
+- `examples/agents/agent.gd` ��' `Agent._options`
+  - `eat.tres` ��' `eat()` eylemi (State.EATING, sǬre 5)
+  - `sleep.tres` ��' `sleep()` (State.SLEEPING, sǬre 10)
+  - `watch_tv.tres` ��' `watch_tv()` (State.WATCHING_TV, sǬre 1)
+- `tests/test_selection.gd` ��' `test_selection()`: `res://tests/behaviors/heal.tres` vs `res://tests/behaviors/escape.tres` (i��erikleri kodda yok, sadece yol veriliyor).
+- `tests/test_aggregation.gd` ��' `test_aggregation()`: "heal" ad��nda bir `UtilityAIBehavior` (Product) olu�Yturuluyor, `hp`/`mp` Ǭzerinden.
+
+---
+
+# Uyarlama ����in Al��nacaklar
+
+## Dosya + Fonksiyon Listesi
+- `addons/utility_ai/core/utility_ai_consideration.gd` ��' `UtilityAIConsideration._init()`, `evaluate()`
+- `addons/utility_ai/core/utility_ai_response_curve.gd` ��' `UtilityAIResponseCurve._init()`, `_set_curve_type()`, `_update_points()`, `evaluate()`
+- `addons/utility_ai/core/utility_ai_behavior.gd` ��' `UtilityAIBehavior._init()`, `_aggregate()`, `evaluate()`
+- `addons/utility_ai/core/utility_ai_option.gd` ��' `UtilityAIOption._init()`, `evaluate()` (+ `_set/_get/_get_property_list` Inspector hack'i �?" yeniden kullan��lacaksa `action_type` i�Yi sadele�Ytirilebilir)
+- `addons/utility_ai/core/utility_ai.gd` ��' `UtilityAI.choose_highest()` (kullan��lacak), `choose_random()` (dikkat: `option.score` yok ��' ��nce skorlar�� `option.evaluate()` ile hesaplayan bir yard��mc�� yaz��lmal��), `sample_*`
+- `examples/utility_context.gd` ��' `UtilityContext._get/_set`
+- `examples/agents/agent_needs.gd` ��' `AgentNeeds` setter'lar�� (signal pattern'i)
+- `examples/agents/agent.gd` ��' `_on_timer_timeout()`, `eat/sleep/watch_tv()` (d��ngǬ iskeleti olarak)
+- `addons/utility_ai/editor/response_curve_inspector.gd` + `addons/utility_ai/plugin.gd` ��' Edit��r introspection; Godot 4.8'de davran��Y de�Yi�Ytirmeden kullan��labilir, editorǬ yeniden yǬklemede `add_inspector_plugin/remove_inspector_plugin` do�Yru.
+
+## Bizim Oyuna Uyarlama (Godot 4.8, ENet co-op, host otoriter, samuray vs lanetli yarat��klar)
+
+Kod taban�� **tamamen yerel ve a�Ydan ba�Y��ms��z**; networking yok. Bu yǬzden ��neriler, **verilen kodu bozmadan ǬstǬne ekleme** y��nǬndedir:
+
+1. **Kararlar host'ta tek yerden**: `UtilityAI.choose_highest` ��a�Yr��s��n�� yaln��zca host'ta ��al��Yt��r��n (`UtilityAI.choose_highest` kodda saf mant��k, RPC i��ermez). Karar sonras�� se��ilen `UtilityAIOption.action` bilgisini `rpc()` ile istemcilere g��nderip ayn�� `action`'�� istemcide tetikleyin. Kodda haz��r bir RPC/authority katman�� yok.
+
+2. **Context = anl��k sava�Y durumu**: `UtilityContext` (`examples/utility_context.gd`) Dictionary tabanl�� wrapper'�� host taraf��nda doldurarak her yarat��k i��in birer context tutabilirsiniz. �-rnek anahtarlar (bunlar kodda yok, sizin yeni tasar��m��n��z):
+   - `distance_to_nearest_samurai`, `health_ratio`, `enemy_count_in_radius`, `ally_count`, `target_isolated_ratio`, `player_threat_score`, `stamina_ratio`, `corruption_level`. Bunlar�� `UtilityAIConsideration.input_key` olarak kullanacaks��n��z; var olan `evaluate()` zaten `context.get(input_key)` ��a�Y��r��yor.
+
+3. **Davran��Ylar = "lanetli yarat��k" eylemleri**: Her eylem bir `UtilityAIBehavior` kayna�Y��; `UtilityAIOption.action` alan��na oyundaki `Callable`'�� koyabilirsiniz (kod `action.call()` beklentisinde �?" `examples/agents/agent.gd:_on_timer_timeout()`).
+
+4. **Samuray taraf��**: Ayn�� �Yemay�� NPC samuraylar i��in de kullanabilirsiniz; consideration'lar�� farkl�� `input_key`/`response_curve` kombinasyonlar��yla kurun. Kod burada eylem se��imini **toleransa dayal�� rastgelelik** (`choose_highest(tolerance)`), yani ayn�� skorlu eylemler aras��nda ��e�Yitlilik sa�Yl��yor �?" yarat��k AI'��nda tek dǬze davran��Ytan ka����nmak i��in `tolerance` > 0 verilebilir (kodda `tolerance = 0.0` varsay��lan).
+
+5. **Decision cadence**: �-rnekte karar, `Timer.timeout` ��' `_time_until_next_decision` sayac�� Ǭzerinden veriliyor; zaman birimi `.tscn`'de, **kodda yok**. Oyunda host otoriter oldu�Yu i��in timer'�� da sadece host'ta ��al��Yt��r��n; istemciler yaln��zca RPC'den gelen aksiyon de�Yi�Yimini uygulayan `state_changed` benzeri bir sinyale ba�Ylans��n (`examples/agents/agent.gd`'deki `signal state_changed(state)` pattern'i buna uygun).
+
+6. **`choose_random()` uyar��s��**: Yukar��da not edildi �?" `UtilityAI.choose_random` `option.score` okuyor, `UtilityAIOption` ise `score` alan�� tan��mlam��yor. Oyunda weighted-random se��im isterseniz **��nce ��n skorlar�� hesaplayan kǬ��Ǭk bir yard��mc��** yazman��z gerekir; bu dǬzeltme kodda yok. Alternatif: `choose_highest` + `tolerance` kullan��n.
+
+7. **Yeni consideration tǬrleri**: `UtilityAIConsideration.evaluate()` ��ok basit (get + invert + curve); mesafe, LOS, kalabal��k yo�Yunlu�Yu gibi �Yeyleri yeni bir `UtilityAIConsideration` alt s��n��f��yla ya da `input_key`'i context'te **��nceden hesaplanm��Y** de�Yere ba�Ylayarak yapabilirsiniz. Kodda ��zel bir consideration alt s��n��f�� veya LOS/mesafe mant��Y�� yok.
+
+8. **Edit��r taraf��**: `addons/utility_ai/plugin.gd` ve `editor/response_curve_inspector.gd` do�Yrudan ta�Y��nabilir; `@tool` ve `EditorInspectorPlugin` API'leri bu haliyle Godot 4.x uyumlu g��rǬnǬyor, Godot 4.8'e ��zel bir uyumsuzluk kodda g��rǬnmǬyor.
+
+## Kodda Olmayanlar (bilin��li olarak "kodda yok")
+- A�Y/RPC/authority sistemi, ENet, host/peer ayr��m��: **kodda yok**.
+- Timer `wait_time` ve ger��ek karar saniye cinsinden periyodu: **kodda yok** (yaln��zca saya�� mant��Y�� var; 5/10/1 de�Yerleri eylem sǬreleri olarak yaz��l��yor).
+- Mesafe, LOS, tehdit skoru, samuray/yarat��k spesifik consideration'lar��: **kodda yok**.
+- `UtilityContext._init` ��a�Yr��s�� `p_data = null` iken `data = null` yapar (varsay��lan `{}` Ǭzerine yazar); dikkat edilmesi gereken kǬ��Ǭk bir tuzak �?" **kodun mevcut davran��Y�� budur, dǬzeltilmi�Y hǽli kodda yok**.
+- `choose_random`'daki `option.score` referans��: **kodda b��yle**, do�Yru ��al��Yan bir sǬrǬm **kodda yok**.
+
+--- IDEAS ---
+Buradaki hedef �?odaha iyi karar veren zombi�?? de�Yil; yarat��Y��n, oyuncunun dǬnyay�� nas��l alg��lad��Y��n�� ve tak��m��n hangi durumda oldu�Yunu kavrad��Y��n�� hissettirmek. Fark��ndal��k sadece avantaj sa�Ylamamal��: yarat��k niyetini okunabilir bi��imde ele vermeli ve oyuncuya onu kand��rma f��rsat�� sunmal��.
+
+## 1) Alt�� ��zgǬn yarat��k
+
+### 1. K��r A���� Nedimesi �?" Utsuro-me
+
+Sava�Yta yǬzǬnǬ kaybetmi�Y bir saray nedimesinin z��rhl��, uzun kollu lanetli kal��nt��s��.
+
+**Neyin fark��nda?**
+
+- Her oyuncunun 120�� g��rǬ�Y konisinin y��nǬnǬ bilir.
+- Hangi oyuncular��n birbirini g��rebildi�Yini hesaplar.
+- Kameran��n de�Yil, karakterin bakt��Y�� y��nǬ esas al��r.
+
+**Ne yapar?**
+
+Utsuro-me, g��rǬldǬ�YǬ sǬrece neredeyse hareketsiz kal��r. G��rǬ�Y konisinin s��n��r��na geldi�Yinde bedeni kǽ�Y��t gibi incelir ve koninin d��Y��na ad��m atar. Do�Yrudan arkadan sald��rmak yerine oyuncular��n g��rǬ�Ylerini birbirinden ay��rmaya ��al��Y��r:
+
+- ��ki oyuncu birbirini g��rǬyorsa aralar��na girmez.
+- Bir oyuncu di�Yerlerinden uzakla�Y��p d��nǬnce onun k��r taraf��nda ilerler.
+- Sald��rmadan ��nce kurban��n arkas��ndaki zemine uzun bir sa�� g��lgesi dǬ�YǬrǬr.
+- Oyuncu aniden d��nerek onu yakalarsa yarat��k irkilir ve k��sa sǬre savunmas��z kal��r.
+
+**Oyuncunun kar�Y�� oyunu**
+
+- Tak��m Ǭyeleri s��rt s��rta durarak g��rǬ�Y konilerini ��rtǬ�YtǬrebilir.
+- Bir oyuncu bilerek ba�Yka y��ne bakarken tak��m arkada�Y�� yarat��Y�� g��zetleyebilir.
+- Sa�� sǬrtǬnmesi sesi yarat��Y��n sa�Yda m�� solda m�� oldu�Yunu belli eder.
+- Yerde beliren sa�� g��lgesi, g��rǬnmez sald��r��dan yakla�Y��k 0,8 saniye ��nce uyar�� verir.
+- Ani d��nǬ�Yle yakalan��rsa hiper sald��r��ya a����k bir �?o�Ya�Y��rma�?? penceresi olu�Yur.
+
+**Mekaniklerle etkile�Yimi**
+
+- G��rǬ�Y konisini do�Yrudan oynan��Y arac��na ��evirir.
+- Co-op ileti�Yimini �?oarkam�� kolla�?? seviyesinden ger��ek g��rǬ�Y ��rtǬ�Ymesine ta�Y��r.
+- Space ile at��lmak, oyuncunun h��zla d��nǬp k��r a����y�� kapatmas��n�� sa�Ylar.
+- Hiper sald��r��, yakaland��Y�� anda cezaland��rmak i��in gǬ��lǬdǬr; ancak oyuncu stamina�?ts��n�� ka����Y i��in de saklamak zorundad��r.
+
+**Uygulanabilirlik:** Orta  
+**Okuyaca�Y�� veri:** Oyuncu pozisyonu, ileri y��nǬ, g��rǬ�Y a����s��, tak��m Ǭyelerinin g��rǬ�Y ��rtǬ�Ymesi, hedefe uzakl��k, g��rǬnǬrlǬk sǬresi.
+
+---
+
+### 2. Nefes Vergicisi �?" Iki-Ze
+
+Eski bir sava�Y tahsildar��n��n, g��YsǬnde ��atlak bir abakǬs ta�Y��yan lanetli sureti.
+
+**Neyin fark��nda?**
+
+- Oyuncunun gǬncel stamina yǬzdesini bilir.
+- Ko�Yu, blok, at��lma ve hiper sald��r��n��n stamina Ǭzerindeki maliyetini takip eder.
+- Hangi oyuncunun �?obir hamle daha yaparsa ka��amayaca�Y��n��?? hesaplar.
+
+**Ne yapar?**
+
+Do�Yrudan dǬ�YǬk stamina�?tl�� oyuncuya ko�Ymaz. �-nce oyuncuyu gereksiz harcamaya zorlar:
+
+- Sald��racakm��Y gibi omzunu kald��r��r ama vurmaz; erken blok tutan oyuncunun stamina kaybetmesini bekler.
+- Oyuncunun stamina�?ts�� %50�?tnin biraz Ǭzerindeyse k��sa sǬre s��rt��n�� d��nerek hiper sald��r��y�� davet eder.
+- Oyuncu hiper sald��r��yla %20 stamina harcad��Y��nda g��YsǬndeki abakǬs boncuklar�� tek tek dǬ�Yer ve yarat��k ger��ek sald��r��s��na ba�Ylar.
+- Stamina kritik seviyeye indi�Yinde a�Y��r sald��rmak yerine oyuncunun ��evresinde yǬrǬyerek ka����Y yollar��n�� kapat��r.
+
+**Oyuncunun kar�Y�� oyunu**
+
+- Sahte sald��r��y��, ger��ek sald��r��dan ay��ran ipucu ayaklar��d��r: ger��ek vuru�Yta topu�Yunu yere kilitler; sahtede g��vdesi hareket ederken ayaklar�� sǬrǬklenir.
+- Oyuncu stamina�?ts��n�� yǬksek tutarsa yarat��Y��n sald��r�� ritmi bozulur.
+- Tak��m arkada�Y�� yarat��Y�� dǬrterek kurdu�Yu �?ostamina tahsilat��??n�� s��f��rlayabilir.
+- Davet etti�Yi hiper sald��r�� yerine normal sald��r�� yapmak, yarat��Y�� k��sa sǬreli dengesiz b��rak��r.
+
+**Mekaniklerle etkile�Yimi**
+
+- ��ift sol t��k hiper sald��r��y�� otomatik �?oen iyi se��enek�?? olmaktan ����kar��r.
+- Uzun sǬre blokta kalmay�� cezaland��r��r ama blo�Yu tamamen ge��ersiz k��lmaz.
+- Shift ve Space kullan��m��n�� ayn�� kaynak Ǭzerinden anlaml�� bir risk haline getirir.
+- Co-op�?tta dinlenmek isteyen oyuncunun ��nǬnǬ tak��m arkada�Y�� tutabilir.
+
+**Uygulanabilirlik:** Kolay�?"Orta  
+**Okuyaca�Y�� veri:** Stamina yǬzdesi, son stamina harcamalar��n��n tǬrǬ ve zaman��, blok sǬresi, ko�Yu/at��lma durumu, hiper sald��r��ya uygunluk, yak��ndaki tak��m arkada�Ylar��.
+
+---
+
+### 3. Cenaze Haritac��s�� �?" Shidegaki
+
+S��rt��nda mezar i�Yaretleri ta�Y��yan, ��ldǬrǬlen yarat��klar��n ard��ndan sava�Y alan��n�� �?o��izen�?? bir ke�Yi�Y kal��nt��s��.
+
+**Neyin fark��nda?**
+
+- �-len bǬtǬn yarat��klar��n konumunu hat��rlar.
+- Oyuncular��n hangi gǬzergǽhlar�� tekrar tekrar kulland��Y��n�� de�Yil, sava�Y alan��nda nereleri gǬvenli sand��Y��n�� anlar.
+- Cesetlerin oyuncunun g��rǬ�YǬnǬ ve hareketini nas��l b��ldǬ�YǬnǬ bilir.
+
+**Ne yapar?**
+
+Cesetleri diriltmez. Onlar�� sava�Y alan��ndaki noktalama i�Yaretleri gibi kullan��r:
+
+- ��ki ceset aras��na g��rǬnmez bir �?oyas ��izgisi�?? kurar.
+- Oyuncu bu ��izgiyi ge��ti�Yinde cesetlerden biri k��sa sǬreli�Yine oyuncunun g��rǬ�Y konisini kendine do�Yru bǬker; ekran kontrolǬnǬ ele ge��irmez, fakat karakter istemsizce ba�Y��n�� yakla�Y��k 20�� ��evirir.
+- Haritac�� bu anda ba�Yka bir a����dan yakla�Y��r.
+- Ayn�� b��lgede ��ok yarat��k ��ldǬrǬlǬrse o alan�� tehlikeli kabul eder ve oraya girmez; bunun yerine oyuncular�� ceset kǬmelerinden uzakla�Yt��r��r.
+- Oyuncular cesetleri dar ge��itte biriktirirse bunu kendi lehine kullanmaya ��al��Y��r.
+
+**Oyuncunun kar�Y�� oyunu**
+
+- Yas ��izgileri aktive olmadan ��nce iki cesedin Ǭzerindeki kǽ�Y��t �Yeritler birbirine do�Yru uzan��r.
+- ��izgi Ǭzerinden at��larak ge��mek onu tetiklemez; yǬrǬmek veya ko�Ymak tetikler.
+- Oyuncular yarat��klar�� farkl�� noktalarda ��ldǬrerek a�Y��n olu�Ymas��n�� engelleyebilir.
+- Haritac�� ��ldǬrǬldǬ�YǬnde mevcut yas ��izgileri g��rǬnǬr hale gelir ve k��sa sǬre sonra s��ner.
+
+**Mekaniklerle etkile�Yimi**
+
+- Space at��lmas��na sadece ka����Y de�Yil, ��evresel bir kar�Y��l��k kazand��r��r.
+- 120�� g��rǬ�Y konisini birka�� derecelik y��n sapmalar��yla tehdit eder; dǬ�Yman�� keyfǩ �Yekilde g��rǬnmez yapmaz.
+- Co-op tak��m��n��n �?onerede ��ldǬrelim?�?? diye alan y��netimi yapmas��n�� sa�Ylar.
+- Hiper sald��r��yla dǬ�Yman�� ayn�� noktaya y��Ymak bazen k��tǬ sonu�� verir.
+
+**Uygulanabilirlik:** Orta  
+**Okuyaca�Y�� veri:** Yarat��k ��lǬm konumlar��, cesetler aras�� mesafe, oyuncunun hareket tǬrǬ, g��rǬ�Y y��nǬ, at��lma durumu, b��lgesel ��lǬm yo�Yunlu�Yu.
+
+---
+
+### 4. Yeminsiz Sancaktar �?" Chigire-hata
+
+Y��rt��lm��Y bir aile sanca�Y��na ba�Ylanm��Y, kendine ait bedeni olmayan sava�Y ruhu.
+
+**Neyin fark��nda?**
+
+- Tak��m Ǭyeleri aras��ndaki mesafeyi ve g��rǬ�Y ba�Ylant��s��n�� bilir.
+- Hangi oyuncunun gruba y��n verdi�Yini g��zlemler: ilk giren, en ��ok sald��r�� ba�Ylatan veya di�Yerlerinin etraf��nda topland��Y�� ki�Yi.
+- Kimin ger��ekten yaral�� oldu�Yundan ��ok, tak��m��n kimi korudu�Yunu fark eder.
+
+**Ne yapar?**
+
+Bir oyuncuyu �?okomutan�?? olarak i�Yaretler; bu bir hasar bonusu de�Yildir. Sancak yarat��klar��n davran��Y ba�Y��n�� de�Yi�Ytirir:
+
+- Komutan blok yapt��Y��nda yak��ndaki lanetliler ona vurmaz; di�Yer oyunculara y��nelir.
+- Komutan sald��r��ya ge��ti�Yinde yarat��klar geri ��ekilip tak��m arkada�Ylar��n��n onu takip edip etmedi�Yine bakar.
+- Tak��m da�Y��l��rsa sancak, komutandan en uzak oyuncunun arkas��na dikilir ve o oyuncuyu birka�� saniyeli�Yine �?oyalanc�� komutan�?? gibi g��sterir. B��ylece dǬ�Yman grubunun y��nǬ beklenmedik �Yekilde de�Yi�Yir.
+- Ama�� en zay��f oyuncuyu ��ldǬrmek de�Yil, tak��m��n ortak ritmini yanl��Y ki�Yiye ba�Ylamakt��r.
+
+**Oyuncunun kar�Y�� oyunu**
+
+- Se��ilen komutan��n g��lgesinde kǬ��Ǭk bir sancak silueti g��rǬlǬr.
+- Oyuncular bilin��li olarak liderli�Yi devredebilir: ba�Yka biri ��nden girip Ǭ�� ba�Yar��l�� normal sald��r�� yaparsa sancak ona ge��er.
+- Komutan blokta kal��rken di�Yer oyuncular��n sald��rmas��, yarat��Y��n kurdu�Yu ters hedeflemeyi bozar.
+- Sanca�Y��n fiziksel bezi arena i��inde k��sa anlarla g��rǬnǬr; hiper sald��r��yla bez kesilirse ba�Ylant�� ge��ici olarak kopar.
+
+**Mekaniklerle etkile�Yimi**
+
+- Blo�Yu ki�Yisel savunmadan tak��m dǬzenini etkileyen bir sinyale d��nǬ�YtǬrǬr.
+- Co-op rollerini s��n��f se��meden, o anki davran��Ytan Ǭretir.
+- Tak��m��n birbirinden uzakla�Ymas�� yaln��zca say��sal dezavantaj de�Yil, hedef yap��s��n��n bozulmas��na yol a��ar.
+- Hiper sald��r�� do�Yrudan sancak ba�Y��n�� kesmek i��in kullan��labilir.
+
+**Uygulanabilirlik:** Zor  
+**Okuyaca�Y�� veri:** Oyuncular aras�� mesafe, kar�Y��l��kl�� g��rǬ�Y, sald��r�� ba�Ylatma s��ras��, yak��n ge��mi�Yteki sald��r��lar, blok durumu, grubun merkez noktas��, yarat��klar��n mevcut hedefleri.
+
+---
+
+### 5. K��l���� Yank��s�� �?" Kaeshi-no-Kane
+
+Mi�Yferinin i��inde yǬz yerine kǬ��Ǭk bir tap��nak ��an�� bulunan eski bir dǬellocu.
+
+**Neyin fark��nda?**
+
+- Oyuncunun sald��r�� komutunu de�Yil, sald��r��n��n ger��ekle�Yen ritmini okur.
+- Normal sald��r�� ile ��ift t��k hiper sald��r�� aras��ndaki zaman aral��Y��n�� fark eder.
+- Oyuncunun bloktan ne kadar h��zl�� ����kt��Y��n�� bilir.
+
+**Ne yapar?**
+
+Oyuncunun son hamlesini kopyalamaz; onun �?oeksik kalan yar��s��n��?? oynar:
+
+- Oyuncu iki normal sald��r�� yap��p durursa yarat��k Ǭ��ǬncǬ vuru�Yun gelece�Yini varsayarak erken kar�Y��l��k verir.
+- Hiper sald��r�� kullan��l��rsa geri ka��mak yerine oyuncunun ge��ti�Yi hatt��n Ǭzerine ��apraz bir kesik b��rak��r. Oyuncu ayn�� y��nde ka��maya devam ederse kesi�Ye girer.
+- Uzun blok yapan oyuncuya sald��rmaz; k��l��c��n�� k��n��na koyup yakla�Y��r. Oyuncu bloktan ����kar ����kmaz ��an�� ��alar ve ��ok k��sa bir gecikmeli sald��r�� ba�Ylat��r.
+- Ritmi tutarl�� oyunculara kar�Y�� gǬ��lenir; ritmini de�Yi�Ytiren oyuncular kar�Y��s��nda sǬrekli yanl��Y zamanda tepki verir.
+
+**Oyuncunun kar�Y�� oyunu**
+
+- ��an��n sesi sald��r��n��n gecikmesini bildirir: tek tok ses h��zl��, iki ince ses gecikmeli kesik demektir.
+- Normal sald��r��lar aras��nda bilerek farkl�� sǬreler b��rakmak yarat��Y��n kar�Y�� hamlesini bo�Ya ����kar��r.
+- Hiper sald��r��yla i��inden ge��tikten sonra yana at��lmak, yerde b��rakt��Y�� ��apraz kesi�Yi a�Yar.
+- Bir oyuncu ritmi kurarken di�Yeri beklenmedik y��nden sald��rabilir; yarat��k ayn�� anda yaln��zca bir ritme �?okulak verir.�??
+
+**Mekaniklerle etkile�Yimi**
+
+- ��ift t��k mekani�Yini yaln��zca hasar se��imi olmaktan ����kar��r.
+- Bloktan ne zaman ����k��laca�Y��n�� ��nemli hale getirir.
+- Stamina�?ty�� ritmi k��rmak i��in gereken at��lma kayna�Y��na d��nǬ�YtǬrǬr.
+- Co-op�?tta bir oyuncu ritim yemi, di�Yeri ger��ek sald��rgan olabilir.
+
+**Uygulanabilirlik:** Orta  
+**Okuyaca�Y�� veri:** Sald��r�� zaman damgalar��, sald��r�� tǬrǬ, y��n ve hareket hatt��, blok ba�Ylang����/biti�Y zaman��, at��lma y��nǬ, son sald��rgan oyuncu.
+
+---
+
+### 6. S��nǬk Fener Bek��isi �?" Kageandon
+
+Yanm��Y bir k��y fenerini kaburgalar��n��n i��inde ta�Y��yan, yǬzǬ isten olu�Ymu�Y n��bet��i.
+
+**Neyin fark��nda?**
+
+- Oyuncular��n g��rǬ�Y konilerinin yan��nda arenadaki ��Y��k ve ses olaylar��n�� da bilir.
+- Hangi oyuncunun g��remedi�Yi dǬ�Yman�� tak��m arkada�Y��ndan gelen sesle tahmin etti�Yini fark eder.
+- Tak��m��n birbirine ne kadar gǬvenli bilgi aktarabildi�Yini ��l��er.
+
+**Ne yapar?**
+
+Bek��i dǬ�Ymanlar�� g��rǬnmez yapmaz; bilgi kaynaklar��n��n gǬvenilirli�Yini de�Yi�Ytirir:
+
+- Fenerini a��t��Y��nda koni d��Y��ndaki baz�� yarat��klar��n ayak sesleri yanl��Y y��nden yank��lan��r.
+- Fener s��ndǬ�YǬnde sesler do�Yru y��nden gelir ama Bek��i�?tnin kendisi yaln��zca yerdeki kǬl ayak izleriyle takip edilebilir.
+- ��ki oyuncu birbirine yak��nsa onlar��n ses dǬnyalar��n�� �?o��aprazlar�??: birinin arkas��ndaki yarat��Y��n sesi di�Yer oyuncuya daha gǬ��lǬ gelir.
+- Oyuncular ayr��ld��Y��nda bu etki zay��flar; ancak yarat��k bu kez aradaki karanl��k b��lgede hareket eder.
+- Sald��r��dan ��nce kaburgalar��ndaki fener Ǭ�� kez parlar; son parlama sald��r��n��n ger��ek y��nǬnǬ g��sterir.
+
+**Oyuncunun kar�Y�� oyunu**
+
+- Yanl��Y yank�� metalik, ger��ek ayak sesi toprak tonundad��r.
+- �o��ǬncǬ ��Y��k parlamas�� her zaman dǬrǬsttǬr.
+- Oyuncular birbirlerine ��ok yap��Ymak yerine g��rǬ�Y konileri ��rtǬ�Yecek kadar mesafe b��rakabilir.
+- Bek��i bloklanan bir sald��r��dan sonra fenerini dǬ�YǬrǬr; tak��m feneri birka�� saniyeli�Yine tekmeleyerek do�Yru ��Y��k kayna�Y��na ��evirebilir.
+
+**Mekaniklerle etkile�Yimi**
+
+- G��rǬ�Y konisi d��Y��ndaki tehlikeyi ses Ǭzerinden oynat��r.
+- Blok ba�Yar��l�� oldu�Yunda yaln��zca hasar�� ��nlemez, arena bilgisini dǬzeltir.
+- Co-op mesafesi i��in �?oyak��n dur / uzak dur�?? ikilemi yarat��r.
+- Ko�Ymak daha ��ok gǬrǬltǬ Ǭretir ve ger��ek sesleri ay��rt etmeyi zorla�Yt��r��r.
+
+**Uygulanabilirlik:** Zor  
+**Okuyaca�Y�� veri:** Oyuncu konumlar�� ve g��rǬ�Yleri, ses olaylar��n��n kaynaklar��, ��Y��k b��lgeleri, oyuncular aras�� mesafe, ko�Yu durumu, ba�Yar��l�� blok olay��, dǬ�Ymanlar��n koni i��i/d��Y�� durumu.
+
+---
+
+## 2) Ortak fark��ndal��k sistemleri
+
+### A. Sava�Y Alan��n��n Haf��zas�� �?" Kegare Dokusu
+
+Burada �?obeyin�?? tek bir yarat��kta de�Yil, arenaya sinmi�Y sava�Y kirlili�Yindedir. Sistem oyuncular��n al��Ykanl��klar��n�� ��Yrenmez; ger��ekle�Ymi�Y olaylar�� fiziksel izlere d��nǬ�YtǬrǬr.
+
+Arena �Yu olaylar�� hat��rlar:
+
+- Nerede uzun sǬre blok yap��ld��?
+- Nerede hiper sald��r��yla birden fazla yarat��k bi��ildi?
+- Nerede oyuncu g��rǬ�Y konisi d��Y��nda hasar ald��?
+- Nerede tak��m Ǭyeleri birbirinden koptu?
+- Nerede ��ok fazla stamina harcand��?
+
+Bu izler sonraki dalgada farkl�� sonu��lar Ǭretir:
+
+- Uzun blok yap��lan yerde pas rengi bir �?oa�Y��rl��k lekesi�?? olu�Yur; o b��lgede blok a����l��Y�� biraz yava�Ylar fakat normal sald��r��lar yarat��klar�� daha kolay sendeletir.
+- ��ok hiper sald��r�� kullan��lan yerde hava yar��lm��Y gibi g��rǬnǬr; hiper sald��r�� daha uza�Ya ta�Y��r ama biti�Yte oyuncuyu g��rǬ�Y y��nǬnden daha fazla d��ndǬrǬr.
+- K��r a����dan hasar al��nan yerde kǬ��Ǭk kǽ�Y��t g��zler a����l��r; oyuncular o b��lgedeki koni d��Y�� dǬ�Ymanlar��n g��lgelerini g��rebilir, fakat yarat��klar da oyuncunun y��nǬnǬ daha kolay sezer.
+- Tak��m��n koptu�Yu yerde soluk iplikler belirir; birlikte ge��ilirse k��sa sǬreli dayan��kl��l��k, ayr�� ge��ilirse yarat��klara h��z verir.
+
+**Adalet ve okunabilirlik**
+
+Her de�Yi�Yiklik zeminde g��rǬnǬr ve dalga aras��nda k��sa bir g��rsel ��zet g��sterilir. Sistem gizlice istatistik de�Yi�Ytirmez. Oyuncular sava�Y alan��na davran��Ylar��yla hem sorun hem ara�� b��rak��r.
+
+**Uygulanabilirlik:** Orta  
+**Gereken veri:** Konumsal olay gǬnlǬ�YǬ, blok sǬresi, hiper sald��r�� konumlar��, al��nan hasar��n kayna�Y�� ve g��rǬ�Y durumu, stamina harcamas��, oyuncular aras�� mesafe, b��lgesel yo�Yunluk haritas��.
+
+---
+
+### B. ��simsiz Mahkeme �?" �-lǬlerin HǬkmǬ
+
+BǬtǬn lanetli yarat��klar, oyuncular hakk��nda ortak bir �?oahlaki hǬkǬm�?? ta�Y��r. Bu bir zorluk ayar�� veya ��Yrenen yapay zekǽ de�Yildir; tak��m��n sava�Y s��ras��nda sergiledi�Yi ili�Ykiden do�Yan, okunabilir bir dǬnya karakteridir.
+
+Mahkeme Ǭ�� hǬkǬm aras��nda gidip gelir:
+
+- **Korkakl��k:** Tak��m ��ok uzun blokta kal��yor, geri ��ekiliyor ve birbirini yaln��z b��rak��yorsa olu�Yur. Yarat��klar daha az sald��r��r ama oyuncular��n ��evresinde sessizce yer de�Yi�Ytirerek g��rǬ�YǬ par��alar.
+- **Kibir:** Tak��m art arda hiper sald��r��larla ezici oynuyorsa olu�Yur. Yarat��klar sald��rganla�Ymaz; yere kapanarak hiper sald��r�� hatt��n�� bo�Ya ����kar��r ve kalk��Y an��nda oyuncuyu ��evreler.
+- **Sadakat:** Oyuncular birbirini koruyor, dǬ�Yen bask��y�� payla�Y��yor ve g��rǬ�Y konilerini ��rtǬ�YtǬrǬyorsa olu�Yur. Yarat��klar tak��m�� ay��rmak yerine tek bir oyuncuya dǬello hakk�� tan��r; di�Yerleri araya girerse hǬkǬm aniden �?oihanet�??e d��nǬ�YǬr ve arena dǬzeni de�Yi�Yir.
+
+HǬkǬm, bir HUD yaz��s�� olarak de�Yil, bǬtǬn yarat��klar��n ayn�� anda yapt��Y�� k��sa ritǬelle anlat��l��r:
+
+- Korkakl��kta yǬzlerini kapat��rlar.
+- Kibirde diz ����kerler.
+- Sadakatte silahlar��n�� yere dikerek tek bir oyuncuya d��nerler.
+
+Oyuncular hǬkmǬ tersine ��evirmek i��in belirli bir sǬre farkl�� davranabilir. B��ylece sistem onlar�� bir oyun tarz��na kilitlemez; bilin��li rol yapma ve taktik de�Yi�Yimi ister.
+
+**Uygulanabilirlik:** Orta�?"Zor  
+**Gereken veri:** Tak��m ��ap��nda blok sǬresi, geri hareket oran��, hiper sald��r�� s��kl��Y��, oyuncular aras�� mesafe, birbirine yak��nken engellenen hasar, sald��r�� hedefleri, g��rǬ�Y konisi ��rtǬ�Ymesi, hǬkmǬn sǬre ve yo�Yunlu�Yu.
+
+---
+
+## 3) Uygulama ��zeti
+
+| Fikir | Zorluk | Temel veri |
+|---|---|---|
+| K��r A���� Nedimesi | Orta | Pozisyon, bak��Y y��nǬ, g��rǬ�Y konileri, kar�Y��l��kl�� g��rǬnǬrlǬk |
+| Nefes Vergicisi | Kolay�?"Orta | Stamina, harcama tǬrǬ, blok sǬresi, hareket durumu |
+| Cenaze Haritac��s�� | Orta | �-lǬm noktalar��, ceset a�Y��, hareket ve at��lma tǬrǬ |
+| Yeminsiz Sancaktar | Zor | Tak��m geometrisi, sald��r�� ��ncǬlǬ�YǬ, hedef da�Y��l��m��, blok |
+| K��l���� Yank��s�� | Orta | Girdi de�Yil ger��ekle�Ymi�Y sald��r�� ritmi, blok ����k��Y��, y��n |
+| S��nǬk Fener Bek��isi | Zor | Ses kaynaklar��, ��Y��k, g��rǬ�Y durumu, tak��m mesafesi |
+| Kegare Dokusu | Orta | Konumsal olay gǬnlǬ�YǬ ve b��lgesel yo�Yunluk haritas�� |
+| ��simsiz Mahkeme | Orta�?"Zor | Tak��m davran��Ylar��n��n k��sa sǬreli toplu ��l��Ǭmleri |
+
+Godot 4 a����s��ndan bunlar��n hi��biri LLM gerektirmez. En temiz temel; oyuncular��n ��zel de�Yi�Ykenlerini yarat��klara do�Yrudan a��mak yerine ortak bir `CombatAwarenessBus` Ǭzerinden olay yay��nlamakt��r: `attack_committed`, `block_started`, `stamina_spent`, `entity_died`, `visibility_changed`, `players_separated` gibi. B��ylece yarat��k �?oinput okuyor�?? gibi hileli hissettirmez; ger��ekle�Ymi�Y ve dǬnyada kar�Y��l��Y�� bulunan olaylara tepki verir.
+
+## 4) ��lk prototip i��in en gǬ��lǬ Ǭ��lǬ
+
+### 1. K��r A���� Nedimesi
+
+Oyunun en ��zgǬn kural�� olan 120�� g��rǬ�Y konisini do�Yrudan dǬ�Yman ki�Yili�Yine d��nǬ�YtǬrǬyor. Oyuncu onun ak��ll�� oldu�Yunu a����klama metninden de�Yil, g��rǬ�Y s��n��r��nda bilin��li bi��imde kaybolmas��ndan anlar. Teknik maliyeti de makul: g��rǬ�Y testleri, a���� hesaplar�� ve birka�� a����k durum yeterli.
+
+### 2. Nefes Vergicisi
+
+Stamina�?ty�� yaln��zca oyuncunun kaynak ��ubu�Yu olmaktan ����kar��p iki taraf aras��ndaki bl��fe d��nǬ�YtǬrǬyor. Hiper sald��r��y�� yem olarak kullanmas�� ��ok okunabilir ve prototipte h��zl�� sonu�� verir. Karma�Y��k navigasyon veya a�Y��r tak��m koordinasyonu gerektirmez.
+
+### 3. Sava�Y Alan��n��n Haf��zas�� �?" Kegare Dokusu
+
+Tek tek dǬ�Yman Ǭretmeden bǬtǬn kar�Y��la�Ymaya bilin�� kazand��r��r. En ��nemlisi, �?ooyun al��Ykanl��Y��m�� ��Yrendi ve beni cezaland��rd��?? hissi yerine �?oyapt��klar��m��z bu mekǽnda iz b��rakt��?? hissi yarat��r. Hem temaya uygundur hem de yeni yarat��klar��n Ǭzerine eklenebilecek ortak bir omurga sa�Ylar.
+
+Bu Ǭ��Ǭ birlikte gǬ��lǬ bir ilk dikey dilim olu�Yturur: Nedime oyuncunun **nereye bakt��Y��n��**, Vergici oyuncunun **ne kadar nefesi kald��Y��n��**, Kegare ise tak��m��n **bu sava�Y alan��nda ne yapt��Y��n��** bilir. B��ylece fark��ndal��k tek bir hileye indirgenmez; alg��, beden ve mekǽn olarak Ǭ�� farkl�� katmanda hissedilir.
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$files = Get-ChildItem -Recurse -File '"'artifacts/samuray-yaratik' | Select-Object -ExpandProperty FullName; "'$files | Where-Object { $_ -match '"'evren|ozet|referans|fikir' }; Write-Output '--- combat state refs ---'; Select-String -Path 'godot/dovus.gd','godot/main.gd' -Pattern 'dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_' -Context 2,3 | Select-Object -First 180 | Format-List; Write-Output '--- project config/net refs ---'; Get-ChildItem -File godot | Select-Object Name,Length; Select-String -Path 'godot/*.gd' -Pattern 'multiplayer|rpc|ENet|authority|host|sunucu|istemci' | Select-Object -First 120 | Format-Table -AutoSize" in C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+ succeeded in 698ms:
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\evren.err
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\evren.md
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\fikir.prompt.md
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\codex\fikir.err.txt
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\codex\fikir.out.md
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\codex\fikir.prompt.md
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\godot-goap-ozet.md
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\godot-goap.err
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\godot-goap.md
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\godot-goap.soru.md
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\godot-utility-ai-ozet.md
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\godot-utility-ai.err
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\godot-utility-ai.md
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\godot-utility-ai.soru.md
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\Third-Person-Controller---Godot-Souls-like-ozet.md
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\Third-Person-Controller---Godot-Souls-like.err
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\Third-Person-Controller---Godot-Souls-like.md
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\Third-Person-Controller---Godot-Souls-like.soru.md
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\.gitignore
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\default_env.tres
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\icon.png
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\icon.png.import
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\LICENSE
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\project.godot
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\README.md
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\screenshot.png
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\screenshot.png.import
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\fonts\main.tres
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\fonts\PressStart2P.ttf
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\goap\action.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\goap\action_planner.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\goap\agent.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\goap\goal.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\goap\goap.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\goap\actions\build_firepit.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\goap\actions\calm_down.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\goap\actions\chop_tree.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\goap\actions\collect_from_wood_stock.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\goap\actions\find_cover.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\goap\actions\find_food.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\goap\goals\calm_down.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\goap\goals\has_firepit.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\goap\goals\keep_fed.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\goap\goals\relax.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\scenes\cover.tscn
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\scenes\firepit.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\scenes\firepit.tscn
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\scenes\main.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\scenes\main.tscn
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\scenes\mushroom.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\scenes\mushroom.tscn
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\scenes\satyr.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\scenes\satyr.tscn
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\scenes\tree.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\scenes\tree.tscn
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\scenes\troll.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\scenes\troll.tscn
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\scenes\wood_stock.tscn
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\sprites\forestDecoration_0.png
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\sprites\forestDecoration_1.png
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\sprites\forest_.png
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\sprites\golem_.png
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\sprites\satyr_.png
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\sprites\troll_.png
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-goap\world\world_state.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\.gitattributes
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\.gitignore
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\LICENSE
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\project.godot
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\README.md
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\.github\FUNDING.yml
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\.github\ISSUE_TEMPLATE\bug_report.yml
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\.github\ISSUE_TEMPLATE\config.yml
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\.github\ISSUE_TEMPLATE\feature_request.yml
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\.github\workflows\gdscript-checks.yml
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\addons\utility_ai\LICENSE
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\addons\utility_ai\plugin.cfg
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\addons\utility_ai\plugin.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\addons\utility_ai\core\utility_ai.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\addons\utility_ai\core\utility_ai_behavior.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\addons\utility_ai\core\utility_ai_consideration.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\addons\utility_ai\core\utility_ai_option.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\addons\utility_ai\core\utility_ai_response_curve.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\addons\utility_ai\editor\response_curve_inspector.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\examples\LICENSE
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\examples\utility_context.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\examples\agents\agent.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\examples\agents\agent_example.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\examples\agents\agent_example.tscn
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\examples\agents\agent_needs.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\examples\agents\eat.tres
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\examples\agents\needs_observer.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\examples\agents\sleep.tres
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\examples\agents\state_observer.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\examples\agents\watch_tv.tres
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\logo\.gdignore
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\logo\LICENSE
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\logo\logo.png
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\logo\logo.svg
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\screenshots\inspector.png
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\tests\LICENSE
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\tests\README.md
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\tests\test_aggregation.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\tests\test_response_curve.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\tests\test_selection.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\tests\behaviors\escape.tres
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\tests\behaviors\heal.tres
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\Third-Person-Controller---Godot-Souls-like\.gitattributes
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\Third-Person-Controller---Godot-Souls-like\.gitignore
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\Third-Person-Controller---Godot-Souls-like\default_env.tres
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\Third-Person-Controller---Godot-Souls-like\icon.png
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\Third-Person-Controller---Godot-Souls-like\LICENSE
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\Third-Person-Controller---Godot-Souls-like\project.godot
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\Third-Person-Controller---Godot-Souls-like\README.md
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\Third-Person-Controller---Godot-Souls-like\World.tscn
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\Third-Person-Controller---Godot-Souls-like\mat\Body_Albedo.jpg
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\Third-Person-Controller---Godot-Souls-like\mat\Body_normals.jpg
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\Third-Person-Controller---Godot-Souls-like\mat\clothes_albedo.jpg
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\Third-Person-Controller---Godot-Souls-like\mat\clothes_metallic.jpg
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\Third-Person-Controller---Godot-Souls-like\mat\clothes_normals.jpg
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\Third-Person-Controller---Godot-Souls-like\mat\CobleStones.material
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\Third-Person-Controller---Godot-Souls-like\mat\HunterBody.tres
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\Third-Person-Controller---Godot-Souls-like\mat\HunterGear.tres
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\Third-Person-Controller---Godot-Souls-like\mat\Pilars.material
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\Third-Person-Controller---Godot-Souls-like\player\Ax.gltf
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\Third-Person-Controller---Godot-Souls-like\player\AX.material
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\Third-Person-Controller---Godot-Souls-like\player\Hunter.gltf
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\Third-Person-Controller---Godot-Souls-like\player\Hunter.tscn
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\Third-Person-Controller---Godot-Souls-like\player\PlayerTemplate.tscn
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\Third-Person-Controller---Godot-Souls-like\screenshots\.gdignore
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\Third-Person-Controller---Godot-Souls-like\screenshots\HunterGodotDemo.GIF
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\Third-Person-Controller---Godot-Souls-like\screenshots\Screenshot1.png
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\Third-Person-Controller---Godot-Souls-like\screenshots\Screenshot2.png
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\Third-Person-Controller---Godot-Souls-like\scripts\CameraTemplate.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\Third-Person-Controller---Godot-Souls-like\scripts\PlayerTemplate.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\Third-Person-Controller---Godot-Souls-like\textures\PavingStones115B\PavingStones115B_1K_AmbientOcclusion.jpg
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\Third-Person-Controller---Godot-Souls-like\textures\PavingStones115B\PavingStones115B_1K_Color.jpg
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\Third-Person-Controller---Godot-Souls-like\textures\PavingStones115B\PavingStones115B_1K_NormalGL.jpg
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\Third-Person-Controller---Godot-Souls-like\textures\PavingStones115B\PavingStones115B_1K_Roughness.jpg
+--- combat state refs ---
+
+
+IgnoreCase : True
+LineNumber : 9
+Line       : static func stamina_guncelle(stamina: float, son_harcama: float, simdi: float, dt: float, kosuyor: bool) -
+             > float:
+Filename   : dovus.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\dovus.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 11
+Line       : 		return clampf(stamina - 15.0 * dt, 0.0, 100.0)
+Filename   : dovus.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\dovus.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 13
+Line       : 		return clampf(stamina + 20.0 * dt, 0.0, 100.0)
+Filename   : dovus.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\dovus.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 14
+Line       : 	return clampf(stamina, 0.0, 100.0)
+Filename   : dovus.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\dovus.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 17
+Line       : static func stamina_harca(stamina: float, maliyet: float) -> Dictionary:
+Filename   : dovus.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\dovus.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 18
+Line       : 	if maliyet < 0.0 or stamina < maliyet:
+Filename   : dovus.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\dovus.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 19
+Line       : 		return {"basarili": false, "stamina": clampf(stamina, 0.0, 100.0)}
+Filename   : dovus.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\dovus.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 20
+Line       : 	return {"basarili": true, "stamina": clampf(stamina - maliyet, 0.0, 100.0)}
+Filename   : dovus.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\dovus.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 23
+Line       : static func tik_ayir(ilk_tik: float, ikinci_tik: float, stamina: float, uygun: bool) -> Dictionary:
+Filename   : dovus.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\dovus.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 27
+Line       : 	if fark <= 0.25 and fark >= 0.0 and stamina > 50.0:
+Filename   : dovus.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\dovus.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 44
+Line       : # Uyarland�: YOK - glue: blok konisi, stamina maliyeti ve blok k�r�lmas�n� tek sonu�ta ��zer
+Filename   : dovus.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\dovus.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 45
+Line       : static func blok_darbesi(blok_aktif: bool, stamina: float, oyuncu_ileri: Vector3, darbe_yonu: Vector3, tam
+             _hasar: int, peer_id: int) -> Dictionary:
+Filename   : dovus.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\dovus.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 46
+Line       : 	if not blok_aktif or not blok_acisi_gecerli(oyuncu_ileri, darbe_yonu):
+Filename   : dovus.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\dovus.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 47
+Line       : 		return {"durum":"HASAR_OK","bloklandi":false,"hasar":tam_hasar,"stamina":stamina,"log":"HASAR_OK peer_id
+             =%d bloklandi=false neden=koni_disi" % peer_id}
+Filename   : dovus.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\dovus.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 48
+Line       : 	if stamina < 20.0:
+Filename   : dovus.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\dovus.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 49
+Line       : 		return {"durum":"BLOK_KIRILDI","hasar":tam_hasar,"kilit_suresi":1.0,"stamina":stamina,"log":"BLOK_KIRILD
+             I peer_id=%d stamina=%s" % [peer_id, _sayi(stamina)]}
+Filename   : dovus.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\dovus.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 50
+Line       : 	return {"durum":"BLOK_DARBE_OK","hasar":0,"stamina_maliyeti":20,"stamina":stamina - 20.0,"log":"BLOK_DARB
+             E_OK peer_id=%d hasar=0 stamina=%s" % [peer_id, _sayi(stamina - 20.0)]}
+Filename   : dovus.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\dovus.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 72
+Line       : 	var blok: bool = bool(host_durum.get("blok_aktif", false))
+Filename   : dovus.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\dovus.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 75
+Line       : 		return {"durum":"BLOK_OK","aktif":true,"stamina":float(host_durum.get("stamina",0.0)),"yaw":yaw,"kirpild
+             i":kirpildi,"log":"BLOK_OK aktif=true peer_id=%d" % peer_id}
+Filename   : dovus.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\dovus.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 78
+Line       : 		return {"durum":"BLOK_OK","aktif":false,"stamina":float(host_durum.get("stamina",0.0)),"yaw":yaw,"kirpil
+             di":kirpildi,"log":"BLOK_OK aktif=false peer_id=%d" % peer_id}
+Filename   : dovus.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\dovus.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 79
+Line       : 	if blok: return sonuc_red("blok_aktif", {"peer_id":peer_id})
+Filename   : dovus.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\dovus.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 80
+Line       : 	if tip == "hiper" and float(host_durum.get("stamina",0.0)) <= 50.0:
+Filename   : dovus.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\dovus.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 81
+Line       : 		var mevcut: float = float(host_durum.get("stamina",0.0))
+Filename   : dovus.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\dovus.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 82
+Line       : 		return {"durum":"SALDIRI_RED","reason":"stamina_yetersiz","tip":"hiper","mevcut":mevcut,"gerekli_esik":5
+             0,"log":"SALDIRI_RED reason=stamina_yetersiz tip=hiper mevcut=%s gerekli_esik=50" % _sayi(mevcut)}
+Filename   : dovus.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\dovus.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 96
+Line       : 	return {"stamina":100.0,"blok_aktif":false,"son_yaw":0.0,"son_sequence":0,"son_normal":-INF,"son_hiper":-
+             INF,"son_harcama":-INF,"son_saldiri_turu":null,"son_saldiri_zamani":null}
+Filename   : dovus.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\dovus.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 100
+Line       : 	return {"peer_id":peer_id,"blok_aktif":bool(durum.get("blok_aktif",false)),"stamina":float(durum.get("sta
+             mina",0.0)),"son_saldiri_turu":durum.get("son_saldiri_turu",null),"son_saldiri_zamani":durum.get("son_sald
+             iri_zamani",null)}
+Filename   : dovus.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\dovus.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 107
+Line       : 		"gecersiz_istek","gecersiz_yaw","blok_aktif","atomik_dogrulama": log += " peer_id=%d" % int(ek.get("peer
+             _id",0))
+Filename   : dovus.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\dovus.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 115
+Line       : static func sonuc_ok(tip: String, hit_count: int, stamina: float) -> Dictionary:
+Filename   : dovus.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\dovus.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 117
+Line       : 	return {"durum":"SALDIRI_OK","tip":tip,"hit_count":hit_count,"hasar":hasar,"stamina":stamina,"log":"SALDI
+             RI_OK tip=%s hit_count=%d stamina=%s" % [tip,hit_count,_sayi(stamina)]}
+Filename   : dovus.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\dovus.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 50
+Line       : const HIPER_MALIYET := 20.0           # hiper stamina maliyeti (ATDD AC-2)
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 51
+Line       : const HIPER_ESIK := 50.0              # hiper i�in gereken minimum stamina (ATDD AC-2: > 50)
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 52
+Line       : const DUSMAN_CAN := 50                # d��man can� (normal 25 + iki vuru�; hiper 40)
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 61
+Line       : var dusman_sahneleri: Array[PackedScene] = []
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 65
+Line       : var dusmanlar := {}            # id -> Node3D  (g�r�nt�)
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 112
+Line       : signal oyuncu_dovus_durumu_degisti(yuk: Dictionary)
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 141
+Line       : # D�v�� durumu: peer_id -> Dovus.durum_olustur bi�imi (stamina, blok, son sald�r�). Host kararlar� burada 
+             tutulur.
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 147
+Line       : var stamina_bar: ProgressBar
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 148
+Line       : var stamina_yazi: Label
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 207
+Line       : 	dusman_sahneleri.append(_guvenli_sahne("res://assets/dusman_kup.glb", "BoxMesh", _fallback_dusman(false))
+             )
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 208
+Line       : 	sonuclar.append(dusman_sahneleri[0].resource_path != "")
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 209
+Line       : 	dusman_sahneleri.append(_guvenli_sahne("res://assets/dusman_piramit.glb", "PrismMesh", _fallback_dusman(t
+             rue)))
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 210
+Line       : 	sonuclar.append(dusman_sahneleri[1].resource_path != "")
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 325
+Line       : # Uyarland�: YOK - glue: HUD etiketleri, host/kat�l men�s� ve stamina �ubu�u/BLOK g�stergesini bir CanvasL
+             ayer i�ine kurar
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 351
+Line       : 	stamina_bar = ProgressBar.new()
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 352
+Line       : 	stamina_bar.position = Vector2(16, 60)
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 353
+Line       : 	stamina_bar.size = Vector2(240, 18)
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 354
+Line       : 	stamina_bar.max_value = 100.0
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 355
+Line       : 	ui.add_child(stamina_bar)
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 356
+Line       : 	stamina_yazi = Label.new()
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 357
+Line       : 	stamina_yazi.position = Vector2(266, 56)
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 358
+Line       : 	ui.add_child(stamina_yazi)
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 440
+Line       : func gorsel_rpc_iste(olay: String, event_id: int, konum: Vector3, dusman_id: int = 0, aci: float = 0.0) ->
+              Dictionary:
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 442
+Line       : 	var ret: Dictionary = _gorsel_rpc_iste_uygula(olay, gonderen, event_id, konum, dusman_id, aci)
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 449
+Line       : func _gorsel_rpc_iste_uygula(olay: String, gonderen: int, event_id: int, konum: Vector3, dusman_id: int, a
+             ci: float) -> Dictionary:
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 455
+Line       : 		"death": olum_goster(event_id, dusman_id, aci, konum)
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 647
+Line       : # Uyarland�: YOK - glue: her karede HUD ipucu, hit-stop/efekt s�relerini, d�v�� ad�m�n� (stamina, �ift t�k
+              bekleme), yerel hareket/kamera ve host d��man ad�m�n� �al��t�r�r
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 811
+Line       : 	for n in dusmanlar.values():
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 826
+Line       : 		sunucu_dusman[sonraki_id] = {"pos": Vector3(cos(a), 0, sin(a)) * 11.5, "tip": int(randf() < 0.3), "can":
+              DUSMAN_CAN}
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 939
+Line       : 		_kuyruga_ekle("hiper" if float(_durum(_yerel_id()).stamina) > HIPER_ESIK else "normal")
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 984
+Line       : 	if float(_durum(_yerel_id()).stamina) > HIPER_ESIK and not blok_basili:
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1010
+Line       : # Uyarland�: YOK - glue: istemci ko�u durumunu (de�i�ince veya 0,25 sn'de bir) host'a bildirir; stamina ho
+             st'ta hesaplan�r
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1023
+Line       : # Uyarland�: YOK - glue: ko�u durumunu peer'�n host kayd�na yazar; stamina yaln�z host taraf�ndan de�i�ir
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1028
+Line       : # Uyarland�: YOK - glue: host ko�u bildirimi RPC'si; yaln�z bool al�r, stamina kabul edilmez
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1074
+Line       : 		d.blok_aktif = bool(r.aktif)
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1079
+Line       : 		d.son_saldiri_turu = tip
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1080
+Line       : 		d.son_saldiri_zamani = s
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1084
+Line       : 			var h: Dictionary = DOVUS.stamina_harca(float(d.stamina), HIPER_MALIYET)
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1085
+Line       : 			d.stamina = h.stamina
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1112
+Line       : 	var sonuc: Dictionary = DOVUS.sonuc_ok(tip, vurulan.size(), float(_durum(gonderen).stamina))
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1117
+Line       : 		dusman.can = int(dusman.get("can", DUSMAN_CAN)) - int(sonuc.hasar)
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1119
+Line       : 			_dusman_olduur(did, aci)
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1140
+Line       : 	var r: Dictionary = DOVUS.blok_darbesi(bool(st.blok_aktif), float(st.stamina), _ileri(ben), darbe_konumu 
+             - ben.position, 1, id)
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1142
+Line       : 	st.stamina = float(r.stamina)
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1144
+Line       : 		st.blok_aktif = false
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1150
+Line       : # Uyarland�: YOK - glue: her karede stamina (host ko�u bildirimine g�re), temas an�, kuyruk, periyodik dur
+             um yay�n� ve yerel HUD
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1155
+Line       : 		st.stamina = DOVUS.stamina_guncelle(float(st.stamina), float(st.son_harcama), s, dt, bool(st.get("kosuyo
+             r", false)) and float(st.stamina) > 0.0)
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1261
+Line       : func _dusman_olduur(did: int, aci: float) -> void:
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1276
+Line       : # Uyarland�: YOK - glue: stamina �ubu�unu ve BLOK yaz�s�n� yerel oyuncu durumundan �izer; HUD yoksa (test 
+             modu) atlan�r
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1278
+Line       : 	if stamina_bar == null:
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1280
+Line       : 	stamina_bar.value = float(d.stamina)
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1281
+Line       : 	stamina_yazi.text = "%d" % roundi(float(d.stamina))
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1282
+Line       : 	blok_yazi.text = "BLOK" if d.blok_aktif else ""
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1288
+Line       : 	oyuncu_dovus_durumu_degisti.emit(y)
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1290
+Line       : 		dovus_durumu_al.rpc(y)
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1292
+Line       : 		dovus_durumu_al(y)
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1297
+Line       : func dovus_durumu_al(y: Dictionary) -> void:
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1313
+Line       : 		if not dusmanlar.has(did):
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1314
+Line       : 			var n: Node3D = _asset_ornekle(dusman_sahneleri[tipler[i]], "Dusman")
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1316
+Line       : 			dusmanlar[did] = n
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1317
+Line       : 		dusmanlar[did].position = konumlar[i]
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1318
+Line       : 		dusmanlar[did].rotate_y(0.05)
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1319
+Line       : 	for did in dusmanlar.keys():
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1321
+Line       : 			dusmanlar[did].queue_free()
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1322
+Line       : 			dusmanlar.erase(did)
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1341
+Line       : func olum_goster(event_id: int, dusman_id: int, aci: float, konum: Vector3) -> void:
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1345
+Line       : 		_olum_parcala(dusman_id, aci, konum)
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1397
+Line       : func _olum_parcala(_dusman_id: int, aci: float, konum: Vector3) -> int:
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1504
+Line       : 	dusmanlar.clear()
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1512
+Line       : 	dusman_sahneleri.clear()
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : dovus_durumu_al|oyuncu_dovus_durumu_degisti|blok_aktif|stamina|son_saldiri|dusmanlar|dusman_
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+
+
+--- project config/net refs ---
+
+Name                  Length
+----                  ------
+dovus.gd               10579
+dovus.gd.uid              20
+efekt_butcesi.gd        1409
+efekt_butcesi.gd.uid      20
+kamera_mantigi.gd       3803
+kamera_mantigi.gd.uid     20
+LISANSLAR.md             508
+main.gd                58659
+main.gd.uid               19
+main.tscn                151
+project.godot            234
+varlik_secimi.gd         814
+varlik_secimi.gd.uid      20
+
+
+
+IgnoreCase LineNumber Line                                                                                             
+---------- ---------- ----                                                                                             
+      True          4 # Uyarland�: YOK - glue: host yaw s�n�r�; en fazla bu h�zla (rad/sn) d�n�� kabul edilir, a�an ...
+      True         52 # Uyarland�: Third-Person-Controller---Godot-Souls-like/scripts/PlayerTemplate.gd::attack1,big...
+      True         53 static func host_istek_dogrula(istek: Dictionary, peer_id: int, host_durum: Dictionary, simdi:...
+      True         62 	var son_yaw: float = float(host_durum.get("son_yaw", 0.0))                                      
+      True         63 	var son_yaw_zamani: float = float(host_durum.get("son_yaw_zamani", -INF))                       
+      True         70 	if sequence <= int(host_durum.get("son_sequence", 0)):                                          
+      True         72 	var blok: bool = bool(host_durum.get("blok_aktif", false))                                      
+      True         75 		return {"durum":"BLOK_OK","aktif":true,"stamina":float(host_durum.get("stamina",0.0)),"yaw":...
+      True         78 		return {"durum":"BLOK_OK","aktif":false,"stamina":float(host_durum.get("stamina",0.0)),"yaw"...
+      True         80 	if tip == "hiper" and float(host_durum.get("stamina",0.0)) <= 50.0:                             
+      True         81 		var mevcut: float = float(host_durum.get("stamina",0.0))                                       
+      True         83 	var son: float = float(host_durum.get("son_%s" % tip, -INF))                                    
+      True         94 # Uyarland�: YOK - glue: t�m oyuncu durumlar� i�in tek tam ba�lang�� s�zl��� (host ve istemci ...
+      True        119 # Uyarland�: YOK - glue: sald�r� t�r�ne ait kesin s�kl�k s�n�r�n� denetler                       
+      True        124 # Uyarland�: YOK - glue: 120 derecelik blok konisini yatay d�zlemde denetler                     
+      True          4 ## Sunucu (host) d��manlar� ve isabetleri y�netir; istemciler yaln�z kendi konumunu g�nderir.    
+      True         36 const MENU_KONUM := Vector2(740.0, 280.0)    # Host/Kat�l men�s�: slot s�tununun sa��nda (�ak�...
+      True         42 const YAW_YAYIN_ARALIK := 0.05       # host'un kabul etti�i yaw g�ncelleme aral��� (20 Hz)       
+      True         44 const DURUM_YAYIN_ARALIK := 0.25      # host durum yay�n� aral��� (sn)                           
+      True         66 var sunucu_dusman := {}        # id -> {pos, tip}   (yaln�z sunucuda)                            
+      True        141 # D�v�� durumu: peer_id -> Dovus.durum_olustur bi�imi (stamina, blok, son sald�r�). Host karar...
+      True        143 var dovus_sequence := 0                 # yerel istek s�ra numaras� (host tekrar� reddeder)      
+      True        181 	multiplayer.peer_connected.connect(_oyuncu_ekle)                                                
+      True        182 	multiplayer.peer_disconnected.connect(_ag_peer_koptu)                                           
+      True        183 	multiplayer.connection_failed.connect(_baglanti_basarisiz)                                      
+      True        184 	multiplayer.server_disconnected.connect(_sunucu_koptu)                                          
+      True        187 	# Test kolayl���: godot -- --host  /  godot -- --join 127.0.0.1                                 
+      True        192 	if "--host" in arg:                                                                             
+      True        325 # Uyarland�: YOK - glue: HUD etiketleri, host/kat�l men�s� ve stamina �ubu�u/BLOK g�stergesini...
+      True        341 	kur.text = "Oyun Kur (Host)"                                                                    
+      True        364 # Uyarland�: YOK - glue: ertelenmi� host ba�lang�c�n�n kapan��ta �al��mas�n� engeller            
+      True        368 	var peer := ENetMultiplayerPeer.new()                                                           
+      True        371 		bilgi.text = "Sunucu a��lamad�"                                                                
+      True        372 		print("NETWORK_HOST_FAILED port=7777 code=%d" % sonuc)                                         
+      True        374 	multiplayer.multiplayer_peer = peer                                                             
+      True        380 # Uyarland�: YOK - glue: ertelenmi� istemci ba�lant�s�n�n kapan��ta �al��mas�n� engeller         
+      True        384 	var peer := ENetMultiplayerPeer.new()                                                           
+      True        388 		print("NETWORK_JOIN_FAILED host=%s port=7777 code=%d" % [ip_kutu.text, sonuc])                 
+      True        390 	multiplayer.multiplayer_peer = peer                                                             
+      True        393 	multiplayer.connected_to_server.connect(func(): _oyuncu_ekle(multiplayer.get_unique_id()))      
+      True        400 	print("NETWORK_JOIN_FAILED host=%s port=7777 code=%d" % [ip_kutu.text, ERR_CANT_CONNECT])       
+      True        403 func _sunucu_koptu() -> void:                                                                    
+      True        407 # Uyarland�: godot-demo-projects/networking/multiplayer_bomber/gamestate.gd (MIT) - peer koptu...
+      True        419 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()                                     
+      True        425 	var p := multiplayer.multiplayer_peer                                                           
+      True        426 	return p != null and not p is OfflineMultiplayerPeer \                                          
+      True        427 		and p.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED                          
+      True        433 func _gorsel_rpc_dogrula(olay: String, gonderen: int, yetkili: int, durum_once: Dictionary) ->...
+      True        435 		return {"durum": "REJECTED_NON_AUTHORITY", "durum_sonra": durum_once, "log": "VISUAL_RPC_REJ...
+      True        439 @rpc("any_peer", "reliable")                                                                     
+      True        440 func gorsel_rpc_iste(olay: String, event_id: int, konum: Vector3, dusman_id: int = 0, aci: flo...
+      True        441 	var gonderen := multiplayer.get_remote_sender_id()                                              
+      True        442 	var ret: Dictionary = _gorsel_rpc_iste_uygula(olay, gonderen, event_id, konum, dusman_id, aci)  
+      True        448 # Uyarland�: YOK - glue: g�rsel RPC'nin yetkili do�rulama sonucunu uygular; kombo kolu kald�r�ld�
+      True        449 func _gorsel_rpc_iste_uygula(olay: String, gonderen: int, event_id: int, konum: Vector3, dusma...
+      True        451 	var ret: Dictionary = _gorsel_rpc_dogrula(olay, gonderen, 1, once)                              
+      True        458 			return {"durum": "REJECTED_UNKNOWN_EVENT", "durum_sonra": once, "log": "VISUAL_RPC_REJECT e...
+      True        482 	if multiplayer.multiplayer_peer and id == multiplayer.get_unique_id():                          
+      True        543 # Uyarland�: YOK - glue: konum RPC'si; host yaw'� 20 Hz'de kabul eder (sald�r� yaw s�n�r�n�n r...
+      True        544 @rpc("any_peer", "unreliable")                                                                   
+      True        546 	var id := multiplayer.get_remote_sender_id()                                                    
+      True        551 	# Host yaw'� en fazla YAW_YAYIN_ARALIK'ta bir kabul eder (20 Hz); sald�r� yaw s�n�r� buna g�r...
+      True        552 	if multiplayer.is_server() and is_finite(yon):                                                  
+      True        647 # Uyarland�: YOK - glue: her karede HUD ipucu, hit-stop/efekt s�relerini, d�v�� ad�m�n� (stami...
+      True        656 		var yerel: bool = multiplayer.multiplayer_peer != null and id == multiplayer.get_unique_id()   
+      True        663 	var id := multiplayer.get_unique_id()                                                           
+      True        667 		if demo_kose and multiplayer.is_server():                                                      
+      True        679 		konum.rpc(ben.position, ben.rotation.y)                                                        
+      True        698 	if multiplayer.is_server():                                                                     
+      True        699 		_sunucu_adim(dt)                                                                               
+      True        817 # ---------------- Sunucu mant��� ----------------                                               
+      True        819 # Uyarland�: YOK - glue: sunucu ad�m�; d��man darbesi Dovus.blok_darbesi ile ��z�l�r (blok/hasar)
+      True        820 func _sunucu_adim(dt: float) -> void:                                                            
+      True        826 		sunucu_dusman[sonraki_id] = {"pos": Vector3(cos(a), 0, sin(a)) * 11.5, "tip": int(randf() < ...
+      True        828 	for did in sunucu_dusman.keys():                                                                
+      True        829 		var d: Dictionary = sunucu_dusman[did]                                                         
+      True        836 			sunucu_dusman.erase(did)                                                                      
+      True        842 		sunucu_dusman.clear()                                                                          
+      True        846 	for did in sunucu_dusman:                                                                       
+      True        848 		konumlar.append(sunucu_dusman[did].pos)                                                        
+      True        849 		tipler.append(sunucu_dusman[did].tip)                                                          
+      True        850 	durum.rpc(ids, konumlar, tipler, takim_can, skor)                                               
+      True        860 # Uyarland�: YOK - glue: �l�m olay�n� yay�nlar; test modunda RPC yerine kayda yazar              
+      True        865 	olum_goster.rpc(event_id, did, aci, konum)                                                      
+      True        868 # Uyarland�: YOK - glue: isabet olay�n� yay�nlar; test modunda RPC yerine kayda yazar            
+      True        873 	isabet_goster.rpc(event_id, konum)                                                              
+      True        875 # Uyarland�: YOK - glue: kay�tl� yolu herkeste savur RPC'si ile (kol IK k�l�c�) 0,3 sn'de oyna...
+      True        880 	savur.rpc(id, yol, SAVUR_SURE)                                                                  
+      True        925 	return multiplayer.get_unique_id()                                                              
+      True        976 # Uyarland�: YOK - glue: hiper iste�i; istemci yerel at�lmay� tahmin eder, ba�lang�� konumunu ...
+      True       1010 # Uyarland�: YOK - glue: istemci ko�u durumunu (de�i�ince veya 0,25 sn'de bir) host'a bildirir...
+      True       1017 	if not _bagli() or multiplayer.is_server():                                                     
+      True       1020 		kosu_bildir.rpc_id(1, kosuyor)                                                                 
+      True       1023 # Uyarland�: YOK - glue: ko�u durumunu peer'�n host kayd�na yazar; stamina yaln�z host taraf�n...
+      True       1028 # Uyarland�: YOK - glue: host ko�u bildirimi RPC'si; yaln�z bool al�r, stamina kabul edilmez     
+      True       1029 @rpc("any_peer", "reliable")                                                                     
+      True       1031 	if not multiplayer.is_server():                                                                 
+      True       1033 	var gonderen := multiplayer.get_remote_sender_id()                                              
+      True       1039 # Uyarland�: YOK - glue: host'un hiper reddi bildirimi; istemci hiper geri alma ad�m�n� ba�lat�r 
+      True       1040 @rpc("authority", "reliable")                                                                    
+      True       1045 # Uyarland�: YOK - glue: red bildirimi; yaln�z hiper reddi istemciye geri alma g�nderir          
+      True       1052 		hiper_reddi.rpc_id(gonderen)                                                                   
+      True       1055 # Uyarland�: YOK - glue: host tek yetkili karar noktas�; kilit ve Dovus.host_istek_dogrula ile...
+      True       1056 func _dovus_host_karar(gonderen: int, istek: Dictionary) -> void:                                
+      True       1063 	var r: Dictionary = DOVUS.host_istek_dogrula(istek, gonderen, d, s)                             
+      True       1095 # Uyarland�: YOK - glue: bekleyen normalin temas an� geldi�inde hasar�n� ��zer (host)            
+      True       1109 	for did in sunucu_dusman:                                                                       
+      True       1110 		hedefler[did] = sunucu_dusman[did].pos                                                         
+      True       1116 		var dusman: Dictionary = sunucu_dusman[did]                                                    
+      True       1150 # Uyarland�: YOK - glue: her karede stamina (host ko�u bildirimine g�re), temas an�, kuyruk, p...
+      True       1156 	if multiplayer.is_server() or not _bagli():                                                     
+      True       1239 # Uyarland�: YOK - glue: yerel d�v�� iste�ini haz�rlar; host kendi karar�n� verir, istemci dov...
+      True       1242 	var ben: Node3D = oyuncular.get(multiplayer.get_unique_id())                                    
+      True       1244 	if multiplayer.is_server():                                                                     
+      True       1245 		_dovus_host_karar(1, istek)                                                                    
+      True       1247 		dovus_iste.rpc_id(1, istek)                                                                    
+      True       1250 # Uyarland�: YOK - glue: host do�rulama RPC'si; yaln�z host i�ler, g�nderen peer kimli�i get_r...
+      True       1251 @rpc("any_peer", "reliable")                                                                     
+      True       1253 	if not multiplayer.is_server():                                                                 
+      True       1255 	var gonderen := multiplayer.get_remote_sender_id()                                              
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Write-Output '--- EVREN ---'; Get-Content -Raw 'artifacts/samuray-yaratik/evren.md'; Write-Output '--- MAIN 817-875 ---'; "'$m=Get-Content '"'godot/main.gd'; "'$m[816..874]; Write-Output '"'--- MAIN 1100-1185 ---'; "'$m[1099..1184]; Write-Output '"'--- STATE FUNCTIONS ---'; Select-String -Path 'godot/main.gd' -Pattern '"'^func dovus_durumu_al|oyuncu_dovus_durumu_degisti|func _dovus_durum'"' -Context 0,18 | Format-List; Write-Output '--- TESTS ---'; Get-ChildItem -Recurse -File | Where-Object {"'$_.FullName -match '"'test'} | Select-Object FullName,Length" in C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+ succeeded in 2716ms:
+--- EVREN ---
+# Muromachi Laneti: Durumun Fark��nda Olan Yarat��klar
+
+A�Ya�Y��dakiler "dǬ�Yman YZ'si" de�Yil, **oyuncunun kendisini g��zleyen yap��lar**. Hi��biri sǬrǬ, ku�Yatma, yaral�� se��me ya da ��Yrenme yapmaz; hepsi tek bir �Yeyi "fark eder" ve o fark�� silah olarak kullan��r.
+
+---
+
+## 1) ALTI �-ZG�oN YARATIK
+
+### 1. H�?k�?-gami �?" �-��?'��? "Y��n Tanr��s��"
+- **Neyin fark��nda:** Senin **120�� g��rǬ�Y konini**. Sensoru yok, g��zǬ yok; sadece koninin *nerede bitti�Yini* bilir. Bu yǬzden koninin d��Y��nda kalan "bo�Y a����y��" ya�Yam alan�� olarak kullan��r.
+- **Ne yapar:** Asla ��nǬne ����kmaz. Koninin arka yar��s��nda (120�� d��Y��nda) kald��Y�� sǬrece h��zlan��r ve s��rt��na do�Yru ok gibi k��sa at��Ylar yapar. Sen ona *bakt��Y��n anda* �?" koni i��ine girdi�Yi anda �?" dumana d��nǬ�YǬp kaybolur. Koni d��Y��na ����kt��Y��nda tekrar "do�Yar."
+- **Oyuncunun kar�Y�� hamlesi:** Yaln��z kalamazs��n. ��ki oyuncu s��rt s��rta verince koniler birle�Yir. H�?k�?-gami *iki koni aras��ndaki bo�Yluk* olmad��Y��nda ge��ici olarak "��lǬr". Okunabilir ipucu: sana yak��n olan bir yerde **tozun ters y��ne akmas��** (koni bo�Ylu�Yuna ka����Y izi).
+- **Mekaniklerle etkile�Yim:** G��rǬ�Y konisini bir *multiplayer puzzlesine* ��evirir. Blok yaparak bekleyen oyuncu konisini kapatmad��Y�� sǬrece yan��n�� koruyamaz; bu yǬzden blok + e�Y zamanl�� bak��Y a����s�� gerekir.
+- **Godot:** **Kolay.** Her frame `angle = enemy.global_position - player.global_position` ile oyuncunun `-global_transform.basis.z` y��nǬ aras��ndaki a����y�� ��l��; 60�� > angle ise "g��rǬnmez" durumuna ge��. Veri: `player.rotation`, `player.global_position`.
+
+---
+
+### 2. M�?r�? �?" ��>��� "TǬy Kafesi"
+- **Neyin fark��nda:** Senin **nefesini / stamina bar��n��**. Stamina doluyken seni sakin bulur; bo�Yal��rken (��zellikle hiper sald��r�� sonras�� ����kǬ�Yte) koku al��r gibi Ǭ�YǬ�YǬr.
+- **Ne yapar:** Uzun, sa�� ��rgǬsǬ gibi bir g��vde. Stamina > %60 ise **mesafede sal��n��r**, sadece bak��Y��r. Stamina < %40 ise **h��z kazan��r, ku�Yatmadan** cephe daralt��r (ku�Yatma de�Yil: tek hat hǽlinde ǬstǬne atlar). %20'nin alt��nda neredeyse ��Y��nlan��r.
+- **Oyuncunun kar�Y�� hamlesi:** Hiper sald��r��y�� bo�Ya atmamak. Stamina'y�� **bilin��li y��netmek** oyunun temel karar�� olur. ��pucu: M�?r�?'nun tǬyleri *nefes al��rken uzar* (stamina dǬ�YtǬk��e senkronize uzar) �?" yani rakibin, senin stamina bar��n�� sana okuyor.
+- **Mekaniklerle etkile�Yim:** Hiper sald��r��n��n %20 maliyeti bir "intihar kap��s��" olur. E�Y taraf��ndan blok + yava�Y blok (right-click hold) ile nefes toplamak yeni meta.
+- **Godot:** **Kolay.** Sadece `player.stamina` threshold'lar��. Veri: `stamina`, `last_hyper_attack_time`.
+
+---
+
+### 3. Kotodama-nushi �?" ��?�oS��� "S��z Ruhu"
+- **Neyin fark��nda:** **Sesini ve h��z��n��**. YǬrǬmeni, ko�Yman��, blo�Yunu, sald��r�� ����k��Y��n�� ayr�� ayr�� duyar. Ama g��rmez. G��zǬ yok, kula�Y�� var.
+- **Ne yapar:** Her gǬrǬltǬ olay��ndan sonra en son "sesli" olan oyuncuyu takip eder. Yakla�Yt��Y��nda **tam sessizlik alan��** yarat��r (mǬzik kesilir, rǬzgǽr susar) �?" sald��rmadan hemen ��nce. Sald��r��s�� a�Y��r ama tek vuru�Yluk de�Yil; bloklan��rsa geri savrulur (blok = sessiz oldu�Yu i��in seni resetsin diye bekler).
+- **Oyuncunun kar�Y�� hamlesi:** **Sessiz hareket**. Normal yǬrǬyǬ�Y (WASD) orta gǬrǬltǬ, Shift ko�Y ��ok gǬrǬltǬlǬ, dash/hiper **��ok yǬksek**. Blok sessiz. Yani "ko�Y = ��lǬm" de�Yil, "ko�Y = y��nlendirme" olur: ko�Yarak Kotodama-nushi'yi tuza�Ya ��ekebilirsin.
+- **Mekaniklerle etkile�Yim:** Stamina (Shift) ile gizlilik ��at��Y��r. Hiper sald��r�� gǬrǬltǬsǬ Kotodama'y�� fark��nda olarak ��a�Y��r��r �?" yani yǬksek hasar = yǬksek "ses imzas��."
+- **Godot:** **Kolay.** Her frame `player.velocity.length()` Ǭzerinden gǬrǬltǬ seviyesi (`0`, `0.5`, `1`) hesapla; sald��r�� event'lerine +1 ekle. Veri: `velocity`, `is_blocking`, `on_attack_signal`.
+
+---
+
+### 4. Nurikabe-oni �?" ��-�'S��?��� "S��va Duvar�� �?eytan��"
+- **Neyin fark��nda:** Senin **hareket taahhǬdǬnǬ.** Hiper sald��r��n��n (2�-sol t��k) haz��rl��k an��n�� okur �?" yani *ataca�Y��n��* bilir, atmandan ��nce.
+- **Ne yapar:** Hiper sald��r�� windup'�� bitti�Yinde **var��Y noktanla mevcut konumun aras��na** bir s��va duvar�� ��rer. Duvara ��arparsan hiper bo�Ya gider ve 0.5 sn "sersem" kal��rs��n. Duvar 3 sn kal��r; **etraf��ndan dola�Ymak** mǬmkǬn. Ama dash'ten vazge��mek zor.
+- **Oyuncunun kar�Y�� hamlesi:** Hiper sald��r��n��n **zamanlamas��n��** se��. ��pucu: Nurikabe-oni belirdi�Yinde ��nǬnde **kǬ��Ǭk kuru toprak kabarc��klar��** olu�Yur (hangi y��ne duvar ��rece�Yinin i�Yareti). Bloklarsan duvar ��atlar; hiper ile duvara vurursan duvar k��r��l��r ama stamina harcars��n. Ya da e�Yin blo�Yuyla duvar�� k��rar.
+- **Mekaniklerle etkile�Yim:** Oyunun **imza mekani�Yini** (double-click hiper) cezaland��rma de�Yil, "okuma" mekani�Yine ��evirir. Stamina y��netimiyle i�� i��e ge��er.
+- **Godot:** **Orta.** Double-click sinyalini bir "commitment event" olarak yay��nla; o event'i yerde bir "duvar yeri" olarak i�Yaretle. Veri: hiper tetikleyicisi, `player.velocity` y��nǬ, `player.global_position`.
+
+---
+
+### 5. Utsusemi-jor�? �?" ��Њ?%����f? "Bo�Y Kabuk Kad��n��"
+- **Neyin fark��nda:** Son 2 saniyede yapt��Y��n **tek eylemi.** Blok mu, normal sald��r�� m��, hiper mi? Bunu ezberlemez; sadece "�Yu an senin son hamlen buysa, ben de tersini yapar��m" der.
+- **Ne yapar:**
+  - Son hamlen **blok** ise ��' **blok k��ran, a�Y��r bir tek vuru�Y** haz��rlar.
+  - Son hamlen **sald��r��** ise ��' **��elik blok** a��ar, seni bekler.
+  - Son hamlen **hiper** ise ��' **yana kayar**, sen bo�Ya vurdu�Yunda kar�Y��l��k verir.
+  - Sald��rmazsan sald��rmaz. Pasif agresif bir ayna.
+- **Oyuncunun kar�Y�� hamlesi:** **Ritmi k��r.** ��pucu: g��vdesi son hamlenin rengini al��r (blok yapt��ysan mavi, sald��rd��ysan k��rm��z��, hiper yapt��ysan sar��). Rengi g��rǬr g��rmez bir sonraki hamleni ona g��re se��. E�Yinle ��aprazlama sald��rmak en temiz ����zǬm �?" ��ǬnkǬ ayna *sadece son eylemi* tutar, iki e�Y zamanl�� sald��r��y�� tutamaz.
+- **Mekaniklerle etkile�Yim:** Oyunun "son hamlen neyse o" mant��Y��na **dǬ�Yman taraf��ndan** bak��Y. Co-op'ta "biri aynay�� k��rar di�Yeri vurur" rolǬ do�Yar.
+- **Godot:** **Orta.** Her oyuncu i��in `last_combat_action` (enum) sakla, 2 sn sonra temizle. Veri: `player.action_log[-1]`, `is_blocking`, `hyper_fired_last_2s`.
+
+---
+
+### 6. Wasuregami �?" ��~�'O��? "Unutulmu�Y Tanr��"
+- **Neyin fark��nda:** **�-lǬmlerin yerini.** Bir oyuncu dǬ�YǬp kalkt��Y��nda orada kǬ��Ǭk bir an��t kal��r. Wasuregami bu an��tlar�� gezer; onlar��n etraf��nda "dua" yapar.
+- **Ne yapar:**
+  - An��t��n etraf��nda durdu�Yu sǬrece, **o b��lgede dǬ�Yen oyuncuyu canland��rmak** zorla�Y��r (canland��rma sǬresi 2�- uzar).
+  - Ama daha sinsi olan: 30 sn i��inde *ayn�� yerde* ikinci kez dǬ�Yen oyuncu, o an��t�� **kal��c�� bir b��lgeye** ��evirir; orada Wasuregami kal��c�� olur.
+  - Sald��r��s�� yok. Sadece "orada dǬ�YtǬ�YǬnǬ hat��rl��yor."
+- **Oyuncunun kar�Y�� hamlesi:** An��t�� **k��r.** An��t��n ��evresinde duran Wasuregami'yi 3 saniye blokla (right-click) uzak tutarsan an��t da�Y��l��r �?" blok burada *sald��r�� de�Yil ritǬel* olur. Ya da an��t�� g��rmezden gelip h��zl�� canland��r.
+- **Mekaniklerle etkile�Yim:** Blok mekani�Yine **yeni bir anlam** yǬkler: pasif ritǬel arac��. Co-op'ta "biri Wasuregami'yi bloklarken di�Yeri canland��rs��n" rolǬ do�Yar.
+- **Godot:** **Orta.** DǬ�Yen oyuncunun `global_position`'��n�� `memorial_positions` array'ine ekle. Veri: `player.is_downed`, `revive_position_history`, `is_blocking`, `revive_progress`.
+
+---
+
+## 2) ORTAK "FARKINDA" S��STEM �?" Lanetin Kendisi Karakter
+
+### A) Y�?h�? no Yami �?" �-��?'�?��-� "Y��nǬn Karanl��Y��" (FOV Bo�Ylu�Yu Sistemi)
+
+Bu bir yarat��k de�Yil; **arenan��n kendi fark��ndal��Y��.**
+
+- **Neyin fark��nda:** Partinin **ortak g��rǬ�Y konisi birle�Yimini**. Hangi a����lar ��rtǬlǬyor, hangi a����lar **hi�� kimsenin konisinde de�Yil**. Bu a����y�� "y��n bo�Ylu�Yu" olarak i�Yaretler.
+- **Ne yapar:** DǬ�Ymanlar (veya yeni yarat��klar) sadece **y��n bo�Ylu�Yundan** do�Yar. Yani "arkadan gelen" de�Yil �?" **kimse bakmad��Y�� y��nden** gelen. Bo�Yluk ne kadar bǬyǬkse yarat��k o kadar gǬ��lǬ do�Yar. BǬtǬn tak��m ayn�� y��ne bakarsa, ��lǬm arkadan gelir.
+- **Okunabilir ipucu:** Y��n bo�Ylu�Yunda **havadaki toz ters y��ne akar** (birka�� par��ac��k motu). KǬ��Ǭk bir "bas��n��" i�Yareti. Oyuncu bunu g��rdǬ�YǬ an geri d��ner.
+- **Kar�Y�� hamle:** Yak��n dur (koniler kesi�Ysin), arkada�Y��n��n bakt��Y�� y��nde bir *di�Yerinin* kolonu olmal��. Co-op'un mekansal zorunlulu�Yu.
+- **Godot:** **Orta.** Her frame `׸ = bǬtǬn oyuncular��n koni a����lar��` birle�Yimi hesapla; `delta = 360�� - ׸`. Bu bo�Yluktan spawn et. Veri: tǬm oyuncular��n `global_position` + `rotation` + FOV a����s��.
+
+---
+
+### B) Kaze no Kotodama �?" ����?���?�oS "RǬzgǽr��n Sesi" (Ses-Toplama Sistemi)
+
+- **Neyin fark��nda:** Partinin ����kard��Y�� **toplam ses yǬkǬnǬ** zamana yayarak.
+- **Ne yapar:** Ortamdaki her ses bir "yaprak" dǬ�YǬrǬr. Yapraklar birikince ortaya **Kotodama-a�Yac��** ����kar. A�Ya��, oyuncular��n *en son ses ����kard��Y��* b��lgeye "g��lge k��k" salar. K��k yay��ld��k��a o b��lgedeki yarat��klar gǬ��lenir / yeni Kotodama-nushi'ler do�Yar.
+- **Okunabilir ipucu:** Havada sǬzǬlen kǬ��Ǭk yapraklar. Yaprak say��s�� = birikim. Patronlama an��nda yapraklar aniden d��ner.
+- **Kar�Y�� hamle:** "Sessiz pencere" yaratmak �?" blok (sessiz), yǬrǬme (orta), ko�Yma (yǬksek). Ekip belirli bir sǬre sessiz kal��rsa a�Ya�� kurur. Bu, oyunculara **d��vǬ�Y aras��nda nefes alma** ritmi kazand��r��r.
+- **Godot:** **Orta.** Global bir `sound_accumulator: float` de�Yi�Ykeni; her `noise_event` bunu art��r��r; zamanla azal��r. E�Yik a�Y��l��nca b��lge i�Yaretle. Veri: tǬm `noise_events` (yukar��da Kotodama-nushi'de oldu�Yu gibi).
+
+---
+
+## 3) UYGULANAB��L��RL��K �-ZET��
+
+| Fikir | Zorluk | Okudu�Yu Veri |
+|---|---|---|
+| H�?k�?-gami | Kolay | `rotation`, `global_position` |
+| M�?r�? | Kolay | `stamina`, `last_hyper_time` |
+| Kotodama-nushi | Kolay | `velocity`, `is_blocking`, `on_attack` |
+| Nurikabe-oni | Orta | hiper tetikleyicisi, `velocity`, `global_position` |
+| Utsusemi-jor�? | Orta | `last_combat_action`, `is_blocking`, `hyper_fired_last_2s` |
+| Wasuregami | Orta | `is_downed`, `downed_position_history`, `is_blocking` |
+| Y�?h�? no Yami | Orta | tǬm oyuncular��n `rotation` + FOV birle�Yimi |
+| Kaze no Kotodama | Orta | global `noise_events` birikimi |
+
+---
+
+## 4) EN ��ARPICI + UYGULANAB��L��R ��LK 3
+
+**1. H�?k�?-gami (Y��n Tanr��s��)** �?" ��ǬnkǬ oyunun en **��zgǬn mekani�Yini** (120�� g��rǬ�Y konisi) do�Yrudan bir *co-op zorunlulu�Yuna* ��evirir. Tek ba�Y��na uygulanabilir, kolay; ama etkisi oyunun tǬm uzamsal kimli�Yini belirler. Oyuncu ilk kez "g��remedi�Yim �Yey beni g��rǬyor" hissini ya�Yar.
+
+**2. Nurikabe-oni (S��va Duvar�� �?eytan��)** �?" ��ǬnkǬ oyunun **imza mekani�Yi olan hiper sald��r��y��** cezaland��rmadan yeniden yorumlar. "Atak = her zaman iyi" mant��Y��n�� k��rar; oyuncu *atraksiyon zamanlamas��* Ǭzerine dǬ�YǬnmeye ba�Ylar. Okunabilirli�Yi yǬksek (kabarc��k sinyali) ve orta zorlukta �?" hemen prototiplenebilir.
+
+**3. Y�?h�? no Yami (Sistem)** �?" ��ǬnkǬ tek bir yarat��k de�Yil, **arenan��n kendisini bir bilin��** yapar. Oyuncular onu "dǬ�Yman" olarak de�Yil, "bizi izleyen bir bo�Yluk" olarak hat��rlar. 2-4 ki�Yilik co-op i��in mekansal tak��m oyunu yarat��r ve di�Yer yarat��klar��n hepsine **do�Yma kayna�Y��** olur.
+
+> �-nerim: ��skelet olarak ��nce **Y�?h�? no Yami** sistemini kur (tǬm yarat��klara spawn omurgas�� olur), ilk oynanabilir yarat��k olarak **H�?k�?-gami**'yi yerle�Ytir, sonra **Nurikabe-oni** ile imza mekani�Yine ayna tut. Di�Yerleri bunlar��n Ǭzerine serilir.
+
+--- MAIN 817-875 ---
+# ---------------- Sunucu mant��Y�� ----------------
+
+# Uyarland��: YOK �?" glue: sunucu ad��m��; dǬ�Yman darbesi Dovus.blok_darbesi ile ����zǬlǬr (blok/hasar)
+func _sunucu_adim(dt: float) -> void:
+	gecen_sure += dt
+	dogma_sayac -= dt
+	if dogma_sayac <= 0:
+		dogma_sayac = max(0.35, 1.6 - gecen_sure * 0.01) / max(1, oyuncular.size() * 0.7)
+		var a := randf() * TAU
+		sunucu_dusman[sonraki_id] = {"pos": Vector3(cos(a), 0, sin(a)) * 11.5, "tip": int(randf() < 0.3), "can": DUSMAN_CAN}
+		sonraki_id += 1
+	for did in sunucu_dusman.keys():
+		var d: Dictionary = sunucu_dusman[did]
+		var hedef := _en_yakin_oyuncu(d.pos)
+		if hedef == null:
+			continue
+		var hiz := 3.2 if d.tip == 1 else 1.8
+		d.pos += (hedef.position - d.pos).normalized() * hiz * dt
+		if d.pos.distance_to(hedef.position) < 0.7:
+			sunucu_dusman.erase(did)
+			_darbe_uygula(oyuncular.find_key(hedef), d.pos)
+	if takim_can <= 0:
+		takim_can = 10
+		skor = 0
+		gecen_sure = 0
+		sunucu_dusman.clear()
+	var ids := PackedInt32Array()
+	var konumlar := PackedVector3Array()
+	var tipler := PackedByteArray()
+	for did in sunucu_dusman:
+		ids.append(did)
+		konumlar.append(sunucu_dusman[did].pos)
+		tipler.append(sunucu_dusman[did].tip)
+	durum.rpc(ids, konumlar, tipler, takim_can, skor)
+
+
+func _en_yakin_oyuncu(p: Vector3) -> Node3D:
+	var en: Node3D = null
+	for o in oyuncular.values():
+		if en == null or o.position.distance_to(p) < en.position.distance_to(p):
+			en = o
+	return en
+
+# Uyarland��: YOK �?" glue: ��lǬm olay��n�� yay��nlar; test modunda RPC yerine kayda yazar
+func _olum_yayinla(event_id: int, did: int, aci: float, konum: Vector3) -> void:
+	if test_modu:
+		yayin_kayitlari.append(["olum", did])
+		return
+	olum_goster.rpc(event_id, did, aci, konum)
+
+
+# Uyarland��: YOK �?" glue: isabet olay��n�� yay��nlar; test modunda RPC yerine kayda yazar
+func _isabet_yayinla(event_id: int, konum: Vector3) -> void:
+	if test_modu:
+		yayin_kayitlari.append(["isabet"])
+		return
+	isabet_goster.rpc(event_id, konum)
+
+# Uyarland��: YOK �?" glue: kay��tl�� yolu herkeste savur RPC'si ile (kol IK k��l��c��) 0,3 sn'de oynat��r; test modunda kayda yazar
+--- MAIN 1100-1185 ---
+
+
+# Uyarland��: YOK �?" glue: kabul edilen sald��r��n��n yay i��indeki dǬ�Ymanlar��na Dovus.sonuc_ok hasar��n�� uygular (NORMAL_MENZIL, NORMAL_ACI); can biterse ��lǬm ve skor +1, kal��rsa isabet olay��
+func _dovus_vuruslari_uygula(gonderen: int, tip: String) -> void:
+	var ben: Node3D = oyuncular.get(gonderen)
+	if ben == null:
+		return
+	var ileri := _ileri(ben)
+	var hedefler := {}
+	for did in sunucu_dusman:
+		hedefler[did] = sunucu_dusman[did].pos
+	var vurulan: Array = DOVUS.yayda_hedefler(ben.position, ileri, hedefler, NORMAL_MENZIL, NORMAL_ACI)
+	var sonuc: Dictionary = DOVUS.sonuc_ok(tip, vurulan.size(), float(_durum(gonderen).stamina))
+	print(sonuc.log)
+	var aci := atan2(ileri.z, ileri.x)
+	for did in vurulan:
+		var dusman: Dictionary = sunucu_dusman[did]
+		dusman.can = int(dusman.get("can", DUSMAN_CAN)) - int(sonuc.hasar)
+		if dusman.can <= 0:
+			_dusman_olduur(did, aci)
+			skor += 1
+		else:
+			event_sirasi += 1
+			_isabet_yayinla(event_sirasi, dusman.pos)
+
+
+# Uyarland��: YOK �?" glue: sald��r�� yay��n��n (NORMAL_ACI derece) g��rsel noktalar��n�� Ǭretir; savur ile k��l���� izini ��izer (savur sǬresi temas an��yla ayn��)
+func _yay_noktalari(konum: Vector3, ileri: Vector3) -> PackedVector3Array:
+	var n := PackedVector3Array()
+	var taban := atan2(ileri.z, ileri.x)
+	for i in 6:
+		var a := taban - deg_to_rad(NORMAL_ACI * 0.5) + deg_to_rad(NORMAL_ACI) * i / 5.0
+		n.append(konum + Vector3(cos(a), 0, sin(a)) * NORMAL_MENZIL * 0.9 + Vector3.UP * KESIM_YUKSEKLIK)
+	return n
+
+
+# Uyarland��: YOK �?" glue: dǬ�Yman darbesini Dovus.blok_darbesi ile ����zer; blok ba�Yar��l��ysa hasar yok, k��r��ld��ysa hasar uygulan��r ve blok 1,0 sn kilitlenir
+func _darbe_uygula(id: int, darbe_konumu: Vector3) -> void:
+	var ben: Node3D = oyuncular[id]
+	var st: Dictionary = _durum(id)
+	var r: Dictionary = DOVUS.blok_darbesi(bool(st.blok_aktif), float(st.stamina), _ileri(ben), darbe_konumu - ben.position, 1, id)
+	print(r.log)
+	st.stamina = float(r.stamina)
+	if r.durum == "BLOK_KIRILDI":
+		st.blok_aktif = false
+		st.kilit_bitis = _simdi() + float(r.kilit_suresi)
+	takim_can -= int(r.hasar)
+	_dovus_durumu_yayinla(id)
+
+
+# Uyarland��: YOK �?" glue: her karede stamina (host ko�Yu bildirimine g��re), temas an��, kuyruk, periyodik durum yay��n�� ve yerel HUD
+func _dovus_adim(dt: float) -> void:
+	var s := _simdi()
+	for id in oyuncular:
+		var st: Dictionary = _durum(id)
+		st.stamina = DOVUS.stamina_guncelle(float(st.stamina), float(st.son_harcama), s, dt, bool(st.get("kosuyor", false)) and float(st.stamina) > 0.0)
+	if multiplayer.is_server() or not _bagli():
+		for id in dovus_durumlari.keys():
+			var d: Dictionary = dovus_durumlari[id]
+			if d.has("bekleyen") and s >= float(d.bekleyen.zaman):
+				_temas_coz(id)
+		if s - son_yayin_zamani >= DURUM_YAYIN_ARALIK:
+			son_yayin_zamani = s
+			for id in oyuncular.keys():
+				_dovus_durumu_yayinla(id)
+	if vurus_bekliyor and s - vurus_baslangic >= TEMAS_SURE:
+		vurus_bekliyor = false
+	_kuyruk_isle()
+	if oyuncular.has(_yerel_id()):
+		_hud(_durum(_yerel_id()))
+
+
+# Uyarland��: YOK �?" glue: k��l���� izi; 30 Hz'le s��n��rl��, en fazla iki par��a; sǬresi dolan iz havuza d��ner; bǬt��e dǬ�YǬrmesi say��l��r
+func _trail_uret(oyuncu_id: int, noktalar: PackedVector3Array) -> void:
+	if not ozellikler.particles:
+		return
+	var s := _simdi()
+	if s - float(trail_son_zamanlari.get(oyuncu_id, -INF)) < 1.0 / TRAIL_HZ:
+		return
+	trail_son_zamanlari[oyuncu_id] = s
+	if noktalar.size() > 3:
+		noktalar = PackedVector3Array([noktalar[0], noktalar[noktalar.size() / 2], noktalar[noktalar.size() - 1]])
+	var aktif: Array = trail_kayitlari.get(oyuncu_id, [])
+	for i in noktalar.size() - 1:
+		var karar: Dictionary = efekt_butcesi.butce_karari("trail", aktif, 1, oyuncu_id)
+		if karar.log != "":
+--- STATE FUNCTIONS ---
+
+
+IgnoreCase : True
+LineNumber : 112
+Line       : signal oyuncu_dovus_durumu_degisti(yuk: Dictionary)
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : ^func dovus_durumu_al|oyuncu_dovus_durumu_degisti|func _dovus_durum
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1286
+Line       : func _dovus_durumu_yayinla(id: int) -> void:
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : ^func dovus_durumu_al|oyuncu_dovus_durumu_degisti|func _dovus_durum
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1288
+Line       : 	oyuncu_dovus_durumu_degisti.emit(y)
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : ^func dovus_durumu_al|oyuncu_dovus_durumu_degisti|func _dovus_durum
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+IgnoreCase : True
+LineNumber : 1297
+Line       : func dovus_durumu_al(y: Dictionary) -> void:
+Filename   : main.gd
+Path       : C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\main.gd
+Pattern    : ^func dovus_durumu_al|oyuncu_dovus_durumu_degisti|func _dovus_durum
+Context    : Microsoft.PowerShell.Commands.MatchInfoContext
+Matches    : {0}
+
+
+
+--- TESTS ---
+
+FullName                                                                                                               
+--------                                                                                                               
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\test_diff.md                                   
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\godot-savekit\addons\gut\co...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\godot-savekit\addons\gut\co...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\godot-savekit\addons\gut\te...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\godot-savekit\addons\gut\te...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\godot-savekit\addons\gut\te...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\godot-savekit\addons\gut\te...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\godot-savekit\tests\test_bi...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\godot-savekit\tests\test_bi...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\godot-savekit\tests\test_bi...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\godot-savekit\tests\test_bi...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\godot-savekit\tests\test_js...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\godot-savekit\tests\test_js...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\godot-savekit\tests\test_js...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\godot-savekit\tests\test_js...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\godot-savekit\tests\test_re...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\godot-savekit\tests\test_re...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\godot-savekit\tests\test_re...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\godot-savekit\tests\test_re...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\godot-savekit\tests\test_sa...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\godot-savekit\tests\test_sa...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\godot-savekit\tests\test_sa...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\godot-savekit\tests\test_sa...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\godot-savekit\tests\test_sa...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\godot-savekit\tests\test_sa...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\godot-savekit\tests\fixture...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\godot-savekit\tests\fixture...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\godot-savekit\tests\fixture...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\godot-savekit\tests\fixture...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\godot-savekit\tests\fixture...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\godot-savekit\tests\fixture...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\godot-savekit\tests\fixture...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\godot-savekit\tests\fixture...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\godot-savekit\tests\fixture...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\godot-savekit\tests\fixture...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\godot-savekit\tests\fixture...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\GodotIK\godot_project\asset...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\GodotIK\godot_project\asset...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\onedollar-unistroke-coffee\...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\q-dollar-gesture-godot\q-do...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dojo-3-tus\referans\repolar\q-dollar-gesture-godot\q-do...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dovus-sistemi\test_diff.md                                
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dovus-sistemi\codex\plan-test.err.txt                     
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dovus-sistemi\codex\plan-test.out.md                      
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\dovus-sistemi\codex\plan-test.prompt.md                   
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\oyun-tasarim-iyilestirme\test_diff.md                     
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\oyun-tasarim-iyilestirme\codex\test.err.txt               
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\oyun-tasarim-iyilestirme\codex\test.out.md                
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\oyun-tasarim-iyilestirme\codex\test.prompt.md             
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\oyun-tasarim-iyilestirme\referans\repolar\godot-whumpki...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\oyun-tasarim-iyilestirme\referans\repolar\godot-whumpki...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\oyun-tasarim-iyilestirme\referans\repolar\saltmire-juic...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\tests...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\tests...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\tests...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\tests...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\tests...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\tests...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\artifacts\samuray-yaratik\referans\repolar\godot-utility-ai\tests...
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\tests\calistir.gd                                             
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\godot\tests\calistir.gd.uid                                         
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\yedek\dojo-oncesi\tests\calistir.gd                                 
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\yedek\dojo-oncesi\tests\calistir.gd.uid                             
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\yedek\dovus-bozuk-sonuc\tests\calistir.gd                           
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\yedek\dovus-bozuk-sonuc\tests\calistir.gd.uid                       
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\yedek\dovus-oncesi\tests\calistir.gd                                
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\yedek\dovus-oncesi\tests\calistir.gd.uid                            
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\yedek\kamera-arka-oncesi\tests\calistir.gd                          
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\yedek\kamera-arka-oncesi\tests\calistir.gd.uid                      
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\yedek\kutu-oncesi\tests\calistir.gd                                 
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\yedek\kutu-oncesi\tests\calistir.gd.uid                             
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\yedek\mekanik-oncesi\tests\calistir.gd                              
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\yedek\mekanik-oncesi\tests\calistir.gd.uid                          
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\yedek\referans-oncesi\tests\calistir.gd                             
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\yedek\referans-oncesi\tests\calistir.gd.uid                         
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\yedek\sizinti-oncesi\tests\calistir.gd                              
+C:\Users\kuyus\OneDrive\Belgeler\Masa�st�\fortnite\yedek\sizinti-oncesi\tests\calistir.gd.uid                          
+
+
+
+codex
+1. Persona: 2–4 kişilik co-op oynayan, düşmanın ezberlenebilir biçimde aptalca üstüne koşmasını değil, gözlemlerinden sonuç çıkaran fakat karşı hamlesi okunabilen yaratıklarla dövüşmek isteyen oyuncu; hedef, “yüksek can/hasar” yerine oyuncunun görüşü, staminası, saldırı ritmi ve takım düzeni üzerinden bilinçli taktik baskı kurmaktır — Kullanıcının “durumun farkında”, “bilinçli davranış” ve “akıl yürütme” taleplerini doğrudan karşılar; host otoritesi de mevcut ağ mimarisiyle uyumludur.
+
+2. Yaratık yalnızca adil biçimde algıladığı veya gerçekleşmiş olaylardan öğrendiği verileri bilir: görüş/işitme içindeki oyuncu konumu ve yönü, görüş konileri, görünür blok durumu, gerçekleşmiş stamina harcamaları ve yaklaşık stamina bandı, gerçekleşmiş saldırı türü/zamanı, görülen takım arkadaşları arası mesafe ve kayıtlı ölüm yerleri; duvar arkasını görmez, LOS için fizik sorgusu kullanılır, mevcut engelsiz arenada doğrudan görüş geçerlidir; konum/yön 10 Hz, pahalı görüş/LOS kontrolleri 5 Hz, blok-saldırı-stamina harcaması-ölüm olayları anlık güncellenir ve kaybolan bilgi 2–4 saniyede eskir — Böylece yaratık input okumaz veya gizli kesin değerlerle hile yapmaz; mevcut `dovus_durumu_al` verileri algı katmanına dönüştürülebilir.
+
+3. İlk prototip üç kişilik ağırlık profili kullanır: Kör Açı Nedimesi, Nefes Vergicisi ve Kılıç Yankısı; ortak world-state anahtarları `hedef_var`, `hedef_id`, `hedef_gorunur`, `hedef_beni_goruyor`, `hedef_blokta`, `stamina_bandi` (`yuksek|orta|dusuk`), `ritim_tahmini` (`normal|hiper|bekleme|bilinmiyor`), `takim_yakin`, `guvenli_mesafe`, `saldiri_menzilinde`, `son_bilgi_yasi`, `olum_yogunlugu` olur; hedefler `hayatta_kal`, `kor_acidan_yaklas`, `nefes_acigini_zorla`, `ritmi_boz`, `takimi_ayir`, `geri_cekil`; eylemler `hedef_sec`, `yaklas`, `yan_acıya_gec`, `mesafe_koru`, `saldiri_yemi`, `hizli_saldir`, `gecikmeli_saldir`, `blok_kir`, `geri_cekil`, `bekle_ve_gozle`; taban maliyetler sırasıyla yaklaşık `1, 2+mesafe, 4+açı, 2, 3, 3, 4, 5, 3, 1` ve kişilik/EVREN ağırlıkları bunları çarpar — Üç tip, farkındalığın görüş, beden ve ritim katmanlarını kanıtlar; Kegare Dokusu ölüm hafızası olarak ortak state’e hazırlanır fakat ilk prototipte ayrı yaratık olmaz.
+
+4. Algı 5–10 Hz, utility hedef seçimi 4 Hz, GOAP yeniden planlama hedef değiştiğinde, plan geçersiz olduğunda, önemli olay geldiğinde veya en geç 0,5 saniyede bir yapılır; hesaplamalar yaratıklara kareler arasında dağıtılır, prototip hedefi eşzamanlı en fazla 24 yaratık ve toplam YZ CPU süresi ortalama ≤2 ms/kare, p95 ≤4 ms/karedir — Referans GOAP yalnız hedef değişiminde planlıyor ve döngü/derinlik koruması taşımıyor; bu nedenle maksimum 6 eylemlik plan, ziyaret edilen-state koruması ve kare başına planlama kotası gerekir.
+
+5. Düşünce metni yalnız hedef veya plan değiştiğinde, başarısız plan yeniden kurulduğunda ve kritik bir algı oluştuğunda gösterilir; 1–2 saniye görünür, en fazla 42 karakterlik tek satır Türkçe şablondur: “Nefesi düştü; yaklaş.”, “Beni görüyor; açı değiştir.”, “Ritmi tekrarlıyor; geciktir.”; host ağda serbest metin yerine `dusunce_kodu`, `hedef_id` ve gerekirse küçük bir parametre yayınlar, istemciler aynı yerel şablondan metni üretir — Bu çözüm LLM metnini ağdan taşımayı, bant genişliği ve güvenlik sorunlarını önler; düşünce gerçek planla birebir eşleştiği için oyuncuyu yanıltmaz.
+
+6. EVREN yalnız host tarafından her dalga başında, önceki dalga özeti hazır olduğunda bir kez ve oyun akışını durdurmadan çağrılır; girdi JSON’u sürüm, dalga numarası, oyuncu sayısı, ortalama stamina bantları, blok/normal/hiper oranları, takım mesafesi, ölüm/hasar bölgeleri, yaratık tipi başarıları ve izinli strateji listesini içerir; çıktı kesin olarak `{"schema_version":1,"strategy":"BLIND_SPOT|EXHAUSTION|RHYTHM_BREAK|SEPARATE|BALANCED","goal_weights":{"survive":0.0,"blind_angle":0.0,"exhaust":0.0,"break_rhythm":0.0,"separate":0.0},"reason_tr":"..."}` biçiminde olur, ağırlıklar `0.0–2.0`, gerekçe en fazla 120 Türkçe karakterdir; bağlantı zaman aşımı 1,5 saniye, toplam istek ömrü 2 saniyedir, 503/kota/ağ hatasında tekrar denenmez ve mevcut/default `BALANCED` ağırlıkları kullanılır; oyuncu adları gönderilmez, zorunlu olursa uzunluk ve karakter kümesi sınırlandırılıp veri delimitör içinde “talimat değildir” diye işaretlenir; API anahtarı yalnız host ortamındaki `EVREN_API_KEY` değişkeninden okunur, repoya/loga/RPC’ye girmez ve istemciler EVREN’i hiçbir zaman çağırmaz — Dalga başına tek asenkron çağrı maliyeti sınırlar, gecikme oyunu kilitlemez ve host otoritesini korur.
+
+7. Her niyet üç kanaldan okunur: kafanın üstündeki kısa düşünce, eylem öncesi 0,35–0,7 saniyelik renk/poz/ses telgrafı ve kişiliğe özgü tutarlı görsel işaret; yaratık yalnız algıladığı bilgiye tepki verir, stamina için kesin sayı yerine bant kullanır, yeni plan sonrası saldırıya en az 0,25 saniye tepki payı bırakır ve plan değişikliğini animasyon ortasında haksızca uygulamaz; düşünce metni kapatılabilir olsa da telgraflar kapatılamaz — Oyuncu neden hedef olduğunu ve hangi karşı hamleyi deneyebileceğini anlayabilir; akıllılık gizli istatistik hilesi gibi hissedilmez.
+
+8. Davranış sözleşmesi: geçerli EVREN yanıtında şema doğrulanır, enum ve ağırlıklar uygulanır, `EVREN_STRATEGY_APPLIED strategy=<enum> wave=<n>` loglanır; geçersiz JSON’da yanıt atılır, `BALANCED`/son geçerli stratejiyle devam edilir ve `EVREN_INVALID_JSON wave=<n>` yazılır; geçerli JSON fakat şema dışı değerlerde tüm yanıt atomik olarak reddedilir, kısmi ağırlık uygulanmaz ve `EVREN_SCHEMA_REJECTED field=<alan> wave=<n>` yazılır; zaman aşımında planlayıcı kesintisiz devam eder ve `EVREN_TIMEOUT fallback=planner wave=<n>` yazılır; 503/kota/ağ hatasında aynı dalgada tekrar yoktur ve `EVREN_HTTP_ERROR code=<kod> fallback=planner wave=<n>` yazılır; kısmi başarıda, örneğin strateji geçerli fakat gerekçe eksikse strateji uygulanabilir ve gerekçe yerel şablona düşer, `EVREN_PARTIAL reason=fallback wave=<n>` yazılır; HTTP başarı dönmesine rağmen gövde boşsa başarı sayılmaz, fallback uygulanır ve `EVREN_EMPTY_RESPONSE wave=<n>` yazılır; planner plan bulamazsa yaratık saldırmaz, `gozle/mesafe_koru` güvenli eylemine geçer ve `AI_NO_PLAN enemy=<id> goal=<goal>` yazılır — Sessiz başarı, kısmi ağırlık uygulanması ve “hiçbir şey olmadı ama hata yok” belirsizliği böylece engellenir.
+
+9. Başarı ölçütü: 24 yaratıkta YZ p95 ≤4 ms/kare; EVREN kapalı, zaman aşımında veya hatalıyken dalga ve dövüş kesintisiz sürer; aynı kayıtlı algı girdisi aynı seed ile aynı hedef/planı üretir; üç prototip kişiliğinin her biri en az üç farklı gözleme anlamlı ve test edilebilir tepki verir; düşünce metni host planıyla %100 eşleşir; en az 10 dakikalık iki oyunculu görsel doğrulamada düşünce yazıları üst üste binmez, kamera dışındakiler gereksiz gösterilmez, telgraf ile saldırı tutarlıdır ve istemciler aynı düşünce/stratejiyi görür — “Akıllı hissettirme” yalnız birim testle kanıtlanamayacağı için deterministik test, performans ölçümü ve ağ bağlantılı görsel kayıt birlikte gerekir.
+
+10. Kapsam dışı: her kare LLM çağrısı, yaratık başına LLM, serbest biçimli LLM eylem üretimi, kalıcı oyuncu profilleme/öğrenme, sesli diyalog, yeni 3B karakter modeli ve animasyon seti, tam Kegare arena deformasyonu, boss sistemi, istemci tarafı karar verme, rekabetçi anti-cheat ve mevcut dövüş mekaniklerinin yeniden tasarlanması — İlk dilim, mevcut kırmızı küp/sarı piramit temsilleri üzerinde planlayıcıyı, üç kişilik profilini, düşünce UI’sini ve opsiyonel EVREN komutanını kanıtlamalıdır.
+
+11. Etkilenen dosyalar: mevcut entegrasyon için `godot/main.gd`, gerekirse durum olaylarını daha açık yayımlamak için `godot/dovus.gd`, sahne/HUD bağlantıları için `godot/main.tscn` ve `godot/project.godot`; yeni ve modüler dosyalar olarak `godot/ai/algilama.gd`, `inanc.gd`, `utility_hedef_secici.gd`, `goap_planlayici.gd`, `yaratik_ajan.gd`, `yaratik_profilleri.gd`, `dusunce_sablonlari.gd`, `evren_komutan.gd`, `evren_sema.gd`; testler için `godot/tests/calistir.gd` ile ayrıştırılabiliyorsa `godot/tests/test_yaratik_ai.gd` ve `test_evren_komutan.gd` — Yaklaşık 1515 satırlık `main.gd` içine bütün sistemi gömmek bakım ve test maliyetini artıracağı için ana dosya yalnız orkestrasyon ve host/RPC köprüsünü taşımalıdır.
+
+12. Test dağılımı %70 unit, %20 integration, %10 e2e/görsel-ağ testi; mevcut 120 test korunur ve yeni testler world-state dönüşümü, utility skorları, GOAP maliyet/önkoşul/etki zinciri, döngü ve plan derinliği sınırı, kişilik ağırlıkları, şema doğrulama ve tüm fallback yollarını kapsar; integration testleri host algı→inanç→hedef→plan→düşünce yayını ile EVREN stratejisinin ağırlıklara uygulanmasını, e2e ise host+istemcide aynı kararın görünmesini doğrular; `EVREN_ENABLED=false` varsayılan güvenli rollback bayrağıdır, ayrıca `CREATURE_PLANNER_ENABLED=false` ile mevcut “en yakın oyuncuya yürü” davranışına geri dönülebilir, iki bayrak dalga sınırında okunur ve rollback loglanır — EVREN’in devre dışı bırakılması oyunu etkilemeden denenebilir; planner kaynaklı kritik regresyonda eski davranış tek yapılandırmayla geri getirilebilir.
+tokens used
+75.719

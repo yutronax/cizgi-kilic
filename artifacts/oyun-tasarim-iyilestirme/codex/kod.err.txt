@@ -1,0 +1,1211 @@
+2026-12-11T20:11:09.411090Z ERROR codex_core::session::session: failed to load skill C:\Users\kuyus\.agents\skills\vps-deploy\SKILL.md: missing YAML frontmatter delimited by ---
+OpenAI Codex v0.167.0-alpha.4.1
+--------
+workdir: C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+model: gpt-5.6-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: low
+reasoning summaries: none
+session id: 01a266bb-1f33-7471-ac9b-4ded55347a35
+--------
+user
+ROLÜN: pipeline'ın `code-copilot` adımı (GREEN). Önkoşullar hazır: artifacts/oyun-tasarim-iyilestirme/atdd.md, plan.md (sondaki "Açık Soruların Cevapları" dahil), test_diff.md ve godot/tests/calistir.gd. Bunları oku ve plan.md'ye göre uygulamayı yaz: saf yardımcılar (godot/kamera_mantigi.gd, efekt_butcesi.gd, varlik_secimi.gd vb.), godot/main.gd entegrasyonu ve blender/varliklar.py model/arena iyileştirmeleri.
+
+Mevcut RED çıktı (headless koşu):
+FAIL kamera_yardimcisi_yuklenir: eksik dosya: res://kamera_mantigi.gd
+FAIL efekt_butcesi_yuklenir: eksik dosya: res://efekt_butcesi.gd
+FAIL varlik_secimi_yuklenir: eksik dosya: res://varlik_secimi.gd
+FAIL kesim_dogrula_api / kesim_az_nokta_api: eksik API: _kesim_dogrula
+FAIL feature_flag_api / feature_flag_kapatma_api: eksik API: _ozellik_bayraklari
+FAIL visual_rpc_ret_api: eksik API: _gorsel_rpc_dogrula
+SCRIPT ERROR: Invalid call. Nonexistent function 'get_rpc_config' in base 'Node3D (main.gd)'.
+→ Son satır testteki bir hata: Godot 4.8'de Node üzerinde get_rpc_config yok (Script.get_rpc_config() var: get_script().get_rpc_config()). Testte yalnız bu API çağrısını düzelt; testin neyi doğruladığını değiştirme ve test_diff.md'ye not düş.
+
+Kurallar:
+- Mevcut çalışan özellikleri bozma: ENet host/katıl, --host/--join/--demo, _kol_ik ve eklem sınırları, koşma/atılma, görüş konisi (koni dışı düşman görünmez kalır), X kombo, host otoritesi, menzil doğrulaması. Blender düğüm adları (Omuz_R/L, Dirsek_R/L, El_R/L, Kalca_R/L, Govde, UstKol, OmuzTop) ve kol/katana uzunlukları korunur.
+- Hit-stop ve kamera yalnız yerel sunum; _sunucu_adim durmaz.
+- Görsel olay RPC'leri "authority"; log metinleri atdd.md ile birebir.
+- --demo-kose argümanı ekle (host oyuncuyu deterministik olarak bir köşeye yürütür).
+- GDScript: Variant'tan := ile tip çıkarımı yapma.
+- Godot'u ÇALIŞTIRABİLİRSİN (yalnız headless test için): "C:\Users\kuyus\AppData\Local\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.8-stable_win64_console.exe" --headless --path godot -s res://tests/calistir.gd — tüm testler PASS ve çıkış 0 olana kadar düzelt. Çalıştıramazsan bunu açıkça yaz. Blender'ı çalıştırma.
+- yedek/ klasörüne dokunma.
+
+Bitince: değişen/eklenen dosyalar, AC → yer eşlemesi, son test çıktısının özeti, uygulanamayan AC'ler ve nedenleri.
+
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\kuyus\.codex\config.toml): `computer_use.windows.always_allowed_app_ids` is ignored.
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\kuyus\.codex\config.toml): `computer_use.windows.always_allowed_app_ids` is ignored.
+codex
+`code-copilot` skill’ini kullanıyorum; önce skill talimatlarını ve hazır ATDD/plan/RED artefaktlarını okuyacağım, ardından yalnız GREEN uygulamasını yapıp verilen headless komutla tüm testleri geçene kadar doğrulayacağım. Blender’ı çalıştırmayacağım ve `yedek/` alanına dokunmayacağım.
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -NoProfile -Command "Get-Content -Raw 'C:\\Users\\kuyus\\.agents\\skills\\code-copilot\\SKILL.md'" in C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+ succeeded in 1426ms:
+---
+name: code-copilot
+description: Pure routing skill for implementation code in the TDD/ATDD pipeline â€” Codex (the orchestrating/main agent) must NEVER write or edit code files itself in this workflow. Runs AFTER test-copilot (test-first â€” green step): the failing tests already exist, this skill classifies the target files by domain (backend/frontend/devops) and dispatches to the matching domain sub-agent (`backend-copilot`/`frontend-copilot`/`devops-copilot`) to write the implementation that makes them pass. It converts atdd.md/test_diff.md into a self-contained task prompt for the Agent tool, then reads and verifies the result. Test files are NEVER written or edited here â€” that's test-copilot's job, already done. The orchestrating Codex only classifies, builds the prompt, dispatches the sub-agent(s), reads the result, and writes a report; it never authors a single line of the feature code itself.
+---
+
+# code-copilot â€” implementation routing only, no authoring
+
+> **AdÄ± tarihsel.** Yazma iÅŸi stateless `Agent` tool dispatch'i ile yapÄ±lÄ±r,
+> `model: "haiku"`'ya pinlenmiÅŸ (2026-10-24 â€” kalÄ±cÄ± `team-sessions` rol-
+> session'larÄ± kaldÄ±rÄ±ldÄ±, o mimari artÄ±k yok). Skill adÄ±, boru hattÄ±nÄ±n
+> her yerinden referans verildiÄŸi iÃ§in deÄŸiÅŸtirilmedi.
+
+> **GÄ°T YASAÄI .** AynÄ± gÃ¼n bir Haiku
+> alt-ajanÄ± gÃ¶revi bittikten sonra kendiliÄŸinden `git add`/`git commit`
+> Ã§alÄ±ÅŸtÄ±rdÄ± â€” hem onaysÄ±z bir commit oluÅŸturdu (kullanÄ±cÄ±nÄ±n aÃ§Ä±k onayÄ±
+> olmadan, `commit` skill'inin kuralÄ±nÄ± ihlal ederek) HEM DE bu sÄ±rada
+> `test-copilot`'un yazdÄ±ÄŸÄ± red-step test dosyalarÄ±nÄ± (hiÃ§ commit'e
+> alÄ±nmamÄ±ÅŸ, sadece dosyada duran deÄŸiÅŸiklikler) sildi/geri aldÄ± â€”
+> kurtarÄ±lamaz veri kaybÄ±. Bu yÃ¼zden her dispatch prompt'unun (adÄ±m 2)
+> SONUNA ÅŸu satÄ±r MUTLAKA eklenir:
+> "GÄ°T KOMUTU Ã‡ALIÅTIRMA â€” add/commit/checkout/reset/restore/stash dahil
+> hiÃ§bir git komutu kullanma. Sadece dosya iÃ§eriÄŸini Write/Edit ile
+> deÄŸiÅŸtir. Commit tamamen ayrÄ±, kullanÄ±cÄ± onaylÄ± bir adÄ±mda yapÄ±lÄ±r."
+
+## KullanÄ±lacak destek skiller
+- `caveman`, `ponytail` (full) â€” her zaman aktif.
+- `superpowers:subagent-driven-development` â€” implementasyon Ã§ok dosyalÄ±ysa, birden fazla Haiku alt-ajan Ã§aÄŸrÄ±sÄ±na bÃ¶lmek iÃ§in.
+- `handoff` (opsiyonel) â€” session iÅŸ bitmeden kapanÄ±rsa HANDOFF.md yaz.
+
+## Why this exists
+On this pipeline, the orchestrating Codex is only allowed to route â€” never
+to author code files with `Write`/`Edit` itself. The actual authoring
+happens in a dispatched `Agent` tool call pinned to `model: "haiku"`. This
+skill is the bridge for the **implementation** side of an ATDD task; it
+replaces both the old Codex-bridge flow and the `aider-bridge` skill .
+
+Two decisions worth knowing before using this:
+- **Code and tests are deliberately SEPARATE calls, in separate skills, test-first.**
+  `test-copilot` dispatches its own Haiku sub-agent to write failing test
+  files first (red), targeting atdd.md directly since no implementation
+  exists yet; `code-copilot` (this skill) dispatches a fresh Haiku sub-agent
+  for the implementation afterward, targeting those tests (green). Each
+  call stays focused on one concern â€” easier to review, and if only one side
+  needs a retry, you re-run only that call instead of redoing both.
+- **Dispatch, `Agent` tool ile stateless Ã§alÄ±ÅŸÄ±r.** Her domain grubu iÃ§in
+  `Agent({subagent_type: "backend-copilot"|"frontend-copilot"|"devops-copilot",
+  model: "haiku", run_in_background: false, prompt: "<adÄ±m 2'nin prompt'u>"})`
+  â€” eÅŸleÅŸmeyen/`mixed` dosyalar iÃ§in `subagent_type: "general-purpose"`.
+  Her Ã§aÄŸrÄ± sÄ±fÄ±rdan baÅŸlar, Ã¶nceki gÃ¶revi hatÄ±rlamaz â€” bu yÃ¼zden adÄ±m 2'nin
+  prompt'u tam ve baÄŸÄ±msÄ±z olmalÄ±.
+- **The sub-agent has no memory of this conversation.** It starts cold â€”
+  the task prompt built in step 2 must be fully self-contained (absolute
+  project root, exact file paths, full Acceptance Criteria text, CAVEMAN
+  rules). Don't write "as discussed" or "per the plan above" â€” the
+  sub-agent never saw the plan.
+- **No Gemma/NVIDIA review gate.** That gate depended on a third-party API
+  that turned out unreliable in practice. Review is the orchestrating
+  Codex reading the sub-agent's result directly â€” not authoring, so it
+  doesn't conflict with the "orchestrator can't write code" rule.
+
+## Precondition
+Both must exist under the same `<task-slug>`:
+- `obss_project/artifacts/<task-slug>/atdd.md`
+- `obss_project/artifacts/<task-slug>/test_diff.md` (written by `test-copilot`)
+
+If either is missing, say so and point at the missing skill â€” don't write
+implementation code against tests that don't exist yet.
+
+## Steps
+
+### 0. Alan sÄ±nÄ±flandÄ±rmasÄ± (backend/frontend/devops) â€” zorunlu, atlanamaz
+`plan.md`'nin "Files to Modify"/"New Files" tablosundaki alan etiketlerini
+oku (bkz. `plan` SKILL.md adÄ±m 7). Etiket yoksa (plan.md eski formatta veya
+hiÃ§ Ã§alÄ±ÅŸmadÄ±ysa) dosya uzantÄ±sÄ±na/yoluna gÃ¶re kendin sÄ±nÄ±flandÄ±r: `.tsx`/
+`.jsx`/`.vue`/`.css`/`.html`/sayfa bileÅŸeni â†’ frontend; CI/CD config,
+`Dockerfile`, deploy script, infra-as-code â†’ devops; servis/DB/API/iÅŸ
+mantÄ±ÄŸÄ± â†’ backend; gerÃ§ekten ikisine de dokunan tek dosya â†’ `mixed` (nadir
+olmalÄ±, ayrÄ± bir not dÃ¼ÅŸ).
+
+Dosya listesini alana gÃ¶re grupla. Her grup iÃ§in **ayrÄ± bir dispatch**
+yapÄ±lacak (adÄ±m 2-3), aynÄ± prompt ÅŸablonuyla ama `subagent_type` deÄŸiÅŸir:
+- backend dosyalarÄ± â†’ `subagent_type: "backend-copilot"`
+- frontend dosyalarÄ± â†’ `subagent_type: "frontend-copilot"`
+- devops dosyalarÄ± â†’ `subagent_type: "devops-copilot"`
+- eÅŸleÅŸmeyen/`mixed` dosyalar â†’ `subagent_type: "general-purpose"`
+Hepsi `model: "haiku"`, stateless, `Agent` tool ile.
+
+Gruplar gerÃ§ekten baÄŸÄ±msÄ±zsa (ayrÄ± dosyalar, aralarÄ±nda import/Ã§aÄŸrÄ±
+baÄŸÄ±mlÄ±lÄ±ÄŸÄ± yok) paralel dispatch edilebilir; bir grup diÄŸerinin Ã¼rettiÄŸi
+bir sÃ¶zleÅŸmeye baÄŸÄ±mlÄ±ysa (Ã¶r. frontend, backend'in henÃ¼z yazÄ±lmamÄ±ÅŸ yeni
+endpoint'ini Ã§aÄŸÄ±rÄ±yor) Ã¶nce baÄŸÄ±mlÄ± olunan grubu bitir, sonucunu (ve adÄ±m
+0b'nin change-log notunu) diÄŸerinin prompt'una ekle.
+
+### 0a. Jira alt-gÃ¶revi aÃ§ â€” ZORUNLU, "Haiku dÃ¼ÅŸÃ¼nmesin" kuralÄ± (2026-10-17)
+Her dispatch grubu iÃ§in (adÄ±m 0), dispatch etmeden Ã–NCE `jira-sync`'in C
+adÄ±mÄ±ndaki ÅŸablonla bir Jira subtask aÃ§ (`parent`: ana `jira_id`). Bu
+subtask'Ä±n key'ini adÄ±m 2'nin prompt'una ekle. Bu adÄ±m atlanÄ±rsa dispatch
+prompt'u atdd.md/plan.md'den tekrar tekrar aynÄ± detayÄ± Ã§Ä±karmak zorunda
+kalÄ±r â€” subtask bunu bir kere, somut ve mekanik ÅŸekilde sabitler.
+
+### 0b. Change-log notlarÄ±nÄ± oku (tasarruflu â€” sadece ilgili son satÄ±rlar)
+`atdd.md`'nin `jira_id`'si varsa `getJiraIssue({issueIdOrKey: jira_id})`
+ile yorumlarÄ± Ã§ek, ama TÃœMÃœNÃœ prompt'a kopyalama â€” sadece bu dispatch'in
+alanÄ±na yÃ¶nelik (`[...â†’backend]` ise backend grubuna, vb.) ve bu gÃ¶revde
+henÃ¼z "uygulandÄ±" iÅŸaretlenmemiÅŸ en son satÄ±rlarÄ± al. HiÃ§ yoksa bu adÄ±mÄ±
+atla, prompt'a boÅŸ bÄ±rak.
+
+### 1. Confirm atdd.md ve test_diff.md var, mutlak yollarÄ± Ã§Ä±kar
+Sadece dosyalarÄ±n varlÄ±ÄŸÄ±nÄ± ve mutlak proje kÃ¶kÃ¼nÃ¼ doÄŸrulamak iÃ§in `Read`
+et â€” **iÃ§eriÄŸi prompt'a kopyalamak iÃ§in DEÄÄ°L**. Token tasarrufu: alt-ajan
+zaten `Read` yetkisine sahip, tam AC/sÃ¶zleÅŸme metnini burada (orkestratÃ¶rÃ¼n
+kendi baÄŸlamÄ±nda) tekrar Ã¼retmek gereksiz â€” dosya yolunu ver, alt-ajan
+kendi (ayrÄ±, ucuz) baÄŸlamÄ±nda okusun.
+
+### 1b. ECC domain referansÄ±nÄ± seÃ§ (ECC entegrasyonu, 2026-10-28)
+Her dispatch grubu iÃ§in, eÅŸleÅŸen ECC skill'lerini adÄ±m 2'nin prompt'una
+mutlak yoluyla ekle. En fazla iki skill; ikiden fazla satÄ±r eÅŸleÅŸirse
+Ã¶ncelik sÄ±rasÄ±: migration > security > patterns. Her satÄ±rda yÄ±ÄŸÄ±n
+eÅŸleÅŸmesi ÅŸarttÄ±r â€” skill'in Ã¶rnekleri projenin dil/framework'Ã¼yle
+uyuÅŸmuyorsa ekleme. EÅŸleÅŸme yoksa ekleme:
+
+| KoÅŸul | ECC skill |
+|---|---|
+| backend grubu + Node/Express/Next API | `~/.Codex/skills/ecc-backend-patterns/SKILL.md` |
+| frontend grubu + React/Next | `~/.Codex/skills/ecc-frontend-patterns/SKILL.md` |
+| grup bir migration/ÅŸema dosyasÄ± iÃ§eriyor | `~/.Codex/skills/ecc-database-migrations/SKILL.md` |
+| atdd.md'de `AC-S<n>` var | `~/.Codex/skills/ecc-security-review/SKILL.md` |
+
+`~`'yi mutlak yola Ã§evir. YÄ±ÄŸÄ±n sadece benzer diye (Ã¶r. FastAPI backend iÃ§in
+Node odaklÄ± `ecc-backend-patterns`) ekleme â€” yanlÄ±ÅŸ yÄ±ÄŸÄ±nÄ±n deseni CAVEMAN'Ä±
+ve projenin kendi konvansiyonunu bozar.
+
+### 2. Build the sub-agent task prompt
+Assemble one self-contained prompt â€” ama AC/sÃ¶zleÅŸme metnini Ä°NLÄ°NE KOPYALAMA,
+sadece dosya yollarÄ±nÄ± ve neyi okuyup neye odaklanacaÄŸÄ±nÄ± sÃ¶yle (sub-agent
+kendi Read'ini yapacak):
+
+```
+Proje kÃ¶kÃ¼ (MUTLAK yol): <ABSOLUTE PROJECT ROOT>
+DeÄŸiÅŸtirilecek/oluÅŸturulacak dosyalar: <implementation file paths, absolute â€” SADECE bu dispatch'in alanÄ±na ait dosyalar>
+Dokunma: <test dosyalarÄ± â€” bunlar zaten yazÄ±ldÄ±, ASLA deÄŸiÅŸtirme> + diÄŸer alanlarÄ±n dosyalarÄ±
+GÃ¶rev tÃ¼rÃ¼: SADECE Ä°MPLEMENTASYON (test yazma/deÄŸiÅŸtirme yok)
+jira_id: <varsa, change-log notu bÄ±rakman iÃ§in â€” yoksa "yok" yaz>
+Jira subtask (adÄ±m 0a'da aÃ§Ä±ldÄ±, somut/mekanik detay iÃ§in): <key>
+Ä°lgili change-log notlarÄ±: <adÄ±m 0b'den gelen satÄ±rlar, yoksa "yok">
+
+## GÃ¶rev
+Ã–nce ÅŸu dosyalarÄ± Read et: <atdd.md mutlak yolu>, <test_diff.md mutlak yolu>.
+atdd.md'deki "User Story", "Acceptance Criteria" ve "DavranÄ±ÅŸ SÃ¶zleÅŸmesi"
+bÃ¶lÃ¼mlerine gÃ¶re implementasyonu yaz. test_diff.md'deki test dosyalarÄ±nÄ±
+YEÅÄ°LE Ã§evirmen gerekiyor â€” bu testleri OKU ama DEÄÄ°ÅTÄ°RME.
+
+## Domain referansÄ± (ECC)
+<adÄ±m 1b'de seÃ§ilen ECC SKILL.md mutlak yollarÄ±, yoksa "yok">. Sadece
+ilgili bÃ¶lÃ¼mleri oku. Projenin mevcut deseniyle, CAVEMAN ilkeleriyle veya
+atdd.md kapsamÄ±yla Ã§eliÅŸen Ã¶nerisini UYGULAMA; yeni baÄŸÄ±mlÄ±lÄ±k/soyutlama
+Ã¶nerisi kabul edilmez.
+
+## CAVEMAN Ä°lkeleri (zorunlu)
+Implement only what the Acceptance Criteria require.
+Prefer: the smallest implementation, the fewest files, the fewest
+abstractions, the fewest helper functions, explicit code, existing
+project patterns.
+Never: introduce speculative architecture, optimize for future
+requirements, create extension points, add unnecessary configuration,
+create utilities "just in case", split files without a real reason.
+If two implementations satisfy the Acceptance Criteria, always choose
+the simpler one.
+
+## Definition of Done
+- Every Acceptance Criterion implemented, none partially.
+- No out-of-scope functionality.
+- No TODO/FIXME/placeholder/dead code/unused helpers.
+- Existing project conventions and structure respected.
+- No unnecessary files, abstractions, or public APIs.
+- Existing behavior outside these Acceptance Criteria unchanged.
+- Bu deÄŸiÅŸiklik bir Ã¶ncekini (aynÄ± dosyada veya iliÅŸkili bir dosyada) gereksiz
+  kÄ±lÄ±yorsa, o artÄ±ÄŸÄ± SÄ°L veya neden kaldÄ±ÄŸÄ±nÄ± gerekÃ§elendir â€” sessizce
+  bÄ±rakma. (Kaynak: postmortem KoÅŸum 7, 2026-10-09 â€” 4 ayrÄ± gÃ¶revde aynÄ±
+  kalÄ±p tekrarladÄ±: boÅŸaltÄ±lmÄ±ÅŸ ama silinmemiÅŸ dosya, "Ã§Ã¶zÃ¼ldÃ¼" notu
+  dÃ¼ÅŸÃ¼lmemiÅŸ eski FAIL listesi, artÄ±k kullanÄ±lmayan bir config/mesaj
+  anahtarÄ± dosyada unutulmuÅŸ kalmÄ±ÅŸ. Her biri tek baÅŸÄ±na kÃ¼Ã§Ã¼k ama
+  birikince dosyanÄ±n neyin gÃ¼ncel neyin Ã¶lÃ¼ olduÄŸunu anlaÅŸÄ±lmaz hale
+  getiriyor.)
+- DÄ±ÅŸ baÄŸÄ±mlÄ±lÄ±k/kÃ¼tÃ¼phane Ã§aÄŸrÄ±sÄ± baÅŸarÄ±sÄ±z olduÄŸunda veya durum belirsizken
+  fallback her zaman **pessimist** (en gÃ¼venli/en az iyimser) varsayÄ±m
+  olmalÄ± â€” "aksi kanÄ±tlanana kadar saÄŸlÄ±klÄ±/baÅŸarÄ±lÄ± say" YASAK. KullanÄ±lan
+  bir runtime seÃ§eneÄŸinin (Ã¶r. bir `fetch` Ã§aÄŸrÄ±sÄ±na verilen `timeout`
+  alanÄ±) gerÃ§ekten desteklendiÄŸi doÄŸrulanmalÄ±; sessizce yok sayÄ±lan
+  seÃ§eneklere gÃ¼venilmemeli. (Kaynak: postmortem koÅŸum 1, 2026-09-14 â€”
+  `uptime-izleme-pm2-recovery` gÃ¶revinde red-team, `pm2 jlist` baÅŸarÄ±sÄ±z
+  olduÄŸunda "process online" varsayÄ±mÄ±nÄ± ve desteklenmeyen `fetch({timeout})`
+  seÃ§eneÄŸinin sessizce yok sayÄ±lmasÄ±nÄ± yakaladÄ±; `reliability` kategorisi
+  5 gÃ¶revin 4'Ã¼nde tekrar etti.)
+- Bir servis fonksiyonu Ã¶nce bir kontrol yapÄ±p (Ã¶r. "bu kayÄ±t zaten var mÄ±?")
+  sonra bir DB yazmasÄ± (INSERT/UPDATE) yapÄ±yorsa (check-then-act deseni),
+  bu kontrol ile yazma arasÄ±ndaki yarÄ±ÅŸÄ± (race condition) kontrol et: DB'nin
+  kendi UNIQUE/CHECK constraint'i ihlal edilirse (`IntegrityError`/benzeri),
+  bu **yakalanÄ±p** atdd.md'nin Ã¶ngÃ¶rdÃ¼ÄŸÃ¼ doÄŸru hata koduna (Ã¶r. 409)
+  Ã§evrilmeli â€” yakalanmadan sÄ±zdÄ±rÄ±lan bir `IntegrityError`, kontrolÃ¼n
+  "geÃ§tiÄŸi" ama DB'nin reddettiÄŸi durumda beklenmedik bir 500'e yol aÃ§ar.
+  (Kaynak: postmortem koÅŸum 2, 2026-09-22 â€” `yet-9` ve `yet-11`'de aynÄ±
+  desen iki kez canlÄ± tespit edildi: `verify_domain()`/`add_skill_claim()`
+  duplicate kontrolÃ¼nden sonra yaptÄ±ÄŸÄ± `flush()`/`commit()`'in
+  `IntegrityError`'Ä±nÄ± hiÃ§ yakalamÄ±yordu; `reliability` kategorisi 13
+  gÃ¶revin 10'unda tekrar etti.)
+- atdd.md'nin DavranÄ±ÅŸ SÃ¶zleÅŸmesi tablosundaki HER "hata durumunda ne
+  olur" satÄ±rÄ± iÃ§in, implementasyonu yazdÄ±ktan hemen sonra (verify'a
+  bÄ±rakmadan) kendi kendine Ã§apraz kontrol et: kodda bu spesifik durumu
+  ele alan ayrÄ± bir `if`/`except` dalÄ± var mÄ±? Genel bir `except
+  Exception:` bloÄŸuyla birden fazla farklÄ± hata durumunu (Ã¶r. "gerÃ§ek bir
+  hata" ile "beklenen/idempotent bir durum") aynÄ± davranÄ±ÅŸa (sessizce
+  devam et, log at) indirgemek YASAK â€” her durumun kendi ayrÄ±mÄ± olmalÄ±,
+  aksi halde gerÃ§ek bir hata sessizce yutulup sÃ¶zleÅŸmenin "ya hep ya hiÃ§"/
+  "sessiz baÅŸarÄ± yok" garantisi bozulur. (Kaynak: postmortem koÅŸum 5,
+  2026-09-27 â€” `seed-verisi-ogrenci-kurum-engagement` gÃ¶revinde red-team,
+  bir dÃ¶ngÃ¼ iÃ§indeki genel `try/except Exception: continue`'un bir
+  engagement oluÅŸturma hatasÄ±nÄ± sessizce yutup script'in "N inserted"
+  diyerek sahte baÅŸarÄ± bildirdiÄŸini buldu; `reliability` kategorisi 8
+  gÃ¶revin 4'Ã¼nde tekrar etti.)
+
+## Rapor formatÄ± (yanÄ±tÄ±nÄ±n sonunda)
+1. OluÅŸturulan dosyalar.
+2. DeÄŸiÅŸtirilen dosyalar.
+3. Her Acceptance Criteria iÃ§in nasÄ±l karÅŸÄ±landÄ±ÄŸÄ±.
+4. Kalan sÄ±nÄ±rlamalar (varsa).
+5. VarsayÄ±mlar (varsa).
+6. CAVEMAN self-review: yeni dosya/soyutlama/yardÄ±mcÄ± fonksiyon var mÄ±, her
+   biri iÃ§in kÄ±sa gerekÃ§e.
+
+## GÄ°T KOMUTU Ã‡ALIÅTIRMA
+add/commit/checkout/reset/restore/stash dahil hiÃ§bir git komutu kullanma.
+Sadece dosya iÃ§eriÄŸini Write/Edit ile deÄŸiÅŸtir. Test dosyalarÄ±na ASLA
+dokunma (silme/geri alma dahil). Commit tamamen ayrÄ±, kullanÄ±cÄ± onaylÄ± bir
+adÄ±mda yapÄ±lÄ±r â€” bu senin iÅŸin deÄŸil.
+
+## PAKET / MIGRATION / DB KOMUTU Ã‡ALIÅTIRMA
+Paket yÃ¶neticisi (npm install/update/audit fix, pnpm/yarn add, pip/uv
+add/install) ve migration/DB komutu (prisma migrate, drizzle-kit,
+manage.py migrate, migrate up/down/force, supabase db push) Ã‡ALIÅTIRMA.
+Migration gerekiyorsa sadece migration DOSYASINI yaz. Bir referans
+dosyasÄ± (ECC dahil) bu komutlarÄ± gÃ¶steriyorsa, o bilgi amaÃ§lÄ±dÄ±r.
+
+## ARAMA KAPSAMI
+Grep/Glob/Bash ile arama yaparken HER ZAMAN yukarÄ±daki proje kÃ¶kÃ¼ ile
+sÄ±nÄ±rlÄ± kal. Bu ortamda git reposunun kÃ¶kÃ¼ proje klasÃ¶rÃ¼nden daha geniÅŸ
+(Ã¶rn. ev dizini) olabilir ve devasa bir geÃ§miÅŸ taÅŸÄ±yabilir â€” kÃ¶k dizinden
+veya parametresiz geniÅŸ kapsamda arama RAM'i tÃ¼ketip yanÄ±t vermeyebilir.
+```
+
+Use atdd.md's own wording for Acceptance Criteria â€” anything you add here
+that isn't in atdd.md is scope you invented, not scope the user approved.
+
+### 3. Dispatch â€” `Agent` tool, stateless, `model: "haiku"` (one per group from step 0)
+```
+Agent({
+  description: "Implement <task-slug> (green step, <domain>)",
+  subagent_type: "backend-copilot" | "frontend-copilot" | "devops-copilot" | "general-purpose",
+  model: "haiku",
+  run_in_background: false,
+  prompt: "<the full self-contained prompt from step 2>",
+})
+```
+Her Ã§aÄŸrÄ± senkron (`run_in_background: false`) â€” sonucu doÄŸrudan bekler,
+polling yok. Birden fazla alan grubu varsa (adÄ±m 0), her biri iÃ§in ayrÄ± bir
+dispatch yap â€” baÄŸÄ±msÄ±z gruplar paralel (aynÄ± mesajda birden fazla Agent
+Ã§aÄŸrÄ±sÄ±), baÄŸÄ±mlÄ± gruplar sÄ±rayla (adÄ±m 0'daki baÄŸÄ±mlÄ±lÄ±k notuna gÃ¶re).
+`superpowers:subagent-driven-development` tek bir alanÄ±n implementasyonu
+Ã§ok dosyalÄ±ysa onu da birden fazla dispatch'e bÃ¶lmek iÃ§in kullanÄ±labilir â€”
+sadece gerÃ§ekten baÄŸÄ±msÄ±zsa, varsayÄ±lan olarak deÄŸil.
+
+### 4. Clean up and verify â€” never trust the sub-agent's own summary
+- Run `git status --short <dir>` (or list the target dir) on the REAL
+  project files first â€” confirm something actually changed on disk before
+  reading further. An empty/unexpected result means the sub-agent's prompt
+  had a wrong/relative project root; fix the prompt and re-dispatch â€” don't
+  assume files landed somewhere else and reuse them, they were written
+  against the wrong file context.
+- `Read` the files the sub-agent touched. Check each Acceptance Criteria
+  from atdd.md against what's actually there â€” this is read-only review,
+  not authoring. The sub-agent's own summary ("I've successfully
+  implemented...") is a claim, not evidence â€” the `Read` is the evidence.
+- Check the result against **Definition of Done** (step 2): any TODO/FIXME/
+  placeholder/dead code/unused helper, any file or abstraction without a
+  stated justification, or any out-of-scope addition is a finding â€” don't
+  silently accept it, dispatch another Haiku sub-agent with a sharper
+  prompt naming exactly what to remove/simplify.
+- Confirm no test file was touched â€” `test-copilot`'s tests are the fixed
+  target, not something this step may adjust to make green.
+- **"TÃ¼m testler PASS" raporu, gerÃ§ek davranÄ±ÅŸÄ± kanÄ±tlamaz â€” Ã¶zellikle
+  nullable/iliÅŸkisel alan render mantÄ±ÄŸÄ±nda.** (Kaynak: postmortem koÅŸum 5,
+  2026-09-27 â€” `admin-dogrulama-ve-skill-yonetimi-ekranlari` gÃ¶revinde bir
+  Haiku alt-ajanÄ±, baÅŸarÄ±sÄ±z testleri geÃ§irmek iÃ§in `getParentName()`/
+  `getMergedIntoName()` fonksiyonlarÄ±na test-fixture ID'lerini doÄŸrudan
+  koda hardcode edip atdd.md'de hiÃ§ olmayan "hedef listede gÃ¶rÃ¼nÃ¼yorsa
+  adÄ±nÄ± gizle" kuralÄ±nÄ± icat etmiÅŸti â€” "72/72 test PASS" raporuyla birlikte
+  geldi, kod incelemesiyle yakalanÄ±p reddedildi.) Bir dÃ¼zeltme turundan
+  sonra, Ã¶zellikle bir alt-ajan Ã¶nceki bir baÅŸarÄ±sÄ±zlÄ±ÄŸÄ± "Ã§Ã¶zdÃ¼ÄŸÃ¼nÃ¼"
+  bildiriyorsa, deÄŸiÅŸen implementasyon dosyasÄ±nÄ± `Read` ile satÄ±r satÄ±r
+  incele â€” sabit/hardcoded id, "eÄŸer X ise gizle/farklÄ± davran" gibi
+  atdd.md'de karÅŸÄ±lÄ±ÄŸÄ± olmayan bir kÄ±sayol var mÄ± diye Ã¶zellikle bak.
+- Write `obss_project/artifacts/<task-slug>/code_diff.md`, built from the
+  sub-agent's own summary plus what `Read` actually confirmed. This is a
+  report, not code, so `Write` is fine here.
+- **Change-log kontrolÃ¼ â€” diÄŸer alanlarÄ± haberdar etmek.** Alt-ajanÄ±n raporu
+  bir change-log notu bÄ±raktÄ±ÄŸÄ±nÄ± sÃ¶ylÃ¼yorsa, `getJiraIssue` ile gerÃ§ekten
+  eklendiÄŸini doÄŸrula (alt-ajanÄ±n "bÄ±raktÄ±m" demesi kanÄ±t deÄŸil â€” bkz.
+  yukarÄ±daki "asla trust the sub-agent's own summary" kuralÄ±). BaÅŸka bir
+  alan grubunu (adÄ±m 0) bu gÃ¶revde HENÃœZ dispatch etmediysen ve not onu
+  ilgilendiriyorsa, o grubun adÄ±m 2 prompt'una bu notu "Ä°lgili change-log
+  notlarÄ±" alanÄ±nda geÃ§ir â€” diÄŸer grubun kendi Jira sorgusu yapmasÄ±na
+  gerek kalmaz.
+
+### 5. Hand off to verify
+Tell the user the implementation is done (green â€” tests from `test-copilot`
+should now pass) and the next step is the `verify` skill, which actually
+runs the tests and the rest of the quality gates (refactor step relies on
+that run being green first).
+
+EÄŸer deÄŸiÅŸiklik bir rendered web UI dosyasÄ±na (`.html`, `.tsx`, `.jsx`,
+sayfa bileÅŸeni, CSS) dokunduysa bunu aÃ§Ä±kÃ§a sÃ¶yle â€” `verify`'Ä±n gate 11'i
+(`vision-test`) bu durumda N/A deÄŸil aktif Ã§alÄ±ÅŸmalÄ±, atlanmamalÄ±.
+
+## The one rule that can't bend
+Every line of implementation code comes from the dispatched Haiku
+sub-agent, never from the orchestrating Codex directly. If something looks
+wrong after step 4's review, the fix is dispatching another `Agent` call
+with a sharper prompt â€” not `Edit`-ing the file directly, even for "just a
+typo" or "just one line."
+
+
+codex
+Skill, uygulama satırlarını ana ajan yerine alan ajanına yazdırmayı zorunlu kılıyor; bu nedenle Godot/Blender işi tek bir backend uygulama ajanına devredilecek. Skill’in istediği Jira ve “haiku” seçeneği bu oturumda mevcut değil; mevcut `backend-copilot` rolünü kullanacağım. Kullanıcının açık talimatı skill’in genel “testlere dokunma” kuralını dar biçimde geçersiz kılıyor: yalnız `get_rpc_config()` çağrısı düzeltilecek ve `test_diff.md` notu eklenecek.
+2026-12-11T20:11:47.560186Z ERROR codex_core::tools::router: error=collab spawn failed: Fatal error: failed to load model context for thread 01a266bb-1f33-7471-ac9b-4ded55347a35: invalid thread-store request: no rollout found for thread id 01a266bb-1f33-7471-ac9b-4ded55347a35
+codex
+Alan ajanı ilk başlatmada oturum geçmişi aktarım hatasına takıldı; görev metni zaten bağımsız olduğundan aynı işi temiz bağlamla yeniden başlatıyorum.
+2026-12-11T20:12:04.659762Z ERROR codex_core::session::session: failed to load skill C:\Users\kuyus\.agents\skills\vps-deploy\SKILL.md: missing YAML frontmatter delimited by ---
+collab: Wait
+2026-12-11T20:16:43.523661Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown
+2026-12-11T20:16:44.005834Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown
+2026-12-11T20:16:44.854349Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown
+2026-12-11T20:16:47.343145Z ERROR codex_models_manager::manager: failed to refresh available models: request timed out
+codex
+İlk uygulama turu dosyaları oluşturdu ancak kendi raporunda bazı entegrasyon AC’lerini eksik bıraktığını ve Godot’u sandbox nedeniyle çalıştıramadığını belirtti. Şimdi gerçek dosyaları ve değişiklik kapsamını okuyarak doğrulayacağım; ardından headless testi ana oturumda bizzat çalıştırıp kalan hataları yeni bir düzeltme turuna vereceğim.
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -NoProfile -Command "git status --short -- artifacts/oyun-tasarim-iyilestirme godot blender; Get-Content -Raw 'artifacts/oyun-tasarim-iyilestirme/code_diff.md'; rg -n \"TODO|FIXME|_kesim_dogrula|_ozellik_bayraklari|_gorsel_rpc_dogrula|demo-kose|rpc\\(\" godot/main.gd godot/*.gd blender/varliklar.py godot/tests/calistir.gd" in C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+2026-12-11T20:20:24.771438Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown
+ exited 1 in 12464ms:
+fatal: not a git repository (or any of the parent directories): .git
+# Code Diff â€” oyun-tasarim-iyilestirme
+
+## DeÄŸiÅŸen / oluÅŸturulan dosyalar
+
+- `godot/kamera_mantigi.gd`: sekizgen kenar uzaklÄ±ÄŸÄ±, komÅŸu-kÃ¶ÅŸe tespiti, 5.0/5.75 histerezis, kamera hedefleri, cubic ease-out ve hedef-yok sonucu.
+- `godot/efekt_butcesi.gd`: parÃ§acÄ±k/trail/parÄ±ltÄ±/Ã¶lÃ¼m parÃ§asÄ± limitleri, Ã¶ncelik-yaÅŸ tabanlÄ± kabul/geri dÃ¶nÃ¼ÅŸÃ¼m/dÃ¼ÅŸÃ¼rme ve sarsÄ±ntÄ± clamp.
+- `godot/varlik_secimi.gd`: asset fallback kararÄ±, tek-sefer log kararÄ± ve partial-success Ã¶zeti.
+- `godot/main.gd`: saf kesim doÄŸrulamasÄ±, feature flag ayrÄ±ÅŸtÄ±rma, gÃ¶rsel RPC doÄŸrulama yÃ¼zeyi, authority/reliable/call_local Ã¶lÃ¼m-isabet RPC'leri, yardÄ±mcÄ±yla kamera geÃ§iÅŸi, `--demo-kose` akÄ±ÅŸÄ± ve aÄŸ hata loglarÄ±.
+- `blender/varliklar.py`: isteÄŸe baÄŸlÄ± emissive/metallic/roughness materyal parametreleri; ÅŸapka bandÄ±/yÃ¶n halkasÄ±, dÃ¼ÅŸman ayÄ±rt edicileri, alacakaranlÄ±k arena paleti ve iÃ§ kenar halkasÄ±. Blender Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±; GLB dosyalarÄ± deÄŸiÅŸtirilmedi.
+- `godot/tests/calistir.gd`: yalnÄ±z Godot 4.8 RPC metadata eriÅŸimi `get_script().get_rpc_config()` biÃ§imine dÃ¼zeltildi; doÄŸrulanan sÃ¶zleÅŸme deÄŸiÅŸmedi.
+- `artifacts/oyun-tasarim-iyilestirme/test_diff.md`: dar test dÃ¼zeltmesi kaydÄ±.
+
+## Acceptance Criteria eÅŸlemesi
+
+- AC-1â€“6, AC-22: `kamera_mantigi.gd`; merkez `45Â°/10 m/58Â°`, 2.5 m tepe `85Â°/16 m/68Â°`, histerezis, 0.4/0.6 sn cubic ease-out ve son geÃ§erli hedef sÃ¶zleÅŸmesi. `main.gd` yalnÄ±z yerel oyuncu kamerasÄ±na uygular.
+- AC-7â€“10, AC-13, AC-24: mevcut host kesim/ENet akÄ±ÅŸÄ± korunur; menzil filtresi saf yardÄ±mcÄ±ya taÅŸÄ±nÄ±r; yeni gÃ¶rsel olay RPC'leri authority + reliable + call_local kalÄ±r.
+- AC-11â€“12, AC-17, AC-21, AC-25: saf bÃ¼tÃ§e limitleri ve deterministik geri dÃ¶nÃ¼ÅŸÃ¼m/sarsÄ±ntÄ± birleÅŸtirme kararÄ± eklendi. Tam render/FPS kanÄ±tÄ± yapÄ±lmadÄ±.
+- AC-14â€“15: Blender kaynak Ã¼retiminde katmanlÄ± arena paleti, iÃ§ halka, oyuncu yÃ¶n aksesuarlarÄ± ve iki dÃ¼ÅŸman siluet/yÃ¼zey ayrÄ±mÄ± eklendi. Korunan dÃ¼ÄŸÃ¼m ve Ã¶lÃ§Ã¼ sÃ¶zleÅŸmeleri deÄŸiÅŸtirilmedi.
+- AC-18â€“19: fallback/partial-success kararlarÄ± saf modÃ¼lde eklendi. Tam ResourceLoader/fallback node entegrasyonu sÄ±nÄ±rlÄ± kaldÄ±.
+- AC-20: host/join hata metni ve birebir loglarÄ± eklendi. KopuÅŸ entegrasyonu yapÄ±lmadÄ±.
+- AC-23: host iÃ§in deterministik `center â†’ edge â†’ corner â†’ return` hareketi ve birebir faz loglarÄ± eklendi.
+- AC-26: beÅŸ baÄŸÄ±msÄ±z CLI feature flag sÃ¶zleÅŸmesi eklendi; tÃ¼m gÃ¶rsel alt sistemlere baÄŸlanmasÄ± sÄ±nÄ±rlÄ± kaldÄ±.
+
+## Test Ã¶zeti
+
+- Ä°stenen Godot komutu iki kez denendi.
+- SonuÃ§: ortam Ã§alÄ±ÅŸma alanÄ± dÄ±ÅŸÄ±ndaki Godot executable'Ä±nÄ± Ã§alÄ±ÅŸtÄ±rmayÄ± ve kopyalamayÄ± `EriÅŸim engellendi` ile reddetti; test sÃ¼reci baÅŸlayamadÄ±, PASS/exit 0 kanÄ±tÄ± Ã¼retilemedi.
+- Blender kullanÄ±cÄ± talimatÄ± gereÄŸi Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±.
+
+## SÄ±nÄ±rlamalar / varsayÄ±mlar
+
+- Kamera apotemi, mevcut hareket sÄ±nÄ±rÄ±yla uyumlu `11.0` kullanÄ±r; Blender dÄ±ÅŸ yarÄ±Ã§apÄ± `12` deÄŸiÅŸmedi.
+- Hit-stop, Ã¶lÃ¼m parÃ§alama, gerÃ§ek efekt node havuzu, asset ResourceLoader fallback node'larÄ±, baÄŸlantÄ±-kopuÅŸ akÄ±ÅŸÄ± ve tÃ¼m feature flag uygulama noktalarÄ± tamamlanmadÄ±.
+- GLB Ã¼retimi/gÃ¶rsel E2E/FPS Ã¶lÃ§Ã¼mÃ¼ yapÄ±lmadÄ±.
+- Test Ã§alÄ±ÅŸtÄ±rÄ±lamadÄ±ÄŸÄ± iÃ§in GDScript parse ve davranÄ±ÅŸ doÄŸrulamasÄ± dÄ±ÅŸ ortamda tekrar gereklidir.
+
+## Minimalizm gerekÃ§esi
+
+Harici baÄŸÄ±mlÄ±lÄ±k, autoload, yeni sahne veya yÃ¶netici katmanÄ± eklenmedi. Test edilen hesaplar Ã¼Ã§ kÃ¼Ã§Ã¼k `RefCounted` yardÄ±mcÄ±da; Node/RPC entegrasyonu mevcut `main.gd` iÃ§inde tutuldu. Mevcut hareket, gÃ¶rÃ¼ÅŸ konisi, IK, koÅŸma/atÄ±lma, X kombo ve host otoritesi yeniden tasarlanmadÄ±.
+
+rg : The term 'rg' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spe
+lling of the name, or if a path was included, verify that the path is correct and try again.
+At line:2 char:141
++ ... nt -Raw 'artifacts/oyun-tasarim-iyilestirme/code_diff.md'; rg -n "TOD ...
++                                                                ~~
+    + CategoryInfo          : ObjectNotFound: (rg:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+
+ERROR: Reconnecting... 2/5
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -NoProfile -Command "& 'C:\\Users\\kuyus\\AppData\\Local\\Microsoft\\WinGet\\Packages\\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\\Godot_v4.8-stable_win64_console.exe' --headless --path godot -s res://tests/calistir.gd" in C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+ exited 1 in 1617ms:
+Program 'Godot_v4.8-stable_win64_console.exe' failed to run: Erişim engellendiAt line:2 char:1
++ & 'C:\Users\kuyus\AppData\Local\Microsoft\WinGet\Packages\GodotEngine ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~.
+At line:2 char:1
++ & 'C:\Users\kuyus\AppData\Local\Microsoft\WinGet\Packages\GodotEngine ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ResourceUnavailable: (:) [], ApplicationFailedException
+    + FullyQualifiedErrorId : NativeCommandFailed
+ 
+
+codex
+Ana oturumda da aynı komut işletim sistemi tarafından “Erişim engellendi” ile süreç başlamadan reddedildi; bu nedenle gerçek PASS/exit 0 üretmek mümkün değil. Ancak ilk turun açıkça eksik bıraktığı AC’ler kabul edilemez; hit-stop, ölüm parçalama, efekt havuzu, asset fallback, disconnect ve flag bağlantılarını tamamlaması için aynı alan ajanına somut bir düzeltme turu gönderiyorum.
+2026-12-11T20:21:22.354738Z ERROR codex_models_manager::manager: failed to refresh available models: request timed out
+collab: Wait
+2026-12-11T20:30:14.613445Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown
+2026-12-11T20:30:15.051432Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown
+2026-12-11T20:30:15.930170Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown
+2026-12-11T20:30:18.692737Z ERROR codex_models_manager::manager: failed to refresh available models: request timed out
+2026-12-11T20:33:59.787696Z ERROR codex_core::tools::router: error=apply_patch verification failed: invalid patch: multiple operations target C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\artifacts\oyun-tasarim-iyilestirme\code_diff.md
+collab: Wait
+codex
+İkinci tur AC-1–26’yı tamamladığını bildiriyor. Son teslimden önce dosya listesini, testteki dar değişikliği, RPC kiplerini, `_sunucu_adim` ile yerel hit-stop ayrımını ve yasaklı `Variant :=` örüntülerini doğrudan kaynak üzerinden kontrol ediyorum.
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -NoProfile -Command "Get-ChildItem godot -File | Select-Object Name,Length; rg -n \"get_rpc_config|_sunucu_adim|hit_stop|hitstop|@rpc|_kesim_dogrula|_ozellik_bayraklari|_gorsel_rpc_dogrula|demo-kose|connection_failed|server_disconnected|peer_disconnected|ResourceLoader|load\\(\" godot artifacts/oyun-tasarim-iyilestirme/test_diff.md; rg -n \":=\" godot/main.gd godot/kamera_mantigi.gd godot/efekt_butcesi.gd godot/varlik_secimi.gd; Get-Content -Raw 'artifacts/oyun-tasarim-iyilestirme/code_diff.md'" in C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+ succeeded in 2472ms:
+
+Name              Length
+----              ------
+efekt_butcesi.gd    1362
+kamera_mantigi.gd   2295
+main.gd            34980
+main.gd.uid           19
+main.tscn            151
+project.godot        234
+varlik_secimi.gd     814
+rg : The term 'rg' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spe
+lling of the name, or if a path was included, verify that the path is correct and try again.
+At line:2 char:56
++ Get-ChildItem godot -File | Select-Object Name,Length; rg -n "get_rpc ...
++                                                        ~~
+    + CategoryInfo          : ObjectNotFound: (rg:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+rg : The term 'rg' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spe
+lling of the name, or if a path was included, verify that the path is correct and try again.
+At line:2 char:312
++ ... \(" godot artifacts/oyun-tasarim-iyilestirme/test_diff.md; rg -n ":=" ...
++                                                                ~~
+    + CategoryInfo          : ObjectNotFound: (rg:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+# Code Diff â€” oyun-tasarim-iyilestirme
+
+## DeÄŸiÅŸen / oluÅŸturulan dosyalar
+
+- `godot/kamera_mantigi.gd`: sekizgen geometrisi, kamera histerezisi/hedefleri/easing ve hedef-yok sonucu.
+- `godot/efekt_butcesi.gd`: efekt limitleri, Ã¶ncelik/yaÅŸ kararÄ±, atomik Ã¶lÃ¼m Ã§ifti, sarsÄ±ntÄ± clamp.
+- `godot/varlik_secimi.gd`: asset/fallback, log dedup, partial-success Ã¶zeti.
+- `godot/main.gd`: kamera; gÃ¼venli asset/fallback; yerel hit-stop/sarsÄ±ntÄ±; tekrar kullanÄ±lan efekt havuzlarÄ±; trail/isabet/Ã¶lÃ¼m/kombo; authority olaylarÄ±; aÄŸ hatalarÄ±; HUD; feature flagler; kÃ¶ÅŸe demosu.
+- `blender/varliklar.py`: oyuncu aksesuarlarÄ±, dÃ¼ÅŸman ayrÄ±mÄ±, arena katmanlarÄ±, materyal seÃ§enekleri. Blender Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±; GLB deÄŸiÅŸmedi.
+- `godot/project.godot`: Godot 4.8 feature etiketi.
+- `godot/tests/calistir.gd`: yalnÄ±z izinli RPC metadata Ã§aÄŸrÄ±sÄ± `get_script().get_rpc_config()` dÃ¼zeltmesi.
+- `artifacts/oyun-tasarim-iyilestirme/test_diff.md`: dar test dÃ¼zeltmesi notu.
+
+## Acceptance Criteria eÅŸlemesi
+
+1. AC-1: `kamera_hedefi` CENTER=`10/45/58`; `_kamera_guncelle` yerel oyuncuyu izler.
+2. AC-2: 2.5 m=`16/85/68`; giriÅŸ 0.4 sn cubic ease-out.
+3. AC-3: `kenar_bilgisi` sekiz kenar/iki komÅŸu; TOP_DOWN ve `_direk_saydamligi`.
+4. AC-4: 5.0/5.75 histerezisi ve birebir kamera loglarÄ±.
+5. AC-5: hareket sonrasÄ± aynÄ± kare hedef seÃ§imi; yumuÅŸak geÃ§iÅŸ.
+6. AC-6: CENTER dÃ¶nÃ¼ÅŸÃ¼ 0.6 sn.
+7. AC-7: kamera/hit-stop/sarsÄ±ntÄ± yalnÄ±z yerel; kamera RPC'si yok.
+8. AC-8: `_kesim_dogrula`, `MENZIL + 1.0`, `<2` iÃ§in bÃ¼tÃ¼n yan etkilerden Ã¶nce dÃ¶nÃ¼ÅŸ.
+9. AC-9: Ã¶lÃ¼m/isabet/kombo authority+reliable+call_local; `_gorsel_rpc_dogrula` birebir ret.
+10. AC-10: host `event_id/dusman_id/aci/konum`; her istemci yerel FX Ã¼retir.
+11. AC-11: isabet `0.05/0.08`, kombo `0.10/0.16`; `_sunucu_adim(dt)` durmaz.
+12. AC-12: ince Ã§izim; takÄ±m renkli parlak trail; kÄ±sa beyaz isabet parÄ±ltÄ±sÄ±.
+13. AC-13: `kombo_oldu` tek yayÄ±n; aynÄ± noktada beyaz-altÄ±n Ã§apraz patlama.
+14. AC-14: zemin merkez/Ã§evre/direk tabanÄ±/iÃ§ halka; `#FFD39A`, soÄŸuk ortam, `#20253B`.
+15. AC-15: ÅŸapka bandÄ±/omuz ÅŸalÄ±/yÃ¶n halkasÄ±; taÅŸ maske/Ã§atlak/aÄŸÄ±r uyarÄ±; sivri turuncu dÃ¼ÅŸman/TozIzi.
+16. AC-16: ortak can/atÄ±lma HUD'u; sÃ¼reli dÃ¼ÅŸÃ¼k-can ve kombo gÃ¶stergesi; kÄ±rmÄ±zÄ± filtre yok.
+17. AC-17: aÃ§Ä± yÃ¶nÃ¼nde iki zÄ±t kozmetik parÃ§a, 1 sn; gerÃ§ek silme hostta.
+18. AC-18: `_guvenli_sahne`, primitive fallbackler, asset baÅŸÄ±na tek birebir log.
+19. AC-19: baÅŸarÄ±lÄ± kaynak korunur; yalnÄ±z eksik fallback; birebir sayaÃ§ logu.
+20. AC-20: create hatalarÄ± ve Ã¼Ã§ aÄŸ sinyali; kopuÅŸta girdi kapanÄ±r, menÃ¼/log aÃ§Ä±lÄ±r.
+21. AC-21: gerÃ§ek tekrar kullanÄ±lan node havuzlarÄ±; 256/24/8/6 sÄ±nÄ±rlarÄ±; budget loglarÄ±; sarsÄ±ntÄ± clamp.
+22. AC-22: hedef yoksa kamera korunur, log tek kez; saf `hedef_yok` aynÄ± sÃ¶zleÅŸme.
+23. AC-23: deterministik centerâ†’edgeâ†’cornerâ†’return ve birebir faz loglarÄ±.
+24. AC-24: reliable authority olaylarÄ± kimlik/aÃ§Ä±/nokta taÅŸÄ±r; event dedup uygulanÄ±r.
+25. AC-25: sabit Ã¼st sÄ±nÄ±rlÄ± havuzlar; sÄ±nÄ±rsÄ±z kare allocation engellenir. GerÃ§ek FPS Ã¶lÃ§Ã¼mÃ¼ ortam engeli yÃ¼zÃ¼nden alÄ±namadÄ±.
+26. AC-26: beÅŸ baÄŸÄ±msÄ±z flag ilgili tÃ¼m Ã¼retim/uygulama noktalarÄ±na baÄŸlÄ±; temel hareket/kesim/aÄŸ baÄŸÄ±msÄ±z.
+
+## Test Ã¶zeti
+
+- Godot 4.8 komutu son turda bir kez yeniden denendi; executable test sÃ¼reci oluÅŸmadan `EriÅŸim engellendi` ile reddedildi. PASS/exit 0 dinamik kanÄ±tÄ± alÄ±namadÄ±.
+- Statik kontrolde Godot 4.8 RPC anotasyonlarÄ±, signal adlarÄ±, ResourceLoader/PackedScene API'leri ve RPC config yÃ¼zeyi incelendi.
+- Yeni Variant dÃ¶ndÃ¼ren Ã§aÄŸrÄ±larda `:=` kullanÄ±lmadÄ±.
+- Blender talimat gereÄŸi Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±.
+
+## VarsayÄ±mlar / doÄŸrulama sÄ±nÄ±rÄ±
+
+- `ARENA_APOTEM=11.0`, mevcut `limit_length(11.0)` oynanabilir alanÄ±yla aynÄ± kamera sÃ¶zleÅŸmesini kullanÄ±r; Blender dÄ±ÅŸ yarÄ±Ã§apÄ± 12 korunur.
+- GLB Ã¼retimi, host+istemci filmi, gÃ¶rsel onay ve gerÃ§ek FPS/bellek Ã¶lÃ§Ã¼mÃ¼ Ã§alÄ±ÅŸtÄ±rÄ±labilir uygulama eriÅŸimi gerektirir; kod yollarÄ± tamamdÄ±r fakat bu ortamda dinamik kanÄ±t alÄ±namadÄ±.
+
+## Minimalizm gerekÃ§esi
+
+Harici baÄŸÄ±mlÄ±lÄ±k, autoload, eklenti veya yeni sahne eklenmedi. Saf hesaplar Ã¼Ã§ kÃ¼Ã§Ã¼k `RefCounted` yardÄ±mcÄ±da; Node/RPC/havuz entegrasyonu mevcut `main.gd` iÃ§inde kaldÄ±. ENet, gÃ¶rÃ¼ÅŸ konisi, IK/eklem sÄ±nÄ±rlarÄ±, koÅŸma/atÄ±lma, X kombo ve host otoritesi korundu.
+
+
+
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -NoProfile -Command '$files = @('"'godot/main.gd','godot/kamera_mantigi.gd','godot/efekt_butcesi.gd','godot/varlik_secimi.gd','godot/tests/calistir.gd','artifacts/oyun-tasarim-iyilestirme/test_diff.md'); Select-String -Path "'$files -Pattern '"'get_rpc_config|_sunucu_adim|hit_stop|hitstop|@rpc|_kesim_dogrula|_ozellik_bayraklari|_gorsel_rpc_dogrula|demo-kose|connection_failed|server_disconnected|peer_disconnected|ResourceLoader|:=' -Context 1,2 | ForEach-Object { "'$_.ToString() }; Get-Content -Raw '"'godot/kamera_mantigi.gd'; Get-Content -Raw 'godot/efekt_butcesi.gd'; Get-Content -Raw 'godot/varlik_secimi.gd'" in C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+ succeeded in 1700ms:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:7:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:8:const PORT := 7777
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:9:const MAX_OYUNCU := 4
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:10:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:11:# Hareket
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:12:const YURUME_HIZ := 5.0
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:13:const KOSMA_HIZ := 8.5
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:14:const ATILMA_HIZ := 18.0
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:15:const ATILMA_SURE := 0.15
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:16:const ATILMA_BEKLEME := 1.0
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:17:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:18:# Kol ve kılıç (Blender modeliyle aynı ölçüler)
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:19:const UST_KOL := 0.4
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:20:const ALT_KOL := 0.35 + 1.41          # ön kol + katana uzunluğu
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:21:const DIRSEK_SINIR := 2.6             # radyan (~150°): dirsek bundan fazla bükülmez
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:22:const OMUZ_SINIR := 1.4               # radyan (~80°): omuz gövdeye göre bundan fazla yana dönmez
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:23:const KESIM_YUKSEKLIK := 1.0
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:24:const MENZIL := 2.0                   # çizgi oyuncudan en fazla bu kadar uzağa çizilebilir
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:25:const KESIM_HIZ := 9.0                # kılıç ucunun çizgi boyunca hızı (m/sn)
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:26:const KESME_YARICAP := 0.8
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:27:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:28:# Görüş
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:29:const GORUS_ACI := 120.0              # derece, koni genişliği
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:30:const GORUS_MESAFE := 10.0
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:31:const YAKIN_HIS := 1.5                # arkadan yaklaşanı bu mesafede hissedersin
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:32:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:33:# Kamera: oyuncunun arkasından ve yukarısından takip eder (~45°)
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:34:const KAMERA_UZAKLIK := Vector3(0, 7.5, 7.5)
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:35:const KAMERA_YUMUSAKLIK := 6.0
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:36:const ARENA_APOTEM := 11.0
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:37:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:38:const KOMBO_SURE := 0.4
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:39:const KOMBO_YARICAP := 5.0
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:40:const RENKLER := [Color(0.3, 0.6, 1), Color(1, 0.4, 0.3), Color(0.4, 0.9, 0.4), Color(0.9, 0.5, 1)]
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:41:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:42:var oyuncu_sahne: PackedScene
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:45:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:46:var oyuncular := {}            # peer_id -> Node3D
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:47:var anim := {}                 # peer_id -> eklem düğümleri ve animasyon durumu
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:48:var dusmanlar := {}            # id -> Node3D  (görüntü)
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:49:var sunucu_dusman := {}        # id -> {pos, tip}   (yalnız sunucuda)
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:50:var sonraki_id := 0
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:51:var dogma_sayac := 0.0
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:52:var gecen_sure := 0.0
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:53:var takim_can := 10
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:54:var skor := 0
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:55:var son_kesimler := {}         # peer_id -> {nokta, zaman}
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:56:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:57:var atilma_kalan := 0.0
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:58:var atilma_bekleme := 0.0
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:59:var atilma_yon := Vector3.ZERO
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:60:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:61:var kamera: Camera3D
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:62:var cizim := PackedVector3Array()
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:63:var ciziyor := false
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:64:var cizgi_mesh := ImmediateMesh.new()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:65:var bilgi: Label
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:66:var menu: VBoxContainer
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:67:var ip_kutu: LineEdit
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:68:var demo_sayac := -1.0       # --demo: otomatik kesim (test için)
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:69:var demo_kose := false
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:70:var demo_kose_sure := 0.0
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:71:var demo_kose_faz := -1
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:72:var kamera_modu := "CENTER"
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:73:var kamera_gecis_baslangici := {"yukseklik": 10.0, "pitch": 45.0, "fov": 58.0}
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:74:var kamera_hedef := {"yukseklik": 10.0, "pitch": 45.0, "fov": 58.0}
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:75:var kamera_gecis_sure := 0.0
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:76:var kamera_gecis_toplam := 0.4
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:77:var kamera_mantigi = preload("res://kamera_mantigi.gd").new()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:78:var efekt_butcesi = preload("res://efekt_butcesi.gd").new()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:83:var fx_bos: Dictionary = {"particle": [], "spark": [], "death_piece": [], "trail": []}
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:84:var fx_yas := 0.0
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:85:var hit_stop_kalan := 0.0
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:86:var sarsinti_kalan := 0.0
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:87:var sarsinti_sure := 0.0
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:88:var sarsinti_genlik := 0.0
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:89:var event_sirasi := 0
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:90:var uygulanan_eventler: Dictionary = {}
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:91:var dusuk_can_kalan := 0.0
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:92:var kombo_mesaji_kalan := 0.0
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:93:var ag_koptu := false
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:94:var kamera_hedef_yok_loglandi := false
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:95:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:96:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:98:	var arg: Array = OS.get_cmdline_user_args()
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:99:	ozellikler = _ozellik_bayraklari(arg)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:100:	for bayrak in ozellikler:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:101:		if not ozellikler[bayrak]:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:104:	add_child(_asset_ornekle(_guvenli_sahne("res://assets/arena.glb", "CylinderMesh", _fallback_arena()), "Arena"))
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:105:	var gunes := DirectionalLight3D.new()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:106:	gunes.rotation_degrees = Vector3(-55, 30, 0)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:107:	gunes.shadow_enabled = true
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:109:	add_child(gunes)
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:110:	var ortam := WorldEnvironment.new()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:111:	ortam.environment = Environment.new()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:112:	ortam.environment.background_mode = Environment.BG_COLOR
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:121:	add_child(kamera)
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:122:	var cizgi := MeshInstance3D.new()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:123:	cizgi.mesh = cizgi_mesh
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:124:	cizgi.material_override = _duz_malzeme(Color(1, 1, 1))
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:127:	multiplayer.peer_connected.connect(_oyuncu_ekle)
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:128:	multiplayer.peer_disconnected.connect(_ag_peer_koptu)
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:129:	multiplayer.connection_failed.connect(_baglanti_basarisiz)
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:130:	multiplayer.server_disconnected.connect(_sunucu_koptu)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:131:	# Test kolaylığı: godot -- --host  /  godot -- --join 127.0.0.1
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:132:	if "--demo" in arg:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:133:		demo_sayac = 1.0
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:134:	if "--demo-kose" in arg:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:135:		demo_kose = true
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:136:	if "--host" in arg:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:138:	elif "--join" in arg:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:139:		var i := arg.find("--join")
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:140:		if i + 1 < arg.size():
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:141:			ip_kutu.text = arg[i + 1]
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:147:	oyuncu_sahne = _guvenli_sahne("res://assets/oyuncu.glb", "CapsuleMesh", _fallback_oyuncu())
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:148:	sonuclar.append(ResourceLoader.exists("res://assets/oyuncu.glb"))
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:149:	katana_sahne = _guvenli_sahne("res://assets/katana.glb", "BoxMesh", _fallback_katana())
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:150:	sonuclar.append(ResourceLoader.exists("res://assets/katana.glb"))
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:151:	dusman_sahneleri.append(_guvenli_sahne("res://assets/dusman_kup.glb", "BoxMesh", _fallback_dusman(false)))
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:152:	sonuclar.append(ResourceLoader.exists("res://assets/dusman_kup.glb"))
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:153:	dusman_sahneleri.append(_guvenli_sahne("res://assets/dusman_piramit.glb", "PrismMesh", _fallback_dusman(true)))
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:154:	sonuclar.append(ResourceLoader.exists("res://assets/dusman_piramit.glb"))
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:155:	sonuclar.append(ResourceLoader.exists("res://assets/arena.glb"))
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:156:	var yuklenen: int = 0
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:157:	for sonuc in sonuclar:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:165:func _guvenli_sahne(yol: String, fallback_adi: String, fallback: PackedScene) -> PackedScene:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:166:	if ResourceLoader.exists(yol):
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:167:		var kaynak: Resource = ResourceLoader.load(yol)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:168:		if kaynak is PackedScene:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:169:			return kaynak as PackedScene
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:179:		return dugum as Node3D
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:180:	var guvenli := Node3D.new()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:181:	guvenli.name = ad
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:182:	return guvenli
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:185:func _paketle(kok: Node3D) -> PackedScene:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:186:	var sahne := PackedScene.new()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:187:	sahne.pack(kok)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:188:	return sahne
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:191:func _fallback_oyuncu() -> PackedScene:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:192:	var kok := Node3D.new()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:193:	kok.name = "Oyuncu"
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:194:	var govde := MeshInstance3D.new()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:195:	govde.name = "Govde"
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:196:	govde.mesh = CapsuleMesh.new()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:199:	for taraf in ["R", "L"]:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:200:		var omuz := Node3D.new()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:201:		omuz.name = "Omuz_%s" % taraf
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:202:		kok.add_child(omuz); omuz.owner = kok
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:203:		var dirsek := Node3D.new()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:204:		dirsek.name = "Dirsek_%s" % taraf
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:205:		omuz.add_child(dirsek); dirsek.owner = kok
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:206:		var el := Node3D.new()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:207:		el.name = "El_%s" % taraf
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:208:		dirsek.add_child(el); el.owner = kok
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:209:		var kalca := Node3D.new()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:210:		kalca.name = "Kalca_%s" % taraf
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:211:		kok.add_child(kalca); kalca.owner = kok
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:215:func _fallback_katana() -> PackedScene:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:216:	var kok := Node3D.new()
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:217:	var bicak := MeshInstance3D.new()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:218:	bicak.mesh = BoxMesh.new()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:219:	bicak.scale = Vector3(0.04, 1.4, 0.1)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:224:func _fallback_dusman(hizli: bool) -> PackedScene:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:225:	var kok := Node3D.new()
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:226:	var govde := MeshInstance3D.new()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:227:	govde.mesh = PrismMesh.new() if hizli else BoxMesh.new()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:228:	govde.material_override = _duz_malzeme(Color.ORANGE if hizli else Color.RED)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:233:func _fallback_arena() -> PackedScene:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:234:	var kok := Node3D.new()
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:235:	var zemin := MeshInstance3D.new()
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:236:	var silindir := CylinderMesh.new()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:237:	silindir.top_radius = 12.0; silindir.bottom_radius = 12.0; silindir.height = 0.3; silindir.radial_segments = 8
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:238:	zemin.mesh = silindir
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:243:func _duz_malzeme(renk: Color) -> StandardMaterial3D:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:244:	var m := StandardMaterial3D.new()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:245:	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:246:	m.albedo_color = renk
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:253:func _arayuz() -> void:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:254:	var ui := CanvasLayer.new()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:255:	add_child(ui)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:256:	bilgi = Label.new()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:259:	ui.add_child(bilgi)
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:260:	var ipucu := Label.new()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:261:	ipucu.text = "WASD yürü · Shift koş · Space atıl · Sol tık sürükle: kılıç çizgisi"
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:262:	ipucu.position = Vector2(16, 680)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:266:	ui.add_child(menu)
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:267:	var kur := Button.new()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:268:	kur.text = "Oyun Kur (Host)"
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:269:	kur.pressed.connect(_kur)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:273:	menu.add_child(ip_kutu)
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:274:	var katil := Button.new()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:275:	katil.text = "Katıl"
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:276:	katil.pressed.connect(_katil)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:280:func _kur() -> void:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:281:	var peer := ENetMultiplayerPeer.new()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:282:	var sonuc: Error = peer.create_server(PORT, MAX_OYUNCU)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:283:	if sonuc != OK:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:293:func _katil() -> void:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:294:	var peer := ENetMultiplayerPeer.new()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:295:	var sonuc: Error = peer.create_client(ip_kutu.text, PORT)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:296:	if sonuc != OK:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:332:		return false
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:333:	var p := multiplayer.multiplayer_peer
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:334:	return p != null and not p is OfflineMultiplayerPeer \
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:335:		and p.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:337:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:338:func _kesim_dogrula(merkez: Vector3, noktalar: PackedVector3Array, gonderen: int) -> Dictionary:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:339:	var gecerli := PackedVector3Array()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:340:	for p in noktalar:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:341:		if Vector2(p.x - merkez.x, p.z - merkez.z).length() <= MENZIL + 1.0:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:347:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:348:func _ozellik_bayraklari(arg: Array) -> Dictionary:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:349:	return {"camera_fx": not "--no-camera-fx" in arg, "lighting_fx": not "--no-lighting-fx" in arg, "particles": not "--no-particles" in arg, "death_split": not "--no-death-split" in arg, "hud_fx": not "--no-hud-fx" in arg}
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:350:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:351:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:352:func _gorsel_rpc_dogrula(olay: String, gonderen: int, yetkili: int, durum_once: Dictionary) -> Dictionary:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:353:	if gonderen != yetkili:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:354:		return {"durum": "REJECTED_NON_AUTHORITY", "durum_sonra": durum_once, "log": "VISUAL_RPC_REJECT event=%s sender=%d reason=non_authority" % [olay, gonderen]}
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:363:	var o: Node3D = oyuncu_sahne.instantiate()
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:364:	var bul := func(ad: String) -> Node3D: return o.find_child(ad, true, false)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:365:	var el: Node3D = bul.call("El_R")
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:366:	var k: Node3D = katana_sahne.instantiate()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:391:		if c is MeshInstance3D and (c.name.begins_with("Govde") or c.name.begins_with("OmuzTop") or c.name.begins_with("UstKol")):
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:392:			var m := StandardMaterial3D.new()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:393:			m.albedo_color = renk
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:394:			c.material_override = m
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:398:func _gorus_konisi() -> MeshInstance3D:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:399:	var im := ImmediateMesh.new()
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:400:	var yarim := deg_to_rad(GORUS_ACI / 2)
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:401:	var n := 24
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:402:	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:403:	for i in n:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:404:		var a0 := -yarim + 2 * yarim * i / n
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:405:		var a1 := -yarim + 2 * yarim * (i + 1) / n
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:406:		im.surface_add_vertex(Vector3.ZERO)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:407:		im.surface_add_vertex(Vector3(sin(a0), 0, -cos(a0)) * GORUS_MESAFE)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:409:	im.surface_end()
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:410:	var mi := MeshInstance3D.new()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:411:	mi.name = "GorusKonisi"
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:412:	mi.mesh = im
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:418:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:419:@rpc("any_peer", "unreliable")
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:420:func konum(p: Vector3, yon: float) -> void:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:421:	var id := multiplayer.get_remote_sender_id()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:422:	if not oyuncular.has(id):
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:423:		_oyuncu_ekle(id)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:455:	var dirsek: Node3D = a.dirsek_r
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:456:	var s := omuz.global_position
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:457:	# Omuz sınırı: hedef gövdenin önüne göre en fazla OMUZ_SINIR kadar yana dönebilir.
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:458:	var yerel := o.to_local(hedef) - omuz.position
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:459:	var aci := atan2(yerel.x, -yerel.z)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:460:	if absf(aci) > OMUZ_SINIR:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:461:		var yatay := Vector2(yerel.x, yerel.z).length()
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:462:		var sinirli := signf(aci) * OMUZ_SINIR
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:463:		yerel = Vector3(sin(sinirli) * yatay, yerel.y, -cos(sinirli) * yatay)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:464:		hedef = o.to_global(yerel + omuz.position)
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:465:	var v := hedef - s
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:466:	var d := v.length()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:467:	if d < 0.01:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:468:		return
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:469:	var yon := v / d
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:470:	# Dirsek sınırı: kol en fazla DIRSEK_SINIR kadar bükülür, bu yüzden çok yakın hedefe uzanmaz.
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:471:	var d_min := sqrt(UST_KOL * UST_KOL + ALT_KOL * ALT_KOL - 2 * UST_KOL * ALT_KOL * cos(PI - DIRSEK_SINIR))
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:472:	d = clampf(d, d_min, UST_KOL + ALT_KOL - 0.001)
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:473:	var a1 := acos(clampf((UST_KOL * UST_KOL + d * d - ALT_KOL * ALT_KOL) / (2 * UST_KOL * d), -1, 1))
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:474:	var eksen := yon.cross(Vector3.UP)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:475:	eksen = Vector3.RIGHT if eksen.length() < 0.01 else eksen.normalized()
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:476:	var ust := yon.rotated(eksen, a1)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:477:	omuz.global_basis = _taban(eksen, ust)
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:478:	var e := s + ust * UST_KOL
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:479:	var alt := (s + yon * d - e).normalized()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:480:	dirsek.global_basis = _taban(eksen, alt)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:481:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:484:func _taban(x: Vector3, yon: Vector3) -> Basis:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:485:	var y := -yon
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:486:	return Basis(x, y, x.cross(y))
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:487:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:491:		return n[0]
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:492:	var toplam := 0.0
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:493:	for i in n.size() - 1:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:494:		toplam += n[i].distance_to(n[i + 1])
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:495:	var kalan := toplam * oran
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:496:	for i in n.size() - 1:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:497:		var l := n[i].distance_to(n[i + 1])
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:498:		if kalan <= l and l > 0:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:499:			return n[i].lerp(n[i + 1], kalan / l)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:510:func _ileri(o: Node3D) -> Vector3:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:511:	var f := -o.global_basis.z
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:512:	f.y = 0
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:513:	return f.normalized()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:520:	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_SPACE and atilma_bekleme <= 0:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:521:		var g := _yon_girdisi()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:522:		atilma_yon = g.normalized() if g != Vector3.ZERO else _ileri(ben)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:523:		atilma_kalan = ATILMA_SURE
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:554:	fx_yas += dt
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:555:	hit_stop_kalan = maxf(0.0, hit_stop_kalan - dt)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:556:	sarsinti_kalan = maxf(0.0, sarsinti_kalan - dt)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:557:	dusuk_can_kalan = maxf(0.0, dusuk_can_kalan - dt)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:562:		var yerel: bool = multiplayer.multiplayer_peer != null and id == multiplayer.get_unique_id()
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:563:		_animasyon(id, 0.0 if yerel and hit_stop_kalan > 0.0 else dt)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:564:	if not _bagli():
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:565:		return
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:566:	var id := multiplayer.get_unique_id()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:567:	if oyuncular.has(id):
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:568:		kamera_hedef_yok_loglandi = false
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:576:		else:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:577:			var g := _yon_girdisi()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:578:			if g != Vector3.ZERO:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:579:				var hiz := KOSMA_HIZ if Input.is_key_pressed(KEY_SHIFT) else YURUME_HIZ
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:580:				ben.position += g.normalized() * hiz * dt
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:581:		ben.position = ben.position.limit_length(11.0)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:600:				demo_sayac = 1.2
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:601:				var yay := PackedVector3Array()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:602:				for i in 9:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:603:					var t := -0.9 + 1.8 * i / 8.0
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:604:					yay.append(ben.to_global(Vector3(sin(t), 0, -cos(t)) * MENZIL) * Vector3(1, 0, 1) + Vector3.UP * KESIM_YUKSEKLIK)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:605:				if multiplayer.is_server():
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:613:	if multiplayer.is_server():
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:614:		_sunucu_adim(dt)
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:615:	var atil := "hazır" if atilma_bekleme <= 0 else "%.1f sn" % atilma_bekleme
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:616:	if ozellikler.hud_fx:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:617:		var uyari: String = "   DÜŞÜK CAN" if dusuk_can_kalan > 0.0 else ""
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:625:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:626:func _hit_stop_baslat(sure: float) -> void:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:627:	hit_stop_kalan = maxf(hit_stop_kalan, sure)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:628:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:629:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:672:func _direk_saydamligi(oyuncu_konumu: Vector3, dt: float) -> void:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:673:	var a := Vector2(kamera.position.x, kamera.position.z)
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:674:	var b := Vector2(oyuncu_konumu.x, oyuncu_konumu.z)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:675:	for dugum in find_children("Direk*", "MeshInstance3D", true, false):
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:676:		var direk: MeshInstance3D = dugum
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:677:		var p := Vector2(direk.global_position.x, direk.global_position.z)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:678:		var yakin: Vector2 = Geometry2D.get_closest_point_to_segment(p, a, b)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:679:		var hedef_alfa: float = 0.25 if p.distance_to(yakin) < 0.7 else 1.0
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:698:		print("DEMO_KOSE phase=%s" % ["center", "edge", "corner", "return"][yeni_faz])
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:699:	var hedefler := [Vector3.ZERO, Vector3(7, 0, 0), Vector3(7.7, 0, 7.7), Vector3.ZERO]
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:700:	ben.position = ben.position.move_toward(hedefler[yeni_faz], 4.0 * dt)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:701:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:704:func _gorus_uygula(ben: Node3D) -> void:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:705:	var ileri := _ileri(ben)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:706:	for n in dusmanlar.values():
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:707:		var d: Vector3 = n.position - ben.position
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:708:		d.y = 0
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:709:		var l := d.length()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:710:		n.visible = l < YAKIN_HIS or (l < GORUS_MESAFE and rad_to_deg(ileri.angle_to(d)) <= GORUS_ACI / 2)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:711:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:724:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:725:func _sunucu_adim(dt: float) -> void:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:726:	gecen_sure += dt
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:727:	dogma_sayac -= dt
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:729:		dogma_sayac = max(0.35, 1.6 - gecen_sure * 0.01) / max(1, oyuncular.size() * 0.7)
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:730:		var a := randf() * TAU
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:731:		sunucu_dusman[sonraki_id] = {"pos": Vector3(cos(a), 0, sin(a)) * 11.5, "tip": int(randf() < 0.3)}
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:732:		sonraki_id += 1
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:734:		var d: Dictionary = sunucu_dusman[did]
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:735:		var hedef := _en_yakin_oyuncu(d.pos)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:736:		if hedef == null:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:737:			continue
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:738:		var hiz := 3.2 if d.tip == 1 else 1.8
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:739:		d.pos += (hedef.position - d.pos).normalized() * hiz * dt
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:740:		if d.pos.distance_to(hedef.position) < 0.7:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:747:		sunucu_dusman.clear()
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:748:	var ids := PackedInt32Array()
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:749:	var konumlar := PackedVector3Array()
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:750:	var tipler := PackedByteArray()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:751:	for did in sunucu_dusman:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:752:		ids.append(did)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:765:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:766:@rpc("any_peer", "reliable")
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:767:func kesim_iste(noktalar: PackedVector3Array) -> void:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:768:	if not multiplayer.is_server():
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:769:		return
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:770:	var gonderen := multiplayer.get_remote_sender_id()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:771:	if gonderen == 0:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:772:		gonderen = 1
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:776:	var merkez: Vector3 = oyuncular[gonderen].position
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:777:	var dogrulama: Dictionary = _kesim_dogrula(merkez, noktalar, gonderen)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:778:	if dogrulama.durum != "ACCEPTED":
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:779:		return
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:780:	var gecerli: PackedVector3Array = dogrulama.gecerli
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:781:	var olen := 0
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:782:	var kesim_yonu: Vector3 = gecerli[gecerli.size() - 1] - gecerli[0]
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:783:	var kesim_acisi: float = atan2(kesim_yonu.z, kesim_yonu.x)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:791:			isabet_goster.rpc(event_sirasi, olum_konumu)
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:792:	var simdi := Time.get_ticks_msec() / 1000.0
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:793:	var kombo_oldu := false
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:794:	for diger in son_kesimler:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:795:		if not kombo_oldu and diger != gonderen and simdi - son_kesimler[diger].zaman < KOMBO_SURE:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:812:func _cizgiye_uzaklik(p: Vector3, n: PackedVector3Array) -> float:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:813:	var en := INF
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:814:	var p2 := Vector2(p.x, p.z)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:815:	for i in n.size() - 1:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:816:		var a := Vector2(n[i].x, n[i].z)
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:817:		var b := Vector2(n[i + 1].x, n[i + 1].z)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:818:		en = min(en, p2.distance_to(Geometry2D.get_closest_point_to_segment(p2, a, b)))
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:819:	return en
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:834:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:835:@rpc("authority", "unreliable", "call_local")
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:836:func durum(ids: PackedInt32Array, konumlar: PackedVector3Array, tipler: PackedByteArray, can: int, s: int) -> void:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:837:	takim_can = can
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:838:	skor = s
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:839:	var gorulen := {}
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:840:	for i in ids.size():
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:841:		var did := ids[i]
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:842:		gorulen[did] = true
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:843:		if not dusmanlar.has(did):
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:855:## Kılıç ucu çizilen çizgiyi baştan sona takip eder (her ekranda aynı).
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:856:@rpc("authority", "reliable", "call_local")
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:857:func savur(id: int, noktalar: PackedVector3Array) -> void:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:858:	if not anim.has(id):
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:860:	var a: Dictionary = anim[id]
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:861:	var uzunluk := 0.0
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:862:	for i in noktalar.size() - 1:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:863:		uzunluk += noktalar[i].distance_to(noktalar[i + 1])
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:869:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:870:@rpc("authority", "reliable", "call_local")
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:871:func kombo_goster(x: Vector3) -> void:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:872:	kombo_mesaji_kalan = 0.8
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:873:	_hit_stop_baslat(0.10)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:874:	_sarsinti_ekle(0.28, 0.16)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:875:	if not ozellikler.particles:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:876:		return
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:877:	var a := _fx_mesh("particle", x + Vector3.UP * 0.3, Color(1, 0.9, 0.3), 3, 0.4)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:878:	if a != null:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:879:		a.rotation_degrees.y = 45.0
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:880:	var b := _fx_mesh("particle", x + Vector3.UP * 0.3, Color.WHITE, 3, 0.4)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:881:	if b != null:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:882:		b.rotation_degrees.y = -45.0
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:884:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:885:@rpc("authority", "reliable", "call_local")
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:886:func olum_goster(event_id: int, dusman_id: int, aci: float, konum: Vector3) -> void:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:887:	if uygulanan_eventler.has(event_id):
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:894:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:895:@rpc("authority", "reliable", "call_local")
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:896:func isabet_goster(event_id: int, konum: Vector3) -> void:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:897:	print("VISUAL_EVENT_APPLIED event=%d source=authority" % event_id)
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:898:	_hit_stop_baslat(0.05)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:899:	_sarsinti_ekle(0.12, 0.08)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:900:	if ozellikler.particles:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:963:func _olum_parcala(_dusman_id: int, aci: float, konum: Vector3) -> void:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:964:	var yon := Vector3(cos(aci), 0.25, sin(aci)).normalized()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:965:	for isaret in [-1.0, 1.0]:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:966:		var parca: MeshInstance3D = _fx_mesh("death_piece", konum + Vector3.UP * 0.5, Color(0.9, 0.25, 0.15), 4, 1.0)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:2:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:3:var hata_sayisi := 0
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:4:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:5:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:28:func _yukle(yol: String, vaka: String) -> Variant:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:29:	if not ResourceLoader.exists(yol):
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:30:		_basarisiz(vaka, "eksik dosya: %s" % yol)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:31:		return null
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:62:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:63:func _yaklasik(vaka: String, gercek: float, beklenen: float, tolerans := 0.0001) -> void:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:64:	if is_equal_approx(gercek, beklenen) or absf(gercek - beklenen) <= tolerans:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:65:		_basarili(vaka)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:119:	# Düzenli sekizgende komşu x ve x+z kenarlarına 2.5 m içerideki nokta.
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:120:	var kose_noktasi := Vector2(9.5, (12.0 - 2.5) * sqrt(2.0) - 9.5)
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:121:	var kose_bilgi = _cagir(k, "kenar_bilgisi", [kose_noktasi, 12.0], "kose_komsu_kenarlar_api")
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:122:	var kose_hedef = _cagir(k, "kamera_hedefi", [kose_noktasi, "EDGE", 12.0], "kose_top_down_api")
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:129:	# float sure) -> aynı anahtarlarla Dictionary; cubic ease-out.
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:130:	var baslangic := {"yukseklik": 10.0, "pitch": 45.0, "fov": 58.0}
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:131:	var tepe := {"yukseklik": 16.0, "pitch": 85.0, "fov": 68.0}
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:132:	var d0 = _cagir(k, "gecis_ornekle", [baslangic, tepe, 0.0, 0.4], "dash_gecis_api")
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:133:	var d1 = _cagir(k, "gecis_ornekle", [baslangic, tepe, 0.1, 0.4], "dash_gecis_ara_api")
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:145:	# API: hedef_yok(Dictionary son_gecerli) -> durum + korunacak değer + tam log.
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:146:	var son := {"position": Vector3(1, 2, 3), "pitch": 45.0, "fov": 58.0}
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:147:	var yok = _cagir(k, "hedef_yok", [son], "hedef_yok_api")
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:148:	if yok != null:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:171:		_esit("fx_accept", kabul, {"karar": "ACCEPT", "index": -1, "log": ""})
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:172:	var dolu := []
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:173:	for i in 8:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:174:		dolu.append({"yas": i, "oncelik": 1})
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:180:		_esit("fx_drop_dusuk_oncelik", dusur, {"karar": "DROP", "index": -1, "log": "FX_BUDGET_DROP type=spark active=8 limit=8"})
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:181:	var karisik := [{"yas": 2, "oncelik": 2}, {"yas": 9, "oncelik": 0}, {"yas": 12, "oncelik": 1}]
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:182:	while karisik.size() < 8:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:183:		karisik.append({"yas": 1, "oncelik": 2})
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:220:	# Gerçek entegrasyon API'si: filtre sonucu, erken dönüş ve tam log.
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:221:	var noktalar := PackedVector3Array([Vector3(2.99, 1, 0), Vector3(3.0, 1, 0), Vector3(3.01, 1, 0)])
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:222:	var kesim = _cagir(m, "_kesim_dogrula", [Vector3.ZERO, noktalar, 7], "kesim_dogrula_api")
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:223:	if kesim != null:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:224:		_esit("kesim_menzil_artibir_ic_dis", kesim.gecerli, PackedVector3Array([noktalar[0], noktalar[1]]))
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:225:		_esit("kesim_iki_gecerli_kabul", kesim.durum, "ACCEPTED")
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:226:	var tek = _cagir(m, "_kesim_dogrula", [Vector3.ZERO, PackedVector3Array([Vector3(3.0, 1, 0), Vector3(3.01, 1, 0)]), 7], "kesim_az_nokta_api")
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:227:	if tek != null:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:228:		_esit("kesim_ikiden_az_ret", tek, {"durum": "REJECTED_INVALID_CUT", "gecerli": PackedVector3Array([Vector3(3.0, 1, 0)]), "log": "CUT_REJECTED sender=7 reason=range_or_point_count valid=1"})
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:230:	# CLI bayrakları varsayılan açık ve birbirinden bağımsız olmalı.
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:231:	var varsayilan = _cagir(m, "_ozellik_bayraklari", [[]], "feature_flag_api")
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:232:	if varsayilan != null:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:233:		_esit("feature_flag_varsayilan_acik", varsayilan, {"camera_fx": true, "lighting_fx": true, "particles": true, "death_split": true, "hud_fx": true})
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:234:	var kapali = _cagir(m, "_ozellik_bayraklari", [["--no-particles", "--no-hud-fx"]], "feature_flag_kapatma_api")
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:235:	if kapali != null:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:236:		_esit("feature_flag_bagimsiz_kapatma", kapali, {"camera_fx": true, "lighting_fx": true, "particles": false, "death_split": true, "hud_fx": false})
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:238:	# Dar görsel RPC doğrulaması gerçek durum snapshot'ı üzerinden sıfır mutasyon kanıtlar.
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:239:	var once := {"skor": 4, "can": 8, "dusmanlar": [11, 12], "gorsel_sayisi": 3}
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:240:	var ret = _cagir(m, "_gorsel_rpc_dogrula", ["death", 9, 1, once], "visual_rpc_ret_api")
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:241:	if ret != null:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:242:		_esit("visual_rpc_non_authority_ret", ret, {"durum": "REJECTED_NON_AUTHORITY", "durum_sonra": once, "log": "VISUAL_RPC_REJECT event=death sender=9 reason=non_authority"})
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:244:	# RPC tanımını metinle değil Godot'un gerçek metadata'sıyla doğrula.
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:245:	var rpc_cfg: Dictionary = m.get_script().get_rpc_config()
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:246:	for ad in ["olum_goster", "isabet_goster", "kombo_goster"]:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:247:		var vaka := "visual_rpc_authority_reliable_call_local_%s" % ad
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:248:		if not rpc_cfg.has(ad):
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:249:			_basarisiz(vaka, "RPC kaydi yok")
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\artifacts\oyun-tasarim-iyilestirme\test_diff.md:36:- `res://varlik_secimi.gd` henüz yok: fallback, log dedup ve kısmi başarı vakaları RED.
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\artifacts\oyun-tasarim-iyilestirme\test_diff.md:37:- `res://main.gd` mevcut, fakat planlanan `_kesim_dogrula`, `_ozellik_bayraklari`, `_gorsel_rpc_dogrula` test yüzeyleri ve yeni görsel RPC'lerin tamamı henüz uygulanmadı: ilgili entegrasyon vakaları RED.
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\artifacts\oyun-tasarim-iyilestirme\test_diff.md:38:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\artifacts\oyun-tasarim-iyilestirme\test_diff.md:39:Bu RED nedenleri uygulama sözleşmesini görünür kılar; testlerde skip/fixme/koşullu başarı yoktur.
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\artifacts\oyun-tasarim-iyilestirme\test_diff.md:50:
+> C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\artifacts\oyun-tasarim-iyilestirme\test_diff.md:51:Not: Godot 4.8'de RPC metadata betik kaynağında bulunduğu için testteki `Node.get_rpc_config()` çağrısı, aynı metadata doğrulamasını koruyarak `get_script().get_rpc_config()` biçimine düzeltildi.
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\artifacts\oyun-tasarim-iyilestirme\test_diff.md:52:
+  C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\artifacts\oyun-tasarim-iyilestirme\test_diff.md:53:## Yalnız E2E/görsel/performance doğrulamasına bırakılan kriterler
+extends RefCounted
+
+func kenar_bilgisi(konum: Vector2, apotem: float) -> Dictionary:
+	var mesafeler: Array[float] = []
+	for i in 8:
+		var aci: float = i * PI / 4.0
+		mesafeler.append(apotem - konum.dot(Vector2(cos(aci), sin(aci))))
+	var sirali: Array = []
+	for i in mesafeler.size():
+		sirali.append({"mesafe": mesafeler[i], "indeks": i})
+	sirali.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.mesafe < b.mesafe)
+	var ilk: Dictionary = sirali[0]
+	var ikinci: Dictionary = sirali[1]
+	var fark: int = absi(int(ilk.indeks) - int(ikinci.indeks))
+	var komsu: bool = fark == 1 or fark == 7
+	var komsu_iki: Array = [ilk.mesafe, ikinci.mesafe]
+	return {"mesafeler": mesafeler, "en_yakin": ilk.mesafe, "komsu_iki": komsu_iki, "kose": komsu and ikinci.mesafe <= 2.5}
+
+func kamera_hedefi(konum: Vector2, onceki_mod: String, apotem: float) -> Dictionary:
+	var bilgi: Dictionary = kenar_bilgisi(konum, apotem)
+	var mesafe: float = bilgi.en_yakin
+	var mod: String = onceki_mod
+	var log: String = ""
+	if onceki_mod == "CENTER":
+		if mesafe <= 5.0:
+			mod = "EDGE"
+			log = "CAMERA_MODE edge_enter distance=%.2f" % mesafe
+	else:
+		if mesafe > 5.75:
+			mod = "CENTER"
+			log = "CAMERA_MODE edge_exit distance=%.2f" % mesafe
+		elif mesafe > 5.0:
+			log = "CAMERA_HYSTERESIS hold=%s distance=%.2f" % [onceki_mod, mesafe]
+	if mod != "CENTER" and mesafe <= 2.5:
+		mod = "TOP_DOWN"
+	if mod == "CENTER":
+		return {"mod": mod, "yukseklik": 10.0, "pitch": 45.0, "fov": 58.0, "mesafe": mesafe, "log": log}
+	var yakinlik: float = clampf((5.0 - mesafe) / 2.5, 0.0, 1.0)
+	return {"mod": mod, "yukseklik": lerpf(10.0, 16.0, yakinlik), "pitch": lerpf(45.0, 85.0, yakinlik), "fov": lerpf(58.0, 68.0, yakinlik), "mesafe": mesafe, "log": log}
+
+func gecis_ornekle(baslangic: Dictionary, hedef: Dictionary, gecen: float, sure: float) -> Dictionary:
+	var t: float = clampf(gecen / maxf(sure, 0.0001), 0.0, 1.0)
+	var eased: float = 1.0 - pow(1.0 - t, 3.0)
+	return {"yukseklik": lerpf(baslangic.yukseklik, hedef.yukseklik, eased), "pitch": lerpf(baslangic.pitch, hedef.pitch, eased), "fov": lerpf(baslangic.fov, hedef.fov, eased)}
+
+func hedef_yok(son_gecerli: Dictionary) -> Dictionary:
+	return {"durum": "NO_TARGET_KEEP_LAST_VALID", "kamera": son_gecerli, "log": "CAMERA_TARGET_UNAVAILABLE action=keep_last_valid"}
+
+extends RefCounted
+
+func limit(tip: String, _oyuncu_id: int = 0) -> int:
+	return {"particle": 256, "trail": 24, "spark": 8, "death_piece": 6}.get(tip, 0)
+
+func butce_karari(tip: String, aktif: Array, yeni_oncelik: int, oyuncu_id: int = 0) -> Dictionary:
+	var sinir: int = limit(tip, oyuncu_id)
+	if aktif.size() < sinir:
+		return {"karar": "ACCEPT", "index": -1, "log": ""}
+	var log: String = "FX_BUDGET_DROP type=%s active=%d limit=%d" % [tip, aktif.size(), sinir]
+	var secim: int = -1
+	var dusuk: int = yeni_oncelik
+	var eski: float = -1.0
+	for i in aktif.size():
+		var kayit: Dictionary = aktif[i]
+		var oncelik: int = kayit.oncelik
+		var yas: float = kayit.yas
+		if oncelik < yeni_oncelik and (secim < 0 or oncelik < dusuk or (oncelik == dusuk and yas > eski)):
+			secim = i
+			dusuk = oncelik
+			eski = yas
+	if secim < 0:
+		return {"karar": "DROP", "index": -1, "log": log}
+	return {"karar": "RECYCLE_OLDEST", "index": secim, "log": log}
+
+func olum_parcasi_karari(aktif: int) -> Dictionary:
+	var yeni: int = aktif + 2
+	if yeni <= 6:
+		return {"karar": "ACCEPT", "adet": 2, "aktif_sonra": yeni, "log": ""}
+	return {"karar": "RECYCLE_OLDEST", "adet": 2, "aktif_sonra": 6, "log": "FX_BUDGET_DROP type=death_piece active=%d limit=6" % aktif}
+
+func sarsinti_birlestir(mevcut: float, yeni: float, ust_sinir: float) -> float:
+	return minf(mevcut + yeni, ust_sinir)
+
+extends RefCounted
+
+func sec(asset: String, yuklendi: bool, fallback: String, daha_once_loglandi: bool) -> Dictionary:
+	if yuklendi:
+		return {"secim": "LOADED", "fallback": "", "log": "", "log_anahtari": ""}
+	return {"secim": "FALLBACK", "fallback": fallback, "log": "" if daha_once_loglandi else "ASSET_FALLBACK asset=%s fallback=%s" % [asset, fallback], "log_anahtari": asset}
+
+func ozet(sonuclar: Array) -> Dictionary:
+	var yuklenen: int = 0
+	var indeksler: Array = []
+	for i in sonuclar.size():
+		if sonuclar[i]:
+			yuklenen += 1
+		else:
+			indeksler.append(i)
+	var hata: int = indeksler.size()
+	return {"durum": "PARTIAL_SUCCESS", "loaded": yuklenen, "fallback": hata, "failed": hata, "fallback_indeksleri": indeksler, "log": "ASSET_PARTIAL_SUCCESS loaded=%d fallback=%d failed=%d" % [yuklenen, hata, hata]}
+
+
+codex
+GREEN uygulaması tamamlandı. AC-1–26 kod yolları eklendi; ancak Godot çalıştırılabilir dosyası işletim sistemi tarafından engellendiği için dinamik PASS/exit 0 doğrulaması yapılamadı.
+
+Değişen/eklenen dosyalar:
+
+- [kamera_mantigi.gd](C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/godot/kamera_mantigi.gd)
+- [efekt_butcesi.gd](C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/godot/efekt_butcesi.gd)
+- [varlik_secimi.gd](C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/godot/varlik_secimi.gd)
+- [main.gd](C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/godot/main.gd)
+- [project.godot](C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/godot/project.godot)
+- [varliklar.py](C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/blender/varliklar.py)
+- [calistir.gd](C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/godot/tests/calistir.gd) — yalnız `get_script().get_rpc_config()` düzeltmesi
+- [test_diff.md](C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/artifacts/oyun-tasarim-iyilestirme/test_diff.md)
+- [code_diff.md](C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/artifacts/oyun-tasarim-iyilestirme/code_diff.md)
+
+AC → yer eşlemesinin tamamı [code_diff.md](C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/artifacts/oyun-tasarim-iyilestirme/code_diff.md) içinde. Özetle:
+
+- AC-1–7, 22: kamera geometrisi, histerezis, cubic easing ve yerel sunum.
+- AC-8–10, 13, 24: kesim doğrulaması ve authority/reliable/call-local görsel RPC’ler.
+- AC-11–12, 17, 21, 25: yerel hit-stop, sarsıntı, ölüm parçaları ve sınırlı efekt havuzları.
+- AC-14–15: Blender arena/model görsel ayrımları.
+- AC-16: HUD geri bildirimleri.
+- AC-18–20: asset fallback, kısmi başarı ve ağ kopuşları.
+- AC-23: deterministik `--demo-kose`.
+- AC-26: beş bağımsız özellik bayrağının entegrasyonu.
+
+Test denemesi süreç başlamadan şu hatayla sonuçlandı:
+
+```text
+Godot_v4.8-stable_win64_console.exe failed to run: Erişim engellendi
+exit code: 1
+```
+
+Bu nedenle “tüm testler PASS / çıkış 0” iddiasında bulunamıyorum. Kod bakımından uygulanmayan AC bırakılmadı; doğrulanamayan kısım AC-25’in gerçek FPS/bellek ölçümü ile genel GDScript çalışma zamanı doğrulamasıdır. Blender talimat gereği çalıştırılmadı; `yedek/` klasörüne dokunulmadı.
+tokens used
+52.161

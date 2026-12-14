@@ -1,0 +1,4 @@
+Eklenen/silinen test: 47 / 82; yeni toplam 108 RED vaka.  
+Dosyalar: [plan.md](</C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/artifacts/dovus-sistemi/plan.md>), [calistir.gd](</C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/godot/tests/calistir.gd>), [test_diff.md](</C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/artifacts/dovus-sistemi/test_diff.md>); `dovus.gd` yalnız planlandı.  
+Godot çalıştırılmadı: komut sistem PATH’inde yok; RED ayrıca eksik `res://dovus.gd` nedeniyle bekleniyor.  
+Referans: `scripts/PlayerTemplate.gd` içindeki `attack1`, `attack2`, `bigattack`, `roll`, `_physics_process`; blok/ağ doğrulaması özgün glue.

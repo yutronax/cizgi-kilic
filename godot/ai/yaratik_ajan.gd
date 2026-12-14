@@ -1,0 +1,122 @@
+# Uyarlandı: godot-goap/goap/agent.gd (MIT) — algı→hedef→plan döngüsünün tek ajan sınıfında toplanması fikri; kod yeniden yazıldı
+extends RefCounted
+
+const ALGILAMA := preload("res://ai/algilama.gd")
+const INANC := preload("res://ai/inanc.gd")
+const UTILITY := preload("res://ai/utility_hedef_secici.gd")
+const PLANLAYICI := preload("res://ai/goap_planlayici.gd")
+
+const TELEGRAF_SURE := 0.5
+const TEPKI_SURE := 0.25
+const DURMA_MESAFESI := 1.2
+const VARSAYILAN_PLAN := ["gozle", "mesafe_koru"]
+const VARSAYILAN_PROFIL := "KIR_ACISI"
+
+var _algi = ALGILAMA.new()
+var _inanc = INANC.new()
+var _utility = UTILITY.new()
+var _planlayici = PLANLAYICI.new()
+var _bekleyen_plan: Dictionary = {}
+var _uygulanan_plan: Dictionary = {}
+
+
+# Uyarlandı: godot-goap/goap/agent.gd (MIT) — karar_ver: algı, hedef ve plan adımlarının host tarafında sırayla çalışması
+func karar_ver(girdi: Dictionary) -> Dictionary:
+	if not bool(girdi.get("host", false)):
+		# Uyarlandı: YOK — glue: istemci yalnız host'un yayınladığı kodu okur; karar üretmez
+		var rpc: Dictionary = girdi.get("rpc_state", {})
+		return {
+			"ok": true,
+			"authority": "replica",
+			"decided": false,
+			"dusunce_kodu": rpc.get("dusunce_kodu", "BEKLE"),
+			"hedef_id": rpc.get("hedef_id", -1),
+			"strategy": rpc.get("strategy", "BALANCED"),
+		}
+	var simdi := float(girdi.get("now", 0.0))
+	for p in girdi.get("players", []):
+		_algi.guncelle({
+			"now": simdi,
+			"player_id": p.get("id", -1),
+			"visible": bool(p.get("visible", false)),
+			"position": p.get("position", Vector3.ZERO),
+		})
+	var taze: Array = _algi.taze_tum(simdi)
+	if taze.is_empty():
+		return {"ok": true, "code": "AI_TARGET_UNAVAILABLE", "plan": VARSAYILAN_PLAN.duplicate()}
+	var dusman_konumu: Vector3 = girdi.get("enemy_pos", Vector3.ZERO)
+	var hedef: Dictionary = _en_yakin_hedef(taze, dusman_konumu)
+	var seed := int(girdi.get("seed", 0))
+	var durum: Dictionary = _inanc.dunya_durumu(hedef, dusman_konumu, int(girdi.get("enemy_id", -1)), seed)
+	var agirlik: Dictionary = _utility.profil_agirliklari(String(girdi.get("profile", VARSAYILAN_PROFIL)))
+	var karar: Dictionary = _utility.hedef_sec(durum, agirlik)
+	var plan_sonuc: Dictionary = _planlayici.planla(durum, String(karar["goal"]), seed)
+	var plan: Array = plan_sonuc.get("plan", VARSAYILAN_PLAN.duplicate())
+	return {
+		"ok": true,
+		"authority": "host",
+		"target_id": int(hedef["player_id"]),
+		"goal": karar["goal"],
+		"plan": plan,
+		"max_depth": PLANLAYICI.MAX_DERINLIK,
+	}
+
+
+# Uyarlandı: YOK — glue: dalga başı bayrak okuma; planner kapalıysa Faz 1 yolu, EVREN kapalıysa yerel planner
+func dalga_baslat(girdi: Dictionary) -> Dictionary:
+	var dalga := int(girdi.get("wave", 0))
+	if not bool(girdi.get("host", false)):
+		return {"ok": false, "code": "HOST_AUTHORITY_REQUIRED"}
+	if not bool(girdi.get("planner_enabled", true)):
+		return {"ok": true, "code": "CREATURE_PLANNER_DISABLED", "source": "phase1_legacy", "log": "CREATURE_PLANNER_DISABLED fallback=phase1 wave=%d" % dalga}
+	if not bool(girdi.get("evren_enabled", false)):
+		return {"ok": true, "code": "EVREN_DISABLED", "source": "planner", "log": "EVREN_DISABLED wave=%d" % dalga}
+	return {"ok": true, "code": "EVREN_REQUESTED", "source": "evren", "wave": dalga}
+
+
+# Uyarlandı: godot-goap/goap/agent.gd (MIT) — plan kuyruğu: saldırı animasyonu sürerken yeni plan ertelenir
+func saldiri_planini_kuyrukla(_simdi: float, animasyon_suruyor: bool, plan: Dictionary) -> Dictionary:
+	if animasyon_suruyor:
+		_bekleyen_plan = plan.duplicate()
+		return {
+			"ok": true,
+			"code": "AI_PLAN_QUEUED",
+			"telegraph_seconds": TELEGRAF_SURE,
+			"reaction_seconds": TEPKI_SURE,
+			"apply_after_animation": true,
+			"attack_started": false,
+		}
+	_uygulanan_plan = plan.duplicate()
+	return {
+		"ok": true,
+		"code": "AI_PLAN_APPLIED",
+		"telegraph_seconds": TELEGRAF_SURE,
+		"reaction_seconds": TEPKI_SURE,
+		"apply_after_animation": false,
+		"attack_started": false,
+	}
+
+
+# Uyarlandı: godot-goap/goap/actions/find_cover.gd (MIT) — perform/get_cost deseni: plan "yaklas" içeriyorsa hedefe doğru adım; yeniden yazıldı
+func hareket_hesapla(konum: Vector3, hedef: Vector3, hiz: float, dt: float, plan: Array) -> Vector3:
+	if not plan.has("yaklas"):
+		return konum
+	var fark: Vector3 = hedef - konum
+	fark.y = 0.0
+	var mesafe: float = fark.length()
+	if mesafe <= DURMA_MESAFESI:
+		return konum
+	var adim: float = minf(hiz * dt, mesafe - DURMA_MESAFESI)
+	return konum + fark.normalized() * adim
+
+
+# Uyarlandı: YOK — glue: taze hedefler arasında en yakın olanı seçer (eşitlikte düşük player_id)
+func _en_yakin_hedef(taze: Array, konum: Vector3) -> Dictionary:
+	var en: Dictionary = taze[0]
+	var en_mesafe: float = konum.distance_to(en["position"])
+	for h in taze:
+		var m: float = konum.distance_to(h["position"])
+		if m < en_mesafe or (is_equal_approx(m, en_mesafe) and int(h["player_id"]) < int(en["player_id"])):
+			en = h
+			en_mesafe = m
+	return en

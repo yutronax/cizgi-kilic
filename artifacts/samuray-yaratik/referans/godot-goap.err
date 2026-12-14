@@ -1,0 +1,2 @@
+UYARI: EVREN dosya okuyamaz/kod tabanını göremez, ama prompt bunu bekliyor gibi: read-only
+  -> İçeriği prompt'a göm veya Codex/Claude kullan; aksi halde cevap UYDURMA olabilir.

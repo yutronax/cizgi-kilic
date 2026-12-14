@@ -1,0 +1,1548 @@
+extends Node3D
+## Samuray dövüşü — co-op arena prototipi.
+## WASD: yürü · Shift: koş · Sol tık: normal · Çift sol tık: hiper · Sağ tık basılı: blok · Space: atıl · Fare: bakış yönü
+## Sunucu (host) düşmanları ve isabetleri yönetir; istemciler yalnız kendi konumunu gönderir.
+
+const PORT := 7777
+const MAX_OYUNCU := 4
+
+# Hareket
+const YURUME_HIZ := 5.0
+const KOSMA_HIZ := 8.5
+const ATILMA_HIZ := 18.0
+const ATILMA_SURE := 0.15
+const ATILMA_BEKLEME := 1.0
+
+# Kol ve kılıç (Blender modeliyle aynı ölçüler)
+const UST_KOL := 0.4
+const ALT_KOL := 0.35 + 1.41          # ön kol + katana uzunluğu
+const DIRSEK_SINIR := 2.6             # radyan (~150°): dirsek bundan fazla bükülmez
+const OMUZ_SINIR := 1.4               # radyan (~80°): omuz gövdeye göre bundan fazla yana dönmez
+const KESIM_YUKSEKLIK := 1.0
+const KESIM_HIZ := 9.0                # savur süresi yoksa uzunluk tabanlı kılıç hızı (m/sn)
+const MENZIL := 2.0                   # çizgi oyuncudan en fazla bu kadar uzağa çizilebilir
+const EVENT_DEDUP_LIMIT := 256
+
+# Görüş
+const GORUS_ACI := 120.0              # derece, koni genişliği
+const GORUS_MESAFE := 10.0
+const YAKIN_HIS := 1.5                # arkadan yaklaşanı bu mesafede hissedersin
+
+# Kamera: oyuncunun arkasından ve yukarısından takip eder (~45°)
+const KAMERA_UZAKLIK := Vector3(0, 7.5, 7.5)
+const KAMERA_YUMUSAKLIK := 6.0
+const ARENA_APOTEM := 11.0
+
+const MENU_KONUM := Vector2(740.0, 280.0)    # Host/Katıl menüsü: slot sütununun sağında (çakışma yok)
+const MENU_BOYUT := Vector2(200.0, 140.0)
+const TEMAS_SURE := 0.15              # normal saldırının temas (hasar) anı ve savur süresi (sn)
+const NORMAL_BEKLEME := 0.55          # normal saldırılar arası bekleme (ATDD AC-1)
+const HIPER_BEKLEME := 0.35           # hiper saldırılar arası bekleme
+const KUYRUK_BOYUT := 2               # girdi kuyruğu kapasitesi: 1 aktif + 2 bekleyen; fazlası "henüz değil"
+const YAW_YAYIN_ARALIK := 0.05       # host'un kabul ettiği yaw güncelleme aralığı (20 Hz)
+const KOSU_BILDIRIM := 0.25           # koşu durumu periyodik bildirim aralığı (sn)
+const DURUM_YAYIN_ARALIK := 0.25      # host durum yayını aralığı (sn)
+const HIPER_GERI_AL_SURE := 0.1       # reddedilen hiper konum geri alma süresi (sn)
+const TRAIL_HZ := 30.0                # kılıç izi üretim sınırı (Hz)
+const TRAIL_OMUR := 0.25              # kılıç izi ömrü (sn)
+const SAVUR_SURE := TEMAS_SURE
+const CIFT_TIK_SURE := 0.25           # çift sol tık penceresi (sn)
+const HIPER_MALIYET := 20.0           # hiper stamina maliyeti (ATDD AC-2)
+const HIPER_ESIK := 50.0              # hiper için gereken minimum stamina (ATDD AC-2: > 50)
+const DUSMAN_CAN := 50                # düşman canı (normal 25 + iki vuruş; hiper 40)
+const NORMAL_MENZIL := 2.2            # normal/hiper menzil (ATDD)
+const NORMAL_ACI := 100.0             # normal/hiper yay toplam açısı (ATDD)
+const DOVUS := preload("res://dovus.gd")
+const YARATIK_AJAN := preload("res://ai/yaratik_ajan.gd")  # yaratık zihni (host-only); planner kapalıysa kullanılmaz
+const ALGI_MESAFESI := 14.0            # yaratığın oyuncuyu algıladığı azami mesafe (m)
+const RENKLER := [Color(0.3, 0.6, 1), Color(1, 0.4, 0.3), Color(0.4, 0.9, 0.4), Color(0.9, 0.5, 1)]
+
+var oyuncu_sahne: PackedScene
+var katana_sahne: PackedScene
+var arena_sahne: PackedScene
+var dusman_sahneleri: Array[PackedScene] = []
+
+var oyuncular := {}            # peer_id -> Node3D
+var anim := {}                 # peer_id -> eklem düğümleri ve animasyon durumu
+var dusmanlar := {}            # id -> Node3D  (görüntü)
+var sunucu_dusman := {}        # id -> {pos, tip}   (yalnız sunucuda)
+var sonraki_id := 0
+var dogma_sayac := 0.0
+var gecen_sure := 0.0
+var takim_can := 10
+var skor := 0
+
+var atilma_kalan := 0.0
+var atilma_bekleme := 0.0
+var atilma_yon := Vector3.ZERO
+
+var kamera: Camera3D
+var bilgi: Label
+var menu: VBoxContainer
+var ip_kutu: LineEdit
+var demo_sayac := -1.0       # --demo: otomatik dövüş döngüsü (test için)
+var demo_adim := 0
+var zaman_kaydirma := 0.0               # test seam: sahte saat ofseti
+var girdi_kuyrugu: Array = []
+var son_baslangic := -INF
+var son_hiper_zamani := -INF
+var son_tik_zamani := -INF
+var son_tik_normal := false
+var vurus_baslangic := -INF
+var vurus_bekliyor := false
+var hiper_baslangic := Vector3.ZERO
+var geri_al_kalan := 0.0
+var geri_al_hedef := Vector3.ZERO
+var kosu_son_bildirim := -INF
+var kosu_son_durum := false
+var trail_drop_sayac := 0
+var trail_son_zamanlari: Dictionary = {}
+var kamera_log_sayac := 0
+var son_kamera_logu := ""
+var henuz_degil_zaman := -INF
+var henuz_degil_sayac := 0
+var son_yayin_zamani := -INF
+var demo_kose := false
+var demo_kose_sure := 0.0
+var demo_kose_faz := -1
+var kamera_modu := "CENTER"
+var kamera_gecis_baslangici := {"yukseklik": 10.0, "pitch": 45.0, "fov": 58.0}
+var kamera_hedef := {"yukseklik": 10.0, "pitch": 45.0, "fov": 58.0}
+var kamera_gecis_sure := 0.0
+var kamera_gecis_toplam := 0.4
+var kamera_mantigi = preload("res://kamera_mantigi.gd").new()
+signal oyuncu_dovus_durumu_degisti(yuk: Dictionary)
+var efekt_butcesi = preload("res://efekt_butcesi.gd").new()
+var varlik_secimi = preload("res://varlik_secimi.gd").new()
+var ozellikler: Dictionary = {}
+var fallback_loglari: Dictionary = {}
+var fx_kayitlari: Dictionary = {"particle": [], "spark": [], "death_piece": []}
+var trail_kayitlari: Dictionary = {}
+# Aktif ve boş efekt düğümleri main'in çocuklarıdır; havuza dönerken yalnızca gizlenirler.
+var fx_bos: Dictionary = {"particle": [], "spark": [], "death_piece": [], "trail": []}
+var fx_yas := 0.0
+var hit_stop_kalan := 0.0
+var sarsinti_trauma := 0.0
+var sarsinti_azalma := 0.0
+var sarsinti_zaman := 0.0
+var sarsinti_noise := FastNoiseLite.new()
+var sarsinti_ofset := Vector3.ZERO
+var sarsinti_rotasyon := Vector3.ZERO
+var event_sirasi := 0
+var uygulanan_eventler: Dictionary = {}
+var uygulanan_event_sirasi: Array[int] = []
+var fx_tweenleri: Dictionary = {}
+var dusuk_can_kalan := 0.0
+var ag_koptu := false
+var kamera_hedef_yok_loglandi := false
+var temizlendi := false
+var test_modu := false
+var creature_planner_enabled := OS.get_environment("CREATURE_PLANNER_ENABLED") != "false"
+var yaratik_ajanlari: Dictionary = {}  # düşman id -> yaratik_ajan (yalnız host)
+var ipucu_etiketi: Label
+var imlec_serbest := false              # Esc ile imleç serbest; sol tık ile tekrar yakalanır
+var yayin_kayitlari: Array = []        # test modu: savur/olay yayınlarının kaydı
+# Dövüş durumu: peer_id -> Dovus.durum_olustur biçimi (stamina, blok, son saldırı). Host kararları burada tutulur.
+var dovus_durumlari: Dictionary = {}
+var dovus_sequence := 0                 # yerel istek sıra numarası (host tekrarı reddeder)
+var ilk_tik_zamani := -INF              # sol tık ilk basış zamanı (çift tık tespiti)
+var normal_bekliyor := false            # tek tık normal saldırıyı çift tık penceresi bitene kadar bekletir
+var blok_basili := false                # sağ tık basılı mı
+var stamina_bar: ProgressBar
+var stamina_yazi: Label
+var blok_yazi: Label
+
+
+# Uyarlandı: YOK — glue: çizgi düğümünün mesh ve materyal referanslarını kapanışta bırakabilmek için düğümü kaydeder
+func _ready() -> void:
+	if test_modu:
+		return
+	var arg: Array = OS.get_cmdline_user_args()
+	ozellikler = _ozellik_bayraklari(arg)
+	for bayrak in ozellikler:
+		if not ozellikler[bayrak]:
+			print("FEATURE_DISABLED flag=%s" % bayrak)
+	_varliklari_yukle()
+	add_child(_asset_ornekle(arena_sahne, "Arena"))
+	var gunes := DirectionalLight3D.new()
+	gunes.rotation_degrees = Vector3(-55, 30, 0)
+	gunes.shadow_enabled = true
+	gunes.light_color = Color("ffd39a") if ozellikler.lighting_fx else Color.WHITE
+	add_child(gunes)
+	var ortam := WorldEnvironment.new()
+	ortam.environment = Environment.new()
+	ortam.environment.background_mode = Environment.BG_COLOR
+	ortam.environment.background_color = Color("20253b") if ozellikler.lighting_fx else Color(0.2, 0.22, 0.28)
+	ortam.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	ortam.environment.ambient_light_color = Color(0.32, 0.36, 0.55) if ozellikler.lighting_fx else Color(0.6, 0.6, 0.65)
+	add_child(ortam)
+	kamera = Camera3D.new()
+	kamera.position = Vector3(0, 10, 10)
+	kamera.fov = 58
+	kamera.rotation_degrees = Vector3(-45, 0, 0)
+	add_child(kamera)
+	_arayuz()
+	multiplayer.peer_connected.connect(_oyuncu_ekle)
+	multiplayer.peer_disconnected.connect(_ag_peer_koptu)
+	multiplayer.connection_failed.connect(_baglanti_basarisiz)
+	multiplayer.server_disconnected.connect(_sunucu_koptu)
+	# Uyarlandı: YOK — glue: açılışta HUD ipucunu yeniler; dövüş durumu ilk kullanımda oluşturulur
+	_ipucu_guncelle()
+	# Test kolaylığı: godot -- --host  /  godot -- --join 127.0.0.1
+	if "--demo" in arg:
+		demo_sayac = 1.0
+	if "--demo-kose" in arg:
+		demo_kose = true
+	if "--host" in arg:
+		_kur.call_deferred()
+	elif "--join" in arg:
+		var i := arg.find("--join")
+		if i + 1 < arg.size():
+			ip_kutu.text = arg[i + 1]
+		_katil.call_deferred()
+
+
+func _varliklari_yukle() -> void:
+	var sonuclar: Array = []
+	oyuncu_sahne = _guvenli_sahne("res://assets/oyuncu.glb", "CapsuleMesh", _fallback_oyuncu())
+	sonuclar.append(oyuncu_sahne.resource_path != "")
+	katana_sahne = _guvenli_sahne("res://assets/katana.glb", "BoxMesh", _fallback_katana())
+	sonuclar.append(katana_sahne.resource_path != "")
+	dusman_sahneleri.append(_guvenli_sahne("res://assets/dusman_kup.glb", "BoxMesh", _fallback_dusman(false)))
+	sonuclar.append(dusman_sahneleri[0].resource_path != "")
+	dusman_sahneleri.append(_guvenli_sahne("res://assets/dusman_piramit.glb", "PrismMesh", _fallback_dusman(true)))
+	sonuclar.append(dusman_sahneleri[1].resource_path != "")
+	arena_sahne = _guvenli_sahne("res://assets/arena.glb", "CylinderMesh", _fallback_arena())
+	sonuclar.append(arena_sahne.resource_path != "")
+	var ozet: Dictionary = varlik_secimi.ozet(sonuclar)
+	if ozet.fallback > 0:
+		print(ozet.log)
+
+
+# Uyarlandı: YOK — glue: GLB doğrulamasının geçici örneğini sahne ağacına eklemeden serbest bırakır
+func _sahne_gecerli(sahne: PackedScene) -> bool:
+	if not sahne.can_instantiate():
+		return false
+	var ornek: Node = sahne.instantiate()
+	var gecerli := ornek is Node3D
+	if ornek != null:
+		ornek.free()
+	return gecerli
+
+
+func _guvenli_sahne(yol: String, fallback_adi: String, fallback: PackedScene) -> PackedScene:
+	if ResourceLoader.exists(yol):
+		var kaynak: Resource = ResourceLoader.load(yol)
+		if kaynak is PackedScene:
+			var aday := kaynak as PackedScene
+			if _sahne_gecerli(aday):
+				return aday
+	var karar: Dictionary = varlik_secimi.sec(yol, false, fallback_adi, fallback_loglari.has(yol))
+	if karar.log != "":
+		fallback_loglari[yol] = true
+		print(karar.log)
+	return fallback
+
+
+# Uyarlandı: YOK — glue: fallback üretilirken geçici, uyumsuz sahne örneğini hemen serbest bırakır
+func _asset_ornekle(sahne: PackedScene, ad: String) -> Node3D:
+	var dugum: Node = sahne.instantiate() if sahne != null and sahne.can_instantiate() else null
+	if dugum is Node3D:
+		return dugum as Node3D
+	if dugum != null:
+		dugum.free()
+	var guvenli := Node3D.new()
+	guvenli.name = ad
+	return guvenli
+
+
+# Uyarlandı: YOK — glue: paketleme tamamlanınca geçici fallback ağacının sahipliğini sonlandırır
+func _paketle(kok: Node3D) -> PackedScene:
+	var sahne := PackedScene.new()
+	sahne.pack(kok)
+	kok.free()
+	return sahne
+
+
+func _fallback_oyuncu() -> PackedScene:
+	var kok := Node3D.new()
+	kok.name = "Oyuncu"
+	var govde := MeshInstance3D.new()
+	govde.name = "Govde"
+	govde.mesh = CapsuleMesh.new()
+	kok.add_child(govde)
+	govde.owner = kok
+	for taraf in ["R", "L"]:
+		var omuz := Node3D.new()
+		omuz.name = "Omuz_%s" % taraf
+		kok.add_child(omuz); omuz.owner = kok
+		var dirsek := Node3D.new()
+		dirsek.name = "Dirsek_%s" % taraf
+		omuz.add_child(dirsek); dirsek.owner = kok
+		var el := Node3D.new()
+		el.name = "El_%s" % taraf
+		dirsek.add_child(el); el.owner = kok
+		var kalca := Node3D.new()
+		kalca.name = "Kalca_%s" % taraf
+		kok.add_child(kalca); kalca.owner = kok
+	return _paketle(kok)
+
+
+func _fallback_katana() -> PackedScene:
+	var kok := Node3D.new()
+	var bicak := MeshInstance3D.new()
+	bicak.mesh = BoxMesh.new()
+	bicak.scale = Vector3(0.04, 1.4, 0.1)
+	kok.add_child(bicak); bicak.owner = kok
+	return _paketle(kok)
+
+
+func _fallback_dusman(hizli: bool) -> PackedScene:
+	var kok := Node3D.new()
+	var govde := MeshInstance3D.new()
+	govde.mesh = PrismMesh.new() if hizli else BoxMesh.new()
+	govde.material_override = _duz_malzeme(Color.ORANGE if hizli else Color.RED)
+	kok.add_child(govde); govde.owner = kok
+	return _paketle(kok)
+
+
+func _fallback_arena() -> PackedScene:
+	var kok := Node3D.new()
+	var zemin := MeshInstance3D.new()
+	var silindir := CylinderMesh.new()
+	silindir.top_radius = 12.0; silindir.bottom_radius = 12.0; silindir.height = 0.3; silindir.radial_segments = 8
+	zemin.mesh = silindir
+	kok.add_child(zemin); zemin.owner = kok
+	return _paketle(kok)
+
+
+func _duz_malzeme(renk: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = renk
+	if renk.a < 1:
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return m
+
+
+# Uyarlandı: YOK — glue: HUD etiketleri, host/katıl menüsü ve stamina çubuğu/BLOK göstergesini bir CanvasLayer içine kurar
+func _arayuz() -> void:
+	var ui := CanvasLayer.new()
+	add_child(ui)
+	bilgi = Label.new()
+	bilgi.position = Vector2(16, 12)
+	bilgi.add_theme_font_size_override("font_size", 22)
+	ui.add_child(bilgi)
+	ipucu_etiketi = Label.new()
+	ipucu_etiketi.text = hud_ipucu_metni()
+	ipucu_etiketi.position = Vector2(16, 680)
+	ui.add_child(ipucu_etiketi)
+	menu = VBoxContainer.new()
+	menu.position = MENU_KONUM
+	ui.add_child(menu)
+	var kur := Button.new()
+	kur.text = "Oyun Kur (Host)"
+	kur.pressed.connect(_kur)
+	menu.add_child(kur)
+	ip_kutu = LineEdit.new()
+	ip_kutu.text = "127.0.0.1"
+	menu.add_child(ip_kutu)
+	var katil := Button.new()
+	katil.text = "Katıl"
+	katil.pressed.connect(_katil)
+	menu.add_child(katil)
+	stamina_bar = ProgressBar.new()
+	stamina_bar.position = Vector2(16, 60)
+	stamina_bar.size = Vector2(240, 18)
+	stamina_bar.max_value = 100.0
+	ui.add_child(stamina_bar)
+	stamina_yazi = Label.new()
+	stamina_yazi.position = Vector2(266, 56)
+	ui.add_child(stamina_yazi)
+	blok_yazi = Label.new()
+	blok_yazi.position = Vector2(16, 84)
+	ui.add_child(blok_yazi)
+
+
+# Uyarlandı: YOK — glue: ertelenmiş host başlangıcının kapanışta çalışmasını engeller
+func _kur() -> void:
+	if temizlendi:
+		return
+	var peer := ENetMultiplayerPeer.new()
+	var sonuc: Error = peer.create_server(PORT, MAX_OYUNCU)
+	if sonuc != OK:
+		bilgi.text = "Sunucu açılamadı"
+		print("NETWORK_HOST_FAILED port=7777 code=%d" % sonuc)
+		return
+	multiplayer.multiplayer_peer = peer
+	ag_koptu = false
+	menu.hide()
+	_oyuncu_ekle(1)
+
+
+# Uyarlandı: YOK — glue: ertelenmiş istemci bağlantısının kapanışta çalışmasını engeller
+func _katil() -> void:
+	if temizlendi:
+		return
+	var peer := ENetMultiplayerPeer.new()
+	var sonuc: Error = peer.create_client(ip_kutu.text, PORT)
+	if sonuc != OK:
+		bilgi.text = "Bağlanılamadı"
+		print("NETWORK_JOIN_FAILED host=%s port=7777 code=%d" % [ip_kutu.text, sonuc])
+		return
+	multiplayer.multiplayer_peer = peer
+	ag_koptu = false
+	menu.hide()
+	multiplayer.connected_to_server.connect(func(): _oyuncu_ekle(multiplayer.get_unique_id()))
+
+
+func _baglanti_basarisiz() -> void:
+	bilgi.text = "Bağlanılamadı"
+	menu.show()
+	ag_koptu = true
+	print("NETWORK_JOIN_FAILED host=%s port=7777 code=%d" % [ip_kutu.text, ERR_CANT_CONNECT])
+
+
+func _sunucu_koptu() -> void:
+	_ag_baglanti_kesildi(1)
+
+
+# Uyarlandı: godot-demo-projects/networking/multiplayer_bomber/gamestate.gd (MIT) — peer koptuğunda oyuncu kaydını temizleme kalıbı; dövüş durumu temizliği eklendi
+func _ag_peer_koptu(id: int) -> void:
+	dovus_durumlari.erase(id)
+	_oyuncu_sil(id)
+	print("NETWORK_DISCONNECTED peer=%d" % id)
+
+
+func _ag_baglanti_kesildi(id: int) -> void:
+	ag_koptu = true
+	bilgi.text = "Bağlantı kesildi"
+	menu.show()
+	print("NETWORK_DISCONNECTED peer=%d" % id)
+	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+
+
+func _bagli() -> bool:
+	if ag_koptu:
+		return false
+	var p := multiplayer.multiplayer_peer
+	return p != null and not p is OfflineMultiplayerPeer \
+		and p.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
+
+func _ozellik_bayraklari(arg: Array) -> Dictionary:
+	return {"camera_fx": not "--no-camera-fx" in arg, "lighting_fx": not "--no-lighting-fx" in arg, "particles": not "--no-particles" in arg, "death_split": not "--no-death-split" in arg, "hud_fx": not "--no-hud-fx" in arg}
+
+
+func _gorsel_rpc_dogrula(olay: String, gonderen: int, yetkili: int, durum_once: Dictionary) -> Dictionary:
+	if gonderen != yetkili:
+		return {"durum": "REJECTED_NON_AUTHORITY", "durum_sonra": durum_once, "log": "VISUAL_RPC_REJECT event=%s sender=%d reason=non_authority" % [olay, gonderen]}
+	return {"durum": "ACCEPTED", "durum_sonra": durum_once, "log": ""}
+
+
+@rpc("any_peer", "reliable")
+func gorsel_rpc_iste(olay: String, event_id: int, konum: Vector3, dusman_id: int = 0, aci: float = 0.0) -> Dictionary:
+	var gonderen := multiplayer.get_remote_sender_id()
+	var ret: Dictionary = _gorsel_rpc_iste_uygula(olay, gonderen, event_id, konum, dusman_id, aci)
+	if ret.durum != "ACCEPTED":
+		print(ret.log)
+	return ret
+
+
+# Uyarlandı: YOK — glue: görsel RPC'nin yetkili doğrulama sonucunu uygular; kombo kolu kaldırıldı
+func _gorsel_rpc_iste_uygula(olay: String, gonderen: int, event_id: int, konum: Vector3, dusman_id: int, aci: float) -> Dictionary:
+	var once := {"skor": skor, "can": takim_can, "dedup": uygulanan_eventler.size(), "fx": fx_kayitlari.particle.size() + fx_kayitlari.spark.size() + fx_kayitlari.death_piece.size()}
+	var ret: Dictionary = _gorsel_rpc_dogrula(olay, gonderen, 1, once)
+	if ret.durum != "ACCEPTED":
+		return ret
+	match olay:
+		"death": olum_goster(event_id, dusman_id, aci, konum)
+		"hit": isabet_goster(event_id, konum)
+		_:
+			return {"durum": "REJECTED_UNKNOWN_EVENT", "durum_sonra": once, "log": "VISUAL_RPC_REJECT event=%s sender=%d reason=unknown_event" % [olay, gonderen]}
+	return {"durum": "ACCEPTED", "durum_sonra": once, "log": ""}
+
+
+# ---------------- Oyuncular ----------------
+
+func _oyuncu_ekle(id: int) -> void:
+	if oyuncular.has(id):
+		return
+	var o: Node3D = oyuncu_sahne.instantiate()
+	var bul := func(ad: String) -> Node3D: return o.find_child(ad, true, false)
+	var el: Node3D = bul.call("El_R")
+	var k: Node3D = katana_sahne.instantiate()
+	k.rotation_degrees.x = -90          # bıçak ön kol doğrultusunda uzansın
+	el.add_child(k)
+	_boya(o, RENKLER[oyuncular.size() % RENKLER.size()])
+	o.position = Vector3(randf_range(-2, 2), 0, randf_range(-2, 2))
+	add_child(o)
+	oyuncular[id] = o
+	anim[id] = {
+		"omuz_r": bul.call("Omuz_R"), "dirsek_r": bul.call("Dirsek_R"),
+		"omuz_l": bul.call("Omuz_L"), "kalca_r": bul.call("Kalca_R"), "kalca_l": bul.call("Kalca_L"),
+		"onceki": o.position, "faz": 0.0, "kesim": PackedVector3Array(), "kesim_t": -1.0, "kesim_sure": 0.0,
+	}
+	if multiplayer.multiplayer_peer and id == multiplayer.get_unique_id():
+		o.add_child(_gorus_konisi(o))
+
+
+func _oyuncu_sil(id: int) -> void:
+	if oyuncular.has(id):
+		oyuncular[id].queue_free()
+		oyuncular.erase(id)
+		anim.erase(id)
+
+
+func _boya(n: Node, renk: Color) -> void:
+	for c in n.get_children():
+		if c is MeshInstance3D and (c.name.begins_with("Govde") or c.name.begins_with("OmuzTop") or c.name.begins_with("UstKol")):
+			var m := StandardMaterial3D.new()
+			m.albedo_color = renk
+			c.material_override = m
+		_boya(c, renk)
+
+
+func _gorus_konisi(oyuncu: Node3D) -> MeshInstance3D:
+	var im := ImmediateMesh.new()
+	_gorus_meshini_yaz(im, oyuncu)
+	var mi := MeshInstance3D.new()
+	mi.name = "GorusKonisi"
+	mi.mesh = im
+	mi.material_override = _duz_malzeme(Color(1, 1, 0.8, 0.1))
+	mi.position.y = 0.03
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
+
+
+func _gorus_meshini_yaz(im: ImmediateMesh, oyuncu: Node3D) -> void:
+	im.clear_surfaces()
+	var yarim := deg_to_rad(GORUS_ACI / 2)
+	var n := 24
+	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in n:
+		var a0 := -yarim + 2 * yarim * i / n
+		var a1 := -yarim + 2 * yarim * (i + 1) / n
+		im.surface_add_vertex(Vector3.ZERO)
+		im.surface_add_vertex(_gorus_uc_noktasi(oyuncu, a0))
+		im.surface_add_vertex(_gorus_uc_noktasi(oyuncu, a1))
+	im.surface_end()
+
+
+func _gorus_uc_noktasi(oyuncu: Node3D, aci: float) -> Vector3:
+	var yerel_yon := Vector3(sin(aci), 0, -cos(aci))
+	var dunya_yon := oyuncu.global_basis * yerel_yon
+	var uzunluk := GORUS_MESAFE
+	var p := Vector2(oyuncu.global_position.x, oyuncu.global_position.z)
+	var d := Vector2(dunya_yon.x, dunya_yon.z)
+	for i in 8:
+		var kenar_aci := i * PI / 4.0
+		var normal := Vector2(cos(kenar_aci), sin(kenar_aci))
+		var payda := normal.dot(d)
+		if payda > 0.0001:
+			uzunluk = minf(uzunluk, maxf(0.0, (ARENA_APOTEM - normal.dot(p)) / payda))
+	return yerel_yon * uzunluk
+
+
+# Uyarlandı: YOK — glue: konum RPC'si; host yaw'ı 20 Hz'de kabul eder (saldırı yaw sınırının referansı)
+@rpc("any_peer", "unreliable")
+func konum(p: Vector3, yon: float) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if not oyuncular.has(id):
+		_oyuncu_ekle(id)
+	oyuncular[id].position = p
+	oyuncular[id].rotation.y = yon
+	# Host yaw'ı en fazla YAW_YAYIN_ARALIK'ta bir kabul eder (20 Hz); saldırı yaw sınırı buna göre hesaplanır.
+	if multiplayer.is_server() and is_finite(yon):
+		var d: Dictionary = _durum(id)
+		var s := _simdi()
+		if s - float(d.get("son_yaw_zamani", -INF)) >= YAW_YAYIN_ARALIK:
+			d.son_yaw = yon
+			d.son_yaw_zamani = s
+
+
+# ---------------- Eklemler: yürüme, kol IK, kılıç takibi ----------------
+
+func _animasyon(id: int, dt: float) -> void:
+	var o: Node3D = oyuncular[id]
+	var a: Dictionary = anim[id]
+	var hiz: float = (o.position - a.onceki).length() / max(dt, 0.0001)
+	a.onceki = o.position
+	a.faz += dt * min(hiz, KOSMA_HIZ) * 2.2
+	var salin: float = sin(a.faz) * clampf(hiz / KOSMA_HIZ, 0, 1)
+	a.kalca_r.rotation.x = salin * 0.8
+	a.kalca_l.rotation.x = -salin * 0.8
+	a.omuz_l.rotation.x = -salin * 0.6
+	var hedef: Vector3
+	if a.kesim_t >= 0:
+		a.kesim_t += dt
+		var oran: float = a.kesim_t / a.kesim_sure
+		if oran >= 1.0:
+			a.kesim_t = -1.0
+		hedef = _cizgide_nokta(a.kesim, min(oran, 1.0))
+	else:
+		hedef = o.to_global(Vector3(0.7, KESIM_YUKSEKLIK - 0.2, -1.5))   # nöbet duruşu: kılıç önde
+	_kol_ik(o, a, hedef)
+
+
+## İki kemikli kol: omuz -> dirsek -> (ön kol + kılıç ucu). Kılıç ucu hedefe gider.
+func _kol_ik(o: Node3D, a: Dictionary, hedef: Vector3) -> void:
+	var omuz: Node3D = a.omuz_r
+	var dirsek: Node3D = a.dirsek_r
+	var s := omuz.global_position
+	# Omuz sınırı: hedef gövdenin önüne göre en fazla OMUZ_SINIR kadar yana dönebilir.
+	var yerel := o.to_local(hedef) - omuz.position
+	var aci := atan2(yerel.x, -yerel.z)
+	if absf(aci) > OMUZ_SINIR:
+		var yatay := Vector2(yerel.x, yerel.z).length()
+		var sinirli := signf(aci) * OMUZ_SINIR
+		yerel = Vector3(sin(sinirli) * yatay, yerel.y, -cos(sinirli) * yatay)
+		hedef = o.to_global(yerel + omuz.position)
+	var v := hedef - s
+	var d := v.length()
+	if d < 0.01:
+		return
+	var yon := v / d
+	# Dirsek sınırı: kol en fazla DIRSEK_SINIR kadar bükülür, bu yüzden çok yakın hedefe uzanmaz.
+	var d_min := sqrt(UST_KOL * UST_KOL + ALT_KOL * ALT_KOL - 2 * UST_KOL * ALT_KOL * cos(PI - DIRSEK_SINIR))
+	d = clampf(d, d_min, UST_KOL + ALT_KOL - 0.001)
+	var a1 := acos(clampf((UST_KOL * UST_KOL + d * d - ALT_KOL * ALT_KOL) / (2 * UST_KOL * d), -1, 1))
+	var eksen := yon.cross(Vector3.UP)
+	eksen = Vector3.RIGHT if eksen.length() < 0.01 else eksen.normalized()
+	var ust := yon.rotated(eksen, a1)
+	omuz.global_basis = _taban(eksen, ust)
+	var e := s + ust * UST_KOL
+	var alt := (s + yon * d - e).normalized()
+	dirsek.global_basis = _taban(eksen, alt)
+
+
+## Yerel -Y ekseni `yon`a bakan, X ekseni `x` olan dönüş.
+func _taban(x: Vector3, yon: Vector3) -> Basis:
+	var y := -yon
+	return Basis(x, y, x.cross(y))
+
+func _cizgide_nokta(n: PackedVector3Array, oran: float) -> Vector3:
+	if n.size() == 1:
+		return n[0]
+	var toplam := 0.0
+	for i in n.size() - 1:
+		toplam += n[i].distance_to(n[i + 1])
+	var kalan := toplam * oran
+	for i in n.size() - 1:
+		var l := n[i].distance_to(n[i + 1])
+		if kalan <= l and l > 0:
+			return n[i].lerp(n[i + 1], kalan / l)
+		kalan -= l
+	return n[n.size() - 1]
+
+
+func _ileri(o: Node3D) -> Vector3:
+	var f := -o.global_basis.z
+	f.y = 0
+	return f.normalized()
+
+func _yon_girdisi() -> Vector3:
+	return Vector3(
+		int(Input.is_key_pressed(KEY_D)) - int(Input.is_key_pressed(KEY_A)), 0,
+		int(Input.is_key_pressed(KEY_S)) - int(Input.is_key_pressed(KEY_W)))
+
+
+# Uyarlandı: saltmire-juice/addons/saltmire_juice/juice.gd (MIT) — kare sürelerini azaltıp süresi dolan efekt durumunu temizleme kalıbı
+# Uyarlandı: YOK — glue: her karede HUD ipucu, hit-stop/efekt sürelerini, dövüş adımını (stamina, çift tık bekleme), yerel hareket/kamera ve host düşman adımını çalıştırır
+func _process(dt: float) -> void:
+	_ipucu_guncelle()
+	fx_yas += dt
+	_imlec_guncelle()
+	hit_stop_kalan = maxf(0.0, hit_stop_kalan - dt)
+	dusuk_can_kalan = maxf(0.0, dusuk_can_kalan - dt)
+	_fx_temizle()
+	for id in oyuncular:
+		var yerel: bool = multiplayer.multiplayer_peer != null and id == multiplayer.get_unique_id()
+		_animasyon(id, 0.0 if yerel and hit_stop_kalan > 0.0 else dt)
+	_dovus_adim(dt)
+	_geri_al_adim(dt)
+	_kosu_gonder(Input.is_key_pressed(KEY_SHIFT) and _yon_girdisi() != Vector3.ZERO)
+	if not _bagli():
+		return
+	var id := multiplayer.get_unique_id()
+	if oyuncular.has(id):
+		kamera_hedef_yok_loglandi = false
+		var ben: Node3D = oyuncular[id]
+		if demo_kose and multiplayer.is_server():
+			_demo_kose_adim(ben, dt)
+		atilma_bekleme -= dt
+		if atilma_kalan > 0:
+			atilma_kalan -= dt
+			ben.position += atilma_yon * ATILMA_HIZ * dt
+		else:
+			var g := kamera_mantigi.dunya_hareket(_yon_girdisi(), ben.rotation.y)
+			if g != Vector3.ZERO:
+				var hiz := KOSMA_HIZ if Input.is_key_pressed(KEY_SHIFT) else YURUME_HIZ
+				ben.position += g.normalized() * hiz * dt
+		ben.position = ben.position.limit_length(11.0)
+		konum.rpc(ben.position, ben.rotation.y)
+		_sarsinti_temizle()
+		if ozellikler.camera_fx:
+			_kamera_guncelle(ben, dt)
+		else:
+			var bakis: Vector3 = ben.position + Vector3.UP * 0.8
+			kamera.position = bakis - _ileri(ben) * KAMERA_UZAKLIK.z + Vector3.UP * KAMERA_UZAKLIK.y
+			kamera.look_at(bakis)
+		_sarsinti_uygula(dt)
+		if demo_sayac >= 0:
+			demo_sayac -= dt
+			if demo_sayac <= 0:
+				demo_sayac = 1.2
+				_dovus_istek(demo_tip(demo_adim))
+				demo_adim += 1
+		_gorus_uygula(ben)
+	elif not kamera_hedef_yok_loglandi:
+		kamera_hedef_yok_loglandi = true
+		print("CAMERA_TARGET_UNAVAILABLE action=keep_last_valid")
+	if multiplayer.is_server():
+		_sunucu_adim(dt)
+	if bilgi != null:
+		bilgi.text = hud_bilgi_satiri()
+	if takim_can <= 3 and dusuk_can_kalan <= 0.0 and ozellikler.hud_fx:
+		dusuk_can_kalan = 0.8
+
+
+# Uyarlandı: saltmire-juice/addons/saltmire_juice/juice.gd (MIT)
+func _hit_stop_baslat(sure: float) -> void:
+	hit_stop_kalan = maxf(hit_stop_kalan, sure)
+
+
+# Uyarlandı: saltmire-juice/addons/saltmire_juice/juice.gd (MIT)
+func _sarsinti_ekle(genlik: float, sure: float) -> void:
+	var eklenen := clampf(genlik / 0.35, 0.0, 1.0)
+	sarsinti_trauma = clampf(sarsinti_trauma + eklenen, 0.0, 1.0)
+	sarsinti_azalma = sarsinti_trauma / maxf(sure, 0.001)
+
+
+# Uyarlandı: godot-whumpkit-lite/addons/whumpkit_lite/whumpkit_shake_3d.gd (MIT)
+func _sarsinti_uygula(dt: float) -> void:
+	if not ozellikler.camera_fx or kamera == null or sarsinti_trauma <= 0.0:
+		return
+	sarsinti_zaman += dt * 18.0
+	var miktar := sarsinti_trauma * sarsinti_trauma
+	sarsinti_ofset = kamera.basis * Vector3(
+		sarsinti_noise.get_noise_2d(sarsinti_zaman, 0.0) * 0.18,
+		sarsinti_noise.get_noise_2d(sarsinti_zaman, 1000.0) * 0.12,
+		0.0) * miktar
+	sarsinti_rotasyon = Vector3(
+		sarsinti_noise.get_noise_2d(sarsinti_zaman, 2000.0),
+		sarsinti_noise.get_noise_2d(sarsinti_zaman, 3000.0),
+		sarsinti_noise.get_noise_2d(sarsinti_zaman, 4000.0) * 2.0) * deg_to_rad(2.0) * miktar
+	kamera.position += sarsinti_ofset
+	kamera.rotation += sarsinti_rotasyon
+	sarsinti_trauma = maxf(0.0, sarsinti_trauma - sarsinti_azalma * dt)
+
+
+# Uyarlandı: godot-whumpkit-lite/addons/whumpkit_lite/whumpkit_shake_3d.gd (MIT)
+func _sarsinti_temizle() -> void:
+	if kamera != null:
+		kamera.position -= sarsinti_ofset
+		kamera.rotation -= sarsinti_rotasyon
+	sarsinti_ofset = Vector3.ZERO
+	sarsinti_rotasyon = Vector3.ZERO
+
+
+# Uyarlandı: YOK — glue: kamera karakterin arkasında; odak karakterin önünde, konum karakter yaw'ıyla döner (phantom-camera third-person takip kalıbı)
+func _kamera_guncelle(ben: Node3D, dt: float) -> void:
+	var hedef: Dictionary = kamera_mantigi.kamera_hedefi(Vector2(ben.position.x, ben.position.z), kamera_modu, ARENA_APOTEM)
+	if hedef.log != son_kamera_logu:
+		son_kamera_logu = hedef.log
+		if hedef.log != "":
+			kamera_log_sayac += 1
+			print(hedef.log)
+	if hedef.mod != kamera_modu:
+		kamera_gecis_baslangici = {"yukseklik": kamera.position.y - ben.position.y, "pitch": -kamera.rotation_degrees.x, "fov": kamera.fov}
+		kamera_hedef = {"yukseklik": hedef.yukseklik, "pitch": hedef.pitch, "fov": hedef.fov}
+		kamera_gecis_sure = 0.0
+		kamera_gecis_toplam = 0.6 if hedef.mod == "CENTER" else 0.4
+		kamera_modu = hedef.mod
+	else:
+		kamera_hedef = {"yukseklik": hedef.yukseklik, "pitch": hedef.pitch, "fov": hedef.fov}
+	kamera_gecis_sure += dt
+	var ornek: Dictionary = kamera_mantigi.gecis_ornekle(kamera_gecis_baslangici, kamera_hedef, kamera_gecis_sure, kamera_gecis_toplam)
+	var yatay: float = kamera_mantigi.kamera_yatay_uzaklik(ornek.yukseklik, ornek.pitch, bool(hedef.get("kose", false)))
+	var ileri: Vector3 = _ileri(ben)
+	var odak_ileri: float = 0.0 if bool(hedef.get("kose", false)) else kamera_mantigi.FOKUS_ILERI
+	var bakis: Vector3 = kamera_mantigi.kadraj_odagi(ben.position) + ileri * odak_ileri
+	kamera.position = kamera_mantigi.kamera_konumu(bakis, ileri, yatay, ornek.yukseklik)
+	kamera.fov = ornek.fov
+	kamera.look_at(bakis)
+	_direk_saydamligi(ben.position, dt)
+
+
+func _direk_saydamligi(oyuncu_konumu: Vector3, dt: float) -> void:
+	var a := Vector2(kamera.position.x, kamera.position.z)
+	var b := Vector2(oyuncu_konumu.x, oyuncu_konumu.z)
+	for dugum in find_children("Direk*", "MeshInstance3D", true, false):
+		var direk: MeshInstance3D = dugum
+		var p := Vector2(direk.global_position.x, direk.global_position.z)
+		var yakin: Vector2 = Geometry2D.get_closest_point_to_segment(p, a, b)
+		var hedef_alfa: float = 0.25 if p.distance_to(yakin) < 0.7 else 1.0
+		var malzeme: StandardMaterial3D
+		if direk.material_override is StandardMaterial3D:
+			malzeme = direk.material_override as StandardMaterial3D
+		else:
+			malzeme = StandardMaterial3D.new()
+			malzeme.albedo_color = Color(0.45, 0.45, 0.5, 1.0)
+			malzeme.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			direk.material_override = malzeme
+		var renk: Color = malzeme.albedo_color
+		renk.a = move_toward(renk.a, hedef_alfa, dt / 0.2)
+		malzeme.albedo_color = renk
+
+
+func _demo_kose_adim(ben: Node3D, dt: float) -> void:
+	demo_kose_sure += dt
+	var yeni_faz: int = mini(int(demo_kose_sure / 2.0), 3)
+	if yeni_faz != demo_kose_faz:
+		demo_kose_faz = yeni_faz
+		print("DEMO_KOSE phase=%s" % ["center", "edge", "corner", "return"][yeni_faz])
+	var hedefler := [Vector3.ZERO, Vector3(7, 0, 0), Vector3(7.7, 0, 7.7), Vector3.ZERO]
+	ben.position = ben.position.move_toward(hedefler[yeni_faz], 4.0 * dt)
+
+
+## Yalnız kendi görüş konindeki (veya çok yakındaki) düşmanları gösterir.
+func _gorus_uygula(ben: Node3D) -> void:
+	var koni := ben.get_node_or_null("GorusKonisi") as MeshInstance3D
+	if koni != null and koni.mesh is ImmediateMesh:
+		_gorus_meshini_yaz(koni.mesh as ImmediateMesh, ben)
+	var ileri := _ileri(ben)
+	for n in dusmanlar.values():
+		var d: Vector3 = n.position - ben.position
+		d.y = 0
+		var l := d.length()
+		n.visible = l < YAKIN_HIS or (l < GORUS_MESAFE and rad_to_deg(ileri.angle_to(d)) <= GORUS_ACI / 2)
+
+# ---------------- Sunucu mantığı ----------------
+
+# Uyarlandı: YOK — glue: sunucu adımı; düşman darbesi Dovus.blok_darbesi ile çözülür (blok/hasar)
+func _sunucu_adim(dt: float) -> void:
+	gecen_sure += dt
+	dogma_sayac -= dt
+	if dogma_sayac <= 0:
+		dogma_sayac = max(0.35, 1.6 - gecen_sure * 0.01) / max(1, oyuncular.size() * 0.7)
+		var a := randf() * TAU
+		sunucu_dusman[sonraki_id] = {"pos": Vector3(cos(a), 0, sin(a)) * 11.5, "tip": int(randf() < 0.3), "can": DUSMAN_CAN}
+		sonraki_id += 1
+	for did in sunucu_dusman.keys():
+		var d: Dictionary = sunucu_dusman[did]
+		var hedef := _en_yakin_oyuncu(d.pos)
+		if hedef == null:
+			continue
+		if creature_planner_enabled:
+			yaratik_zihni_adim(did, dt)
+		else:
+			# Uyarlandı: YOK — glue: CREATURE_PLANNER_ENABLED=false yolu; Faz 1 "en yakın oyuncuya yürü" davranışı aynen korunur
+			var hiz := 3.2 if d.tip == 1 else 1.8
+			d.pos += (hedef.position - d.pos).normalized() * hiz * dt
+		if d.pos.distance_to(hedef.position) < 0.7:
+			sunucu_dusman.erase(did)
+			_darbe_uygula(oyuncular.find_key(hedef), d.pos)
+	for ajan_id in yaratik_ajanlari.keys():
+		if not sunucu_dusman.has(ajan_id):
+			yaratik_ajanlari.erase(ajan_id)
+	if takim_can <= 0:
+		takim_can = 10
+		skor = 0
+		gecen_sure = 0
+		sunucu_dusman.clear()
+		yaratik_ajanlari.clear()
+	var ids := PackedInt32Array()
+	var konumlar := PackedVector3Array()
+	var tipler := PackedByteArray()
+	for did in sunucu_dusman:
+		ids.append(did)
+		konumlar.append(sunucu_dusman[did].pos)
+		tipler.append(sunucu_dusman[did].tip)
+	durum.rpc(ids, konumlar, tipler, takim_can, skor)
+
+
+func _en_yakin_oyuncu(p: Vector3) -> Node3D:
+	var en: Node3D = null
+	for o in oyuncular.values():
+		if en == null or o.position.distance_to(p) < en.position.distance_to(p):
+			en = o
+	return en
+
+
+# Uyarlandı: YOK — glue: host tarafında tek yaratığın algı→karar→hareket adımı; yalnız ajan sonucunu uygular
+func yaratik_zihni_adim(did: int, dt: float) -> Dictionary:
+	var d: Dictionary = sunucu_dusman[did]
+	if not yaratik_ajanlari.has(did):
+		yaratik_ajanlari[did] = YARATIK_AJAN.new()
+	var ajan = yaratik_ajanlari[did]
+	var algilananlar: Array = []
+	for pid in oyuncular:
+		var o: Node3D = oyuncular[pid]
+		algilananlar.append({"id": pid, "visible": d.pos.distance_to(o.position) <= ALGI_MESAFESI, "position": o.position})
+	var karar: Dictionary = ajan.karar_ver({"host": true, "now": _simdi(), "enemy_id": did, "enemy_pos": d.pos, "seed": did, "players": algilananlar})
+	var hedef_id := int(karar.get("target_id", -1))
+	var hareket := false
+	if hedef_id >= 0 and oyuncular.has(hedef_id):
+		var eski: Vector3 = d.pos
+		var hiz := 3.2 if d.tip == 1 else 1.8
+		d.pos = ajan.hareket_hesapla(d.pos, oyuncular[hedef_id].position, hiz, dt, karar.get("plan", []))
+		hareket = d.pos.distance_to(eski) > 0.0001
+	return {"authority": "host", "perceived_player_id": hedef_id, "agent_moved": hareket}
+
+# Uyarlandı: YOK — glue: ölüm olayını yayınlar; test modunda RPC yerine kayda yazar
+func _olum_yayinla(event_id: int, did: int, aci: float, konum: Vector3) -> void:
+	if test_modu:
+		yayin_kayitlari.append(["olum", did])
+		return
+	olum_goster.rpc(event_id, did, aci, konum)
+
+
+# Uyarlandı: YOK — glue: isabet olayını yayınlar; test modunda RPC yerine kayda yazar
+func _isabet_yayinla(event_id: int, konum: Vector3) -> void:
+	if test_modu:
+		yayin_kayitlari.append(["isabet"])
+		return
+	isabet_goster.rpc(event_id, konum)
+
+# Uyarlandı: YOK — glue: kayıtlı yolu herkeste savur RPC'si ile (kol IK kılıcı) 0,3 sn'de oynatır; test modunda kayda yazar
+func _savur_yayinla(id: int, yol: PackedVector3Array) -> void:
+	if test_modu:
+		yayin_kayitlari.append(["savur", id])
+		return
+	savur.rpc(id, yol, SAVUR_SURE)
+
+
+# Uyarlandı: YOK — glue: alt ipucu etiketini günceller; bağlantıdan bağımsız, her karede çağrılır
+func _ipucu_guncelle() -> void:
+	if ipucu_etiketi != null:
+		ipucu_etiketi.text = hud_ipucu_metni()
+
+
+# Uyarlandı: YOK — glue: HUD üst bilgi satırı (tek satır; ipucu alttaki etikette)
+func hud_bilgi_satiri() -> String:
+	var atil := "hazır" if atilma_bekleme <= 0 else "%.1f sn" % atilma_bekleme
+	var uyari: String = "   DÜŞÜK CAN" if ozellikler.hud_fx and dusuk_can_kalan > 0.0 else ""
+	return "Takım canı: %d   Skor: %d   Oyuncu: %d   Atılma: %s%s" % [takim_can, skor, oyuncular.size(), atil, uyari]
+
+
+# Uyarlandı: YOK — glue: demo dövüş döngüsü adımı: normal, hiper, blok bas, blok bırak
+func demo_tip(adim: int) -> String:
+	return ["normal", "hiper", "blok_basla", "blok_bitir"][adim % 4]
+
+
+# Uyarlandı: YOK — glue: HUD ipucu metni (kontrol özeti)
+func hud_ipucu_metni() -> String:
+	return "WASD yürü · Shift koş · Sol tık normal · Çift sol tık hiper · Sağ tık blok · Space atıl"
+
+
+# Uyarlandı: YOK — glue: imleç modu hedefi: bağlantı yok (menü) veya Esc ile serbest ise VISIBLE; savaşta CAPTURED
+func imlec_modu_hedef(bagli: bool, serbest: bool) -> int:
+	if not bagli or serbest:
+		return Input.MOUSE_MODE_VISIBLE
+	return Input.MOUSE_MODE_CAPTURED
+
+
+# Uyarlandı: YOK — glue: imleç modunu her karede hedefe göre ayarlar (fare yatay dönüşü için savaşta yakalanır)
+func _imlec_guncelle() -> void:
+	Input.mouse_mode = imlec_modu_hedef(_bagli(), imlec_serbest)
+
+
+# Uyarlandı: YOK — glue: zaman kaynağı; testler zaman_kaydirma ile sahte saat ilerletebilir
+func _simdi() -> float:
+	return Time.get_ticks_msec() / 1000.0 + zaman_kaydirma
+
+
+# Uyarlandı: YOK — glue: yerel oyuncu kimliği (çevrimdışıyken 1)
+func _yerel_id() -> int:
+	return multiplayer.get_unique_id()
+
+
+# Uyarlandı: YOK — glue: sol tık: ilk tık normali hemen kuyruğa alır; 0,25 sn içindeki ikinci tık temas öncesiyse hipere çevirir, temas sonrasıysa hiperi kuyruğa ekler
+func _sol_tik() -> void:
+	var s := _simdi()
+	var ikinci := son_tik_normal and s - son_tik_zamani <= CIFT_TIK_SURE
+	son_tik_zamani = s
+	if ikinci:
+		son_tik_normal = false
+		if vurus_bekliyor and s - vurus_baslangic < TEMAS_SURE:
+			vurus_bekliyor = false
+			_hiper_gonder()
+			return
+		_kuyruga_ekle("hiper" if float(_durum(_yerel_id()).stamina) > HIPER_ESIK else "normal")
+		return
+	son_tik_normal = true
+	_kuyruga_ekle("normal")
+
+
+# Uyarlandı: YOK — glue: girdi kuyruğu (en fazla KUYRUK_BOYUT); dolu ise "henüz değil" işareti zamanı kaydedilir, sessiz kalmaz
+func _kuyruga_ekle(tip: String) -> void:
+	if girdi_kuyrugu.size() >= KUYRUK_BOYUT:
+		henuz_degil_zaman = _simdi()
+		henuz_degil_sayac += 1
+		return
+	girdi_kuyrugu.append(tip)
+	_kuyruk_isle()
+
+
+# Uyarlandı: YOK — glue: kuyruğun başını kendi bekleme süresi (normal 0,55 sn, hiper 0,35 sn) dolunca gönderir
+func _kuyruk_isle() -> void:
+	if girdi_kuyrugu.is_empty():
+		return
+	var s := _simdi()
+	var tip: String = girdi_kuyrugu[0]
+	if tip == "normal":
+		if s - son_baslangic < NORMAL_BEKLEME:
+			return
+		girdi_kuyrugu.pop_front()
+		son_baslangic = s
+		vurus_baslangic = s
+		vurus_bekliyor = true
+		_dovus_istek("normal")
+	else:
+		if s - son_hiper_zamani < HIPER_BEKLEME:
+			return
+		girdi_kuyrugu.pop_front()
+		_hiper_gonder()
+
+
+# Uyarlandı: YOK — glue: hiper isteği; istemci yerel atılmayı tahmin eder, başlangıç konumunu saklar (host reddederse geri alınır)
+func _hiper_gonder() -> void:
+	var ben: Node3D = oyuncular.get(_yerel_id())
+	if ben == null:
+		return
+	son_hiper_zamani = _simdi()
+	hiper_baslangic = ben.position
+	_dovus_istek("hiper")
+	if float(_durum(_yerel_id()).stamina) > HIPER_ESIK and not blok_basili:
+		atilma_yon = _ileri(ben)
+		atilma_kalan = ATILMA_SURE
+		atilma_bekleme = ATILMA_BEKLEME
+
+
+# Uyarlandı: YOK — glue: reddedilen hiper: konum başlangıca 0,1 sn içinde yumuşakça döner
+func _hiper_reddedildi() -> void:
+	geri_al_hedef = hiper_baslangic
+	geri_al_kalan = HIPER_GERI_AL_SURE
+	atilma_kalan = 0.0
+
+
+# Uyarlandı: YOK — glue: geri alma adımı; konumu hedefe doğru kalan süreye göre yumuşatır
+func _geri_al_adim(dt: float) -> void:
+	if geri_al_kalan <= 0.0:
+		return
+	var ben: Node3D = oyuncular.get(_yerel_id())
+	if ben == null:
+		geri_al_kalan = 0.0
+		return
+	var f := minf(1.0, dt / geri_al_kalan)
+	ben.position = ben.position.lerp(geri_al_hedef, f)
+	geri_al_kalan = maxf(0.0, geri_al_kalan - dt)
+
+
+# Uyarlandı: YOK — glue: istemci koşu durumunu (değişince veya 0,25 sn'de bir) host'a bildirir; stamina host'ta hesaplanır
+func _kosu_gonder(kosuyor: bool) -> void:
+	var s := _simdi()
+	if kosuyor == kosu_son_durum and s - kosu_son_bildirim < KOSU_BILDIRIM:
+		return
+	kosu_son_durum = kosuyor
+	kosu_son_bildirim = s
+	if not _bagli() or multiplayer.is_server():
+		_kosu_kaydet(_yerel_id(), kosuyor)
+	else:
+		kosu_bildir.rpc_id(1, kosuyor)
+
+
+# Uyarlandı: YOK — glue: koşu durumunu peer'ın host kaydına yazar; stamina yalnız host tarafından değişir
+func _kosu_kaydet(id: int, kosuyor: bool) -> void:
+	_durum(id).kosuyor = kosuyor
+
+
+# Uyarlandı: YOK — glue: host koşu bildirimi RPC'si; yalnız bool alır, stamina kabul edilmez
+@rpc("any_peer", "reliable")
+func kosu_bildir(kosuyor: bool) -> void:
+	if not multiplayer.is_server():
+		return
+	var gonderen := multiplayer.get_remote_sender_id()
+	if gonderen == 0:
+		gonderen = 1
+	_kosu_kaydet(gonderen, kosuyor)
+
+
+# Uyarlandı: YOK — glue: host'un hiper reddi bildirimi; istemci hiper geri alma adımını başlatır
+@rpc("authority", "reliable")
+func hiper_reddi() -> void:
+	_hiper_reddedildi()
+
+
+# Uyarlandı: YOK — glue: red bildirimi; yalnız hiper reddi istemciye geri alma gönderir
+func _red_bildir(gonderen: int, istek: Dictionary) -> void:
+	if istek.get("tip", "") != "hiper":
+		return
+	if gonderen == 1:
+		_hiper_reddedildi()
+	else:
+		hiper_reddi.rpc_id(gonderen)
+
+
+# Uyarlandı: YOK — glue: host tek yetkili karar noktası; kilit ve Dovus.host_istek_dogrula ile doğrular; normal temas anını (0,15 sn) bekleyen olarak kaydeder, hiper bekleyen normali iptal eder
+func _dovus_host_karar(gonderen: int, istek: Dictionary) -> void:
+	var s := _simdi()
+	var d: Dictionary = _durum(gonderen)
+	if istek.get("tip", "") != "blok_bitir" and s < float(d.get("kilit_bitis", -INF)):
+		print("SALDIRI_RED reason=blok_kilit peer_id=%d" % gonderen)
+		_red_bildir(gonderen, istek)
+		return
+	var r: Dictionary = DOVUS.host_istek_dogrula(istek, gonderen, d, s)
+	if r.durum != "ISTEK_OK" and r.durum != "BLOK_OK":
+		print(r.log)
+		_red_bildir(gonderen, istek)
+		return
+	d.son_sequence = int(istek.sequence)
+	d.son_yaw = float(r.get("yaw", istek.yaw))
+	d.son_yaw_zamani = s
+	if r.get("kirpildi", false):
+		print("SALDIRI_YAW_KIRPILDI peer_id=%d" % gonderen)
+	if r.durum == "BLOK_OK":
+		d.blok_aktif = bool(r.aktif)
+		print(r.log)
+	else:
+		var tip: String = r.tip
+		d["son_%s" % tip] = s
+		d.son_saldiri_turu = tip
+		d.son_saldiri_zamani = s
+		var ben: Node3D = oyuncular.get(gonderen)
+		if tip == "hiper":
+			d.erase("bekleyen")
+			var h: Dictionary = DOVUS.stamina_harca(float(d.stamina), HIPER_MALIYET)
+			d.stamina = h.stamina
+			d.son_harcama = s
+			_dovus_vuruslari_uygula(gonderen, tip)
+		else:
+			d.bekleyen = {"zaman": s + TEMAS_SURE}
+		if ben != null:
+			_savur_yayinla(gonderen, _yay_noktalari(ben.position, _ileri(ben)))
+	_dovus_durumu_yayinla(gonderen)
+
+
+# Uyarlandı: YOK — glue: bekleyen normalin temas anı geldiğinde hasarını çözer (host)
+func _temas_coz(id: int) -> void:
+	_durum(id).erase("bekleyen")
+	_dovus_vuruslari_uygula(id, "normal")
+	_dovus_durumu_yayinla(id)
+
+
+# Uyarlandı: YOK — glue: kabul edilen saldırının yay içindeki düşmanlarına Dovus.sonuc_ok hasarını uygular (NORMAL_MENZIL, NORMAL_ACI); can biterse ölüm ve skor +1, kalırsa isabet olayı
+func _dovus_vuruslari_uygula(gonderen: int, tip: String) -> void:
+	var ben: Node3D = oyuncular.get(gonderen)
+	if ben == null:
+		return
+	var ileri := _ileri(ben)
+	var hedefler := {}
+	for did in sunucu_dusman:
+		hedefler[did] = sunucu_dusman[did].pos
+	var vurulan: Array = DOVUS.yayda_hedefler(ben.position, ileri, hedefler, NORMAL_MENZIL, NORMAL_ACI)
+	var sonuc: Dictionary = DOVUS.sonuc_ok(tip, vurulan.size(), float(_durum(gonderen).stamina))
+	print(sonuc.log)
+	var aci := atan2(ileri.z, ileri.x)
+	for did in vurulan:
+		var dusman: Dictionary = sunucu_dusman[did]
+		dusman.can = int(dusman.get("can", DUSMAN_CAN)) - int(sonuc.hasar)
+		if dusman.can <= 0:
+			_dusman_olduur(did, aci)
+			skor += 1
+		else:
+			event_sirasi += 1
+			_isabet_yayinla(event_sirasi, dusman.pos)
+
+
+# Uyarlandı: YOK — glue: saldırı yayının (NORMAL_ACI derece) görsel noktalarını üretir; savur ile kılıç izini çizer (savur süresi temas anıyla aynı)
+func _yay_noktalari(konum: Vector3, ileri: Vector3) -> PackedVector3Array:
+	var n := PackedVector3Array()
+	var taban := atan2(ileri.z, ileri.x)
+	for i in 6:
+		var a := taban - deg_to_rad(NORMAL_ACI * 0.5) + deg_to_rad(NORMAL_ACI) * i / 5.0
+		n.append(konum + Vector3(cos(a), 0, sin(a)) * NORMAL_MENZIL * 0.9 + Vector3.UP * KESIM_YUKSEKLIK)
+	return n
+
+
+# Uyarlandı: YOK — glue: düşman darbesini Dovus.blok_darbesi ile çözer; blok başarılıysa hasar yok, kırıldıysa hasar uygulanır ve blok 1,0 sn kilitlenir
+func _darbe_uygula(id: int, darbe_konumu: Vector3) -> void:
+	var ben: Node3D = oyuncular[id]
+	var st: Dictionary = _durum(id)
+	var r: Dictionary = DOVUS.blok_darbesi(bool(st.blok_aktif), float(st.stamina), _ileri(ben), darbe_konumu - ben.position, 1, id)
+	print(r.log)
+	st.stamina = float(r.stamina)
+	if r.durum == "BLOK_KIRILDI":
+		st.blok_aktif = false
+		st.kilit_bitis = _simdi() + float(r.kilit_suresi)
+	takim_can -= int(r.hasar)
+	_dovus_durumu_yayinla(id)
+
+
+# Uyarlandı: YOK — glue: her karede stamina (host koşu bildirimine göre), temas anı, kuyruk, periyodik durum yayını ve yerel HUD
+func _dovus_adim(dt: float) -> void:
+	var s := _simdi()
+	for id in oyuncular:
+		var st: Dictionary = _durum(id)
+		st.stamina = DOVUS.stamina_guncelle(float(st.stamina), float(st.son_harcama), s, dt, bool(st.get("kosuyor", false)) and float(st.stamina) > 0.0)
+	if multiplayer.is_server() or not _bagli():
+		for id in dovus_durumlari.keys():
+			var d: Dictionary = dovus_durumlari[id]
+			if d.has("bekleyen") and s >= float(d.bekleyen.zaman):
+				_temas_coz(id)
+		if s - son_yayin_zamani >= DURUM_YAYIN_ARALIK:
+			son_yayin_zamani = s
+			for id in oyuncular.keys():
+				_dovus_durumu_yayinla(id)
+	if vurus_bekliyor and s - vurus_baslangic >= TEMAS_SURE:
+		vurus_bekliyor = false
+	_kuyruk_isle()
+	if oyuncular.has(_yerel_id()):
+		_hud(_durum(_yerel_id()))
+
+
+# Uyarlandı: YOK — glue: kılıç izi; 30 Hz'le sınırlı, en fazla iki parça; süresi dolan iz havuza döner; bütçe düşürmesi sayılır
+func _trail_uret(oyuncu_id: int, noktalar: PackedVector3Array) -> void:
+	if not ozellikler.particles:
+		return
+	var s := _simdi()
+	if s - float(trail_son_zamanlari.get(oyuncu_id, -INF)) < 1.0 / TRAIL_HZ:
+		return
+	trail_son_zamanlari[oyuncu_id] = s
+	if noktalar.size() > 3:
+		noktalar = PackedVector3Array([noktalar[0], noktalar[noktalar.size() / 2], noktalar[noktalar.size() - 1]])
+	var aktif: Array = trail_kayitlari.get(oyuncu_id, [])
+	for i in noktalar.size() - 1:
+		var karar: Dictionary = efekt_butcesi.butce_karari("trail", aktif, 1, oyuncu_id)
+		if karar.log != "":
+			print(karar.log)
+		if karar.karar == "DROP":
+			trail_drop_sayac += 1
+			break
+		var dugum: MeshInstance3D
+		if karar.karar == "RECYCLE_OLDEST":
+			var eski: Dictionary = aktif[karar.index]
+			dugum = eski.node
+			aktif.remove_at(karar.index)
+		elif not fx_bos.trail.is_empty():
+			dugum = fx_bos.trail.pop_back()
+		else:
+			dugum = MeshInstance3D.new()
+			dugum.mesh = BoxMesh.new()
+			add_child(dugum)
+		var orta: Vector3 = (noktalar[i] + noktalar[i + 1]) * 0.5
+		var uzunluk: float = noktalar[i].distance_to(noktalar[i + 1])
+		dugum.visible = true
+		dugum.position = orta
+		dugum.scale = Vector3(0.04, 0.04, uzunluk * 0.5)
+		dugum.look_at(noktalar[i + 1], Vector3.UP)
+		dugum.material_override = _duz_malzeme(RENKLER[oyuncu_id % RENKLER.size()].lightened(0.35))
+		aktif.append({"node": dugum, "yas": fx_yas, "oncelik": 1, "bitis": fx_yas + TRAIL_OMUR})
+	trail_kayitlari[oyuncu_id] = aktif
+
+
+# Uyarlandı: YOK — glue: sol tık, sağ tık blok ve Space atılma girdisi; sol tık _sol_tik kuyruğuna gider
+func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_ESCAPE:
+		imlec_serbest = true
+		_imlec_guncelle()
+		return
+	if e is InputEventMouseButton and e.pressed and imlec_serbest:
+		imlec_serbest = false
+		_imlec_guncelle()
+		return
+	if not _bagli() or not oyuncular.has(_yerel_id()):
+		return
+	var ben: Node3D = oyuncular[_yerel_id()]
+	if e is InputEventMouseMotion and not imlec_serbest:
+		ben.rotation.y = kamera_mantigi.fare_yaw(ben.rotation.y, e.relative.x)
+	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_SPACE and atilma_bekleme <= 0:
+		var g := _yon_girdisi()
+		atilma_yon = g.normalized() if g != Vector3.ZERO else _ileri(ben)
+		atilma_kalan = ATILMA_SURE
+		atilma_bekleme = ATILMA_BEKLEME
+	elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed:
+		_sol_tik()
+	elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_RIGHT and e.pressed != blok_basili:
+		blok_basili = e.pressed
+		_dovus_istek("blok_basla" if e.pressed else "blok_bitir")
+
+
+# Uyarlandı: YOK — glue: yerel dövüş isteğini hazırlar; host kendi kararını verir, istemci dovus_iste RPC'si ile host'a gönderir
+func _dovus_istek(tip: String) -> void:
+	dovus_sequence += 1
+	var ben: Node3D = oyuncular.get(multiplayer.get_unique_id())
+	var istek := {"tip": tip, "yaw": ben.rotation.y if ben != null else 0.0, "sequence": dovus_sequence}
+	if multiplayer.is_server():
+		_dovus_host_karar(1, istek)
+	else:
+		dovus_iste.rpc_id(1, istek)
+
+
+# Uyarlandı: YOK — glue: host doğrulama RPC'si; yalnız host işler, gönderen peer kimliği get_remote_sender_id ile alınır
+@rpc("any_peer", "reliable")
+func dovus_iste(istek: Dictionary) -> void:
+	if not multiplayer.is_server():
+		return
+	var gonderen := multiplayer.get_remote_sender_id()
+	if gonderen == 0:
+		gonderen = 1
+	_dovus_host_karar(gonderen, istek)
+
+# Uyarlandı: YOK — glue: tek düşmanın ölümünü olay olarak yayınlar (ölüm ve isabet), sunucu sözlüğünden siler
+func _dusman_olduur(did: int, aci: float) -> void:
+	var olum_konumu: Vector3 = sunucu_dusman[did].pos
+	sunucu_dusman.erase(did)
+	event_sirasi += 1
+	_olum_yayinla(event_sirasi, did, aci, olum_konumu)
+	event_sirasi += 1
+	_isabet_yayinla(event_sirasi, olum_konumu)
+
+# Uyarlandı: YOK — glue: oyuncunun dövüş durumunu döndürür; yoksa Dovus.durum_olustur ile tam başlangıç durumu açar
+func _durum(id: int) -> Dictionary:
+	if not dovus_durumlari.has(id):
+		dovus_durumlari[id] = DOVUS.durum_olustur(id)
+	return dovus_durumlari[id]
+
+
+# Uyarlandı: YOK — glue: stamina çubuğunu ve BLOK yazısını yerel oyuncu durumundan çizer; HUD yoksa (test modu) atlanır
+func _hud(d: Dictionary) -> void:
+	if stamina_bar == null:
+		return
+	stamina_bar.value = float(d.stamina)
+	stamina_yazi.text = "%d" % roundi(float(d.stamina))
+	blok_yazi.text = "BLOK" if d.blok_aktif else ""
+
+
+# Uyarlandı: YOK — glue: Faz 2 için oyuncu durum yükünü üretir; host değişikliği herkese yayınlar, yerel sinyal yaratık zihni için emit edilir
+func _dovus_durumu_yayinla(id: int) -> void:
+	var y: Dictionary = DOVUS.oyuncu_durum_yuku(id, _durum(id))
+	oyuncu_dovus_durumu_degisti.emit(y)
+	if _bagli():
+		dovus_durumu_al.rpc(y)
+	else:
+		dovus_durumu_al(y)
+
+
+# Uyarlandı: YOK — glue: host'un yayınladığı oyuncu durumunu yerel kopyaya işler; yerel oyuncuysa HUD'u yeniler
+@rpc("authority", "reliable", "call_local")
+func dovus_durumu_al(y: Dictionary) -> void:
+	var id := int(y.peer_id)
+	_durum(id).merge(y.duplicate(true), true)
+	if id == multiplayer.get_unique_id():
+		_hud(_durum(id))
+
+# ---------------- Herkese yayınlanan görüntü ----------------
+
+@rpc("authority", "unreliable", "call_local")
+func durum(ids: PackedInt32Array, konumlar: PackedVector3Array, tipler: PackedByteArray, can: int, s: int) -> void:
+	takim_can = can
+	skor = s
+	var gorulen := {}
+	for i in ids.size():
+		var did := ids[i]
+		gorulen[did] = true
+		if not dusmanlar.has(did):
+			var n: Node3D = _asset_ornekle(dusman_sahneleri[tipler[i]], "Dusman")
+			add_child(n)
+			dusmanlar[did] = n
+		dusmanlar[did].position = konumlar[i]
+		dusmanlar[did].rotate_y(0.05)
+	for did in dusmanlar.keys():
+		if not gorulen.has(did):
+			dusmanlar[did].queue_free()
+			dusmanlar.erase(did)
+
+
+## Kılıç ucu çizilen çizgiyi baştan sona takip eder (her ekranda aynı).
+@rpc("authority", "reliable", "call_local")
+# Uyarlandı: YOK — glue: isteğe bağlı sure parametresi (normal/hiper savur 0,3 sn); verilmezse mevcut uzunluk tabanlı süre
+func savur(id: int, noktalar: PackedVector3Array, sure: float = -1.0) -> void:
+	if not anim.has(id):
+		return
+	var a: Dictionary = anim[id]
+	var uzunluk := 0.0
+	for i in noktalar.size() - 1:
+		uzunluk += noktalar[i].distance_to(noktalar[i + 1])
+	a.kesim = noktalar
+	a.kesim_sure = sure if sure > 0.0 else clampf(uzunluk / KESIM_HIZ, 0.12, 0.5)
+	a.kesim_t = 0.0
+	_trail_uret(id, noktalar)
+
+@rpc("authority", "reliable", "call_local")
+func olum_goster(event_id: int, dusman_id: int, aci: float, konum: Vector3) -> void:
+	if not _event_ilk_uygulama(event_id):
+		return
+	if ozellikler.death_split:
+		_olum_parcala(dusman_id, aci, konum)
+
+
+@rpc("authority", "reliable", "call_local")
+func isabet_goster(event_id: int, konum: Vector3) -> void:
+	if not _event_ilk_uygulama(event_id):
+		return
+	_hit_stop_baslat(0.05)
+	_sarsinti_ekle(0.12, 0.08)
+	if ozellikler.particles:
+		_fx_mesh("spark", konum + Vector3.UP, Color.WHITE, 2, 0.12)
+
+
+func _event_ilk_uygulama(event_id: int) -> bool:
+	if uygulanan_eventler.has(event_id):
+		return false
+	uygulanan_eventler[event_id] = true
+	uygulanan_event_sirasi.append(event_id)
+	if uygulanan_event_sirasi.size() > EVENT_DEDUP_LIMIT:
+		uygulanan_eventler.erase(uygulanan_event_sirasi.pop_front())
+	print("VISUAL_EVENT_APPLIED event=%d source=authority" % event_id)
+	return true
+
+
+func _fx_mesh(tip: String, konum: Vector3, renk: Color, oncelik: int, sure: float) -> MeshInstance3D:
+	var aktif: Array = fx_kayitlari[tip]
+	var karar: Dictionary = efekt_butcesi.butce_karari(tip, aktif, oncelik, 0)
+	if karar.log != "":
+		print(karar.log)
+	if karar.karar == "DROP":
+		return null
+	var dugum: MeshInstance3D
+	if karar.karar == "RECYCLE_OLDEST":
+		var eski: Dictionary = aktif[karar.index]
+		dugum = eski.node
+		_tween_durdur(dugum)
+		aktif.remove_at(karar.index)
+	elif not fx_bos[tip].is_empty():
+		dugum = fx_bos[tip].pop_back()
+	else:
+		dugum = MeshInstance3D.new()
+		dugum.mesh = BoxMesh.new()
+		add_child(dugum)
+	dugum.visible = true
+	dugum.position = konum
+	dugum.scale = Vector3(0.12, 0.12, 0.12)
+	dugum.material_override = _duz_malzeme(renk)
+	aktif.append({"node": dugum, "yas": fx_yas, "oncelik": oncelik, "bitis": fx_yas + sure})
+	fx_kayitlari[tip] = aktif
+	return dugum
+
+# Uyarlandı: saltmire-juice/addons/saltmire_juice/damage_number.gd (MIT) — tween'i havuzdan alınan efekt düğümüne bağlar
+func _olum_parcala(_dusman_id: int, aci: float, konum: Vector3) -> int:
+	var aktif: Array = fx_kayitlari.death_piece
+	var atomik: Dictionary = efekt_butcesi.olum_parcasi_karari(aktif.size())
+	if atomik.log != "":
+		print(atomik.log)
+	if atomik.karar == "DROP" or atomik.adet != 2:
+		return 0
+	for indeks in range(int(atomik.geri_donustur) - 1, -1, -1):
+		var eski: Dictionary = aktif[indeks]
+		_tween_durdur(eski.node)
+		eski.node.visible = false
+		fx_bos.death_piece.append(eski.node)
+		aktif.remove_at(indeks)
+	fx_kayitlari.death_piece = aktif
+	var yon := Vector3(cos(aci), 0.25, sin(aci)).normalized()
+	var uretilen := 0
+	for isaret in [-1.0, 1.0]:
+		var parca: MeshInstance3D = _fx_mesh("death_piece", konum + Vector3.UP * 0.5, Color(0.9, 0.25, 0.15), 4, 1.0)
+		if parca == null:
+			# Atomik rezervasyon sonrasında bu dal yalnız beklenmeyen üretim hatasıdır;
+			# o ana kadar oluşturulan parçaları da geri al.
+			for i in uretilen:
+				var kayit: Dictionary = fx_kayitlari.death_piece.pop_back()
+				_tween_durdur(kayit.node)
+				kayit.node.visible = false
+				fx_bos.death_piece.append(kayit.node)
+			return 0
+		parca.scale = Vector3(0.35, 0.35, 0.35)
+		var tween: Tween = parca.create_tween()
+		fx_tweenleri[parca.get_instance_id()] = tween
+		tween.tween_property(parca, "position", parca.position + yon * isaret * 1.2, 1.0)
+		uretilen += 1
+	return uretilen
+
+
+func _tween_durdur(dugum: Node) -> void:
+	var anahtar := dugum.get_instance_id()
+	if fx_tweenleri.has(anahtar):
+		var tween: Tween = fx_tweenleri[anahtar]
+		if tween.is_valid():
+			tween.kill()
+		fx_tweenleri.erase(anahtar)
+
+
+func _fx_temizle() -> void:
+	for tip in fx_kayitlari.keys():
+		var aktif: Array = fx_kayitlari[tip]
+		for i in range(aktif.size() - 1, -1, -1):
+			var kayit: Dictionary = aktif[i]
+			if kayit.bitis <= fx_yas:
+				var dugum: MeshInstance3D = kayit.node
+				_tween_durdur(dugum)
+				dugum.visible = false
+				fx_bos[tip].append(dugum)
+				aktif.remove_at(i)
+		fx_kayitlari[tip] = aktif
+	for oyuncu_id in trail_kayitlari.keys():
+		var izler: Array = trail_kayitlari[oyuncu_id]
+		for i in range(izler.size() - 1, -1, -1):
+			var kayit: Dictionary = izler[i]
+			if kayit.bitis <= fx_yas:
+				var dugum: MeshInstance3D = kayit.node
+				dugum.visible = false
+				fx_bos.trail.append(dugum)
+				izler.remove_at(i)
+		trail_kayitlari[oyuncu_id] = izler
+
+
+# Uyarlandı: YOK — glue: pencere kapanışı ve sahneye eklenmemiş örneklerin silinmesi için ortak temizliği çağırır
+func _notification(ne: int) -> void:
+	if ne == NOTIFICATION_WM_CLOSE_REQUEST and is_inside_tree():
+		_kaynaklari_temizle()
+		get_tree().quit()
+	elif ne == NOTIFICATION_PREDELETE:
+		_kaynaklari_temizle()
+
+
+# Uyarlandı: YOK — glue: ana sahne ağaçtan ayrılırken ortak kapanış temizliğini çağırır
+func _exit_tree() -> void:
+	_kaynaklari_temizle()
+
+
+# Uyarlandı: saltmire-juice/addons/saltmire_juice/juice.gd (MIT) — etkin tween'leri durdurup tutulan kayıtları bırakma kalıbını kapanışa uyarlar
+func _kaynaklari_temizle() -> void:
+	if temizlendi:
+		return
+	temizlendi = true
+	if is_inside_tree():
+		set_process(false)
+		if not test_modu:
+			var peer := multiplayer.multiplayer_peer
+			if peer is ENetMultiplayerPeer:
+				(peer as ENetMultiplayerPeer).close()
+				multiplayer.multiplayer_peer = null
+	for tween in fx_tweenleri.values():
+		if tween is Tween and tween.is_valid():
+			tween.kill()
+	fx_tweenleri.clear()
+	if is_instance_valid(kamera):
+		_sarsinti_temizle()
+	for liste in fx_kayitlari.values():
+		liste.clear()
+	for liste in fx_bos.values():
+		liste.clear()
+	trail_kayitlari.clear()
+	anim.clear()
+	oyuncular.clear()
+	dusmanlar.clear()
+	sunucu_dusman.clear()
+	uygulanan_eventler.clear()
+	uygulanan_event_sirasi.clear()
+	dovus_durumlari.clear()
+	oyuncu_sahne = null
+	katana_sahne = null
+	arena_sahne = null
+	dusman_sahneleri.clear()
+	kamera_mantigi = null
+	efekt_butcesi = null
+	varlik_secimi = null

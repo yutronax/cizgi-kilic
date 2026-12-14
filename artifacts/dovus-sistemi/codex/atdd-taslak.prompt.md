@@ -1,0 +1,6 @@
+ROLÜN: Kıdemli ürün/test mimarı. artifacts/dovus-sistemi/atdd.md içeriğini Türkçe EKSİKSİZ yaz (yalnız çıktı ver, dosya yazma). Kodu ve referans repoyu okuyabilirsin.
+Görev ve kullanıcı seçimleri: artifacts/dovus-sistemi/codex/atdd-sorular.prompt.md başındaki metin. Netleştirme cevapları (birebir, "(Codex tarafından yanıtlandı)" notuyla): artifacts/dovus-sistemi/codex/atdd-sorular.out.md
+task_slug: dovus-sistemi | jira_id: yok (Jira yetkisiz, atlandı). threat_model: done — yeni ağ RPC'leri (saldırı/blok/hiper istekleri) var; AC-S<n> yaz (sıklık sınırı, stamina host'ta doğrulanır, yaw sonlu, blok durumu sahteciliği, hiper atılma mesafesi sınırı).
+Referans: artifacts/samuray-yaratik/referans/repolar/Third-Person-Controller---Godot-Souls-like (MIT). Kod bu repodan UYARLANACAK (referans-kod: her fonksiyona '# Uyarlandı:' notu) — Assumptions'a yaz.
+Şablon: C:/Users/kuyus/.claude/skills/atdd/SKILL.md "## ATDD Şablonu" başlıkları ve YAML frontmatter AYNEN. Her AC Given-When-Then + öncelik; Davranış Sözleşmesi'nde kısmi başarı ve "hiçbir şey yapılamadı ama hata yok" satırları + log metinleri; ölçülebilir benchmark; Faz 2 (yaratık zihni) için yayınlanacak oyuncu durum sinyalleri ayrı bir AC olarak.
+Çıktı: YALNIZCA atdd.md içeriği.

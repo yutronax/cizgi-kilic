@@ -1,0 +1,14 @@
+# Godot önbelleği
+.godot/
+# Tarayıcı otomasyonu kayıtları (anahtar benzeri dize içerebilir)
+.playwright-mcp/
+# İndirilen referans repolar (her biri kendi .git'i ile; büyük)
+artifacts/**/referans/repolar/
+# Eski klasör yedekleri (artık git var)
+yedek/
+# kod_hazirla.py deneme kayıtları
+.kod_hazirla/
+# Sırlar
+.env
+*.key
+api_key

@@ -1,0 +1,2 @@
+UYARI: EVREN dosya okuyamaz/kod tabanını göremez, ama prompt bunu bekliyor gibi: Dosya oku, Kod taban, dosya oku, kod taban, tests/calistir.gd
+  -> İçeriği prompt'a göm veya Codex/Claude kullan; aksi halde cevap UYDURMA olabilir.
