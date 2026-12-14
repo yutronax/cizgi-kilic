@@ -42,7 +42,7 @@ func _ana_kosucu() -> void:
 	var calistirilabilir := OS.get_executable_path()
 	var proje_yolu := ProjectSettings.globalize_path("res://")
 	var headless := DisplayServer.get_name() == "headless"
-	var vaka_sayilari := {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f210": 16, "f212": 3, "f214": 6}
+	var vaka_sayilari := {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2}
 	for suite in vaka_sayilari:
 		for vaka in vaka_sayilari[suite]:
 			var cikti: Array = []
@@ -139,6 +139,10 @@ func _alt_kosucu(suite: String) -> void:
 			_f212_testleri()
 		"f214":
 			_f214_testleri()
+		"f215":
+			_f215_testleri()
+		"f216":
+			_f216_testleri()
 		_:
 			_basarisiz("suite_%s" % suite, "bilinmeyen suite")
 
@@ -914,7 +918,8 @@ func _yaratik_zihni_testleri() -> void:
 	if _vaka_sec():
 		var ajan = _ai_nesne(AI_AJAN, v)
 		var sonuc = _cagir(ajan, "karar_ver", [{"host": true, "enemy_id": 31, "seed": 77, "players": [{"id": 1, "visible": true, "position": Vector3(0, 0, 3)}]}], v)
-		if sonuc != null: _esit_dogrula(v, sonuc, {"ok": true, "authority": "host", "target_id": 1, "goal": "yaklas", "dusunce_kodu": "yaklas", "scores": {"yaklas": 2.25, "tuket": 0.3, "hayatta_kal": 0.4, "ritmi_boz": 0.4, "takimi_ayir": 0.2}, "plan": ["hedefe_don", "yaklas"], "max_depth": 6})
+		# F2.15: taban skor ölçeği yeniden dengelendi
+		if sonuc != null: _esit_dogrula(v, sonuc, {"ok": true, "authority": "host", "target_id": 1, "goal": "yaklas", "dusunce_kodu": "yaklas", "scores": {"yaklas": 0.675, "tuket": 0.15, "hayatta_kal": 0.15, "ritmi_boz": 0.15, "takimi_ayir": 0.1}, "plan": ["hedefe_don", "yaklas"], "max_depth": 6})
 
 	v = "AC_2_gorunmeyen_kesin_bilgi_sizmaz_ve_4sn_eski"
 	if _vaka_sec():
@@ -1325,10 +1330,10 @@ func _f27_testleri() -> void:
 # Uyarlandı: YOK — glue: F2.12 regresyon vakalarını mevcut alt süreç test koşucusuna bağlar
 func _f212_testleri() -> void:
 	var oyuncular := [
-		{"id": 1, "visible": true, "position": Vector3(-4, 0, 4)},
-		{"id": 2, "visible": true, "position": Vector3(4, 0, 4)},
+		{"id": 1, "visible": true, "position": Vector3(-2, 0, 4), "blocking": true}, # F2.15: senaryo yakın+blok, BALANCED yerine BLIND_SPOT (Claude kararı)
+		{"id": 2, "visible": true, "position": Vector3(2, 0, 4)},
 	]
-	var balanced := {"survive": 1.0, "blind_angle": 1.0, "exhaust": 1.0, "break_rhythm": 1.0, "separate": 1.0}
+	var blind_spot := {"survive": 0.6, "blind_angle": 2.0, "exhaust": 0.6, "break_rhythm": 0.6, "separate": 0.6}
 	# Kullanıcı kararı 2026-12-15: ağırlıklar strateji tablosundan
 	var separate := {"survive": 0.6, "blind_angle": 0.6, "exhaust": 0.6, "break_rhythm": 0.6, "separate": 2.0}
 
@@ -1337,7 +1342,7 @@ func _f212_testleri() -> void:
 		var a = _ai_nesne(AI_AJAN, v)
 		var b = _ai_nesne(AI_AJAN, v)
 		var ortak := {"host": true, "now": 1.0, "enemy_id": 41, "enemy_pos": Vector3.ZERO, "seed": 99, "players": oyuncular}
-		var rb: Dictionary = a.karar_ver(ortak.merged({"komut_agirliklari": balanced}, true))
+		var rb: Dictionary = a.karar_ver(ortak.merged({"komut_agirliklari": blind_spot}, true))
 		var rs: Dictionary = b.karar_ver(ortak.merged({"komut_agirliklari": separate}, true))
 		_esit_dogrula(v, [rb.get("goal"), rb.get("dusunce_kodu"), rs.get("goal"), rs.get("dusunce_kodu")], ["yaklas", "yaklas", "takimi_ayir", "takimi_ayir"])
 
@@ -1349,7 +1354,7 @@ func _f212_testleri() -> void:
 		for anahtar in esleme:
 			var agirlik := {"survive": 0.0, "blind_angle": 0.0, "exhaust": 0.0, "break_rhythm": 0.0, "separate": 0.0}
 			agirlik[anahtar] = 2.0
-			secilenler[anahtar] = u.hedef_sec({"distance": 4.0, "stamina_band": "orta", "target_id": 1, "takim_arasi_acik": true}, agirlik)["goal"]
+			secilenler[anahtar] = u.hedef_sec({"stamina_band": "orta", "target_id": 1, "oyuncu_sayisi": 2, "takim_mesafesi": 4.0}, agirlik)["goal"]
 		_esit_dogrula(v, secilenler, esleme)
 
 	v = "F212_AC4_AYNI_SEED_AGIRLIK_AYNI_HEDEF"
@@ -1420,10 +1425,75 @@ func _f214_testleri() -> void:
 		var e = _evren_komutan(v)
 		var u = _ai_nesne(AI_UTILITY, v)
 		var model_agirligi := {"survive": 1.0, "blind_angle": 1.0, "exhaust": 1.0, "break_rhythm": 1.0, "separate": 1.0}
-		var durum := {"distance": 3.0, "stamina_band": "orta", "target_id": 1, "takim_arasi_acik": true, "oyuncu_sayisi": 2, "blok_orani": 0.8}
+		var durum := {"distance": 3.0, "stamina_band": "orta", "target_id": 1, "blocking": true, "takim_mesafesi": 3.0, "oyuncu_sayisi": 2, "blok_orani": 0.8}
 		var ayir := _d(_cagir(e, "sema_dogrula", [{"schema_version": 1, "strategy": "SEPARATE", "goal_weights": model_agirligi, "reason_tr": "Ayir."}, 6], v))
 		var kor_nokta := _d(_cagir(e, "sema_dogrula", [{"schema_version": 1, "strategy": "BLIND_SPOT", "goal_weights": model_agirligi, "reason_tr": "Kor nokta."}, 6], v))
 		_esit_dogrula(v, [u.hedef_sec(durum, _d(ayir.get("goal_weights"))).get("goal"), u.hedef_sec(durum, _d(kor_nokta.get("goal_weights"))).get("goal")], ["takimi_ayir", "yaklas"])
+
+
+# Uyarlandı: YOK — glue: F2.15 beş strateji koşulunu, BALANCED seçimini ve determinizmi regresyon koşucusuna bağlar
+func _f215_testleri() -> void:
+	var u = _ai_nesne(AI_UTILITY, "F215_UTILITY_YUKLENIR")
+	if u == null:
+		return
+	var dusuk := {"survive": 0.6, "blind_angle": 0.6, "exhaust": 0.6, "break_rhythm": 0.6, "separate": 0.6}
+	var senaryolar := [
+		["F215_BLIND_SPOT_KOSULUNDA_YAKLAS", "blind_angle", "yaklas", {"blocking": true}],
+		["F215_EXHAUSTION_YUKSEK_STAMINADA_TUKET", "exhaust", "tuket", {"stamina_band": "yuksek"}],
+		["F215_RHYTHM_BREAK_DUZENLI_RITIMDE_RITMI_BOZ", "break_rhythm", "ritmi_boz", {"ritim_duzenli": true}],
+		["F215_SEPARATE_YAKIN_IKI_OYUNCUDA_TAKIMI_AYIR", "separate", "takimi_ayir", {"oyuncu_sayisi": 2, "takim_mesafesi": 4.0}],
+		["F215_SURVIVE_DUSUK_CANDA_HAYATTA_KAL", "survive", "hayatta_kal", {"can_orani": 0.2}],
+	]
+	var v := ""
+	for senaryo in senaryolar:
+		v = String(senaryo[0])
+		if _vaka_sec():
+			var agirlik: Dictionary = dusuk.duplicate()
+			agirlik[senaryo[1]] = 2.0
+			var durum := {"target_id": 1, "stamina_band": "orta", "can_orani": 1.0, "oyuncu_sayisi": 1}
+			durum.merge(_d(senaryo[3]), true)
+			_esit_dogrula(v, u.hedef_sec(durum, agirlik).get("goal"), senaryo[2])
+
+	v = "F215_SEPARATE_YAKINDA_SECILIR_UZAKTA_SECILMEZ"
+	if _vaka_sec():
+		var agirlik := dusuk.duplicate()
+		agirlik["separate"] = 2.0
+		var yakin = u.hedef_sec({"oyuncu_sayisi": 2, "takim_mesafesi": 5.0, "stamina_band": "orta"}, agirlik).get("goal")
+		var uzak = u.hedef_sec({"oyuncu_sayisi": 2, "takim_mesafesi": 5.01, "stamina_band": "orta"}, agirlik).get("goal")
+		_esit_dogrula(v, [yakin, uzak != "takimi_ayir"], ["takimi_ayir", true])
+
+	v = "F215_BALANCED_EN_GUCLU_KOSULU_SECER"
+	if _vaka_sec():
+		var balanced := {"survive": 1.0, "blind_angle": 1.0, "exhaust": 1.0, "break_rhythm": 1.0, "separate": 1.0}
+		var sonuc = u.hedef_sec({"oyuncu_sayisi": 2, "takim_mesafesi": 3.0, "stamina_band": "orta"}, balanced)
+		_esit_dogrula(v, sonuc.get("goal"), "takimi_ayir")
+
+	v = "F215_AC4_AYNI_DURUM_AGIRLIK_AYNI_HEDEF_SKOR"
+	if _vaka_sec():
+		var durum := {"target_id": 7, "blocking": true, "stamina_band": "yuksek", "ritim_duzenli": true, "oyuncu_sayisi": 2, "takim_mesafesi": 4.0, "can_orani": 0.2}
+		var agirlik := {"survive": 0.6, "blind_angle": 2.0, "exhaust": 0.6, "break_rhythm": 0.6, "separate": 0.6}
+		_esit_dogrula(v, u.hedef_sec(durum, agirlik), u.hedef_sec(durum, agirlik))
+
+
+# Uyarlandı: YOK — glue: F2.16 gerçek istek ve ısınma zarfında bağlantı kapatma başlığını test seam'i üzerinden doğrular
+func _f216_testleri() -> void:
+	var v := "F216_OLLAMA_ISTEKLERI_CONNECTION_CLOSE"
+	if _vaka_sec():
+		var t := {"requests": [], "cancelled": 0}
+		var e = _f210_kur(v, "ollama", t, {"now": 0.0})
+		if e != null:
+			_cagir(e, "dalga_cagir", [1, true, {"summary": "oyuncu_sayisi=2"}], v)
+			_cagir(e, "isinma_baslat", [true], v)
+			var ana: PackedStringArray = _f210_istek(t, 0).get("headers", PackedStringArray())
+			var isinma: PackedStringArray = _f210_istek(t, 1).get("headers", PackedStringArray())
+			_esit_dogrula(v, [ana.has("Connection: close"), isinma.has("Connection: close")], [true, true])
+
+	v = "F216_VARSAYILAN_OLLAMA_URL_IPV4"
+	if _vaka_sec():
+		var e = _evren_komutan(v)
+		if e != null:
+			var url := String(e.get("_ollama_url"))
+			_esit_dogrula(v, [url.contains("127.0.0.1"), url.contains("localhost")], [true, false])
 
 # F2.10: yerel model (Ollama) sağlayıcı sırası, istek gövdesi, ısınma (RED önce yazıldı)
 func _d(x: Variant) -> Dictionary:

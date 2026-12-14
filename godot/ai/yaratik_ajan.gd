@@ -50,8 +50,14 @@ func karar_ver(girdi: Dictionary) -> Dictionary:
 	var hedef: Dictionary = _en_yakin_hedef(taze, dusman_konumu)
 	var seed := int(girdi.get("seed", 0))
 	var durum: Dictionary = _inanc.dunya_durumu(hedef, dusman_konumu, int(girdi.get("enemy_id", -1)), seed)
-	# Uyarlandı: YOK — glue: iki algılanan oyuncunun arası açıksa SEPARATE için gerçek dünya sinyali sağlar
-	durum["takim_arasi_acik"] = _takim_arasi_acik(taze)
+	# Uyarlandı: YOK — glue: utility koşullarını yalnız host'un adil algı ve dövüş özetinden gelen sinyallere bağlar
+	durum["blocking"] = bool(hedef.get("blocking", false))
+	durum["gorus_disi_aci"] = bool(girdi.get("gorus_disi_aci", false))
+	durum["ritim_duzenli"] = bool(girdi.get("ritim_duzenli", false))
+	durum["can_orani"] = float(girdi.get("can_orani", 1.0))
+	durum["olum_yogunlugu"] = float(girdi.get("olum_yogunlugu", 0.0))
+	durum["oyuncu_sayisi"] = taze.size()
+	durum["takim_mesafesi"] = _takim_mesafesi(taze)
 	# Uyarlandı: YOK — glue: komutan ağırlıkları (host'ta doğrulanmış tek paket) kişilik ağırlığıyla çarpılır
 	var agirlik: Dictionary = _utility.komutan_carp(_utility.profil_agirliklari(String(girdi.get("profile", VARSAYILAN_PROFIL))), girdi.get("komut_agirliklari", {}))
 	var karar: Dictionary = _utility.hedef_sec(durum, agirlik)
@@ -69,7 +75,19 @@ func karar_ver(girdi: Dictionary) -> Dictionary:
 	}
 
 
+# Uyarlandı: YOK — glue: SEPARATE koşulu için algılanan oyuncu çiftleri arasındaki en kısa mesafeyi deterministik hesaplar
+func _takim_mesafesi(taze: Array) -> float:
+	var en_yakin := INF
+	for i in range(taze.size()):
+		for j in range(i + 1, taze.size()):
+			var ilk: Vector3 = taze[i]["position"]
+			var ikinci: Vector3 = taze[j]["position"]
+			en_yakin = minf(en_yakin, ilk.distance_to(ikinci))
+	return en_yakin
+
+
 # Uyarlandı: YOK — glue: adil algı kayıtlarındaki oyuncu konumlarından takım açıklığını ölçer
+# Kullanılmıyor (F2.15'te _takim_mesafesi ile değişti); silme kuralı gereği korunuyor
 func _takim_arasi_acik(taze: Array) -> bool:
 	for i in range(taze.size()):
 		for j in range(i + 1, taze.size()):

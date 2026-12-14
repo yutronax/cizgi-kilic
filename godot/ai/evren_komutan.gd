@@ -21,7 +21,8 @@ const GEREKCE_MAKS := 120
 const GIRDI_MAKS := 200
 const OZET_MAKS := 400
 # F2.10: yerel model (Ollama) komutan sağlayıcısı; varsayılan sıra ollama -> evren -> BALANCED
-const OLLAMA_URL_VARSAYILAN := "http://localhost:11434/api/chat"
+# F2.16: localhost önce IPv6 deneniyor (~30 sn); Ollama yalnız IPv4 dinliyor
+const OLLAMA_URL_VARSAYILAN := "http://127.0.0.1:11434/api/chat"
 const OLLAMA_MODEL_VARSAYILAN := "qwen3:4b"
 const OLLAMA_ENDPOINT := "/api/chat"
 const SAGLAYICILAR := ["ollama", "evren", "kapali"]
@@ -92,12 +93,14 @@ func ebeveyn_ayarla(ebeveyn: Node) -> void:
 	if _http != null:
 		return
 	_http = HTTPRequest.new()
+	_http.use_threads = true
 	# F2.9: motor zaman aşımı kapalı (0). Motor sayacı kare süresine bağlı kalıp 60 sn dolmadan RESULT_TIMEOUT veriyordu (movie/fixed-fps koşusunda 14 sn). Süre denetimi gerçek saniyede zaman_asimi_denetle / sure_kontrol ile TOPLAM_SURE.
 	_http.timeout = 0.0
 	ebeveyn.add_child(_http)
 	_http.request_completed.connect(_on_yanit)
 	# F2.10: ısınma isteği ayrı düğümde (dalga isteğiyle çakışmasın)
 	_http_isinma = HTTPRequest.new()
+	_http_isinma.use_threads = true
 	_http_isinma.timeout = 0.0
 	ebeveyn.add_child(_http_isinma)
 	_http_isinma.request_completed.connect(_on_isinma_yanit)
@@ -254,9 +257,9 @@ func isinma_baslat(host: bool) -> Dictionary:
 		return {"ok": false, "code": "KOMUTAN_ISINMA_ATLANDI", "async": false, "game_blocked": false}
 	var govde := {"model": _ollama_model, "think": false, "stream": false, "keep_alive": "30m", "messages": [{"role": "user", "content": "ping"}], "options": {"num_predict": 1}}
 	if _test_modu:
-		_test_istekler.append({"saglayici": "isinma", "url": _ollama_url, "path": OLLAMA_ENDPOINT, "body": govde})
+		_test_istekler.append({"saglayici": "isinma", "url": _ollama_url, "path": OLLAMA_ENDPOINT, "body": govde, "headers": _istek_basliklari("ollama")})
 	elif _http_isinma != null:
-		_http_isinma.request(_ollama_url, PackedStringArray(["Content-Type: application/json"]), HTTPClient.METHOD_POST, JSON.stringify(govde))
+		_http_isinma.request(_ollama_url, _istek_basliklari("ollama"), HTTPClient.METHOD_POST, JSON.stringify(govde))
 	return {"ok": true, "code": "KOMUTAN_ISINMA_BASLADI", "async": true, "game_blocked": false}
 
 
@@ -457,15 +460,24 @@ func cevap_al() -> Dictionary:
 
 # Uyarlandı: YOK — glue: test seam'inde sahte taşıma; gerçek çalışmada HTTPRequest gerekir
 func _gonder(istek: Dictionary) -> bool:
+	var basliklar := _istek_basliklari(String(istek.get("saglayici", "evren")))
+	istek["headers"] = basliklar
 	if _test_modu:
 		_test_istekler.append(istek)
 		return true
 	if _http == null:
 		return false
-	var basliklar := PackedStringArray(["Content-Type: application/json"])
-	if String(istek.get("saglayici", "evren")) == "evren":
-		basliklar.append("Authorization: Bearer " + _anahtar)
 	return _http.request(String(istek["url"]), basliklar, HTTPClient.METHOD_POST, JSON.stringify(istek["body"])) == OK
+
+
+# Uyarlandı: YOK — glue: Ollama keep-alive gövdesi model belleğini korurken HTTP yanıt bağlantısını hemen kapatır; EVREN yetkisini yalnız EVREN'e ekler
+func _istek_basliklari(saglayici: String) -> PackedStringArray:
+	var basliklar := PackedStringArray(["Content-Type: application/json"])
+	if saglayici == "ollama":
+		basliklar.append("Connection: close")
+	elif saglayici == "evren":
+		basliklar.append("Authorization: Bearer " + _anahtar)
+	return basliklar
 
 
 # Uyarlandı: YOK — glue: zaman aşımında iptal; test seam'inde sayaç artar

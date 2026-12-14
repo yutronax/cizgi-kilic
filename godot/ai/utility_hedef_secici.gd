@@ -18,15 +18,22 @@ const GOAL_WEIGHT_TO_GOAL := {
 
 # Uyarlandı: godot-utility-ai/addons/utility_ai/core/utility_ai_behavior.gd (MIT) — ağırlıklı toplam skor fikri; yeniden yazıldı
 func hedef_sec(durum: Dictionary, agirliklar: Dictionary) -> Dictionary:
-	var mesafe: float = float(durum.get("distance", 0.0))
-	var dusuk: bool = String(durum.get("stamina_band", "orta")) == "dusuk"
-	var takim_arasi_acik: bool = bool(durum.get("takim_arasi_acik", false))
+	var stamina_bandi := String(durum.get("stamina_band", "orta"))
+	var blokluyor := bool(durum.get("blocking", false))
+	var gorus_disi_aci := bool(durum.get("gorus_disi_aci", false))
+	var ritim_duzenli := bool(durum.get("ritim_duzenli", false))
+	var can_orani := clampf(float(durum.get("can_orani", 1.0)), 0.0, 1.0)
+	var olum_yogunlugu := clampf(float(durum.get("olum_yogunlugu", 0.0)), 0.0, 1.0)
+	var oyuncu_sayisi := int(durum.get("oyuncu_sayisi", 1))
+	var takim_mesafesi := float(durum.get("takim_mesafesi", INF))
+	var hayatta_kal_tetikli := can_orani <= 0.35 or olum_yogunlugu >= 0.5
+	var ayirma_tetikli := oyuncu_sayisi >= 2 and takim_mesafesi <= 5.0
 	var puanlar: Dictionary = {
-		"yaklas": (1.0 + (0.5 if mesafe > 2.2 else 0.0)) * _agirlik(agirliklar, "blind_angle"),
-		"tuket": (0.3 + (0.6 if dusuk else 0.0)) * _agirlik(agirliklar, "exhaust"),
-		"hayatta_kal": (0.4 + (0.3 if dusuk else 0.0)) * _agirlik(agirliklar, "survive"),
-		"ritmi_boz": 0.4 * _agirlik(agirliklar, "break_rhythm"),
-		"takimi_ayir": (1.2 if takim_arasi_acik else 0.2) * _agirlik(agirliklar, "separate"),
+		"yaklas": (1.2 if blokluyor or gorus_disi_aci else 0.45) * _agirlik(agirliklar, "blind_angle"),
+		"tuket": (1.15 if stamina_bandi == "yuksek" else 0.15) * _agirlik(agirliklar, "exhaust"),
+		"hayatta_kal": (1.2 if hayatta_kal_tetikli else 0.15) * _agirlik(agirliklar, "survive"),
+		"ritmi_boz": (1.15 if ritim_duzenli else 0.15) * _agirlik(agirliklar, "break_rhythm"),
+		"takimi_ayir": (1.25 if ayirma_tetikli else 0.1) * _agirlik(agirliklar, "separate"),
 	}
 	var secilen := ""
 	var en: float = -INF

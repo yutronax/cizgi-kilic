@@ -27,8 +27,8 @@
 | F2.12 | ✅ | Strateji ağırlıkları hedef seçimini değiştiriyor | Codex | Kök neden: puan ölçeği (uzak oyuncuda yaklas 2,25, takimi_ayir separate=2 ile bile 0,4). Eşleme: blind_angle→yaklas, exhaust→tuket, break_rhythm→ritmi_boz, separate→takimi_ayir, survive→hayatta_kal. 193/0, kapı GEÇTİ. Canlı koşuda model BLIND_SPOT seçti → yaklas beklenen; `UTILITY` logu var |
 | F2.13 | ✅ | Boş karar (hedefsiz donma) giderildi | Codex | Kök neden: 11,5 m spawn halkasının karşı tarafı kenardaki oyuncunun 14 m algı menzili dışında; hedefsiz ajan hareketsiz/sessizdi. Spawn algılanabilir, hedef yoksa AI_TARGET_UNAVAILABLE + plan ATDD'ye uygun (gozle, mesafe_koru) + search_position ile arama. Claude: 196/0, kapı GEÇTİ, canlı boş karar %54 → %0 (315/315) |
 | F2.14 | ✅ | Gerçek dalga özeti + ağırlıklar strateji tablosundan (kullanıcı kararı 2026-12-15, ATDD AC-11 notu) | Codex | 202/0, kapı GEÇTİ. Canlı 2 oyuncu: SEPARATE tablodan uygulandı, hata 0. Model çeşitliliği 3/5 (modelin sınırı) |
-| F2.15 | ⬜ | Strateji uygulanıyor ama hedef değişmiyor: SEPARATE altında takimi_ayir 0,4 / yaklas 0,9–1,35 (`kanit/f214_host_2oyuncu.log`) | | takimi_ayir taban 0,2 çok düşük; ATDD'ye göre oyuncular YAKINKEN yüksek olmalı (yön ters olabilir). Diğer hedeflerin taban ölçeği de yaklas'a göre kontrol edilmeli |
-| F2.16 | ⬜ | Godot→Ollama isteği ~34 sn; Ollama total_duration ~3,6 sn → ~30 sn Godot HTTP tarafında kayıp | | Muhtemel: bağlantı kapanışını bekleme / poll aralığı. `komutan_cesitlilik.gd` ölçüyor |
+| F2.15 | ✅ | Strateji hedef seçimini canlıda değiştiriyor | Codex | Kök neden: takimi_ayir uzakken yükseliyordu, yaklas koşulsuz yüksek tabandaydı. Taban skorlar ATDD koşullarına bağlandı. Canlı 2 oyuncu: BLIND_SPOT→yaklas 118/118, SEPARATE→takimi_ayir 168/168; düşünce 21 takimi_ayir + 11 yaklas (`kanit/f215_host_2oyuncu.log`) |
+| F2.16 | ✅ | Godot→Ollama 34 sn → ~5 sn | Codex+Claude | Kök neden (Claude ölçtü): Ollama yalnız IPv4 127.0.0.1 dinliyor, Godot `localhost`'u önce IPv6 deneyip ~30 sn bekliyordu. Varsayılan URL 127.0.0.1 |
 | G1 | ⬜ | Hile açığı: host oyuncu konum/koşu hızını denetlemiyor | | Ayrı ATDD turu |
 | G2 | ⏸ ERTELENDİ | Görsel tur: soluk palet, toon shader + dış çizgi | | |
 | A1 | ✅ BİTTİ | DeepWiki bu repoyu dizine ekledi | Kullanıcı | Test: hiper stamina + EVREN anahtarı soruları grep ile doğrulandı. Push sonrası otomatik yeniden dizinleme belirsiz. |
@@ -57,6 +57,10 @@ Durum simgeleri: ⬜ yapılmadı · 🟡 sürüyor · ✅ bitti · ⏸ ertelendi
 ## 6. Günlük (en yeni üstte; her ajan 1 satır ekler)
 | Tarih | Kim | Ne yaptı | Sonuç / sonraki |
 |---|---|---|---|
+| 2026-12-15 | Claude | F2.15+F2.16 doğrulandı: 212/0, kapı GEÇTİ, canlıda strateji→hedef→düşünce zinciri çalışıyor, komutan cevabı ~5 sn | Faz 2 çekirdeği tamam |
+| 2026-12-15 | Codex | F2.16 varsayılan Ollama adresini IPv4'e çevirdi; silinen `_takim_arasi_acik()` fonksiyonunu HEAD'den geri ekledi | URL regresyon testi eklendi; Godot çalıştırılmadı, commit yapılmadı |
+| 2026-12-15 | Codex | F2.15 koşulsuz utility tabanlarını düşürdü; F212 fark senaryosunu oyuncular >5 m olacak şekilde güncelledi | Beklenti korundu; Godot çalıştırılmadı, doğrulama Claude'da |
+| 2026-12-15 | Codex | F2.15 utility tabanlarını ATDD koşullarına göre yeniden dengeledi; F2.16 Ollama HTTP bağlantısını yanıtla birlikte kapatıp iş parçacıklı yaptı | 9 regresyon vakası eklendi/güncellendi; Godot çalıştırılmadı, canlı süre ve tam suite doğrulaması Claude'da |
 | 2026-12-15 | Claude | F2.14 bitti (tablo ağırlıkları); F2.15 puan ölçeği, F2.16 HTTP gecikmesi açıldı | — |
 | 2026-12-15 | Codex | F2.14 strateji ağırlıklarını sabit tabloya bağladı; model ağırlıklarını yalnız şema doğrulamasında tuttu, BALANCED fallback ve Ollama süre tanısı ekledi | Kod ve regresyon testleri güncellendi; Godot çalıştırılmadı, doğrulama Claude'da |
 | 2026-12-14 | Claude | F2.14 kısmi: gerçek dalga özeti + istem; canlı çeşitlilik 3/5, ağırlıklar tutarsız | Kullanıcı kararı bekleniyor |
