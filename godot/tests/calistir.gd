@@ -42,7 +42,7 @@ func _ana_kosucu() -> void:
 	var calistirilabilir := OS.get_executable_path()
 	var proje_yolu := ProjectSettings.globalize_path("res://")
 	var headless := DisplayServer.get_name() == "headless"
-	var vaka_sayilari := {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 12, "evren": 25, "dalga": 10, "f27": 7, "f210": 16, "f212": 3}
+	var vaka_sayilari := {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f210": 16, "f212": 3}
 	for suite in vaka_sayilari:
 		for vaka in vaka_sayilari[suite]:
 			var cikti: Array = []
@@ -931,7 +931,41 @@ func _yaratik_zihni_testleri() -> void:
 	if _vaka_sec():
 		var ajan = _ai_nesne(AI_AJAN, v)
 		var sonuc = _cagir(ajan, "karar_ver", [{"host": true, "enemy_id": 31, "seed": 77, "players": []}], v)
-		if sonuc != null: _esit_dogrula(v, sonuc, {"ok": true, "code": "AI_TARGET_UNAVAILABLE", "plan": ["gozle", "mesafe_koru"]})
+		if sonuc != null: _esit_dogrula(v, sonuc, {"ok": true, "code": "AI_TARGET_UNAVAILABLE", "target_id": -1, "goal": "", "dusunce_kodu": "gozle", "scores": {}, "plan": ["gozle", "mesafe_koru"], "search_position": Vector3.ZERO})
+
+	v = "F213_DALGA_1_VE_3_AYNI_KONUM_AYNI_HEDEF"
+	if _vaka_sec():
+		var dalga1 = _ai_nesne(AI_AJAN, v)
+		var dalga3 = _ai_nesne(AI_AJAN, v)
+		var ortak := {"host": true, "now": 1.0, "enemy_pos": Vector3(0, 0, 8), "players": [{"id": 1, "visible": true, "position": Vector3.ZERO}]}
+		var r1: Dictionary = dalga1.karar_ver(ortak.merged({"enemy_id": 5, "seed": 5}, true))
+		var r3: Dictionary = dalga3.karar_ver(ortak.merged({"enemy_id": 23, "seed": 23}, true))
+		_esit_dogrula(v, [r1.get("target_id"), r1.get("goal"), r3.get("target_id"), r3.get("goal")], [1, "yaklas", 1, "yaklas"])
+
+	v = "F213_HEDEF_YOK_SEARCH_POSITION_HAREKETI"
+	if _vaka_sec():
+		var m = (load("res://main.tscn") as PackedScene).instantiate()
+		root.add_child(m)
+		m.set_process(false)
+		m.test_modu = true
+		m.sunucu_dusman[31] = {"pos": Vector3(0, 0, 8), "tip": 0, "can": m.DUSMAN_CAN}
+		var onceki: Vector3 = m.sunucu_dusman[31].pos
+		var sonuc: Dictionary = m.yaratik_zihni_adim(31, 0.25)
+		var sonraki: Vector3 = m.sunucu_dusman[31].pos
+		_esit_dogrula(v, [sonuc.get("agent_moved"), sonraki.distance_to(Vector3.ZERO) < onceki.distance_to(Vector3.ZERO)], [true, true])
+		m.free()
+
+	v = "F213_SPAWN_KONUMU_ALGILANABILIR"
+	if _vaka_sec():
+		var m = (load("res://main.tscn") as PackedScene).instantiate()
+		root.add_child(m)
+		m.set_process(false)
+		m.test_modu = true
+		m._oyuncu_ekle(1)
+		m.oyuncular[1].position = Vector3(11, 0, 0)
+		var spawn: Vector3 = m._spawn_konumu_algilanabilir_yap(Vector3(-11.5, 0, 0))
+		_esit_dogrula(v, spawn.distance_to(m.oyuncular[1].position) <= m.ALGI_MESAFESI, true)
+		m.free()
 
 	v = "AC_4_ayni_seed_ayni_hedef_ve_plan"
 	if _vaka_sec():

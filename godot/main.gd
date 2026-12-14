@@ -93,6 +93,7 @@ var komutan_agirliklari: Dictionary = {}  # host: son uygulanan doğrulanmış g
 var komutan_bekleyen: Dictionary = {}     # host: gelen ama henüz uygulanmamış cevap (sonraki dalga başında uygulanır)
 var komutan_loglari: Array = []           # host: uygulama logları (test ve kanıt için)
 var utility_log_zamani: Dictionary = {}    # host: did -> son UTILITY log zamanı (en çok 1 Hz)
+var hedef_yok_log_zamani: Dictionary = {}  # host: did -> son AI_TARGET_UNAVAILABLE log zamanı (en çok 1 Hz)
 var gecen_sure := 0.0
 var takim_can := 10
 var skor := 0
@@ -878,6 +879,8 @@ func _sunucu_adim(dt: float) -> void:
 	for ajan_id in yaratik_ajanlari.keys():
 		if not sunucu_dusman.has(ajan_id):
 			yaratik_ajanlari.erase(ajan_id)
+			utility_log_zamani.erase(ajan_id)
+			hedef_yok_log_zamani.erase(ajan_id)
 	if takim_can <= 0:
 		takim_can = 10
 		skor = 0
@@ -919,7 +922,8 @@ func _dalga_adim(dt: float) -> void:
 		if dogma_sayac <= 0:
 			dogma_sayac = max(0.35, 1.6 - gecen_sure * 0.01) / max(1, oyuncular.size() * 0.7)
 			var a := randf() * TAU
-			sunucu_dusman[sonraki_id] = {"pos": Vector3(cos(a), 0, sin(a)) * 11.5, "tip": int(randf() < 0.3), "can": DUSMAN_CAN}
+			var spawn_konumu := _spawn_konumu_algilanabilir_yap(Vector3(cos(a), 0, sin(a)) * 11.5)
+			sunucu_dusman[sonraki_id] = {"pos": spawn_konumu, "tip": int(randf() < 0.3), "can": DUSMAN_CAN}
 			sonraki_id += 1
 			dalga_kalan -= 1
 			if dalga_kalan <= 0:
@@ -1063,6 +1067,20 @@ func _en_yakin_oyuncu(p: Vector3) -> Node3D:
 	return en
 
 
+# Uyarlandı: YOK — glue: arena kenarındaki oyuncuya karşı tarafta doğup ilk kararda algı dışı kalmayı önler
+func _spawn_konumu_algilanabilir_yap(aday: Vector3) -> Vector3:
+	if _en_yakin_oyuncu(aday) == null or aday.distance_to(_en_yakin_oyuncu(aday).position) <= ALGI_MESAFESI:
+		return aday
+	var hedef: Node3D = _en_yakin_oyuncu(Vector3.ZERO)
+	var yon := hedef.position
+	yon.y = 0.0
+	if yon.length_squared() <= 0.0001:
+		return aday
+	var guvenli_spawn := hedef.position - yon.normalized() * (ALGI_MESAFESI - 0.5)
+	guvenli_spawn.y = 0.0
+	return guvenli_spawn.limit_length(11.5)
+
+
 # Uyarlandı: YOK — glue: host tarafında tek yaratığın algı→karar→hareket adımı; yalnız ajan sonucunu uygular
 func yaratik_zihni_adim(did: int, dt: float) -> Dictionary:
 	var d: Dictionary = sunucu_dusman[did]
@@ -1080,12 +1098,19 @@ func yaratik_zihni_adim(did: int, dt: float) -> Dictionary:
 		d["dusunce_kodu"] = kod
 		_dusunce_yayinla(did, kod)
 	_utility_logla(did, karar)
+	_ai_target_unavailable_logla(did, karar)
 	var hareket := false
 	if hedef_id >= 0 and oyuncular.has(hedef_id):
 		var eski: Vector3 = d.pos
 		var hiz := 3.2 if d.tip == 1 else 1.8
 		d.pos = ajan.hareket_hesapla(d.pos, oyuncular[hedef_id].position, hiz, dt, karar.get("plan", []))
 		hareket = d.pos.distance_to(eski) > 0.0001
+	elif String(karar.get("code", "")) == "AI_TARGET_UNAVAILABLE":
+		var arama_eski: Vector3 = d.pos
+		var arama_hizi := (3.2 if d.tip == 1 else 1.8) * 0.5
+		var arama_hedefi: Vector3 = karar.get("search_position", Vector3.ZERO)
+		d.pos = d.pos.move_toward(arama_hedefi, arama_hizi * dt)
+		hareket = d.pos.distance_to(arama_eski) > 0.0001
 	return {"authority": "host", "perceived_player_id": hedef_id, "agent_moved": hareket}
 
 
@@ -1099,7 +1124,21 @@ func _utility_logla(did: int, karar: Dictionary) -> void:
 	var parcalar := PackedStringArray()
 	for hedef in ["hayatta_kal", "ritmi_boz", "takimi_ayir", "tuket", "yaklas"]:
 		parcalar.append("%s:%.3f" % [hedef, float(skorlar.get(hedef, 0.0))])
-	print("UTILITY did=%d strateji=%s secilen=%s skorlar=%s" % [did, komutan_strateji, String(karar.get("goal", "")), ",".join(parcalar)])
+	var secilen := String(karar.get("goal", ""))
+	if secilen == "":
+		secilen = "YOK neden=%s" % String(karar.get("code", "AI_NO_PLAN"))
+	print("UTILITY did=%d strateji=%s secilen=%s skorlar=%s" % [did, komutan_strateji, secilen, ",".join(parcalar)])
+
+
+# Uyarlandı: YOK — glue: hedef yok sonucunu yaratık başına saniyede en çok bir kez görünür kılar
+func _ai_target_unavailable_logla(did: int, karar: Dictionary) -> void:
+	if String(karar.get("code", "")) != "AI_TARGET_UNAVAILABLE":
+		return
+	var simdi := _simdi()
+	if simdi - float(hedef_yok_log_zamani.get(did, -INF)) < 1.0:
+		return
+	hedef_yok_log_zamani[did] = simdi
+	print("AI_TARGET_UNAVAILABLE did=%d" % did)
 
 # Uyarlandı: YOK — glue: ölüm olayını yayınlar; test modunda RPC yerine kayda yazar
 func _olum_yayinla(event_id: int, did: int, aci: float, konum: Vector3) -> void:

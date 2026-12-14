@@ -1,0 +1,30 @@
+did | karar sayısı | secilen dağılımı
+0 | 7 |  7 secilen=yaklas 
+1 | 15 |  15 secilen=yaklas 
+2 | 13 |  13 secilen=yaklas 
+3 | 12 |  12 secilen=yaklas 
+4 | 10 |  10 secilen=yaklas 
+5 | 9 |  9 secilen=yaklas 
+6 | 7 |  7 secilen=yaklas 
+7 | 19 |  19 secilen= 
+8 | 18 |  18 secilen= 
+9 | 4 |  4 secilen=yaklas 
+10 | 7 |  7 secilen=yaklas 
+11 | 14 |  14 secilen=yaklas 
+12 | 4 |  4 secilen=yaklas 
+13 | 3 |  3 secilen=yaklas 
+14 | 20 |  20 secilen= 
+15 | 8 |  3 secilen=  5 secilen=yaklas 
+16 | 4 |  4 secilen=yaklas 
+17 | 17 |  17 secilen= 
+18 | 16 |  16 secilen= 
+19 | 15 |  15 secilen= 
+20 | 7 |  7 secilen=yaklas 
+21 | 12 |  12 secilen= 
+22 | 11 |  11 secilen= 
+23 | 10 |  10 secilen= 
+24 | 1 |  1 secilen= 
+DALGA_BASLADI wave=1 yaratik=6
+DALGA_BASLADI wave=2 yaratik=8
+DALGA_BASLADI wave=3 yaratik=10
+DALGA_BASLADI wave=4 yaratik=12

@@ -35,15 +35,17 @@ func karar_ver(girdi: Dictionary) -> Dictionary:
 		}
 	var simdi := float(girdi.get("now", 0.0))
 	for p in girdi.get("players", []):
-		_algi.guncelle({
+		var algi_sonucu: Dictionary = _algi.guncelle({
 			"now": simdi,
 			"player_id": p.get("id", -1),
 			"visible": bool(p.get("visible", false)),
 			"position": p.get("position", Vector3.ZERO),
 		})
+		if not bool(algi_sonucu.get("ok", false)):
+			return {"ok": false, "code": "AI_INVALID_PERCEPTION", "target_id": -1, "goal": "", "dusunce_kodu": "gozle", "scores": {}, "plan": VARSAYILAN_PLAN.duplicate(), "search_position": Vector3.ZERO}
 	var taze: Array = _algi.taze_tum(simdi)
 	if taze.is_empty():
-		return {"ok": true, "code": "AI_TARGET_UNAVAILABLE", "plan": VARSAYILAN_PLAN.duplicate()}
+		return {"ok": true, "code": "AI_TARGET_UNAVAILABLE", "target_id": -1, "goal": "", "dusunce_kodu": "gozle", "scores": {}, "plan": VARSAYILAN_PLAN.duplicate(), "search_position": Vector3.ZERO}
 	var dusman_konumu: Vector3 = girdi.get("enemy_pos", Vector3.ZERO)
 	var hedef: Dictionary = _en_yakin_hedef(taze, dusman_konumu)
 	var seed := int(girdi.get("seed", 0))

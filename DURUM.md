@@ -25,7 +25,7 @@
 | F2.10 | 🟡 | Komutan için yerel model: Ollama `qwen3:4b` (sıra: ollama → evren → BALANCED) | Haiku | 187/0 ×3, kapı GEÇTİ, canlı ollama SUCCESS. Gerçek host koşusunda dalga 1 cevabı gelmedi (EVREN_STRATEGY_APPLIED kanıtlanmadı). Rapor: `artifacts/yaratik-zihni/f210-rapor.md`. Commit/push YOK |
 | F2.11 | ✅ | Demo `--dalga-hizli`: dalga ≤20 sn, ara 2 sn | Codex | Claude doğruladı: 190/0, kapı GEÇTİ. Gerçek koşu: 4 dalga, `EVREN_STRATEGY_APPLIED strategy=SEPARATE` (ollama), log `kanit/f211_host.log` |
 | F2.12 | ✅ | Strateji ağırlıkları hedef seçimini değiştiriyor | Codex | Kök neden: puan ölçeği (uzak oyuncuda yaklas 2,25, takimi_ayir separate=2 ile bile 0,4). Eşleme: blind_angle→yaklas, exhaust→tuket, break_rhythm→ritmi_boz, separate→takimi_ayir, survive→hayatta_kal. 193/0, kapı GEÇTİ. Canlı koşuda model BLIND_SPOT seçti → yaklas beklenen; `UTILITY` logu var |
-| F2.13 | ⬜ | Canlı koşuda kararların ~%54'ünde `secilen=` boş, tüm skorlar 0 (`kanit/f212_host.log`) | | Hedef yok mu (AI_TARGET_UNAVAILABLE) yoksa hata mı? Teşhis |
+| F2.13 | ✅ | Boş karar (hedefsiz donma) giderildi | Codex | Kök neden: 11,5 m spawn halkasının karşı tarafı kenardaki oyuncunun 14 m algı menzili dışında; hedefsiz ajan hareketsiz/sessizdi. Spawn algılanabilir, hedef yoksa AI_TARGET_UNAVAILABLE + plan ATDD'ye uygun (gozle, mesafe_koru) + search_position ile arama. Claude: 196/0, kapı GEÇTİ, canlı boş karar %54 → %0 (315/315) |
 | F2.14 | ⬜ | Strateji çeşitliliğini canlı görmek: 2 oyunculu dalga-hızlı koşu + komutan istemi iyileştirme (qwen çoğunlukla EXHAUSTION/BLIND_SPOT seçiyor) | | takimi_ayir için 2 oyuncu şart |
 | G1 | ⬜ | Hile açığı: host oyuncu konum/koşu hızını denetlemiyor | | Ayrı ATDD turu |
 | G2 | ⏸ ERTELENDİ | Görsel tur: soluk palet, toon shader + dış çizgi | | |
@@ -55,6 +55,9 @@ Durum simgeleri: ⬜ yapılmadı · 🟡 sürüyor · ✅ bitti · ⏸ ertelendi
 ## 6. Günlük (en yeni üstte; her ajan 1 satır ekler)
 | Tarih | Kim | Ne yaptı | Sonuç / sonraki |
 |---|---|---|---|
+| 2026-12-14 | Claude | F2.13 doğrulandı; kullanıcı kararı: plan ATDD'ye döndü | Sıradaki F2.14 |
+| 2026-12-14 | Codex | F2.13 düzeltme turu: hedefsiz plan ATDD'ye döndü (`gozle`, `mesafe_koru`), arama hareketi `search_position` alanına bağlandı | Kod ve regresyon beklentisi güncellendi; Godot çalıştırılmadı, commit yapılmadı |
+| 2026-12-14 | Codex | F2.13 spawn algı sınırı, `AI_TARGET_UNAVAILABLE` logu, `gozle` düşüncesi, merkeze arama hareketi ve 3 regresyon vakası | Kod yazıldı; Godot çalıştırılmadı, doğrulama Claude'da |
 | 2026-12-14 | Claude | F2.12 doğrulandı (Codex): 193/0, canlı 4 dalga, strateji UTILITY loguna geçiyor; F2.13/F2.14 açıldı | — |
 | 2026-12-14 | Codex | F2.12 utility skor ölçeği, hedef tabanlı düşünce kodu, 1 Hz host UTILITY logu ve 3 regresyon vakası | Kod yazıldı; Godot çalıştırılmadı, doğrulama Claude'da |
 | 2026-12-14 | Claude | F2.11 doğrulandı (Codex'in ilk turu): yerel model stratejisi gerçek oyunda uygulandı; F2.12 açıldı | — |
