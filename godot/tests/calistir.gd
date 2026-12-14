@@ -42,7 +42,7 @@ func _ana_kosucu() -> void:
 	var calistirilabilir := OS.get_executable_path()
 	var proje_yolu := ProjectSettings.globalize_path("res://")
 	var headless := DisplayServer.get_name() == "headless"
-	var vaka_sayilari := {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f210": 16, "f212": 3, "f214": 3}
+	var vaka_sayilari := {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f210": 16, "f212": 3, "f214": 6}
 	for suite in vaka_sayilari:
 		for vaka in vaka_sayilari[suite]:
 			var cikti: Array = []
@@ -1040,7 +1040,8 @@ func _evren_testleri() -> void:
 	var gecerli := {"schema_version": 1, "strategy": "EXHAUSTION", "goal_weights": {"survive": 0.5, "blind_angle": 0.75, "exhaust": 2.0, "break_rhythm": 1.25, "separate": 0.0}, "reason_tr": "Nefeslerini tuket."}
 	var vakalar := [
 		["AC_10_host_tek_asenkron_istek_oyun_bloke_degil", "dalga_cagir", [5, true, {"summary": "iki oyuncu"}], {"ok": true, "code": "EVREN_REQUEST_PENDING", "path": "/chat/completions", "async": true, "request_count": 1, "game_blocked": false}],
-		["AC_11_gecerli_json_atomik_tam_agirlik", "yanit_isle", [5, 200, JSON.stringify(gecerli)], {"ok": true, "code": "EVREN_STRATEGY_APPLIED", "strategy": "EXHAUSTION", "goal_weights": gecerli.goal_weights, "atomic": true, "log": "EVREN_STRATEGY_APPLIED strategy=EXHAUSTION wave=5"}],
+		# Kullanıcı kararı 2026-12-15: ağırlıklar strateji tablosundan
+		["AC_11_gecerli_json_atomik_tam_agirlik", "yanit_isle", [5, 200, JSON.stringify(gecerli)], {"ok": true, "code": "EVREN_STRATEGY_APPLIED", "strategy": "EXHAUSTION", "goal_weights": {"survive": 0.6, "blind_angle": 0.6, "exhaust": 2.0, "break_rhythm": 0.6, "separate": 0.6}, "atomic": true, "log": "EVREN_STRATEGY_APPLIED strategy=EXHAUSTION wave=5 agirlik_kaynagi=tablo"}],
 		["AC_12_gecersiz_json_tam_reddedilir", "yanit_isle", [6, 200, "{gecersiz"], {"ok": false, "code": "EVREN_INVALID_JSON", "fallback": "BALANCED", "weights_applied": false, "log": "EVREN_INVALID_JSON wave=6"}],
 		["AC_13_extra_field_reddedilir", "sema_dogrula", [gecerli.merged({"admin": true}, true), 7], {"ok": false, "code": "EVREN_SCHEMA_REJECTED", "field": "admin", "atomic": true, "log": "EVREN_SCHEMA_REJECTED field=admin wave=7"}],
 		["AC_13_bilinmeyen_enum_reddedilir", "sema_dogrula", [gecerli.merged({"strategy": "ROOT_ACCESS"}, true), 7], {"ok": false, "code": "EVREN_SCHEMA_REJECTED", "field": "strategy", "atomic": true, "log": "EVREN_SCHEMA_REJECTED field=strategy wave=7"}],
@@ -1240,7 +1241,8 @@ func _f27_testleri() -> void:
 		var once = m.get("komutan_strateji")
 		m.dalga_no = 2
 		m._dalga_basladi()
-		_esit_dogrula(v, [once, m.get("komutan_strateji"), _f27_agirlik(m, "exhaust"), _f27_iceriyor(m, "EVREN_STRATEGY_APPLIED strategy=EXHAUSTION wave=1 uygulandi_dalga=2")], ["BALANCED", "EXHAUSTION", 2.0, true])
+		# Kullanıcı kararı 2026-12-15: ağırlıklar strateji tablosundan
+		_esit_dogrula(v, [once, m.get("komutan_strateji"), _f27_agirlik(m, "exhaust"), _f27_iceriyor(m, "EVREN_STRATEGY_APPLIED strategy=EXHAUSTION wave=1 agirlik_kaynagi=tablo uygulandi_dalga=2")], ["BALANCED", "EXHAUSTION", 2.0, true])
 		m.free()
 
 
@@ -1327,7 +1329,8 @@ func _f212_testleri() -> void:
 		{"id": 2, "visible": true, "position": Vector3(4, 0, 4)},
 	]
 	var balanced := {"survive": 1.0, "blind_angle": 1.0, "exhaust": 1.0, "break_rhythm": 1.0, "separate": 1.0}
-	var separate := {"survive": 0.1, "blind_angle": 0.1, "exhaust": 0.1, "break_rhythm": 0.1, "separate": 2.0}
+	# Kullanıcı kararı 2026-12-15: ağırlıklar strateji tablosundan
+	var separate := {"survive": 0.6, "blind_angle": 0.6, "exhaust": 0.6, "break_rhythm": 0.6, "separate": 2.0}
 
 	var v := "F212_BALANCED_YAKLAS_SEPARATE_FARKLI_HEDEF_DUSUNCE"
 	if _vaka_sec():
@@ -1387,6 +1390,40 @@ func _f214_testleri() -> void:
 			_cagir(e, "dalga_cagir", [1, true, {"summary": "oyuncu_sayisi=2"}], v)
 			var govde := _d(_f210_istek(tasima, 0).get("body"))
 			_esit_dogrula(v, [_d(govde.get("options")).get("temperature"), govde.get("think"), govde.get("format") is Dictionary], [0.2, false, true])
+
+	v = "F214_MODEL_SIFIR_AGIRLIK_SEPARATE_TABLODAN"
+	if _vaka_sec():
+		var e = _evren_komutan(v)
+		var sifirlar := {"survive": 0.0, "blind_angle": 0.0, "exhaust": 0.0, "break_rhythm": 0.0, "separate": 0.0}
+		var sonuc := _d(_cagir(e, "sema_dogrula", [{"schema_version": 1, "strategy": "SEPARATE", "goal_weights": sifirlar, "reason_tr": "Ayir."}, 4], v))
+		_esit_dogrula(v, sonuc.get("goal_weights"), {"survive": 0.6, "blind_angle": 0.6, "exhaust": 0.6, "break_rhythm": 0.6, "separate": 2.0})
+
+	v = "F214_HER_STRATEJI_AGIRLIGI_TABLOYA_ESIT"
+	if _vaka_sec():
+		var e = _evren_komutan(v)
+		var model_agirligi := {"survive": 0.2, "blind_angle": 0.3, "exhaust": 0.4, "break_rhythm": 0.5, "separate": 0.6}
+		var tablo := {
+			"BLIND_SPOT": {"survive": 0.6, "blind_angle": 2.0, "exhaust": 0.6, "break_rhythm": 0.6, "separate": 0.6},
+			"EXHAUSTION": {"survive": 0.6, "blind_angle": 0.6, "exhaust": 2.0, "break_rhythm": 0.6, "separate": 0.6},
+			"RHYTHM_BREAK": {"survive": 0.6, "blind_angle": 0.6, "exhaust": 0.6, "break_rhythm": 2.0, "separate": 0.6},
+			"SEPARATE": {"survive": 0.6, "blind_angle": 0.6, "exhaust": 0.6, "break_rhythm": 0.6, "separate": 2.0},
+			"BALANCED": {"survive": 1.0, "blind_angle": 1.0, "exhaust": 1.0, "break_rhythm": 1.0, "separate": 1.0},
+		}
+		var uygulanan := {}
+		for strateji in tablo:
+			var sonuc := _d(_cagir(e, "sema_dogrula", [{"schema_version": 1, "strategy": strateji, "goal_weights": model_agirligi, "reason_tr": "Secim."}, 5], v))
+			uygulanan[strateji] = sonuc.get("goal_weights")
+		_esit_dogrula(v, uygulanan, tablo)
+
+	v = "F214_YAKIN_IKI_OYUNCU_BLOK_YUKSEK_STRATEJILER_FARKLI_HEDEF"
+	if _vaka_sec():
+		var e = _evren_komutan(v)
+		var u = _ai_nesne(AI_UTILITY, v)
+		var model_agirligi := {"survive": 1.0, "blind_angle": 1.0, "exhaust": 1.0, "break_rhythm": 1.0, "separate": 1.0}
+		var durum := {"distance": 3.0, "stamina_band": "orta", "target_id": 1, "takim_arasi_acik": true, "oyuncu_sayisi": 2, "blok_orani": 0.8}
+		var ayir := _d(_cagir(e, "sema_dogrula", [{"schema_version": 1, "strategy": "SEPARATE", "goal_weights": model_agirligi, "reason_tr": "Ayir."}, 6], v))
+		var kor_nokta := _d(_cagir(e, "sema_dogrula", [{"schema_version": 1, "strategy": "BLIND_SPOT", "goal_weights": model_agirligi, "reason_tr": "Kor nokta."}, 6], v))
+		_esit_dogrula(v, [u.hedef_sec(durum, _d(ayir.get("goal_weights"))).get("goal"), u.hedef_sec(durum, _d(kor_nokta.get("goal_weights"))).get("goal")], ["takimi_ayir", "yaklas"])
 
 # F2.10: yerel model (Ollama) sağlayıcı sırası, istek gövdesi, ısınma (RED önce yazıldı)
 func _d(x: Variant) -> Dictionary:
@@ -1452,7 +1489,9 @@ func _f210_testleri() -> void:
 			_cagir(e, "yanit_isle", [1, 0, "", "CANT_CONNECT"], v)
 			var s := _d(_cagir(e, "yanit_isle", [1, 503, "x", ""], v))
 			var cv: bool = e.cevap_var()
-			_esit_dogrula(v, [s.get("fallback"), cv, _f210_boyut(t)], ["BALANCED", false, 2])
+			# Kullanıcı kararı 2026-12-15: ağırlıklar strateji tablosundan
+			var c := _d(_cagir(e, "cevap_al", [], v))
+			_esit_dogrula(v, [s.get("fallback"), cv, c.get("strategy"), c.get("goal_weights"), _f210_boyut(t)], ["BALANCED", true, "BALANCED", {"survive": 1.0, "blind_angle": 1.0, "exhaust": 1.0, "break_rhythm": 1.0, "separate": 1.0}, 2])
 
 	v = "F210_LOG_OLLAMA_BAGLANTI"
 	if _vaka_sec():
@@ -1470,7 +1509,7 @@ func _f210_testleri() -> void:
 		if e != null:
 			_cagir(e, "dalga_cagir", [1, true, girdi], v)
 			_cagir(e, "yanit_isle", [1, 200, ollama_zarf, "ok"], v)
-			_esit_dogrula(v, (e.get("_loglar") as Array).has("KOMUTAN_SAGLAYICI ad=ollama sonuc=ok"), true)
+			_esit_dogrula(v, (e.get("_loglar") as Array).has("KOMUTAN_SAGLAYICI ad=ollama sonuc=ok sure=0.0"), true)
 
 	v = "F210_OLLAMA_GOVDE_ALANLARI"
 	if _vaka_sec():

@@ -9,6 +9,13 @@ const BAGLANTI_SURE := 10.0
 const TOPLAM_SURE := 60.0
 const STRATEJILER := ["BLIND_SPOT", "EXHAUSTION", "RHYTHM_BREAK", "SEPARATE", "BALANCED"]
 const AGIRLIKLAR := ["survive", "blind_angle", "exhaust", "break_rhythm", "separate"]
+const STRATEJI_AGIRLIKLARI := {
+	"BLIND_SPOT": {"survive": 0.6, "blind_angle": 2.0, "exhaust": 0.6, "break_rhythm": 0.6, "separate": 0.6},
+	"EXHAUSTION": {"survive": 0.6, "blind_angle": 0.6, "exhaust": 2.0, "break_rhythm": 0.6, "separate": 0.6},
+	"RHYTHM_BREAK": {"survive": 0.6, "blind_angle": 0.6, "exhaust": 0.6, "break_rhythm": 2.0, "separate": 0.6},
+	"SEPARATE": {"survive": 0.6, "blind_angle": 0.6, "exhaust": 0.6, "break_rhythm": 0.6, "separate": 2.0},
+	"BALANCED": {"survive": 1.0, "blind_angle": 1.0, "exhaust": 1.0, "break_rhythm": 1.0, "separate": 1.0},
+}
 const SEMA_ALANLARI := ["schema_version", "strategy", "goal_weights", "reason_tr"]
 const GEREKCE_MAKS := 120
 const GIRDI_MAKS := 200
@@ -53,6 +60,8 @@ var _ollama_model := OLLAMA_MODEL_VARSAYILAN
 var _http_isinma: HTTPRequest = null
 var _evren_govde: Dictionary = {}
 var _ollama_govde: Dictionary = {}
+var _son_load_duration := -1.0
+var _son_total_duration := -1.0
 
 
 # Uyarlandı: YOK — glue: anahtar yalnız host ortamından okunur (env, yoksa kullanıcı yapılandırma dosyası); hiçbir yere yazılmaz
@@ -170,13 +179,15 @@ func _ollama_yanit_isle(dalga: int, http_kod: int, govde: String, sonuc_adi: Str
 	if basarili:
 		var zarf := JSON.new()
 		if zarf.parse(govde) == OK and typeof(zarf.data) == TYPE_DICTIONARY:
+			_son_load_duration = float(zarf.data.get("load_duration", -1000000000)) / 1000000000.0
+			_son_total_duration = float(zarf.data.get("total_duration", -1000000000)) / 1000000000.0
 			var mesaj = zarf.data.get("message", {})
 			if mesaj is Dictionary:
 				icerik = str(mesaj.get("content", ""))
 	if not icerik.is_empty():
 		var sonuc: Dictionary = _evren_yanit_isle(dalga, 200, icerik, "")
 		if bool(sonuc.get("ok", false)):
-			_saglayici_logu("ollama", "ok")
+			_saglayici_logu("ollama", "ok", _simdi_sn() - _istek_baslangic)
 			return sonuc
 		_saglayici_logu("ollama", String(sonuc.get("code", "hata")))
 	else:
@@ -196,10 +207,14 @@ func _sonraki_dene(dalga: int) -> Dictionary:
 	return _balanced_don(dalga)
 
 
-# Uyarlandı: YOK — glue: iki sağlayıcı da başarısızsa BALANCED dönüşü; hiçbir ağırlık uygulanmaz
+# Uyarlandı: YOK — glue: iki sağlayıcı da başarısızsa BALANCED stratejisini aynı sabit tablodan uygular
 func _balanced_don(dalga: int) -> Dictionary:
 	_bekleyen = false
-	return _kayit_et({"ok": false, "code": "KOMUTAN_BALANCED", "fallback": "BALANCED", "weights_applied": false, "request_count": _istek_sayisi, "log": "KOMUTAN_BALANCED wave=%d" % dalga})
+	_son_strateji = "BALANCED"
+	_son_agirliklar = (STRATEJI_AGIRLIKLARI["BALANCED"] as Dictionary).duplicate()
+	_cevap_var = true
+	_cevap_dalgasi = dalga
+	return _kayit_et({"ok": false, "code": "KOMUTAN_BALANCED", "fallback": "BALANCED", "goal_weights": _son_agirliklar, "weights_applied": true, "request_count": _istek_sayisi, "log": "KOMUTAN_BALANCED wave=%d" % dalga})
 
 
 # Uyarlandı: YOK — glue: sağlayıcıya göre istek zarfı (yetki yalnız EVREN'de); deneme sayacı
@@ -255,8 +270,10 @@ func isinma_yanit(http_kod: int, sonuc_adi: String) -> Dictionary:
 
 
 # Uyarlandı: YOK — glue: KOMUTAN_SAGLAYICI log satırı (anahtar/gövde yazılmaz)
-func _saglayici_logu(ad: String, sonuc: String) -> void:
+func _saglayici_logu(ad: String, sonuc: String, sure: float = -1.0) -> void:
 	var satir := "KOMUTAN_SAGLAYICI ad=%s sonuc=%s" % [ad, sonuc]
+	if sure >= 0.0:
+		satir += " sure=%.1f" % sure
 	print(satir)
 	_loglar.append(satir)
 
@@ -307,6 +324,8 @@ func sema_dogrula(veri: Dictionary, dalga: int) -> Dictionary:
 		if is_nan(f) or is_inf(f) or f < 0.0 or f > 2.0:
 			return _sema_red("goal_weights.%s" % anahtar, dalga)
 		temiz[anahtar] = f
+	# Uyarlandı: YOK — glue: model ağırlıkları yalnız şema için doğrulanır; uygulama kullanıcı kararındaki strateji tablosundandır
+	temiz = (STRATEJI_AGIRLIKLARI[strateji] as Dictionary).duplicate()
 	# Uyarlandı: YOK — glue: reason_tr yalnız kısmi başarı alanıdır; eksik/geçersizse strateji ve ağırlıklar yine uygulanır
 	var kismi := true
 	if veri.has("reason_tr"):
@@ -318,7 +337,7 @@ func sema_dogrula(veri: Dictionary, dalga: int) -> Dictionary:
 		"strategy": strateji,
 		"goal_weights": temiz,
 		"atomic": true,
-		"log": "EVREN_STRATEGY_APPLIED strategy=%s wave=%d" % [strateji, dalga],
+		"log": "EVREN_STRATEGY_APPLIED strategy=%s wave=%d agirlik_kaynagi=tablo" % [strateji, dalga],
 	}
 	if kismi:
 		sonuc["partial"] = true
@@ -433,7 +452,7 @@ func cevap_var() -> bool:
 # Uyarlandı: YOK — glue: bekleyen geçerli cevabı döndürür ve bayrağı temizler
 func cevap_al() -> Dictionary:
 	_cevap_var = false
-	return {"ok": true, "strategy": _son_strateji, "goal_weights": _son_agirliklar, "wave": _cevap_dalgasi}
+	return {"ok": true, "strategy": _son_strateji, "goal_weights": _son_agirliklar, "wave": _cevap_dalgasi, "load_duration": _son_load_duration, "total_duration": _son_total_duration}
 
 
 # Uyarlandı: YOK — glue: test seam'inde sahte taşıma; gerçek çalışmada HTTPRequest gerekir

@@ -1063,7 +1063,7 @@ func _komutan_uygula() -> void:
 	komutan_bekleyen = {}
 	komutan_strateji = String(c.get("strategy", komutan_strateji))
 	komutan_agirliklari = (c.get("goal_weights", {}) as Dictionary).duplicate()
-	var satir := "EVREN_STRATEGY_APPLIED strategy=%s wave=%d uygulandi_dalga=%d" % [komutan_strateji, int(c.get("wave", 0)), dalga_no]
+	var satir := "EVREN_STRATEGY_APPLIED strategy=%s wave=%d agirlik_kaynagi=tablo uygulandi_dalga=%d" % [komutan_strateji, int(c.get("wave", 0)), dalga_no]
 	komutan_loglari.append(satir)
 	print(satir)
 

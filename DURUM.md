@@ -26,7 +26,9 @@
 | F2.11 | ✅ | Demo `--dalga-hizli`: dalga ≤20 sn, ara 2 sn | Codex | Claude doğruladı: 190/0, kapı GEÇTİ. Gerçek koşu: 4 dalga, `EVREN_STRATEGY_APPLIED strategy=SEPARATE` (ollama), log `kanit/f211_host.log` |
 | F2.12 | ✅ | Strateji ağırlıkları hedef seçimini değiştiriyor | Codex | Kök neden: puan ölçeği (uzak oyuncuda yaklas 2,25, takimi_ayir separate=2 ile bile 0,4). Eşleme: blind_angle→yaklas, exhaust→tuket, break_rhythm→ritmi_boz, separate→takimi_ayir, survive→hayatta_kal. 193/0, kapı GEÇTİ. Canlı koşuda model BLIND_SPOT seçti → yaklas beklenen; `UTILITY` logu var |
 | F2.13 | ✅ | Boş karar (hedefsiz donma) giderildi | Codex | Kök neden: 11,5 m spawn halkasının karşı tarafı kenardaki oyuncunun 14 m algı menzili dışında; hedefsiz ajan hareketsiz/sessizdi. Spawn algılanabilir, hedef yoksa AI_TARGET_UNAVAILABLE + plan ATDD'ye uygun (gozle, mesafe_koru) + search_position ile arama. Claude: 196/0, kapı GEÇTİ, canlı boş karar %54 → %0 (315/315) |
-| F2.14 | 🟡 | Strateji çeşitliliği | Codex | Bulgu: özet önceden yalnız 'dalga N, oyuncu M' idi → 6 alanlı gerçek özet + karar tablolu istem eklendi (199/0, kapı GEÇTİ). Canlı ölçüm `godot/tests/komutan_cesitlilik.gd`: 3/5 farklı strateji (hedef 4), ağırlıklar stratejiyle tutarsız, bir cevapta hepsi 0; istek ~34 sn (önce ~4). KARAR BEKLİYOR: ağırlıklar strateji tablosundan mı, model büyütme mi |
+| F2.14 | ✅ | Gerçek dalga özeti + ağırlıklar strateji tablosundan (kullanıcı kararı 2026-12-15, ATDD AC-11 notu) | Codex | 202/0, kapı GEÇTİ. Canlı 2 oyuncu: SEPARATE tablodan uygulandı, hata 0. Model çeşitliliği 3/5 (modelin sınırı) |
+| F2.15 | ⬜ | Strateji uygulanıyor ama hedef değişmiyor: SEPARATE altında takimi_ayir 0,4 / yaklas 0,9–1,35 (`kanit/f214_host_2oyuncu.log`) | | takimi_ayir taban 0,2 çok düşük; ATDD'ye göre oyuncular YAKINKEN yüksek olmalı (yön ters olabilir). Diğer hedeflerin taban ölçeği de yaklas'a göre kontrol edilmeli |
+| F2.16 | ⬜ | Godot→Ollama isteği ~34 sn; Ollama total_duration ~3,6 sn → ~30 sn Godot HTTP tarafında kayıp | | Muhtemel: bağlantı kapanışını bekleme / poll aralığı. `komutan_cesitlilik.gd` ölçüyor |
 | G1 | ⬜ | Hile açığı: host oyuncu konum/koşu hızını denetlemiyor | | Ayrı ATDD turu |
 | G2 | ⏸ ERTELENDİ | Görsel tur: soluk palet, toon shader + dış çizgi | | |
 | A1 | ✅ BİTTİ | DeepWiki bu repoyu dizine ekledi | Kullanıcı | Test: hiper stamina + EVREN anahtarı soruları grep ile doğrulandı. Push sonrası otomatik yeniden dizinleme belirsiz. |
@@ -55,6 +57,8 @@ Durum simgeleri: ⬜ yapılmadı · 🟡 sürüyor · ✅ bitti · ⏸ ertelendi
 ## 6. Günlük (en yeni üstte; her ajan 1 satır ekler)
 | Tarih | Kim | Ne yaptı | Sonuç / sonraki |
 |---|---|---|---|
+| 2026-12-15 | Claude | F2.14 bitti (tablo ağırlıkları); F2.15 puan ölçeği, F2.16 HTTP gecikmesi açıldı | — |
+| 2026-12-15 | Codex | F2.14 strateji ağırlıklarını sabit tabloya bağladı; model ağırlıklarını yalnız şema doğrulamasında tuttu, BALANCED fallback ve Ollama süre tanısı ekledi | Kod ve regresyon testleri güncellendi; Godot çalıştırılmadı, doğrulama Claude'da |
 | 2026-12-14 | Claude | F2.14 kısmi: gerçek dalga özeti + istem; canlı çeşitlilik 3/5, ağırlıklar tutarsız | Kullanıcı kararı bekleniyor |
 | 2026-12-14 | Codex | F2.14 komutan karar tablosu, gerçek altı alanlı dalga özeti, Ollama temperature 0.2, canlı çeşitlilik betiği ve 3 regresyon vakası | Kod yazıldı; Godot çalıştırılmadı, doğrulama Claude'da |
 | 2026-12-14 | Claude | F2.13 doğrulandı; kullanıcı kararı: plan ATDD'ye döndü | Sıradaki F2.14 |

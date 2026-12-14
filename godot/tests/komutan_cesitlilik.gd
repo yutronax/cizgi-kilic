@@ -47,7 +47,7 @@ func _process(delta: float) -> bool:
 		var cevap: Dictionary = _komutan.cevap_al()
 		var strateji := str(cevap.get("strategy", ""))
 		_stratejiler[strateji] = true
-		print("OZET=%s strategy=%s weights=%s sure=%.1f" % [OZETLER[_indeks][0], strateji, str(cevap.get("goal_weights", {})), _gecen - _istek_baslangici])
+		print("OZET=%s strategy=%s weights=%s sure=%.1f load_duration=%.3f total_duration=%.3f" % [OZETLER[_indeks][0], strateji, str(cevap.get("goal_weights", {})), _gecen - _istek_baslangici, float(cevap.get("load_duration", -1.0)), float(cevap.get("total_duration", -1.0))])
 		_indeks += 1
 		if _indeks >= OZETLER.size():
 			print("CESITLILIK farkli_strateji=%d hedef=4" % _stratejiler.size())
