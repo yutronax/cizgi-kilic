@@ -22,7 +22,8 @@
 | F2.7 | 🟡 | EVREN komutan cevabı yaratık davranışına (utility ağırlıkları) bağlandı | Haiku | f27 13/0, tam suite 171/0 ×3, kapı GEÇTİ. Gerçek koşu EVREN code=0 → BALANCED fallback; canlı etki kanıtlanmadı. Rapor: `f27-rapor.md`. Commit/push YOK |
 | F2.8 | ⬜ | Düşünce yazıları büyük, üst üste biniyor | | font 64 → küçült / yığılınca birleştir |
 | F2.9 | 🟡 | Godot HTTP isteği: `EVREN_HTTP_ERROR code=0` | Haiku | Kök: `result=TIMEOUT` (4.8 enum TIMEOUT=13; motor 60 sn yerine 14 sn'de düşürdü). Düzeltme: motor timeout 0, süre komutan gerçek saniye sayacında. Canlı istek 200 (8.4 sn). 3×171/0, kapı GEÇTİ. Açık: `EVREN_STRATEGY_APPLIED` görülmedi (API 429 eşzamanlı 2 sınırı). Rapor: `f29-rapor.md`. Commit/push YOK |
-| F2.10 | 🟡 | Komutan için yerel model: Ollama `qwen3:4b` (sıra: ollama → evren → BALANCED) | Haiku | Ollama kurulu; şemalı `format` ile 8/8 geçerli, ~4 sn. Test: `araclar/ollama_komutan_test.py` |
+| F2.10 | 🟡 | Komutan için yerel model: Ollama `qwen3:4b` (sıra: ollama → evren → BALANCED) | Haiku | 187/0 ×3, kapı GEÇTİ, canlı ollama SUCCESS. Gerçek host koşusunda dalga 1 cevabı gelmedi (EVREN_STRATEGY_APPLIED kanıtlanmadı). Rapor: `artifacts/yaratik-zihni/f210-rapor.md`. Commit/push YOK |
+| F2.11 | ⬜ | Demo için `--dalga-hizli` bayrağı: dalga 1 kısa, dalga 2 ≤ 60 sn gerçek süre içinde başlasın (yalnız `--demo` ile) | Codex | Komutan cevabının sonraki dalgada uygulandığını gerçek koşuda görmek için şart |
 | G1 | ⬜ | Hile açığı: host oyuncu konum/koşu hızını denetlemiyor | | Ayrı ATDD turu |
 | G2 | ⏸ ERTELENDİ | Görsel tur: soluk palet, toon shader + dış çizgi | | |
 | A1 | ✅ BİTTİ | DeepWiki bu repoyu dizine ekledi | Kullanıcı | Test: hiper stamina + EVREN anahtarı soruları grep ile doğrulandı. Push sonrası otomatik yeniden dizinleme belirsiz. |
@@ -32,7 +33,7 @@ Durum simgeleri: ⬜ yapılmadı · 🟡 sürüyor · ✅ bitti · ⏸ ertelendi
 ## 3. Kim ne yapar (iş bölümü)
 - **Claude**: yönetir. ATDD, görev paketi, doğrulama. **Kod dosyası OKUMAZ.** Kontrol: test çıktısı, `git diff --stat`, log, oyun ekran karesi.
 - **Tarama / "kod nerede değişecek"**: önce WEB modeller (DeepWiki, ChatGPT web, Gemini web, Perplexity, Manus→Notion), sonra EVREN API.
-- **Kod yazma**: önce `kod_hazirla.py` (EVREN diff + git apply + test) → Haiku alt ajanı → en son Codex (effort low; yalnız verilen dosya listesi; sandbox'ında Godot YOK).
+- **Kod yazma** (kullanıcı kararı 2026-12-14): **Codex** yazar (`codex exec -s workspace-write`, effort low, yalnız verilen dosya listesi; Godot ÇALIŞTIRMAZ). Testleri, kapıyı, gerçek koşuyu ve kareyi Claude koşar. Silme görülürse tur geri alınır. Yedek: Haiku; küçük tek dosya: EVREN/yerel Qwen.
 - **Araştırma**: Manus (`web_sor.py manus --notion`), Perplexity, Gemini/ChatGPT web.
 - **Kullanıcı**: karar verir, onaylar, gerçek oyunda dener.
 
@@ -51,6 +52,8 @@ Durum simgeleri: ⬜ yapılmadı · 🟡 sürüyor · ✅ bitti · ⏸ ertelendi
 ## 6. Günlük (en yeni üstte; her ajan 1 satır ekler)
 | Tarih | Kim | Ne yaptı | Sonuç / sonraki |
 |---|---|---|---|
+| 2026-12-14 | Claude | F2.10 doğrulandı (187/0); iş bölümü: kodu artık Codex yazar | Sıradaki F2.11 (Codex) |
+| 2026-12-14 | Haiku | F2.10 ollama sağlayıcı sırası + ısınma + f210 testleri (f210-rapor.md) | 187/0 ×3, kapı GEÇTİ, canlı ollama SUCCESS. Host koşusunda dalga 1 cevabı gelmedi; açık: EVREN_STRATEGY_APPLIED. Commit/push YOK |
 | 2026-12-14 | Claude | Ollama + qwen3:4b kuruldu, komutan şemasıyla test (şemasız 1/8, şemalı 8/8); F2.9 commit 1daf36c | F2.10 Haiku'da |
 | 2026-12-14 | Haiku | F2.9 teşhis+düzeltme (f29-rapor.md) | Kök: result=TIMEOUT (4.8 enum 13); timeout 0 + komutan sayacı. evren_canli 200. 3×171/0, kapı GEÇTİ, main.gd 1717. Açık: strateji uygulanması 429 ile görülmedi. Commit/push YOK |
 | 2026-12-14 | Claude | F2.7 doğrulandı: 171/0, HUD 'Strateji: BALANCED'; canlı EVREN code=0 → F2.9 açıldı | bağlantı kodu commit |

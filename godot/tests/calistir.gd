@@ -42,7 +42,7 @@ func _ana_kosucu() -> void:
 	var calistirilabilir := OS.get_executable_path()
 	var proje_yolu := ProjectSettings.globalize_path("res://")
 	var headless := DisplayServer.get_name() == "headless"
-	var vaka_sayilari := {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 12, "evren": 25, "dalga": 7, "f27": 7}
+	var vaka_sayilari := {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 12, "evren": 25, "dalga": 7, "f27": 7, "f210": 16}
 	for suite in vaka_sayilari:
 		for vaka in vaka_sayilari[suite]:
 			var cikti: Array = []
@@ -133,6 +133,8 @@ func _alt_kosucu(suite: String) -> void:
 			await _dalga_testleri()
 		"f27":
 			_f27_testleri()
+		"f210":
+			_f210_testleri()
 		_:
 			_basarisiz("suite_%s" % suite, "bilinmeyen suite")
 
@@ -1238,3 +1240,174 @@ func _f27_testleri() -> void:
 		m.durum(PackedInt32Array(), PackedVector3Array(), PackedByteArray(), 10, 0, 0, {}, "EXHAUSTION")
 		_esit_dogrula(v, [m.get("komutan_strateji"), m.hud_bilgi_satiri().contains("Strateji: EXHAUSTION")], ["EXHAUSTION", true])
 		m.free()
+
+# F2.10: yerel model (Ollama) sağlayıcı sırası, istek gövdesi, ısınma (RED önce yazıldı)
+func _d(x: Variant) -> Dictionary:
+	return x if x is Dictionary else {}
+
+
+func _f210_kur(v: String, mod: String, tasima: Dictionary, saat: Dictionary) -> Variant:
+	var e = _ai_nesne(AI_EVREN, v)
+	if e != null:
+		_cagir(e, "test_bagimliliklarini_ayarla", [tasima, saat, "sk-test-FAKE_SECRET_9f7a"], v)
+		_cagir(e, "saglayici_ayarla", [mod], v)
+	return e
+
+
+func _f210_istek(t: Dictionary, i: int) -> Dictionary:
+	var r: Array = t["requests"]
+	return _d(r[i]) if i < r.size() else {}
+
+
+func _f210_boyut(t: Dictionary) -> int:
+	return (t["requests"] as Array).size()
+
+
+func _f210_testleri() -> void:
+	var gecerli := JSON.stringify({"schema_version": 1, "strategy": "EXHAUSTION", "goal_weights": {"survive": 0.5, "blind_angle": 0.75, "exhaust": 2.0, "break_rhythm": 1.25, "separate": 0.0}, "reason_tr": "Nefeslerini tuket."})
+	var ollama_zarf := JSON.stringify({"model": "qwen3:4b", "message": {"role": "assistant", "content": gecerli}, "done": true})
+	var girdi := {"summary": "dalga 1, oyuncu 2", "wave": 1}
+
+	var v := "F210_SIRA_OLLAMA_ILK_ISTEK"
+	if _vaka_sec():
+		var t := {"requests": [], "cancelled": 0}
+		var e = _f210_kur(v, "ollama", t, {"now": 0.0})
+		if e != null:
+			_cagir(e, "dalga_cagir", [1, true, girdi], v)
+			_esit_dogrula(v, [_f210_boyut(t), _f210_istek(t, 0).get("saglayici")], [1, "ollama"])
+
+	v = "F210_OLLAMA_BASARILI_EVREN_CAGRILMAZ"
+	if _vaka_sec():
+		var t := {"requests": [], "cancelled": 0}
+		var e = _f210_kur(v, "ollama", t, {"now": 0.0})
+		if e != null:
+			_cagir(e, "dalga_cagir", [1, true, girdi], v)
+			_cagir(e, "yanit_isle", [1, 200, ollama_zarf, "ok"], v)
+			var cv: bool = e.cevap_var()
+			var c := _d(_cagir(e, "cevap_al", [], v))
+			_esit_dogrula(v, [_f210_boyut(t), cv, c.get("strategy")], [1, true, "EXHAUSTION"])
+
+	v = "F210_OLLAMA_BAGLANTI_HATASI_EVREN"
+	if _vaka_sec():
+		var t := {"requests": [], "cancelled": 0}
+		var e = _f210_kur(v, "ollama", t, {"now": 0.0})
+		if e != null:
+			_cagir(e, "dalga_cagir", [1, true, girdi], v)
+			_cagir(e, "yanit_isle", [1, 0, "", "CANT_CONNECT"], v)
+			_esit_dogrula(v, [_f210_boyut(t), _f210_istek(t, 1).get("saglayici")], [2, "evren"])
+
+	v = "F210_IKI_HATA_BALANCED"
+	if _vaka_sec():
+		var t := {"requests": [], "cancelled": 0}
+		var e = _f210_kur(v, "ollama", t, {"now": 0.0})
+		if e != null:
+			_cagir(e, "dalga_cagir", [1, true, girdi], v)
+			_cagir(e, "yanit_isle", [1, 0, "", "CANT_CONNECT"], v)
+			var s := _d(_cagir(e, "yanit_isle", [1, 503, "x", ""], v))
+			var cv: bool = e.cevap_var()
+			_esit_dogrula(v, [s.get("fallback"), cv, _f210_boyut(t)], ["BALANCED", false, 2])
+
+	v = "F210_LOG_OLLAMA_BAGLANTI"
+	if _vaka_sec():
+		var t := {"requests": [], "cancelled": 0}
+		var e = _f210_kur(v, "ollama", t, {"now": 0.0})
+		if e != null:
+			_cagir(e, "dalga_cagir", [1, true, girdi], v)
+			_cagir(e, "yanit_isle", [1, 0, "", "CANT_CONNECT"], v)
+			_esit_dogrula(v, (e.get("_loglar") as Array).has("KOMUTAN_SAGLAYICI ad=ollama sonuc=CANT_CONNECT"), true)
+
+	v = "F210_LOG_OLLAMA_BASARILI"
+	if _vaka_sec():
+		var t := {"requests": [], "cancelled": 0}
+		var e = _f210_kur(v, "ollama", t, {"now": 0.0})
+		if e != null:
+			_cagir(e, "dalga_cagir", [1, true, girdi], v)
+			_cagir(e, "yanit_isle", [1, 200, ollama_zarf, "ok"], v)
+			_esit_dogrula(v, (e.get("_loglar") as Array).has("KOMUTAN_SAGLAYICI ad=ollama sonuc=ok"), true)
+
+	v = "F210_OLLAMA_GOVDE_ALANLARI"
+	if _vaka_sec():
+		var t := {"requests": [], "cancelled": 0}
+		var e = _f210_kur(v, "ollama", t, {"now": 0.0})
+		if e != null:
+			_cagir(e, "dalga_cagir", [1, true, girdi], v)
+			var b := _d(_f210_istek(t, 0).get("body"))
+			_esit_dogrula(v, [b.get("think") == false, b.get("stream") == false, b.get("format") is Dictionary, b.get("keep_alive"), b.get("model"), (b.get("messages", []) as Array).size()], [true, true, true, "30m", "qwen3:4b", 2])
+
+	v = "F210_OLLAMA_SEMA_ENUM_VE_KAPALI_ALAN"
+	if _vaka_sec():
+		var t := {"requests": [], "cancelled": 0}
+		var e = _f210_kur(v, "ollama", t, {"now": 0.0})
+		if e != null:
+			_cagir(e, "dalga_cagir", [1, true, girdi], v)
+			var f := _d(_d(_f210_istek(t, 0).get("body")).get("format"))
+			var st: Array = _d(_d(f.get("properties")).get("strategy")).get("enum", [])
+			_esit_dogrula(v, [st.size(), f.get("additionalProperties")], [5, false])
+
+	v = "F210_ISTEMCI_OLLAMA_CAGRI_YOK"
+	if _vaka_sec():
+		var t := {"requests": [], "cancelled": 0}
+		var e = _f210_kur(v, "ollama", t, {"now": 0.0})
+		if e != null:
+			var r := _d(_cagir(e, "dalga_cagir", [1, false, girdi], v))
+			_esit_dogrula(v, [r.get("code"), _f210_boyut(t)], ["HOST_AUTHORITY_REQUIRED", 0])
+
+	v = "F210_ISINMA_KEEP_ALIVE"
+	if _vaka_sec():
+		var t := {"requests": [], "cancelled": 0}
+		var e = _f210_kur(v, "ollama", t, {"now": 0.0})
+		if e != null:
+			_cagir(e, "isinma_baslat", [true], v)
+			_esit_dogrula(v, [_f210_istek(t, 0).get("saglayici"), _d(_f210_istek(t, 0).get("body")).get("keep_alive")], ["isinma", "30m"])
+
+	v = "F210_ISINMA_ASENKRON_OYUN_BLOKE_DEGIL"
+	if _vaka_sec():
+		var t := {"requests": [], "cancelled": 0}
+		var e = _f210_kur(v, "ollama", t, {"now": 0.0})
+		if e != null:
+			var r := _d(_cagir(e, "isinma_baslat", [true], v))
+			_esit_dogrula(v, [r.get("async"), r.get("game_blocked")], [true, false])
+
+	v = "F210_ISINMA_YANIT_LOG"
+	if _vaka_sec():
+		var t := {"requests": [], "cancelled": 0}
+		var e = _f210_kur(v, "ollama", t, {"now": 0.0})
+		if e != null:
+			var r := _d(_cagir(e, "isinma_yanit", [200, ""], v))
+			_esit_dogrula(v, r.get("log"), "KOMUTAN_ISINMA sonuc=ok")
+
+	v = "F210_KAPALI_MOD_AG_YOK"
+	if _vaka_sec():
+		var t := {"requests": [], "cancelled": 0}
+		var e = _f210_kur(v, "kapali", t, {"now": 0.0})
+		if e != null:
+			var r := _d(_cagir(e, "dalga_cagir", [1, true, girdi], v))
+			_esit_dogrula(v, [r.get("code"), _f210_boyut(t)], ["EVREN_DISABLED", 0])
+
+	v = "F210_EVREN_MODU_DOGRUDAN"
+	if _vaka_sec():
+		var t := {"requests": [], "cancelled": 0}
+		var e = _f210_kur(v, "evren", t, {"now": 0.0})
+		if e != null:
+			_cagir(e, "dalga_cagir", [1, true, girdi], v)
+			_esit_dogrula(v, [_f210_istek(t, 0).get("saglayici"), _d(_f210_istek(t, 0).get("body")).has("format")], ["evren", false])
+
+	v = "F210_OLLAMA_BOZUK_ICERIK_EVREN"
+	if _vaka_sec():
+		var t := {"requests": [], "cancelled": 0}
+		var e = _f210_kur(v, "ollama", t, {"now": 0.0})
+		if e != null:
+			_cagir(e, "dalga_cagir", [1, true, girdi], v)
+			_cagir(e, "yanit_isle", [1, 200, JSON.stringify({"message": {"content": "{bozuk"}}), "ok"], v)
+			_esit_dogrula(v, [_f210_boyut(t), _f210_istek(t, 1).get("saglayici")], [2, "evren"])
+
+	v = "F210_ZAMAN_ASIMI_OLLAMA_EVREN_DENER"
+	if _vaka_sec():
+		var t := {"requests": [], "cancelled": 0}
+		var saat := {"now": 0.0}
+		var e = _f210_kur(v, "ollama", t, saat)
+		if e != null:
+			_cagir(e, "dalga_cagir", [1, true, girdi], v)
+			saat["now"] = 61.0
+			_cagir(e, "zaman_asimi_denetle", [], v)
+			_esit_dogrula(v, [_f210_boyut(t), _f210_istek(t, 1).get("saglayici")], [2, "evren"])

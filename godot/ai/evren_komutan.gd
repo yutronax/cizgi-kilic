@@ -13,6 +13,12 @@ const SEMA_ALANLARI := ["schema_version", "strategy", "goal_weights", "reason_tr
 const GEREKCE_MAKS := 120
 const GIRDI_MAKS := 200
 const OZET_MAKS := 400
+# F2.10: yerel model (Ollama) komutan sağlayıcısı; varsayılan sıra ollama -> evren -> BALANCED
+const OLLAMA_URL_VARSAYILAN := "http://localhost:11434/api/chat"
+const OLLAMA_MODEL_VARSAYILAN := "qwen3:4b"
+const OLLAMA_ENDPOINT := "/api/chat"
+const SAGLAYICILAR := ["ollama", "evren", "kapali"]
+const SISTEM_TALIMATI := "Sen bir dalga komutanisin. YALNIZ JSON dondur, baska hicbir sey yazma. Ek alan ekleme. Once gelen dalga ozetine gore en etkili stratejiyi sec."
 # HTTPRequest.Result enum sırasıyla (teşhis logu için; anahtar/başlık loglanmaz)
 const SONUC_ADLARI := ["SUCCESS", "CHUNKED_BODY_SIZE_MISMATCH", "CANT_CONNECT", "CANT_RESOLVE", "CONNECTION_ERROR", "TLS_HANDSHAKE_ERROR", "NO_RESPONSE", "BODY_SIZE_LIMIT_EXCEEDED", "BODY_DECOMPRESS_FAILED", "REQUEST_FAILED", "DOWNLOAD_FILE_CANT_OPEN", "DOWNLOAD_FILE_WRITE_ERROR", "REDIRECT_LIMIT_REACHED", "TIMEOUT"]
 
@@ -33,11 +39,26 @@ var _loglar: Array = []
 var _son_sonuc_metni := ""
 var _cevap_var := false
 var _cevap_dalgasi := -1
+var _saglayici_modu := "ollama"
+var _saglayici_aktif := "evren"
+var _dalga_deneme := 0
+var _ollama_url := OLLAMA_URL_VARSAYILAN
+var _ollama_model := OLLAMA_MODEL_VARSAYILAN
+var _http_isinma: HTTPRequest = null
+var _evren_govde: Dictionary = {}
+var _ollama_govde: Dictionary = {}
 
 
 # Uyarlandı: YOK — glue: anahtar yalnız host ortamından okunur (env, yoksa kullanıcı yapılandırma dosyası); hiçbir yere yazılmaz
 func _init() -> void:
 	_anahtar = _anahtar_oku()
+	_saglayici_modu = _saglayici_env()
+	var url := OS.get_environment("OLLAMA_URL").strip_edges()
+	if not url.is_empty():
+		_ollama_url = url
+	var model := OS.get_environment("OLLAMA_MODEL").strip_edges()
+	if not model.is_empty():
+		_ollama_model = model
 
 
 # Uyarlandı: YOK — glue: test seam; gerçek ağ yok, istekler diziye yazılır, süre sahte saatten okunur
@@ -47,6 +68,7 @@ func test_bagimliliklarini_ayarla(tasima: Dictionary, saat: Dictionary, anahtar:
 	_test_istekler = tasima.get("requests", [])
 	_saat = saat
 	_anahtar = anahtar
+	_saglayici_modu = "evren"
 	return {"ok": true, "code": "TEST_SEAM_READY"}
 
 
@@ -59,15 +81,23 @@ func ebeveyn_ayarla(ebeveyn: Node) -> void:
 	_http.timeout = 0.0
 	ebeveyn.add_child(_http)
 	_http.request_completed.connect(_on_yanit)
+	# F2.10: ısınma isteği ayrı düğümde (dalga isteğiyle çakışmasın)
+	_http_isinma = HTTPRequest.new()
+	_http_isinma.timeout = 0.0
+	ebeveyn.add_child(_http_isinma)
+	_http_isinma.request_completed.connect(_on_isinma_yanit)
 
 
 # Uyarlandı: YOK — glue: dalga başına en fazla bir host-only asenkron çağrı; oyun döngüsü beklemez
 func dalga_cagir(dalga: int, host: bool, ozet: Dictionary) -> Dictionary:
 	if not host:
 		return {"ok": false, "code": "HOST_AUTHORITY_REQUIRED", "request_count": 0}
-	var anahtar_durumu: Dictionary = anahtar_dogrula(_anahtar, dalga)
-	if not bool(anahtar_durumu["ok"]):
-		return anahtar_durumu
+	if _saglayici_modu == "kapali":
+		return devre_disi(dalga)
+	if _saglayici_modu == "evren":
+		var anahtar_durumu: Dictionary = anahtar_dogrula(_anahtar, dalga)
+		if not bool(anahtar_durumu["ok"]):
+			return anahtar_durumu
 	var limit: Dictionary = cagri_limiti(dalga, _son_cagri_dalgasi, _bekleyen)
 	if not bool(limit["ok"]):
 		return limit
@@ -76,20 +106,23 @@ func dalga_cagir(dalga: int, host: bool, ozet: Dictionary) -> Dictionary:
 	var girdi_sonucu: Dictionary = prompt_olustur(girdi)
 	if not bool(girdi_sonucu["ok"]):
 		return girdi_sonucu
-	var govde := {"model": MODEL, "messages": [{"role": "user", "content": _prompt_metni(girdi)}]}
-	if not _gonder({"path": ENDPOINT, "body": govde}):
+	_evren_govde = {"model": MODEL, "messages": [{"role": "user", "content": _prompt_metni(girdi)}]}
+	_ollama_govde = _ollama_govde_olustur(girdi)
+	_dalga_deneme = 0
+	var ilk := "ollama" if _saglayici_modu == "ollama" else "evren"
+	if not _saglayici_gonder(ilk, dalga):
 		return {"ok": false, "code": "EVREN_TRANSPORT_MISSING", "fallback": "planner"}
-	print("KOMUTAN_CAGRI wave=%d model=%s" % [dalga, MODEL])
+	print("KOMUTAN_CAGRI wave=%d model=%s saglayici=%s" % [dalga, MODEL if ilk == "evren" else _ollama_model, ilk])
 	_bekleyen = true
 	_bekleyen_dalga = dalga
 	_son_cagri_dalgasi = dalga
 	_istek_sayisi += 1
 	_istek_baslangic = _simdi_sn()
-	return {"ok": true, "code": "EVREN_REQUEST_PENDING", "path": ENDPOINT, "async": true, "request_count": _istek_sayisi, "game_blocked": false}
+	return {"ok": true, "code": "EVREN_REQUEST_PENDING", "path": ENDPOINT if ilk == "evren" else OLLAMA_ENDPOINT, "async": true, "request_count": _istek_sayisi, "game_blocked": false}
 
 
 # Uyarlandı: YOK — glue: HTTP durumu, JSON ayrıştırma ve şema doğrulaması; geçersiz yanıt hiçbir ağırlığı uygulamaz
-func yanit_isle(dalga: int, http_kod: int, govde: String, sonuc_adi: String = "") -> Dictionary:
+func _evren_yanit_isle(dalga: int, http_kod: int, govde: String, sonuc_adi: String = "") -> Dictionary:
 	_bekleyen = false
 	if http_kod < 200 or http_kod >= 300:
 		var satir := "EVREN_HTTP_ERROR code=%d" % http_kod
@@ -111,6 +144,134 @@ func yanit_isle(dalga: int, http_kod: int, govde: String, sonuc_adi: String = ""
 	_cevap_var = true
 	_cevap_dalgasi = dalga
 	return _kayit_et(sonuc)
+
+
+# Uyarlandı: YOK — glue: sağlayıcı sarmalayıcı; yerel model hatasında EVREN, o da olmazsa BALANCED
+func yanit_isle(dalga: int, http_kod: int, govde: String, sonuc_adi: String = "") -> Dictionary:
+	if _saglayici_aktif == "ollama":
+		return _ollama_yanit_isle(dalga, http_kod, govde, sonuc_adi)
+	var sonuc: Dictionary = _evren_yanit_isle(dalga, http_kod, govde, sonuc_adi)
+	if not bool(sonuc.get("ok", false)) and _saglayici_modu == "ollama":
+		return _balanced_don(dalga)
+	return sonuc
+
+
+# Uyarlandı: YOK — glue: Ollama zarfındaki message.content mevcut şema yoluna girer; her hata EVREN'e düşer
+func _ollama_yanit_isle(dalga: int, http_kod: int, govde: String, sonuc_adi: String) -> Dictionary:
+	var basarili := http_kod >= 200 and http_kod < 300
+	var adi := sonuc_adi if not sonuc_adi.is_empty() else ("ok" if basarili else "http_%d" % http_kod)
+	var icerik := ""
+	if basarili:
+		var zarf := JSON.new()
+		if zarf.parse(govde) == OK and typeof(zarf.data) == TYPE_DICTIONARY:
+			var mesaj = zarf.data.get("message", {})
+			if mesaj is Dictionary:
+				icerik = str(mesaj.get("content", ""))
+	if not icerik.is_empty():
+		var sonuc: Dictionary = _evren_yanit_isle(dalga, 200, icerik, "")
+		if bool(sonuc.get("ok", false)):
+			_saglayici_logu("ollama", "ok")
+			return sonuc
+		_saglayici_logu("ollama", String(sonuc.get("code", "hata")))
+	else:
+		_saglayici_logu("ollama", adi)
+	return _sonraki_dene(dalga)
+
+
+# Uyarlandı: YOK — glue: dalga başına en çok 2 deneme (yerel + EVREN); ikisi de olmazsa BALANCED
+func _sonraki_dene(dalga: int) -> Dictionary:
+	_bekleyen = false
+	if _saglayici_modu == "ollama" and _dalga_deneme < 2:
+		var anahtar_durumu: Dictionary = anahtar_dogrula(_anahtar, dalga)
+		if bool(anahtar_durumu["ok"]) and _saglayici_gonder("evren", dalga):
+			_bekleyen = true
+			_istek_baslangic = _simdi_sn()
+			return {"ok": true, "code": "EVREN_REQUEST_PENDING", "path": ENDPOINT, "async": true, "request_count": _istek_sayisi, "game_blocked": false}
+	return _balanced_don(dalga)
+
+
+# Uyarlandı: YOK — glue: iki sağlayıcı da başarısızsa BALANCED dönüşü; hiçbir ağırlık uygulanmaz
+func _balanced_don(dalga: int) -> Dictionary:
+	_bekleyen = false
+	return _kayit_et({"ok": false, "code": "KOMUTAN_BALANCED", "fallback": "BALANCED", "weights_applied": false, "request_count": _istek_sayisi, "log": "KOMUTAN_BALANCED wave=%d" % dalga})
+
+
+# Uyarlandı: YOK — glue: sağlayıcıya göre istek zarfı (yetki yalnız EVREN'de); deneme sayacı
+func _saglayici_gonder(saglayici: String, dalga: int) -> bool:
+	_saglayici_aktif = saglayici
+	_dalga_deneme += 1
+	var istek: Dictionary
+	if saglayici == "ollama":
+		istek = {"saglayici": "ollama", "url": _ollama_url, "path": OLLAMA_ENDPOINT, "body": _ollama_govde}
+	else:
+		istek = {"saglayici": "evren", "url": TABAN_URL + ENDPOINT, "path": ENDPOINT, "body": _evren_govde}
+	return _gonder(istek)
+
+
+# Uyarlandı: YOK — glue: Ollama istek gövdesi (think/stream kapalı, şema format, keep_alive 30m)
+func _ollama_govde_olustur(girdi: Dictionary) -> Dictionary:
+	return {"model": _ollama_model, "think": false, "stream": false, "format": _ollama_sema(), "keep_alive": "30m", "options": {"temperature": 0.4}, "messages": [{"role": "system", "content": SISTEM_TALIMATI}, {"role": "user", "content": _prompt_metni(girdi)}]}
+
+
+# Uyarlandı: YOK — glue: Ollama JSON şeması; strateji ve ağırlık kümeleri mevcut sabitlerden
+func _ollama_sema() -> Dictionary:
+	var agirlik_alanlari := {}
+	for anahtar in AGIRLIKLAR:
+		agirlik_alanlari[anahtar] = {"type": "number", "minimum": 0, "maximum": 2}
+	return {"type": "object", "additionalProperties": false, "required": SEMA_ALANLARI.duplicate(),
+		"properties": {
+			"schema_version": {"type": "integer", "enum": [1]},
+			"strategy": {"type": "string", "enum": STRATEJILER.duplicate()},
+			"goal_weights": {"type": "object", "additionalProperties": false, "required": AGIRLIKLAR.duplicate(), "properties": agirlik_alanlari},
+			"reason_tr": {"type": "string", "maxLength": GEREKCE_MAKS},
+		}}
+
+
+# Uyarlandı: YOK — glue: oyun başında tek küçük ısınma isteği, cevabı beklenmez
+func isinma_baslat(host: bool) -> Dictionary:
+	if not host or _saglayici_modu != "ollama":
+		return {"ok": false, "code": "KOMUTAN_ISINMA_ATLANDI", "async": false, "game_blocked": false}
+	var govde := {"model": _ollama_model, "think": false, "stream": false, "keep_alive": "30m", "messages": [{"role": "user", "content": "ping"}], "options": {"num_predict": 1}}
+	if _test_modu:
+		_test_istekler.append({"saglayici": "isinma", "url": _ollama_url, "path": OLLAMA_ENDPOINT, "body": govde})
+	elif _http_isinma != null:
+		_http_isinma.request(_ollama_url, PackedStringArray(["Content-Type: application/json"]), HTTPClient.METHOD_POST, JSON.stringify(govde))
+	return {"ok": true, "code": "KOMUTAN_ISINMA_BASLADI", "async": true, "game_blocked": false}
+
+
+# Uyarlandı: YOK — glue: ısınma sonucu yalnız log; oyun durumuna dokunmaz
+func isinma_yanit(http_kod: int, sonuc_adi: String) -> Dictionary:
+	var metin := "ok" if http_kod >= 200 and http_kod < 300 else (sonuc_adi if not sonuc_adi.is_empty() else "http_%d" % http_kod)
+	var satir := "KOMUTAN_ISINMA sonuc=%s" % metin
+	print(satir)
+	_loglar.append(satir)
+	return {"ok": metin == "ok", "log": satir}
+
+
+# Uyarlandı: YOK — glue: KOMUTAN_SAGLAYICI log satırı (anahtar/gövde yazılmaz)
+func _saglayici_logu(ad: String, sonuc: String) -> void:
+	var satir := "KOMUTAN_SAGLAYICI ad=%s sonuc=%s" % [ad, sonuc]
+	print(satir)
+	_loglar.append(satir)
+
+
+# Uyarlandı: YOK — glue: KOMUTAN_SAGLAYICI ortam değişkeni; geçersizse ollama
+func _saglayici_env() -> String:
+	var deger := OS.get_environment("KOMUTAN_SAGLAYICI").strip_edges().to_lower()
+	return deger if SAGLAYICILAR.has(deger) else "ollama"
+
+
+# Uyarlandı: YOK — glue: sağlayıcı modunu ayarlar (ollama|evren|kapali); test ve host kullanır
+func saglayici_ayarla(mod: String) -> Dictionary:
+	_saglayici_modu = mod if SAGLAYICILAR.has(mod) else "ollama"
+	return {"ok": true, "code": "KOMUTAN_SAGLAYICI_AYARLANDI", "provider": _saglayici_modu}
+
+
+# Uyarlandı: YOK — glue: ısınma HTTPRequest tamamlanma geri çağrısı
+func _on_isinma_yanit(sonuc: int, kod: int, _basliklar: PackedStringArray, _govde: PackedByteArray) -> void:
+	var adi: String = SONUC_ADLARI[sonuc] if sonuc >= 0 and sonuc < SONUC_ADLARI.size() else "KOD_%d" % sonuc
+	isinma_yanit(kod if sonuc == HTTPRequest.RESULT_SUCCESS else 0, adi)
+
 
 
 # Uyarlandı: YOK — glue: kesin şema: alan allowlist, schema_version, enum, sayı/aralık/finite kontrolleri; ilk hatada reddet
@@ -218,6 +379,13 @@ func zaman_asimi_denetle() -> Dictionary:
 	if not _bekleyen:
 		return {"ok": true, "code": "EVREN_IDLE"}
 	var gecen := _simdi_sn() - _istek_baslangic
+	if _saglayici_aktif == "ollama":
+		# F2.10: yerel model için yalnız toplam süre sınırı (10 sn bağlantı kuralı uzak EVREN içindir)
+		if gecen > TOPLAM_SURE:
+			_iptal()
+			_saglayici_logu("ollama", "ZAMAN_ASIMI")
+			return _sonraki_dene(_bekleyen_dalga)
+		return {"ok": true, "code": "EVREN_PENDING", "cancelled": false}
 	var baglandi := _http != null and _http.get_http_client_status() in [HTTPClient.STATUS_REQUESTING, HTTPClient.STATUS_BODY, HTTPClient.STATUS_CONNECTED]
 	return sure_kontrol(_bekleyen_dalga, gecen, baglandi)
 
@@ -267,11 +435,12 @@ func _gonder(istek: Dictionary) -> bool:
 	if _test_modu:
 		_test_istekler.append(istek)
 		return true
-	var taban := TABAN_URL
 	if _http == null:
 		return false
-	var basliklar := PackedStringArray(["Content-Type: application/json", "Authorization: Bearer " + _anahtar])
-	return _http.request(taban + ENDPOINT, basliklar, HTTPClient.METHOD_POST, JSON.stringify(istek["body"])) == OK
+	var basliklar := PackedStringArray(["Content-Type: application/json"])
+	if String(istek.get("saglayici", "evren")) == "evren":
+		basliklar.append("Authorization: Bearer " + _anahtar)
+	return _http.request(String(istek["url"]), basliklar, HTTPClient.METHOD_POST, JSON.stringify(istek["body"])) == OK
 
 
 # Uyarlandı: YOK — glue: zaman aşımında iptal; test seam'inde sayaç artar

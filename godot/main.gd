@@ -399,6 +399,16 @@ func _kur() -> void:
 	ag_koptu = false
 	menu.hide()
 	_oyuncu_ekle(1)
+	_komutan_isit()
+
+
+# Uyarlandı: YOK — glue: host oyunu açınca komutanı hazırlar ve yerel modeli arka planda ısıtır (dalga 1 cevabını geciktirmez; istemci Ollama'ya gitmez)
+func _komutan_isit() -> void:
+	if komutan == null:
+		komutan = EVREN_KOMUTAN.new()
+		komutan.ebeveyn_ayarla(self)
+	var s: Dictionary = komutan.isinma_baslat(true)
+	print("KOMUTAN_ISINMA_BASLADI ok=%s code=%s" % [str(s.get("ok")), str(s.get("code"))])
 
 
 # Uyarlandı: YOK — glue: ertelenmiş istemci bağlantısının kapanışta çalışmasını engeller
