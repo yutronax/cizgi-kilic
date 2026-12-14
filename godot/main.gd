@@ -53,6 +53,7 @@ const DUSMAN_CAN := 50                # düşman canı (normal 25 + iki vuruş; 
 const NORMAL_MENZIL := 2.2            # normal/hiper menzil (ATDD)
 const NORMAL_ACI := 100.0             # normal/hiper yay toplam açısı (ATDD)
 const DOVUS := preload("res://dovus.gd")
+const EVREN_KOMUTAN := preload("res://ai/evren_komutan.gd")  # host-only LLM komutan; anahtar yoksa devre dışı
 const YARATIK_AJAN := preload("res://ai/yaratik_ajan.gd")  # yaratık zihni (host-only); planner kapalıysa kullanılmaz
 const ALGI_MESAFESI := 14.0            # yaratığın oyuncuyu algıladığı azami mesafe (m)
 const RENKLER := [Color(0.3, 0.6, 1), Color(1, 0.4, 0.3), Color(0.4, 0.9, 0.4), Color(0.9, 0.5, 1)]
@@ -68,6 +69,22 @@ var dusmanlar := {}            # id -> Node3D  (görüntü)
 var sunucu_dusman := {}        # id -> {pos, tip}   (yalnız sunucuda)
 var sonraki_id := 0
 var dogma_sayac := 0.0
+# Uyarlandı: YOK — glue: dalga sistemi (host): dalga N = 4+2N yaratık; hepsi ölünce 5 sn ara; EVREN çağrısı dalga başında arka planda
+const DALGA_TABAN := 4
+const DALGA_ARTIS := 2
+const DALGA_ARA_SN := 5.0
+const KOMUTAN_ZAMAN_ASIMI := 60.0
+var dalga_no := 0
+var dalga_durum := "ARA"              # ARA | SPAWN | AKTIF
+var dalga_ara := 0.0
+var dalga_kalan := 0
+var komutan = null                    # evren_komutan.gd örneği (yalnız host)
+var komutan_bekliyor := false
+var dusunce_durumu: Dictionary = {}     # host: did -> güncel düşünce kodu (her durum paketinde gider; geç katılan istemci de görür)
+var bekleyen_dusunce: Dictionary = {}  # henüz düğümü olmayan yaratık için düşünce metni
+var evren_durumu := ""                # son dalga başı EVREN sonuç kodu (log/test için)
+var komutan_dalga := -1
+var komutan_strateji := "BALANCED"
 var gecen_sure := 0.0
 var takim_can := 10
 var skor := 0
@@ -824,11 +841,7 @@ func _gorus_uygula(ben: Node3D) -> void:
 func _sunucu_adim(dt: float) -> void:
 	gecen_sure += dt
 	dogma_sayac -= dt
-	if dogma_sayac <= 0:
-		dogma_sayac = max(0.35, 1.6 - gecen_sure * 0.01) / max(1, oyuncular.size() * 0.7)
-		var a := randf() * TAU
-		sunucu_dusman[sonraki_id] = {"pos": Vector3(cos(a), 0, sin(a)) * 11.5, "tip": int(randf() < 0.3), "can": DUSMAN_CAN}
-		sonraki_id += 1
+	_dalga_adim(dt)
 	for did in sunucu_dusman.keys():
 		var d: Dictionary = sunucu_dusman[did]
 		var hedef := _en_yakin_oyuncu(d.pos)
@@ -852,6 +865,10 @@ func _sunucu_adim(dt: float) -> void:
 		gecen_sure = 0
 		sunucu_dusman.clear()
 		yaratik_ajanlari.clear()
+		dalga_no = 0
+		dalga_durum = "ARA"
+		dalga_ara = 0.0
+		dalga_kalan = 0
 	var ids := PackedInt32Array()
 	var konumlar := PackedVector3Array()
 	var tipler := PackedByteArray()
@@ -859,7 +876,127 @@ func _sunucu_adim(dt: float) -> void:
 		ids.append(did)
 		konumlar.append(sunucu_dusman[did].pos)
 		tipler.append(sunucu_dusman[did].tip)
-	durum.rpc(ids, konumlar, tipler, takim_can, skor)
+	for k in dusunce_durumu.keys():
+		if not sunucu_dusman.has(k):
+			dusunce_durumu.erase(k)
+	durum.rpc(ids, konumlar, tipler, takim_can, skor, dalga_no, dusunce_durumu)
+
+
+# Uyarlandı: YOK — glue: dalga durum makinesi (ARA → SPAWN → AKTIF → ARA); dalga N'de 4+2N yaratık, hepsi ölünce 5 sn ara
+func _dalga_adim(dt: float) -> void:
+	if komutan != null:
+		_komutan_adim()
+	if dalga_durum == "ARA":
+		dalga_ara -= dt
+		if dalga_ara <= 0.0:
+			dalga_no += 1
+			dalga_kalan = DALGA_TABAN + DALGA_ARTIS * dalga_no
+			dalga_durum = "SPAWN"
+			_dalga_basladi()
+		return
+	if dalga_durum == "SPAWN":
+		if dogma_sayac <= 0:
+			dogma_sayac = max(0.35, 1.6 - gecen_sure * 0.01) / max(1, oyuncular.size() * 0.7)
+			var a := randf() * TAU
+			sunucu_dusman[sonraki_id] = {"pos": Vector3(cos(a), 0, sin(a)) * 11.5, "tip": int(randf() < 0.3), "can": DUSMAN_CAN}
+			sonraki_id += 1
+			dalga_kalan -= 1
+			if dalga_kalan <= 0:
+				dalga_durum = "AKTIF"
+		return
+	if sunucu_dusman.is_empty():
+		dalga_durum = "ARA"
+		dalga_ara = DALGA_ARA_SN
+
+
+# Uyarlandı: YOK — glue: dalga numarasını tüm istemcilere yayınlar (HUD senkronu); test modunda kayda yazar
+func _dalga_yayinla(no: int) -> void:
+	if test_modu:
+		yayin_kayitlari.append(["dalga", no])
+		return
+	dalga_bildir.rpc(no)
+
+
+@rpc("authority", "reliable", "call_local")
+# Uyarlandı: YOK — glue: dalga numarasını istemciye uygular (HUD)
+func dalga_bildir(no: int) -> void:
+	dalga_bildir_al(no)
+
+
+# Uyarlandı: YOK — glue: istemcide dalga numarasını yerel HUD'a yazar
+func dalga_bildir_al(no: int) -> void:
+	dalga_no = no
+	if bilgi != null:
+		bilgi.text = hud_bilgi_satiri()
+
+
+# Uyarlandı: YOK — glue: dalga başında EVREN komutanını arka planda çağırır; cevap beklenmez (oyun bloke olmaz)
+func _dalga_basladi() -> void:
+	print("DALGA_BASLADI wave=%d yaratik=%d" % [dalga_no, DALGA_TABAN + DALGA_ARTIS * dalga_no])
+	_dalga_yayinla(dalga_no)
+	if komutan == null:
+		komutan = EVREN_KOMUTAN.new()
+		if not test_modu:
+			komutan.ebeveyn_ayarla(self)
+	var ozet := {"summary": "dalga %d, oyuncu %d" % [dalga_no, oyuncular.size()], "wave": dalga_no}
+	var sonuc: Dictionary = komutan.dalga_cagir(dalga_no, true, ozet)
+	evren_durumu = String(sonuc.get("code", ""))
+	if bool(sonuc.get("ok", false)):
+		komutan_bekliyor = true
+		komutan_dalga = dalga_no
+
+
+# Uyarlandı: YOK — glue: komutan zaman aşımı denetimi ve geç gelen cevabın bir sonraki dalgaya uygulanması
+func _komutan_adim() -> void:
+	if komutan_bekliyor:
+		var z: Dictionary = komutan.zaman_asimi_denetle()
+		if not bool(z.get("ok", true)):
+			komutan_bekliyor = false
+			return
+		if komutan.cevap_var():
+			var c: Dictionary = komutan.cevap_al()
+			komutan_bekliyor = false
+			komutan_strateji = String(c.get("strategy", komutan_strateji))
+			if int(c.get("wave", 0)) < dalga_no:
+				print("KOMUTAN_GEC_CEVAP wave=%d uygulandi_dalga=%d strategy=%s" % [int(c.get("wave", 0)), dalga_no, komutan_strateji])
+			else:
+				print("KOMUTAN_CEVAP wave=%d strategy=%s" % [dalga_no, komutan_strateji])
+
+
+# Uyarlandı: YOK — glue: düşünce kodunu host'ta saklar ve herkese yayınlar; test modunda kayda yazar
+func _dusunce_yayinla(did: int, kod: String) -> void:
+	print("DUSUNCE did=%d kod=%s" % [did, kod])
+	dusunce_durumu[did] = kod
+	if test_modu:
+		yayin_kayitlari.append(["dusunce", did, kod])
+		return
+	dusunce_goster.rpc(did, kod)
+
+
+# Uyarlandı: YOK — glue: yaratığın kafası üstünde Label3D ile düşünce kodu (her istemcide)
+@rpc("authority", "unreliable", "call_local")
+func dusunce_goster(did: int, kod: String) -> void:
+	if not dusmanlar.has(did):
+		bekleyen_dusunce[did] = kod  # düğüm durum() ile oluşunca uygulanır
+		return
+	_dusunce_etiketi_yaz(dusmanlar[did], kod)
+
+
+# Uyarlandı: YOK — glue: düğümün altında Dusunce Label3D'yi oluşturur/günceller (kafa üstü, her zaman görünür)
+func _dusunce_etiketi_yaz(n: Node3D, kod: String) -> void:
+	var etiket := n.find_child("Dusunce", false, false) as Label3D
+	if etiket == null:
+		etiket = Label3D.new()
+		etiket.name = "Dusunce"
+		etiket.position = Vector3(0, 2.2, 0)
+		etiket.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		etiket.no_depth_test = true
+		etiket.font_size = 64
+		etiket.pixel_size = 0.01
+		etiket.outline_size = 10
+		etiket.visible = true
+		n.add_child(etiket)
+	etiket.text = kod
 
 
 func _en_yakin_oyuncu(p: Vector3) -> Node3D:
@@ -882,6 +1019,10 @@ func yaratik_zihni_adim(did: int, dt: float) -> Dictionary:
 		algilananlar.append({"id": pid, "visible": d.pos.distance_to(o.position) <= ALGI_MESAFESI, "position": o.position})
 	var karar: Dictionary = ajan.karar_ver({"host": true, "now": _simdi(), "enemy_id": did, "enemy_pos": d.pos, "seed": did, "players": algilananlar})
 	var hedef_id := int(karar.get("target_id", -1))
+	var kod := String(karar.get("goal", ""))
+	if kod != "" and kod != String(d.get("dusunce_kodu", "")):
+		d["dusunce_kodu"] = kod
+		_dusunce_yayinla(did, kod)
 	var hareket := false
 	if hedef_id >= 0 and oyuncular.has(hedef_id):
 		var eski: Vector3 = d.pos
@@ -923,7 +1064,7 @@ func _ipucu_guncelle() -> void:
 func hud_bilgi_satiri() -> String:
 	var atil := "hazır" if atilma_bekleme <= 0 else "%.1f sn" % atilma_bekleme
 	var uyari: String = "   DÜŞÜK CAN" if ozellikler.hud_fx and dusuk_can_kalan > 0.0 else ""
-	return "Takım canı: %d   Skor: %d   Oyuncu: %d   Atılma: %s%s" % [takim_can, skor, oyuncular.size(), atil, uyari]
+	return "Dalga %d   Takım canı: %d   Skor: %d   Oyuncu: %d   Atılma: %s%s" % [dalga_no, takim_can, skor, oyuncular.size(), atil, uyari]
 
 
 # Uyarlandı: YOK — glue: demo dövüş döngüsü adımı: normal, hiper, blok bas, blok bırak
@@ -1335,10 +1476,16 @@ func dovus_durumu_al(y: Dictionary) -> void:
 
 # ---------------- Herkese yayınlanan görüntü ----------------
 
-@rpc("authority", "unreliable", "call_local")
-func durum(ids: PackedInt32Array, konumlar: PackedVector3Array, tipler: PackedByteArray, can: int, s: int) -> void:
+@rpc("authority", "reliable", "call_local")
+# Uyarlandı: YOK — glue: durum paketi; skor/can/dalga ve düşünce etiketlerini istemciye senkronlar
+func durum(ids: PackedInt32Array, konumlar: PackedVector3Array, tipler: PackedByteArray, can: int, s: int, dalga_n: int, dusunceler: Dictionary) -> void:
 	takim_can = can
 	skor = s
+	if dalga_n != dalga_no:
+		dalga_bildir_al(dalga_n)
+	for k in dusunceler.keys():
+		if dusmanlar.has(k):
+			_dusunce_etiketi_yaz(dusmanlar[k], String(dusunceler[k]))
 	var gorulen := {}
 	for i in ids.size():
 		var did := ids[i]
@@ -1347,12 +1494,16 @@ func durum(ids: PackedInt32Array, konumlar: PackedVector3Array, tipler: PackedBy
 			var n: Node3D = _asset_ornekle(dusman_sahneleri[tipler[i]], "Dusman")
 			add_child(n)
 			dusmanlar[did] = n
+			if bekleyen_dusunce.has(did):
+				_dusunce_etiketi_yaz(n, String(bekleyen_dusunce[did]))
+				bekleyen_dusunce.erase(did)
 		dusmanlar[did].position = konumlar[i]
 		dusmanlar[did].rotate_y(0.05)
 	for did in dusmanlar.keys():
 		if not gorulen.has(did):
 			dusmanlar[did].queue_free()
 			dusmanlar.erase(did)
+			bekleyen_dusunce.erase(did)
 
 
 ## Kılıç ucu çizilen çizgiyi baştan sona takip eder (her ekranda aynı).

@@ -42,7 +42,7 @@ func _ana_kosucu() -> void:
 	var calistirilabilir := OS.get_executable_path()
 	var proje_yolu := ProjectSettings.globalize_path("res://")
 	var headless := DisplayServer.get_name() == "headless"
-	var vaka_sayilari := {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 12, "evren": 25, "dalga": 3}
+	var vaka_sayilari := {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 12, "evren": 25, "dalga": 7}
 	for suite in vaka_sayilari:
 		for vaka in vaka_sayilari[suite]:
 			var cikti: Array = []
@@ -742,13 +742,14 @@ func _dovus_sahne_testleri() -> void:
 # ---------------- Dövüş v2: zamanlama, kuyruk, geri alma, koşu, menzil, log, iz ----------------
 func _dovus_v2_testleri() -> void:
 	var v := "ilk_tik_hemen_baslar_temas_0_15"
-	if _vaka_sec():
-		var m = _dovus_sahne_kur()
-		m.sunucu_dusman[99] = {"pos": Vector3(0, 0, -20.0), "tip": 0, "can": 50}
-		m._sol_tik()
-		var kalan: float = float(m._durum(1).get("bekleyen", {}).get("zaman", -1.0)) - m._simdi()
-		_yaklasik(v, kalan, 0.15, 0.001)
-		m.free()
+	# Vaka sayacı yalnız _yaklasik içinde tüketilir (çift tüketim vaka_0'ı atlıyordu)
+	var mz = _dovus_sahne_kur()
+	mz.sunucu_dusman[99] = {"pos": Vector3(0, 0, -20.0), "tip": 0, "can": 50}
+	mz._sol_tik()
+	var kalan: float = float(mz._durum(1).get("bekleyen", {}).get("zaman", -1.0)) - mz._simdi()
+	# Tolerans 1,5 ms: zaman kaynağı ms çözünürlüklü (Time.get_ticks_msec) + float eps; 1e-3 sınırda kayıyordu
+	_yaklasik(v, kalan, 0.15, 0.0015)
+	mz.free()
 
 	v = "bes_tik_0_3_aralik_kuyruk_2_hepsi_ates_eder"
 	if _vaka_sec():
@@ -996,7 +997,7 @@ func _evren_komutan(vaka: String) -> Variant:
 func _evren_testleri() -> void:
 	var gecerli := {"schema_version": 1, "strategy": "EXHAUSTION", "goal_weights": {"survive": 0.5, "blind_angle": 0.75, "exhaust": 2.0, "break_rhythm": 1.25, "separate": 0.0}, "reason_tr": "Nefeslerini tuket."}
 	var vakalar := [
-		["AC_10_host_tek_asenkron_istek_oyun_bloke_degil", "dalga_cagir", [5, true, {"summary": "iki oyuncu"}], {"ok": true, "code": "EVREN_REQUEST_PENDING", "path": "/v1/chat/completions", "async": true, "request_count": 1, "game_blocked": false}],
+		["AC_10_host_tek_asenkron_istek_oyun_bloke_degil", "dalga_cagir", [5, true, {"summary": "iki oyuncu"}], {"ok": true, "code": "EVREN_REQUEST_PENDING", "path": "/chat/completions", "async": true, "request_count": 1, "game_blocked": false}],
 		["AC_11_gecerli_json_atomik_tam_agirlik", "yanit_isle", [5, 200, JSON.stringify(gecerli)], {"ok": true, "code": "EVREN_STRATEGY_APPLIED", "strategy": "EXHAUSTION", "goal_weights": gecerli.goal_weights, "atomic": true, "log": "EVREN_STRATEGY_APPLIED strategy=EXHAUSTION wave=5"}],
 		["AC_12_gecersiz_json_tam_reddedilir", "yanit_isle", [6, 200, "{gecersiz"], {"ok": false, "code": "EVREN_INVALID_JSON", "fallback": "BALANCED", "weights_applied": false, "log": "EVREN_INVALID_JSON wave=6"}],
 		["AC_13_extra_field_reddedilir", "sema_dogrula", [gecerli.merged({"admin": true}, true), 7], {"ok": false, "code": "EVREN_SCHEMA_REJECTED", "field": "admin", "atomic": true, "log": "EVREN_SCHEMA_REJECTED field=admin wave=7"}],
@@ -1045,6 +1046,15 @@ func _alt_kume_dogrula(vaka: String, gercek: Variant, beklenen: Dictionary) -> v
 
 
 # Dalga sistemi ve dusunce kodu (RED: main.gd'de henuz yok)
+func _etiket_saglam(m, did: int, kod: String) -> bool:
+	if not m.dusmanlar.has(did):
+		return false
+	var e = m.dusmanlar[did].find_child("Dusunce", false, false)
+	if e == null or not (e is Label3D):
+		return false
+	return e.visible and e.text == kod and e.no_depth_test and e.billboard != BaseMaterial3D.BILLBOARD_DISABLED and e.position.y >= 1.5
+
+
 func _dalga_testleri() -> void:
 	var v := "DALGA_1_6_YARATIK_SONRA_DALGA_2"
 	if _vaka_sec():
@@ -1054,6 +1064,9 @@ func _dalga_testleri() -> void:
 			m._sunucu_adim(0.05)
 			m.zaman_kaydirma += 0.05
 			adim += 1
+			# Öldürme simülasyonu: dalga aktifken tüm yaratıklar ölür (hepsi ölünce ara başlar)
+			if m.dalga_durum == "AKTIF":
+				m.sunucu_dusman.clear()
 		_esit_dogrula(v, [m.dalga_no, m.sonraki_id], [2, 6])
 		m.free()
 	v = "DUSUNCE_KODU_5SN_ICINDE_HOST_URETIR"
@@ -1080,3 +1093,39 @@ func _dalga_testleri() -> void:
 			adim += 1
 		_esit_dogrula(v, [m.dalga_no >= 1, typeof(m.evren_durumu) == TYPE_STRING], [true, true])
 		m.free()
+
+	# Düzeltme turu: istemci HUD dalga senkronu ve dalga yayını
+	v = "ISTEMCI_HUD_DALGA_SENKRON"
+	if _vaka_sec():
+		var mi = _dovus_sahne_kur()
+		mi.dalga_bildir_al(1)
+		_esit_dogrula(v, mi.hud_bilgi_satiri().begins_with("Dalga 1"), true)
+		mi.free()
+
+	v = "DALGA_BASLAYINCA_YAYIN_KAYDI"
+	if _vaka_sec():
+		var my = _dovus_sahne_kur()
+		var adim2 := 0
+		while adim2 < 200 and my.dalga_no < 1:
+			my._sunucu_adim(0.05)
+			my.zaman_kaydirma += 0.05
+			adim2 += 1
+		_esit_dogrula(v, my.yayin_kayitlari.has(["dalga", 1]), true)
+		my.free()
+
+	# Düzeltme turu: düşünce etiketi (Label3D) yaratık düğümünde görünür ve dolu
+	v = "DUSUNCE_ETIKET_YARATIK_ONCE_GELIRSE"
+	if _vaka_sec():
+		var mk = _dovus_sahne_kur()
+		mk.dusunce_goster(7, "yaklas")
+		mk.durum(PackedInt32Array([7]), PackedVector3Array([Vector3(1, 0, 1)]), PackedByteArray([0]), 10, 0, 0, {})
+		_esit_dogrula(v, _etiket_saglam(mk, 7, "yaklas"), true)
+		mk.free()
+
+	v = "DUSUNCE_ETIKET_YARATIK_SONRA_GELIRSE"
+	if _vaka_sec():
+		var ms = _dovus_sahne_kur()
+		ms.durum(PackedInt32Array([8]), PackedVector3Array([Vector3(1, 0, 1)]), PackedByteArray([0]), 10, 0, 0, {})
+		ms.dusunce_goster(8, "hedefe_don")
+		_esit_dogrula(v, _etiket_saglam(ms, 8, "hedefe_don"), true)
+		ms.free()
