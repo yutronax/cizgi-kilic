@@ -42,7 +42,7 @@ func _ana_kosucu() -> void:
 	var calistirilabilir := OS.get_executable_path()
 	var proje_yolu := ProjectSettings.globalize_path("res://")
 	var headless := DisplayServer.get_name() == "headless"
-	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 22, "f220": 6, "f221": 10, "f222": 7, "f223": 8, "f224": 7, "f225": 7, "f226": 13, "t1": 7}
+	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 22, "f220": 6, "f221": 10, "f222": 7, "f223": 8, "f224": 7, "f225": 7, "f226": 13, "t1": 9}
 	for suite in vaka_sayilari:
 		for vaka in vaka_sayilari[suite]:
 			var cikti: Array = []
@@ -2748,6 +2748,19 @@ func _f221_testleri() -> void:
 
 
 # Uyarlandı: YOK — glue: F2.22 yaratık görünümü, can senkronu, malzeme parlaklık/doygunluk ve yenilenme testleri
+func _gorunen_cel_malzeme(mesh: MeshInstance3D) -> ShaderMaterial:
+	if mesh == null:
+		return null
+	if mesh.material_override is ShaderMaterial:
+		return mesh.material_override as ShaderMaterial
+	if mesh.mesh != null:
+		for yuzey in mesh.mesh.get_surface_count():
+			var malzeme: Material = mesh.get_surface_override_material(yuzey)
+			if malzeme is ShaderMaterial:
+				return malzeme as ShaderMaterial
+	return null
+
+
 func _f222_testleri() -> void:
 	var v := ""
 
@@ -2767,10 +2780,11 @@ func _f222_testleri() -> void:
 		m.durum(PackedInt32Array([2]), PackedVector3Array([Vector3(3, 0, 0)]), PackedByteArray([1]), 10, 0, 1, {}, "BALANCED", PackedInt32Array(), PackedVector3Array(), PackedFloat32Array(), PackedFloat32Array([0.2]))
 		m._process(0.016)
 		var dusman: Node3D = m.dusmanlar[2]
-		var govde := dusman.find_child("Govde*", true, false) as MeshInstance3D
-		var p_val := 1.0
-		if govde != null and govde.material_override is ShaderMaterial:
-			p_val = float((govde.material_override as ShaderMaterial).get_shader_parameter("can_parlaklik"))
+		var govde: MeshInstance3D = dusman.find_child("Govde*", true, false) as MeshInstance3D
+		var cel: ShaderMaterial = _gorunen_cel_malzeme(govde)
+		var p_val: float = 1.0
+		if cel != null:
+			p_val = float(cel.get_shader_parameter("can_parlaklik"))
 		_esit_dogrula(v, p_val < 0.7, true)
 		m.free()
 
@@ -2782,17 +2796,18 @@ func _f222_testleri() -> void:
 		m._process(0.016)
 		var dusman: Node3D = m.dusmanlar[3]
 		var govde: MeshInstance3D = dusman.find_child("Govde*", true, false) as MeshInstance3D
-		if govde == null or not (govde.material_override is ShaderMaterial):
+		var cel: ShaderMaterial = _gorunen_cel_malzeme(govde)
+		if cel == null:
 			_esit_dogrula(v, false, true)
 		else:
-			var baslangic_p := float((govde.material_override as ShaderMaterial).get_shader_parameter("can_parlaklik"))
+			var baslangic_p: float = float(cel.get_shader_parameter("can_parlaklik"))
 			m.durum(PackedInt32Array([3]), PackedVector3Array([Vector3(3, 0, 0)]), PackedByteArray([0]), 10, 0, 1, {}, "BALANCED", PackedInt32Array(), PackedVector3Array(), PackedFloat32Array(), PackedFloat32Array([0.2]))
 			for _i in 5:
 				m._process(0.1)
-			var dusuk_p := float((govde.material_override as ShaderMaterial).get_shader_parameter("can_parlaklik"))
+			var dusuk_p: float = float(cel.get_shader_parameter("can_parlaklik"))
 			m.durum(PackedInt32Array([3]), PackedVector3Array([Vector3(3, 0, 0)]), PackedByteArray([0]), 10, 0, 1, {}, "BALANCED", PackedInt32Array(), PackedVector3Array(), PackedFloat32Array(), PackedFloat32Array([0.6]))
 			m._process(0.1)
-			var yuksek_p := float((govde.material_override as ShaderMaterial).get_shader_parameter("can_parlaklik"))
+			var yuksek_p: float = float(cel.get_shader_parameter("can_parlaklik"))
 			_esit_dogrula(v, [dusuk_p < baslangic_p, yuksek_p > dusuk_p], [true, true])
 		m.free()
 
@@ -2889,8 +2904,10 @@ func _t1_testleri() -> void:
 		m._yaratik_animasyon_guncelle(1, 0.5)
 		var ap: AnimationPlayer = m.dusmanlar[1].find_child("AnimationPlayer", true, false) as AnimationPlayer
 		var hareket: String = ap.current_animation
-		m._yaratik_animasyon_guncelle(1, 0.5)
-		_esit_dogrula(v, [hareket, String(ap.current_animation)], ["yuru", "idle"])
+		m._yaratik_animasyon_guncelle(1, 0.14)
+		var esik_icinde: String = ap.current_animation
+		m._yaratik_animasyon_guncelle(1, 0.02)
+		_esit_dogrula(v, [hareket, esik_icinde, String(ap.current_animation)], ["yuru", "yuru", "idle"])
 	v = "T1_SALDIR_DARBE_OLUM_TETIKLERI"
 	if _vaka_sec():
 		m.durum(PackedInt32Array([2]), PackedVector3Array([Vector3.ZERO]), PackedByteArray([0]), 10, 0, 1, {}, "BALANCED", PackedInt32Array(), PackedVector3Array(), PackedFloat32Array(), PackedFloat32Array([1.0]), PackedByteArray([1]))
@@ -2898,14 +2915,29 @@ func _t1_testleri() -> void:
 		var saldir: String = ap.current_animation
 		m.durum(PackedInt32Array([2]), PackedVector3Array([Vector3.ZERO]), PackedByteArray([0]), 10, 0, 1, {}, "BALANCED", PackedInt32Array(), PackedVector3Array(), PackedFloat32Array(), PackedFloat32Array([0.5]))
 		var darbe: String = ap.current_animation
-		m._yaratik_animasyon_oynat(2, "olum", false, 1.0)
-		_esit_dogrula(v, [saldir, darbe, String(ap.current_animation)], ["saldir", "darbe", "olum"])
+		m.durum(PackedInt32Array(), PackedVector3Array(), PackedByteArray(), 10, 0, 1, {})
+		_esit_dogrula(v, [saldir, darbe, String(ap.current_animation), m.dusmanlar.has(2)], ["saldir", "darbe", "olum", false])
+	v = "T1_TIP_TONU_DOKUYU_KORUR"
+	if _vaka_sec():
+		var n: Node3D = m._yaratik_oyuncu_ornekle(0)
+		var mesh: MeshInstance3D = n.find_child("Govde*", true, false) as MeshInstance3D
+		var cel: ShaderMaterial = mesh.get_surface_override_material(0) as ShaderMaterial
+		var doku: Texture2D = cel.get_shader_parameter("albedo_texture") as Texture2D
+		var oran: float = float(cel.get_shader_parameter("tip_ton_orani"))
+		_esit_dogrula(v, [doku != null, oran <= 0.25, mesh.material_override == null], [true, true, true])
+		n.free()
+	v = "T1_OLUM_DURUM_DALINDAN_TETIKLENIR"
+	if _vaka_sec():
+		m.durum(PackedInt32Array([6]), PackedVector3Array([Vector3.ZERO]), PackedByteArray([0]), 10, 0, 1, {})
+		var ap: AnimationPlayer = m.dusmanlar[6].find_child("AnimationPlayer", true, false) as AnimationPlayer
+		m.durum(PackedInt32Array(), PackedVector3Array(), PackedByteArray(), 10, 0, 1, {})
+		_esit_dogrula(v, [String(ap.current_animation), m.dusmanlar.has(6)], ["olum", false])
 	v = "T1_CEL_CAN_SKINNED_MESH"
 	if _vaka_sec():
 		m.durum(PackedInt32Array([3]), PackedVector3Array([Vector3.ZERO]), PackedByteArray([0]), 10, 0, 1, {}, "BALANCED", PackedInt32Array(), PackedVector3Array(), PackedFloat32Array(), PackedFloat32Array([0.2]))
 		m._yaratik_can_gorunum_guncelle(3, 0.1)
 		var mesh: MeshInstance3D = m.dusmanlar[3].find_child("Govde*", true, false) as MeshInstance3D
-		var cel_var: Variant = mesh.material_override if mesh != null else null
+		var cel_var: Variant = mesh.get_surface_override_material(0) if mesh != null else null
 		var cel: ShaderMaterial = cel_var as ShaderMaterial
 		_esit_dogrula(v, cel != null and float(cel.get_shader_parameter("can_parlaklik")) < 1.0, true)
 	v = "T1_BOY_BIR_NOKTA_SEKIZ_METRE"

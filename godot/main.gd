@@ -86,6 +86,8 @@ const YARATIK_GERI_SEKME_M := 0.6
 const YARATIK_MODEL_YOLU := "res://assets/yaratik_samuray.glb"
 const YARATIK_MODEL_BOY_OLCEGI := 1.8
 const YARATIK_ANIM_BLEND := 0.15
+const YARATIK_DURMA_ESIK_SN := 0.15
+const YARATIK_TIP_TON_ORANI := 0.22
 const DUSUNCE_ETIKETLERI := {
 	"yaklas": "Yaklaş", "takimi_ayir": "Ayır", "tuket": "Yor",
 	"ritmi_boz": "Ritmi boz", "hayatta_kal": "Geri çekil", "gozle": "Gözle", "koru": "Koru!",
@@ -2305,7 +2307,7 @@ func durum(ids: PackedInt32Array, konumlar: PackedVector3Array, tipler: PackedBy
 			if tip == 1:
 				_cel_uniform_logla(n, "tip1")
 			dusmanlar[did] = n
-			dusman_anim_durumu[did] = {"onceki_konum": konumlar[i], "tek_sefer": false}
+			dusman_anim_durumu[did] = {"onceki_konum": konumlar[i], "tek_sefer": false, "durma_suresi": 0.0}
 			_yaratik_animasyon_oynat(did, "idle", true, 1.0)
 			if bekleyen_dusunce.has(did):
 				_dusunce_etiketi_hazirla(n)
@@ -2356,12 +2358,17 @@ func _yaratik_oyuncu_ornekle(tip: int) -> Node3D:
 		var ton: Color = _soluklastir(Color.ORANGE if tip == 1 else Color.RED)
 		for mesh_dugumu in meshler:
 			var mesh: MeshInstance3D = mesh_dugumu as MeshInstance3D
-			if mesh.mesh != null and mesh.mesh.get_surface_count() > 0:
-				var yuzey_malzeme: Material = mesh.get_surface_override_material(0)
-				if yuzey_malzeme is ShaderMaterial:
-					var cel: ShaderMaterial = (yuzey_malzeme as ShaderMaterial).duplicate() as ShaderMaterial
-					cel.set_shader_parameter("color", ton)
-					mesh.material_override = cel
+			if mesh.material_override is ShaderMaterial:
+				var cel_override: ShaderMaterial = mesh.material_override as ShaderMaterial
+				cel_override.set_shader_parameter("tip_tonu", ton)
+				cel_override.set_shader_parameter("tip_ton_orani", YARATIK_TIP_TON_ORANI)
+			if mesh.mesh != null:
+				for yuzey in mesh.mesh.get_surface_count():
+					var yuzey_malzeme: Material = mesh.get_surface_override_material(yuzey)
+					if yuzey_malzeme is ShaderMaterial:
+						var cel_yuzey: ShaderMaterial = yuzey_malzeme as ShaderMaterial
+						cel_yuzey.set_shader_parameter("tip_tonu", ton)
+						cel_yuzey.set_shader_parameter("tip_ton_orani", YARATIK_TIP_TON_ORANI)
 	else:
 		n.scale = Vector3(0.88, 0.95, 0.88) if tip == 1 else Vector3(1.15, 1.15, 1.15)
 		_boya(n, Color.ORANGE if tip == 1 else Color.RED)
@@ -2400,9 +2407,13 @@ func _yaratik_animasyon_guncelle(did: int, dt: float) -> void:
 	var hiz: float = dusmanlar[did].position.distance_to(onceki) / dt
 	kayit["onceki_konum"] = dusmanlar[did].position
 	if hiz > 0.05:
+		kayit["durma_suresi"] = 0.0
 		_yaratik_animasyon_oynat(did, "yuru", true, clampf(hiz / 1.8, 0.6, 1.8))
 	else:
-		_yaratik_animasyon_oynat(did, "idle", true, 1.0)
+		var durma_suresi: float = float(kayit.get("durma_suresi", 0.0)) + dt
+		kayit["durma_suresi"] = durma_suresi
+		if durma_suresi >= YARATIK_DURMA_ESIK_SN:
+			_yaratik_animasyon_oynat(did, "idle", true, 1.0)
 
 
 # Uyarlandı: YOK — glue: yaratık can oranını cel malzeme parlaklık ve doygunluğuna yumuşakça uygular

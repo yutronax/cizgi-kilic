@@ -1,0 +1,111 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+Movie Maker mode enabled, recording movie in 1280×720 @ 30 FPS...
+CEL_MALZEME dugum=arena/Arena/Direk kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/Direk_001 kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/Direk_002 kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/Direk_003 kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/Direk_004 kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/Direk_005 kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/Direk_006 kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/Direk_007 kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani_001 kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani_002 kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani_003 kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani_004 kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani_005 kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani_006 kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani_007 kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/IcKenarHalkasi kaynak=yuzey albedo=(0.9063, 0.7014, 0.4366, 1.0) doku=yok yuzey=0 sonuc_renk=(0.8432, 0.71, 0.5379, 1.0)
+CEL_MALZEME dugum=arena/Arena/Zemin kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.3909, 0.3654, 0.4087, 1.0)
+CEL_MALZEME dugum=arena/Arena/ZeminCevre kaynak=yuzey albedo=(0.3656, 0.3959, 0.5064, 1.0) doku=yok yuzey=0 sonuc_renk=(0.3909, 0.3654, 0.4087, 1.0)
+CEL_MALZEME dugum=oyuncu/Oyuncu/Govde kaynak=fallback albedo=(0.43, 0.62, 0.82, 1.0) doku=yok yuzey=-1 sonuc_renk=(0.43, 0.62, 0.82, 1.0)
+CEL_MALZEME dugum=oyuncu/Oyuncu/Omuz_L/OmuzTop_L kaynak=fallback albedo=(0.43, 0.62, 0.82, 1.0) doku=yok yuzey=-1 sonuc_renk=(0.43, 0.62, 0.82, 1.0)
+CEL_MALZEME dugum=oyuncu/Oyuncu/Omuz_L/UstKol_L kaynak=fallback albedo=(0.43, 0.62, 0.82, 1.0) doku=yok yuzey=-1 sonuc_renk=(0.43, 0.62, 0.82, 1.0)
+CEL_MALZEME dugum=oyuncu/Oyuncu/Omuz_R/OmuzTop_R kaynak=fallback albedo=(0.43, 0.62, 0.82, 1.0) doku=yok yuzey=-1 sonuc_renk=(0.43, 0.62, 0.82, 1.0)
+CEL_MALZEME dugum=oyuncu/Oyuncu/Omuz_R/UstKol_R kaynak=fallback albedo=(0.43, 0.62, 0.82, 1.0) doku=yok yuzey=-1 sonuc_renk=(0.43, 0.62, 0.82, 1.0)
+KOMUTAN_ISINMA_BASLADI ok=true code=KOMUTAN_ISINMA_BASLADI
+DALGA_BASLADI wave=1 yaratik=6
+KOMUTAN_CAGRI wave=1 model=qwen3:4b saglayici=ollama
+KOMUTAN_ISINMA sonuc=ok
+DUSUNCE did=0 kod=yaklas:arkadan
+UTILITY did=0 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=131.4 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+SALDIRI_OK tip=normal hit_count=0 stamina=100
+DUSUNCE did=1 kod=yaklas:arkadan
+UTILITY did=1 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=156.3 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+SALDIRI_OK tip=hiper hit_count=0 stamina=80
+UTILITY did=0 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=132.8 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+EVREN_STRATEGY_APPLIED strategy=BALANCED wave=1 agirlik_kaynagi=tablo
+KOMUTAN_SAGLAYICI ad=ollama sonuc=ok sure=3.5
+KOMUTAN_CEVAP_GELDI wave=1 dalga=1
+DUSUNCE did=2 kod=yaklas:arkadan
+UTILITY did=2 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=118.5 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+BLOK_OK aktif=true peer_id=1
+UTILITY did=1 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=155.9 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+BLOK_OK aktif=false peer_id=1
+UTILITY did=0 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=132.8 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+DUSUNCE did=0 kod=yaklas
+DUSUNCE did=3 kod=yaklas:arkadan
+UTILITY did=3 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=112.2 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+HASAR_OK peer_id=1 bloklandi=false neden=koni_disi
+DUSUNCE did=0 kod=yaklas:arkadan
+DUSUNCE did=0 kod=yaklas
+UTILITY did=2 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=118.8 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+SALDIRI_OK tip=normal hit_count=0 stamina=100
+DUSUNCE did=4 kod=yaklas:arkadan
+UTILITY did=4 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=88.6 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+UTILITY did=1 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=155.9 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+SALDIRI_OK tip=hiper hit_count=0 stamina=80
+HASAR_OK peer_id=1 bloklandi=false neden=koni_disi
+DUSUNCE did=0 kod=yaklas:arkadan
+UTILITY did=0 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=132.8 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+DUSUNCE did=1 kod=yaklas
+HASAR_OK peer_id=1 bloklandi=false neden=koni_disi
+UTILITY did=3 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=112.7 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+DUSUNCE did=0 kod=yaklas
+DUSUNCE did=5 kod=yaklas:arkadan
+UTILITY did=5 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=75.7 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+UTILITY did=2 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=118.8 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+BLOK_OK aktif=true peer_id=1
+HASAR_OK peer_id=1 bloklandi=false neden=koni_disi
+UTILITY did=4 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=89.8 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+UTILITY did=1 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=155.9 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.675
+HASAR_OK peer_id=1 bloklandi=false neden=koni_disi
+DUSUNCE did=0 kod=yaklas:arkadan
+HASAR_OK peer_id=1 bloklandi=false neden=koni_disi
+DUSUNCE did=0 kod=yaklas
+UTILITY did=0 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=132.8 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.675
+UTILITY did=3 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=112.7 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+BLOK_OK aktif=false peer_id=1
+UTILITY did=5 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=76.6 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+HASAR_OK peer_id=1 bloklandi=false neden=koni_disi
+DUSUNCE did=4 kod=yaklas
+UTILITY did=2 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=118.8 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+HASAR_OK peer_id=1 bloklandi=false neden=koni_disi
+UTILITY did=4 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=89.8 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.675
+DUSUNCE did=0 kod=yaklas:arkadan
+UTILITY did=1 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=155.9 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.675
+HASAR_OK peer_id=1 bloklandi=false neden=koni_disi
+DUSUNCE did=0 kod=yaklas
+SALDIRI_OK tip=normal hit_count=0 stamina=100
+HASAR_OK peer_id=1 bloklandi=false neden=koni_disi
+EVREN_STRATEGY_APPLIED strategy=BALANCED wave=1 agirlik_kaynagi=tablo uygulandi_dalga=1
+DALGA_BASLADI wave=1 yaratik=6
+EVREN_WAVE_CALL_LIMIT wave=1
+DUSUNCE did=6 kod=yaklas:arkadan
+UTILITY did=6 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=27.0 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+SALDIRI_OK tip=hiper hit_count=0 stamina=80
+DUSUNCE did=7 kod=yaklas:arkadan
+UTILITY did=7 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=89.5 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+DUSUNCE did=6 kod=yaklas
+BLOK_OK aktif=true peer_id=1
+UTILITY did=6 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=28.4 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.675
+--------------------------------------------------------------------------------
+Done recording movie at path: C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/artifacts/tripo-yaratik/kanit/h/h.png
+400 frames at 30 FPS (movie length: 00:00:13:10), recorded in 00:00:12 (108% of real-time speed).
+CPU render time: 0.29 seconds (average: 0.71 ms/frame)
+GPU render time: 0.63 seconds (average: 1.57 ms/frame)
+Encoding time: 1.78 seconds (average: 4.46 ms/frame)
+--------------------------------------------------------------------------------

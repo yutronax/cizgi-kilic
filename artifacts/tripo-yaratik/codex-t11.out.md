@@ -1,0 +1,4 @@
+- `godot/main.gd` — %22 tip tonu, tek malzeme override, 0,15 sn idle eşiği — 9 vaka
+- `godot/shaders/cel-shader-base.gdshader` — doku koruyan tip tonu karışımı — 9 vaka
+- `godot/tests/calistir.gd` — T1.1 regresyonları ve ölüm dalı — 9 vaka
+- `DURUM.md` — T1.1 ve günlük güncellendi; Godot/commit çalıştırılmadı — 9 vaka

@@ -1,0 +1,4 @@
+[ORTA] DURUM.md:87 — T1.1 için Günlük'te 2 satır; tek satıra indir.
+[KÜÇÜK] main.gd:2361 — material_override ölü dalı kaldırılabilir.
+ENGEL: YOK
+KARAR: ONAY
