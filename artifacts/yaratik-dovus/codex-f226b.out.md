@@ -1,0 +1,3 @@
+- `godot/main.gd`: Ekran görünürlüğü ortak blok görüşüne bağlandı — 12 vaka.
+- `godot/tests/calistir.gd`: 4 ekran testi ve F2.24 düzeltmesi eklendi — 12 vaka.
+- `DURUM.md`: Görev panosu/günlük güncellendi — Godot çalıştırılmadı.

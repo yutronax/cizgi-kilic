@@ -42,7 +42,7 @@ func _ana_kosucu() -> void:
 	var calistirilabilir := OS.get_executable_path()
 	var proje_yolu := ProjectSettings.globalize_path("res://")
 	var headless := DisplayServer.get_name() == "headless"
-	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 22, "f220": 6, "f221": 10, "f222": 7, "f223": 8, "f224": 6, "f225": 7}
+	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 22, "f220": 6, "f221": 10, "f222": 7, "f223": 8, "f224": 7, "f225": 7, "f226": 12}
 	for suite in vaka_sayilari:
 		for vaka in vaka_sayilari[suite]:
 			var cikti: Array = []
@@ -165,6 +165,8 @@ func _alt_kosucu(suite: String) -> void:
 			_f224_testleri()
 		"f225":
 			_f225_testleri()
+		"f226":
+			_f226_testleri()
 		_:
 			_basarisiz("suite_%s" % suite, "bilinmeyen suite")
 
@@ -1707,7 +1709,7 @@ func _g2_testleri() -> void:
 
 	v = "G2_AC1_OYUNCU_PARCLARI_VE_GLB_MESHLERI_CEL"
 	if _vaka_sec():
-		var oyuncu := Node3D.new()
+		var oyuncu: Node3D = Node3D.new()
 		for ad in ["Govde", "OmuzTop_R", "UstKol_L"]:
 			var parca := MeshInstance3D.new()
 			parca.name = ad
@@ -2859,8 +2861,8 @@ func _f224_testleri() -> void:
 		var o: Node3D = m.oyuncular[1]
 		o.position = Vector3.ZERO
 		o.rotation.y = 0.0
-		var ondeki: Dictionary = m._yaratik_gorus_bilgisi(o, Vector3(0, 0, -4.0))
-		var arkadaki: Dictionary = m._yaratik_gorus_bilgisi(o, Vector3(0, 0, 4.0))
+		var ondeki: Dictionary = m._yaratik_gorus_bilgisi(o, Vector3(0, 0, -2.9))
+		var arkadaki: Dictionary = m._yaratik_gorus_bilgisi(o, Vector3(1.1, 0, 2.9))
 		_esit_dogrula(v, [bool(ondeki["gorus_icinde"]), bool(arkadaki["gorus_icinde"])], [true, false])
 		m.free()
 
@@ -2916,12 +2918,113 @@ func _f224_testleri() -> void:
 		m._oyuncu_ekle(2)
 		m.oyuncular[1].position = Vector3(0, 0, -5.0)
 		m.oyuncular[1].rotation.y = PI
-		m.oyuncular[2].position = Vector3(0, 0, 2.0)
+		m.oyuncular[2].position = Vector3(1.1, 0, 2.0)
 		m.oyuncular[2].rotation.y = PI
 		m.sunucu_dusman[8] = {"pos": Vector3.ZERO, "tip": 0, "can": float(m.DUSMAN_CAN)}
 		var adim: Dictionary = m.yaratik_zihni_adim(8, 0.1)
 		_esit_dogrula(v, [int(adim["perceived_player_id"]), String(m.sunucu_dusman[8].get("dusunce_kodu", "")), m.son_utility_log.contains("gorus=dis")], [2, "yaklas:arkadan", true])
 		m.free()
+
+
+func _f226_testleri() -> void:
+	var m = _dovus_sahne_kur()
+	var v: String = "F226_ON_ICINDE"
+	if _vaka_sec():
+		_esit_dogrula(v, m.gorus_bolgesinde(Vector3.ZERO, 0.0, Vector3(1.9, 0.0, -2.9)), true)
+
+	v = "F226_ON_DERINLIK_DISINDA"
+	if _vaka_sec():
+		_esit_dogrula(v, m.gorus_bolgesinde(Vector3.ZERO, 0.0, Vector3(0.0, 0.0, -3.1)), false)
+
+	v = "F226_ON_YANAL_DISINDA"
+	if _vaka_sec():
+		_esit_dogrula(v, m.gorus_bolgesinde(Vector3.ZERO, 0.0, Vector3(2.1, 0.0, -2.0)), false)
+
+	v = "F226_ARKA_GENISLIK"
+	if _vaka_sec():
+		var arka_ic: bool = m.gorus_bolgesinde(Vector3.ZERO, 0.0, Vector3(0.9, 0.0, 2.9))
+		var arka_dis: bool = m.gorus_bolgesinde(Vector3.ZERO, 0.0, Vector3(1.1, 0.0, 2.9))
+		_esit_dogrula(v, [arka_ic, arka_dis], [true, false])
+
+	v = "F226_SAG_YAN"
+	if _vaka_sec():
+		var sag_ic: bool = m.gorus_bolgesinde(Vector3.ZERO, 0.0, Vector3(1.9, 0.0, 0.0))
+		var sag_dis: bool = m.gorus_bolgesinde(Vector3.ZERO, 0.0, Vector3(2.1, 0.0, 0.0))
+		_esit_dogrula(v, [sag_ic, sag_dis], [true, false])
+
+	v = "F226_SOL_YAN"
+	if _vaka_sec():
+		var sol_ic: bool = m.gorus_bolgesinde(Vector3.ZERO, 0.0, Vector3(-1.9, 0.0, 0.0))
+		var sol_dis: bool = m.gorus_bolgesinde(Vector3.ZERO, 0.0, Vector3(-2.1, 0.0, 0.0))
+		_esit_dogrula(v, [sol_ic, sol_dis], [true, false])
+
+	v = "F226_DOKSAN_DERECE_DONER"
+	if _vaka_sec():
+		var donmus_on: bool = m.gorus_bolgesinde(Vector3.ZERO, PI * 0.5, Vector3(-2.9, 0.0, 1.9))
+		var eski_on: bool = m.gorus_bolgesinde(Vector3.ZERO, PI * 0.5, Vector3(1.9, 0.0, -2.9))
+		_esit_dogrula(v, [donmus_on, eski_on], [true, false])
+
+	v = "F226_F224_ENTEGRASYON"
+	if _vaka_sec():
+		m._oyuncu_ekle(1)
+		var o: Node3D = m.oyuncular[1]
+		o.position = Vector3.ZERO
+		o.rotation.y = 0.0
+		var on_bilgi: Dictionary = m._yaratik_gorus_bilgisi(o, Vector3(1.9, 0.0, -2.9))
+		var arka_dis_bilgi: Dictionary = m._yaratik_gorus_bilgisi(o, Vector3(1.1, 0.0, 2.9))
+		_esit_dogrula(v, [bool(on_bilgi["gorus_icinde"]), bool(arka_dis_bilgi["gorus_icinde"]), float(arka_dis_bilgi["gorus_aci"]) > 90.0], [true, false, true])
+
+	v = "F226_EKRAN_ON_DERINLIK"
+	if _vaka_sec():
+		var oyuncu := Node3D.new()
+		m.add_child(oyuncu)
+		var on_ic: Node3D = Node3D.new()
+		var on_dis: Node3D = Node3D.new()
+		m.add_child(on_ic)
+		m.add_child(on_dis)
+		on_ic.position = Vector3(0.0, 0.0, -2.9)
+		on_dis.position = Vector3(0.0, 0.0, -3.1)
+		m.dusmanlar = {1: on_ic, 2: on_dis}
+		m._gorus_uygula(oyuncu)
+		_esit_dogrula(v, [on_ic.visible, on_dis.visible], [true, false])
+
+	v = "F226_EKRAN_ARKA_YANAL"
+	if _vaka_sec():
+		var oyuncu: Node3D = Node3D.new()
+		m.add_child(oyuncu)
+		var arka_ic: Node3D = Node3D.new()
+		var arka_dis: Node3D = Node3D.new()
+		m.add_child(arka_ic)
+		m.add_child(arka_dis)
+		arka_ic.position = Vector3(0.9, 0.0, 2.9)
+		arka_dis.position = Vector3(1.1, 0.0, 2.9)
+		m.dusmanlar = {1: arka_ic, 2: arka_dis}
+		m._gorus_uygula(oyuncu)
+		_esit_dogrula(v, [arka_ic.visible, arka_dis.visible], [true, false])
+
+	v = "F226_EKRAN_YAN"
+	if _vaka_sec():
+		var oyuncu: Node3D = Node3D.new()
+		m.add_child(oyuncu)
+		var yan: Node3D = Node3D.new()
+		m.add_child(yan)
+		yan.position = Vector3(1.9, 0.0, 0.0)
+		m.dusmanlar = {1: yan}
+		m._gorus_uygula(oyuncu)
+		_esit_dogrula(v, yan.visible, true)
+
+	v = "F226_OYUNCULAR_HER_ZAMAN_GORUNUR"
+	if _vaka_sec():
+		var oyuncu: Node3D = Node3D.new()
+		var takim_arkadasi: Node3D = Node3D.new()
+		m.add_child(oyuncu)
+		m.add_child(takim_arkadasi)
+		takim_arkadasi.position = Vector3(20.0, 0.0, 20.0)
+		m.oyuncular = {1: oyuncu, 2: takim_arkadasi}
+		m.dusmanlar = {}
+		m._gorus_uygula(oyuncu)
+		_esit_dogrula(v, [oyuncu.visible, takim_arkadasi.visible], [true, true])
+	m.free()
 
 
 func _f225_testleri() -> void:

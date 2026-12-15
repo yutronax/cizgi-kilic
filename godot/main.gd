@@ -26,6 +26,12 @@ const EVENT_DEDUP_LIMIT := 256
 # Görüş
 const GORUS_ACI := 120.0              # derece, koni genişliği
 const GORUS_MESAFE := 10.0
+const GORUS_ON_GENISLIK := 4
+const GORUS_ON_DERINLIK := 3
+const GORUS_ARKA_GENISLIK := 2
+const GORUS_ARKA_DERINLIK := 3
+const GORUS_YAN_BLOK := 2
+const GORUS_BLOK_M := 1.0
 const YAKIN_HIS := 1.5                # arkadan yaklaşanı bu mesafede hissedersin
 
 # Kamera: oyuncunun arkasından ve yukarısından takip eder (~45°)
@@ -1167,12 +1173,8 @@ func _gorus_uygula(ben: Node3D) -> void:
 	var koni := ben.get_node_or_null("GorusKonisi") as MeshInstance3D
 	if koni != null and koni.mesh is ImmediateMesh:
 		_gorus_meshini_yaz(koni.mesh as ImmediateMesh, ben)
-	var ileri := _ileri(ben)
 	for n in dusmanlar.values():
-		var d: Vector3 = n.position - ben.position
-		d.y = 0
-		var l := d.length()
-		n.visible = l < YAKIN_HIS or (l < GORUS_MESAFE and rad_to_deg(ileri.angle_to(d)) <= GORUS_ACI / 2)
+		n.visible = gorus_bolgesinde(ben.position, ben.rotation.y, n.position)
 
 # ---------------- Sunucu mantığı ----------------
 
@@ -1629,7 +1631,22 @@ func _spawn_konumu_algilanabilir_yap(aday: Vector3) -> Vector3:
 	return guvenli_spawn.limit_length(11.5)
 
 
-# Uyarlandı: YOK — glue: oyuncunun bakış yönüne göre yaratığın görüş konisi içinde olup olmadığını ve açısını hesaplar
+# Uyarlandı: YOK — glue: oyuncunun yerel eksenindeki blok ızgarası görüş bölgesini yalnız XZ düzleminde sınar
+func gorus_bolgesinde(oyuncu_pos: Vector3, oyuncu_yaw: float, nokta: Vector3) -> bool:
+	var fark: Vector3 = nokta - oyuncu_pos
+	var ileri: Vector3 = Vector3(-sin(oyuncu_yaw), 0.0, -cos(oyuncu_yaw))
+	var sag: Vector3 = Vector3(cos(oyuncu_yaw), 0.0, -sin(oyuncu_yaw))
+	var ileri_m: float = fark.dot(ileri)
+	var yanal_m: float = fark.dot(sag)
+	var on_yarim: float = float(GORUS_ON_GENISLIK) * GORUS_BLOK_M * 0.5
+	var arka_yarim: float = float(GORUS_ARKA_GENISLIK) * GORUS_BLOK_M * 0.5
+	var on_icinde: bool = ileri_m >= 0.0 and ileri_m <= float(GORUS_ON_DERINLIK) * GORUS_BLOK_M and absf(yanal_m) <= on_yarim
+	var arka_icinde: bool = ileri_m <= 0.0 and ileri_m >= -float(GORUS_ARKA_DERINLIK) * GORUS_BLOK_M and absf(yanal_m) <= arka_yarim
+	var yan_icinde: bool = absf(ileri_m) <= GORUS_BLOK_M * 0.5 and absf(yanal_m) <= float(GORUS_YAN_BLOK) * GORUS_BLOK_M
+	return on_icinde or arka_icinde or yan_icinde
+
+
+# Uyarlandı: YOK — glue: oyuncunun bakış yönüne göre yaratığın blok görüş bölgesini ve düşünce açısını hesaplar
 func _yaratik_gorus_bilgisi(o: Node3D, yaratik_pos: Vector3) -> Dictionary:
 	var fark: Vector3 = yaratik_pos - o.position
 	fark.y = 0.0
@@ -1638,7 +1655,7 @@ func _yaratik_gorus_bilgisi(o: Node3D, yaratik_pos: Vector3) -> Dictionary:
 		return {"gorus_icinde": true, "gorus_aci": 0.0}
 	var ileri := _ileri(o)
 	var aci := rad_to_deg(ileri.angle_to(fark / mesafe))
-	var gorus_icinde := aci <= GORUS_ACI * 0.5 and mesafe <= GORUS_MESAFE
+	var gorus_icinde: bool = gorus_bolgesinde(o.position, o.rotation.y, yaratik_pos)
 	return {"gorus_icinde": gorus_icinde, "gorus_aci": aci}
 
 

@@ -1,0 +1,4 @@
+- `godot/main.gd`: AI görüşü blok ızgarasına çevrildi — 8 test vakası.
+- `godot/tests/calistir.gd`: `f226` suite eklendi, F2.24 konumları güncellendi — 8 yeni + 7 mevcut vaka.
+- `DURUM.md`: F2.26 🟡 ve günlük kaydı eklendi.
+- CRLF ve diff kontrolü geçti; Godot çalıştırılmadı, commit yapılmadı.
