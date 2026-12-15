@@ -1,0 +1,149 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+KOMUTAN_ISINMA_BASLADI ok=true code=KOMUTAN_ISINMA_BASLADI
+DALGA_BASLADI wave=1 yaratik=6
+KOMUTAN_CAGRI wave=1 model=qwen3:4b saglayici=ollama
+HOST_DURUM_YAYIN ids=0 sunucu_dusman=0 id0=-1 konum0=yok dugum0=yok tum=[]
+DUSUNCE did=0 kod=yaklas
+UTILITY did=0 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:0.675
+KOMUTAN_ISINMA sonuc=ok
+SALDIRI_OK tip=normal hit_count=0 stamina=100
+HOST_DURUM_YAYIN ids=1 sunucu_dusman=1 id0=0 konum0=(9.625685, 0.0, -0.487036) dugum0=(9.638032, 0.0, -0.488983) tum=[0:9.6,-0.5]
+UTILITY did=0 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:0.675
+DUSUNCE did=1 kod=yaklas
+UTILITY did=1 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:0.675
+HOST_DURUM_YAYIN ids=2 sunucu_dusman=2 id0=0 konum0=(7.858506, 0.0, -0.208296) dugum0=(7.870853, 0.0, -0.210243) tum=[0:7.9,-0.2;1:-3.7,10.3]
+SALDIRI_OK tip=hiper hit_count=0 stamina=80
+UTILITY did=0 strateji=BALANCED secilen=yaklas skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:0.675
+DUSUNCE did=0 kod=takimi_ayir
+DUSUNCE did=1 kod=takimi_ayir
+UTILITY did=1 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+HOST_DURUM_YAYIN ids=2 sunucu_dusman=2 id0=0 konum0=(7.319896, 0.0, -0.12334) dugum0=(7.319896, 0.0, -0.12334) tum=[0:7.3,-0.1;1:-3.4,9.8]
+UTILITY did=0 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+BLOK_OK aktif=true peer_id=1
+DUSUNCE did=2 kod=takimi_ayir
+UTILITY did=2 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+SALDIRI_OK tip=normal hit_count=0 stamina=100
+UTILITY did=1 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+HOST_DURUM_YAYIN ids=3 sunucu_dusman=3 id0=0 konum0=(7.319896, 0.0, -0.12334) dugum0=(7.319896, 0.0, -0.12334) tum=[0:7.3,-0.1;1:-3.4,9.8;2:-11.1,3.2]
+UTILITY did=0 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+EVREN_STRATEGY_APPLIED strategy=BALANCED wave=1 agirlik_kaynagi=tablo
+KOMUTAN_SAGLAYICI ad=ollama sonuc=ok sure=4.2
+KOMUTAN_CEVAP_GELDI wave=1 dalga=1
+UTILITY did=2 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+SALDIRI_OK tip=hiper hit_count=0 stamina=80
+DUSUNCE did=3 kod=takimi_ayir
+UTILITY did=3 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+BLOK_OK aktif=false peer_id=1
+UTILITY did=1 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+HOST_DURUM_YAYIN ids=4 sunucu_dusman=4 id0=0 konum0=(7.319896, 0.0, -0.12334) dugum0=(7.319896, 0.0, -0.12334) tum=[0:7.3,-0.1;1:-3.4,9.8;2:-11.1,3.2;3:10.8,3.8]
+UTILITY did=0 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=2 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=3 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+DUSUNCE did=4 kod=takimi_ayir
+UTILITY did=4 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+BLOK_OK aktif=true peer_id=694848207
+UTILITY did=1 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+SALDIRI_OK tip=normal hit_count=0 stamina=100
+HOST_DURUM_YAYIN ids=5 sunucu_dusman=5 id0=0 konum0=(7.319896, 0.0, -0.12334) dugum0=(7.319896, 0.0, -0.12334) tum=[0:7.3,-0.1;1:-3.4,9.8;2:-11.1,3.2;3:10.8,3.8;4:5.1,10.3]
+UTILITY did=0 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=2 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=3 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=4 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+DUSUNCE did=5 kod=takimi_ayir
+UTILITY did=5 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=1 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+BLOK_OK aktif=false peer_id=694848207
+SALDIRI_OK tip=hiper hit_count=0 stamina=80
+HOST_DURUM_YAYIN ids=6 sunucu_dusman=6 id0=0 konum0=(7.319896, 0.0, -0.12334) dugum0=(7.319896, 0.0, -0.12334) tum=[0:7.3,-0.1;1:-3.4,9.8;2:-11.1,3.2;3:10.8,3.8;4:5.1,10.3;5:-11.4,-1.5]
+UTILITY did=0 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=2 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=3 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=4 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=5 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=1 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+HOST_DURUM_YAYIN ids=6 sunucu_dusman=6 id0=0 konum0=(7.319896, 0.0, -0.12334) dugum0=(7.319896, 0.0, -0.12334) tum=[0:7.3,-0.1;1:-3.4,9.8;2:-11.1,3.2;3:10.8,3.8;4:5.1,10.3;5:-11.4,-1.5]
+BLOK_OK aktif=true peer_id=1
+UTILITY did=0 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+SALDIRI_OK tip=normal hit_count=0 stamina=100
+UTILITY did=2 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=3 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=4 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=5 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=1 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+HOST_DURUM_YAYIN ids=6 sunucu_dusman=6 id0=0 konum0=(7.319896, 0.0, -0.12334) dugum0=(7.319896, 0.0, -0.12334) tum=[0:7.3,-0.1;1:-3.4,9.8;2:-11.1,3.2;3:10.8,3.8;4:5.1,10.3;5:-11.4,-1.5]
+UTILITY did=0 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+SALDIRI_OK tip=hiper hit_count=0 stamina=80
+BLOK_OK aktif=false peer_id=1
+UTILITY did=2 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=3 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=4 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=5 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=1 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+HOST_DURUM_YAYIN ids=6 sunucu_dusman=6 id0=0 konum0=(7.319896, 0.0, -0.12334) dugum0=(7.319896, 0.0, -0.12334) tum=[0:7.3,-0.1;1:-3.4,9.8;2:-11.1,3.2;3:10.8,3.8;4:5.1,10.3;5:-11.4,-1.5]
+UTILITY did=0 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=2 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+BLOK_OK aktif=true peer_id=694848207
+UTILITY did=3 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=4 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+SALDIRI_OK tip=normal hit_count=0 stamina=100
+UTILITY did=5 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=1 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+HOST_DURUM_YAYIN ids=6 sunucu_dusman=6 id0=0 konum0=(7.319896, 0.0, -0.12334) dugum0=(7.319896, 0.0, -0.12334) tum=[0:7.3,-0.1;1:-3.4,9.8;2:-11.1,3.2;3:10.8,3.8;4:5.1,10.3;5:-11.4,-1.5]
+UTILITY did=0 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=2 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=3 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=4 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+BLOK_OK aktif=false peer_id=694848207
+UTILITY did=5 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+SALDIRI_OK tip=hiper hit_count=0 stamina=80
+UTILITY did=1 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+HOST_DURUM_YAYIN ids=6 sunucu_dusman=6 id0=0 konum0=(7.319896, 0.0, -0.12334) dugum0=(7.319896, 0.0, -0.12334) tum=[0:7.3,-0.1;1:-3.4,9.8;2:-11.1,3.2;3:10.8,3.8;4:5.1,10.3;5:-11.4,-1.5]
+UTILITY did=0 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=2 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=3 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=4 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=5 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=1 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+BLOK_OK aktif=true peer_id=1
+SALDIRI_OK tip=normal hit_count=0 stamina=100
+HOST_DURUM_YAYIN ids=6 sunucu_dusman=6 id0=0 konum0=(7.319896, 0.0, -0.12334) dugum0=(7.319896, 0.0, -0.12334) tum=[0:7.3,-0.1;1:-3.4,9.8;2:-11.1,3.2;3:10.8,3.8;4:5.1,10.3;5:-11.4,-1.5]
+UTILITY did=0 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=2 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=3 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=4 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=5 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=1 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+SALDIRI_OK tip=hiper hit_count=0 stamina=80
+HOST_DURUM_YAYIN ids=6 sunucu_dusman=6 id0=0 konum0=(7.319896, 0.0, -0.12334) dugum0=(7.319896, 0.0, -0.12334) tum=[0:7.3,-0.1;1:-3.4,9.8;2:-11.1,3.2;3:10.8,3.8;4:5.1,10.3;5:-11.4,-1.5]
+BLOK_OK aktif=false peer_id=1
+UTILITY did=0 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=2 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=3 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=4 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=5 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=1 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+HOST_DURUM_YAYIN ids=6 sunucu_dusman=6 id0=0 konum0=(7.319896, 0.0, -0.12334) dugum0=(7.319896, 0.0, -0.12334) tum=[0:7.3,-0.1;1:-3.4,9.8;2:-11.1,3.2;3:10.8,3.8;4:5.1,10.3;5:-11.4,-1.5]
+UTILITY did=0 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+BLOK_OK aktif=true peer_id=694848207
+UTILITY did=2 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+SALDIRI_OK tip=normal hit_count=0 stamina=100
+UTILITY did=3 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=4 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=5 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=1 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+HOST_DURUM_YAYIN ids=6 sunucu_dusman=6 id0=0 konum0=(7.319896, 0.0, -0.12334) dugum0=(7.319896, 0.0, -0.12334) tum=[0:7.3,-0.1;1:-3.4,9.8;2:-11.1,3.2;3:10.8,3.8;4:5.1,10.3;5:-11.4,-1.5]
+UTILITY did=0 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+NETWORK_DISCONNECTED peer=694848207
+UTILITY did=2 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=3 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+SALDIRI_OK tip=hiper hit_count=0 stamina=80
+UTILITY did=4 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=5 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=1 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+HOST_DURUM_YAYIN ids=6 sunucu_dusman=6 id0=0 konum0=(7.319896, 0.0, -0.12334) dugum0=(7.319896, 0.0, -0.12334) tum=[0:7.3,-0.1;1:-3.4,9.8;2:-11.1,3.2;3:10.8,3.8;4:5.1,10.3;5:-11.4,-1.5]
+UTILITY did=0 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=2 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=3 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
+UTILITY did=4 strateji=BALANCED secilen=takimi_ayir skorlar=hayatta_kal:0.150,ritmi_boz:1.150,takimi_ayir:1.250,tuket:0.150,yaklas:0.675
