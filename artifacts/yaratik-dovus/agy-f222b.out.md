@@ -1,0 +1,1 @@
+[calistir.gd](file:///C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/godot/tests/calistir.gd#L2791-L2792) ve [DURUM.md](file:///C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/DURUM.md#L84): `kontrol_yok` ve `katana_yok` değişkenlerine açık `bool` tipi verildi (5 vaka, CRLF korundu, Godot sandbox kısıtı nedeniyle çalıştırılmadı).

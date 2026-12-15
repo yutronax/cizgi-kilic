@@ -1,0 +1,1 @@
+- [calistir.gd](file:///C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/godot/tests/calistir.gd#L2800-L2802): `F222_YAKLAS_PLANINDA_CAN_ARTMAZ` vakasında `applied_plan` dizisinin `"yaklas"` içerdiği ve `"mesafe_koru"` içermediği doğrulandı (1 test vakası güncellendi).

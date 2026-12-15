@@ -42,7 +42,7 @@ func _ana_kosucu() -> void:
 	var calistirilabilir := OS.get_executable_path()
 	var proje_yolu := ProjectSettings.globalize_path("res://")
 	var headless := DisplayServer.get_name() == "headless"
-	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 22, "f220": 6, "f221": 10, "f223": 8}
+	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 22, "f220": 6, "f221": 10, "f222": 7, "f223": 8}
 	for suite in vaka_sayilari:
 		for vaka in vaka_sayilari[suite]:
 			var cikti: Array = []
@@ -118,6 +118,8 @@ func _alt_kosucu(suite: String) -> void:
 			_dovus_testleri()
 		"dovus_sahne":
 			_dovus_sahne_testleri()
+		"f222":
+			_f222_testleri()
 		"dovus_v2":
 			_dovus_v2_testleri()
 		"yeni_kamera":
@@ -2723,4 +2725,117 @@ func _f221_testleri() -> void:
 		var m = _dovus_sahne_kur()
 		_esit_dogrula(v, [m._dusunce_gorunum_metni("hayatta_kal:can_az"), m._dusunce_gorunum_metni("hayatta_kal:cok_kayip")], ["Geri çekil: canım az", "Geri çekil: çok kayıp"])
 		m.free()
+
+
+# Uyarlandı: YOK — glue: F2.22 yaratık görünümü, can senkronu, malzeme parlaklık/doygunluk ve yenilenme testleri
+func _f222_testleri() -> void:
+	var v := ""
+
+	v = "F222_DURUM_PAKETI_CAN_ORANI"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m._varliklari_yukle()
+		m.durum(PackedInt32Array([1]), PackedVector3Array([Vector3(2, 0, 0)]), PackedByteArray([0]), 10, 0, 1, {}, "BALANCED", PackedInt32Array(), PackedVector3Array(), PackedFloat32Array(), PackedFloat32Array([0.4]))
+		var hedef_oran := float(m.dusman_can_gorunum.get(1, {}).get("hedef", -1.0))
+		_esit_dogrula(v, is_equal_approx(hedef_oran, 0.4), true)
+		m.free()
+
+	v = "F222_ISTEMCI_MALZEME_PARAMETRESI"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m._varliklari_yukle()
+		m.durum(PackedInt32Array([2]), PackedVector3Array([Vector3(3, 0, 0)]), PackedByteArray([1]), 10, 0, 1, {}, "BALANCED", PackedInt32Array(), PackedVector3Array(), PackedFloat32Array(), PackedFloat32Array([0.2]))
+		m._process(0.016)
+		var dusman: Node3D = m.dusmanlar[2]
+		var govde := dusman.find_child("Govde*", true, false) as MeshInstance3D
+		var p_val := 1.0
+		if govde != null and govde.material_override is ShaderMaterial:
+			p_val = float((govde.material_override as ShaderMaterial).get_shader_parameter("can_parlaklik"))
+		_esit_dogrula(v, p_val < 0.7, true)
+		m.free()
+
+	v = "F222_CAN_DUSUS_VE_YUKSELIS_PARILTISI"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m._varliklari_yukle()
+		m.durum(PackedInt32Array([3]), PackedVector3Array([Vector3(3, 0, 0)]), PackedByteArray([0]), 10, 0, 1, {}, "BALANCED", PackedInt32Array(), PackedVector3Array(), PackedFloat32Array(), PackedFloat32Array([1.0]))
+		m._process(0.016)
+		var dusman: Node3D = m.dusmanlar[3]
+		var govde: MeshInstance3D = dusman.find_child("Govde*", true, false) as MeshInstance3D
+		if govde == null or not (govde.material_override is ShaderMaterial):
+			_esit_dogrula(v, false, true)
+		else:
+			var baslangic_p := float((govde.material_override as ShaderMaterial).get_shader_parameter("can_parlaklik"))
+			m.durum(PackedInt32Array([3]), PackedVector3Array([Vector3(3, 0, 0)]), PackedByteArray([0]), 10, 0, 1, {}, "BALANCED", PackedInt32Array(), PackedVector3Array(), PackedFloat32Array(), PackedFloat32Array([0.2]))
+			for _i in 5:
+				m._process(0.1)
+			var dusuk_p := float((govde.material_override as ShaderMaterial).get_shader_parameter("can_parlaklik"))
+			m.durum(PackedInt32Array([3]), PackedVector3Array([Vector3(3, 0, 0)]), PackedByteArray([0]), 10, 0, 1, {}, "BALANCED", PackedInt32Array(), PackedVector3Array(), PackedFloat32Array(), PackedFloat32Array([0.6]))
+			m._process(0.1)
+			var yuksek_p := float((govde.material_override as ShaderMaterial).get_shader_parameter("can_parlaklik"))
+			_esit_dogrula(v, [dusuk_p < baslangic_p, yuksek_p > dusuk_p], [true, true])
+		m.free()
+
+	v = "F222_ISTEMCI_CAN_YENILENMEZ"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m._oyuncu_ekle(1)
+		m.oyuncular[1].position = Vector3.ZERO
+		m.sunucu_dusman[10] = {"pos": Vector3(0, 0, 2.0), "tip": 0, "can": 10.0}
+		var peer := ENetMultiplayerPeer.new()
+		peer.create_client("127.0.0.1", 7777)
+		m.multiplayer.multiplayer_peer = peer
+		m._sunucu_adim(1.0)
+		_esit_dogrula(v, is_equal_approx(float(m.sunucu_dusman[10]["can"]), 10.0), true)
+		m.multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+		m.free()
+
+	v = "F222_YAKLAS_PLANINDA_CAN_ARTMAZ"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m._oyuncu_ekle(1)
+		m.oyuncular[1].position = Vector3.ZERO
+		var baslangic_can: float = float(m.DUSMAN_CAN) - 1.0
+		m.sunucu_dusman[12] = {"pos": Vector3(0, 0, 2.0), "tip": 0, "can": baslangic_can}
+		var sonuc: Dictionary = m.yaratik_zihni_adim(12, 1.0)
+		var plan: Array = sonuc.get("applied_plan", [])
+		_esit_dogrula(v, [plan.has("yaklas") and not plan.has("mesafe_koru"), is_equal_approx(float(m.sunucu_dusman[12]["can"]), baslangic_can)], [true, true])
+		m.free()
+
+	v = "F222_SALDIRI_TELEGRAF_CAN_ARTMAZ"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m._oyuncu_ekle(1)
+		m.oyuncular[1].position = Vector3.ZERO
+		var baslangic_can: float = float(m.DUSMAN_CAN) - 1.0
+		m.sunucu_dusman[13] = {"pos": Vector3(0, 0, 1.0), "tip": 0, "can": baslangic_can, "telegraf_sayac": 0.2}
+		m.yaratik_zihni_adim(13, 0.1)
+		_esit_dogrula(v, is_equal_approx(float(m.sunucu_dusman[13]["can"]), baslangic_can), true)
+		m.free()
+
+	v = "F222_GERI_CEKILMEDE_TAVAN_ASILMAZ"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m._oyuncu_ekle(1)
+		m.oyuncular[1].position = Vector3.ZERO
+		m.sunucu_dusman[10] = {"pos": Vector3(0, 0, 2.0), "tip": 0, "can": 10.0}
+		m.yaratik_zihni_adim(10, 1.0)
+		var yeni_can := float(m.sunucu_dusman[10]["can"])
+		m.sunucu_dusman[11] = {"pos": Vector3(0, 0, 2.0), "tip": 0, "can": float(m.DUSMAN_CAN) - 0.5}
+		m.yaratik_zihni_adim(11, 2.0)
+		var tavan_can := float(m.sunucu_dusman[11]["can"])
+		_esit_dogrula(v, [yeni_can > 10.0, tavan_can <= float(m.DUSMAN_CAN)], [true, true])
+		m.free()
+
+	v = "F222_YARATIK_OYUNCU_MODELI_KONTROLSUZ"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m._varliklari_yukle()
+		m.durum(PackedInt32Array([5]), PackedVector3Array([Vector3(1, 0, 1)]), PackedByteArray([0]), 10, 0, 1, {}, "BALANCED")
+		var d: Node3D = m.dusmanlar[5]
+		var katana_yok: bool = d.find_child("Katana*", true, false) == null
+		var kontrol_yok: bool = (not m.oyuncular.has(5)) and (not m.anim.has(5))
+		_esit_dogrula(v, [d.find_child("Govde*", true, false) != null, katana_yok, kontrol_yok], [true, true, true])
+		m.free()
+
 

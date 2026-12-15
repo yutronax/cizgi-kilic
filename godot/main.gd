@@ -50,6 +50,7 @@ const CIFT_TIK_SURE := 0.25           # çift sol tık penceresi (sn)
 const HIPER_MALIYET := 20.0           # hiper stamina maliyeti (ATDD AC-2)
 const HIPER_ESIK := 50.0              # hiper için gereken minimum stamina (ATDD AC-2: > 50)
 const DUSMAN_CAN := 50                # düşman canı (normal 25 + iki vuruş; hiper 40)
+const YARATIK_YENILENME_HIZI := float(DUSMAN_CAN) * 0.08
 const NORMAL_MENZIL := 2.2            # normal/hiper menzil (ATDD)
 const NORMAL_ACI := 100.0             # normal/hiper yay toplam açısı (ATDD)
 const DOVUS := preload("res://dovus.gd")
@@ -89,6 +90,7 @@ var oyuncular := {}            # peer_id -> Node3D
 var oyuncu_hedefleri: Dictionary = {} # peer_id -> {konum, yon}; yalnız istemci yumuşatması
 var anim := {}                 # peer_id -> eklem düğümleri ve animasyon durumu
 var dusmanlar := {}            # id -> Node3D  (görüntü)
+var dusman_can_gorunum: Dictionary = {} # id -> {hedef, mevcut, parilti}
 var sunucu_dusman := {}        # id -> {pos, tip}   (yalnız sunucuda)
 var sonraki_id := 0
 var dogma_sayac := 0.0
@@ -978,6 +980,8 @@ func _yon_girdisi() -> Vector3:
 # Uyarlandı: YOK — glue: her karede HUD ipucu, hit-stop/efekt sürelerini, dövüş adımını (stamina, çift tık bekleme), yerel hareket/kamera ve host düşman adımını çalıştırır
 func _process(dt: float) -> void:
 	_dusunce_gosterimleri_guncelle()
+	for did in dusman_can_gorunum.keys():
+		_yaratik_can_gorunum_guncelle(did, dt)
 	_ipucu_guncelle()
 	fx_yas += dt
 	_imlec_guncelle()
@@ -1214,7 +1218,10 @@ func _sunucu_adim(dt: float) -> void:
 		if not sunucu_dusman.has(k):
 			dusunce_durumu.erase(k)
 	var oyuncu_paketi: Dictionary = _oyuncu_durum_paketi()
-	durum.rpc(ids, konumlar, tipler, takim_can, skor, dalga_no, dusunce_durumu, komutan_strateji, oyuncu_paketi.ids, oyuncu_paketi.konumlar, oyuncu_paketi.yonler)
+	var canlar := PackedFloat32Array()
+	for did in sunucu_dusman:
+		canlar.append(clampf(float(sunucu_dusman[did].get("can", DUSMAN_CAN)) / float(DUSMAN_CAN), 0.0, 1.0))
+	durum.rpc(ids, konumlar, tipler, takim_can, skor, dalga_no, dusunce_durumu, komutan_strateji, oyuncu_paketi.ids, oyuncu_paketi.konumlar, oyuncu_paketi.yonler, canlar)
 
 
 # Uyarlandı: YOK — glue: host yaratık saldırısını menzil, tek telegraf kuyruğu ve darbe anında hedef doğrulamasıyla yürütür
@@ -1648,7 +1655,9 @@ func yaratik_zihni_adim(did: int, dt: float) -> Dictionary:
 				diger_konumlar.append(a["position"])
 		d.pos = ajan.hareket_hesapla(d.pos, oyuncular[hedef_id].position, hiz, dt, uygulanan_plan, diger_konumlar, ARENA_APOTEM - 0.8)
 		hareket = d.pos.distance_to(eski) > 0.0001
-	elif String(karar.get("code", "")) == "AI_TARGET_UNAVAILABLE":
+	if uygulanan_plan.has("mesafe_koru") or String(karar.get("goal", "")) == "hayatta_kal":
+		d["can"] = minf(float(DUSMAN_CAN), float(d.get("can", DUSMAN_CAN)) + YARATIK_YENILENME_HIZI * dt)
+	if String(karar.get("code", "")) == "AI_TARGET_UNAVAILABLE":
 		var arama_eski: Vector3 = d.pos
 		var arama_hizi := (3.2 if d.tip == 1 else 1.8) * 0.5
 		var arama_hedefi: Vector3 = karar.get("search_position", Vector3.ZERO)
@@ -2136,7 +2145,7 @@ func dovus_durumu_al(y: Dictionary) -> void:
 
 @rpc("authority", "reliable", "call_local")
 # Uyarlandı: YOK — glue: durum paketi; skor/can/dalga ve düşünce etiketlerini istemciye senkronlar
-func durum(ids: PackedInt32Array, konumlar: PackedVector3Array, tipler: PackedByteArray, can: int, s: int, dalga_n: int, dusunceler: Dictionary, strateji: String = "BALANCED", oyuncu_ids: PackedInt32Array = PackedInt32Array(), oyuncu_konumlari: PackedVector3Array = PackedVector3Array(), oyuncu_yonleri: PackedFloat32Array = PackedFloat32Array()) -> void:
+func durum(ids: PackedInt32Array, konumlar: PackedVector3Array, tipler: PackedByteArray, can: int, s: int, dalga_n: int, dusunceler: Dictionary, strateji: String = "BALANCED", oyuncu_ids: PackedInt32Array = PackedInt32Array(), oyuncu_konumlari: PackedVector3Array = PackedVector3Array(), oyuncu_yonleri: PackedFloat32Array = PackedFloat32Array(), can_oranlari: PackedFloat32Array = PackedFloat32Array()) -> void:
 	takim_can = can
 	skor = s
 	# Uyarlandı: YOK — glue: strateji host kararıdır; istemci yalnız durum paketinden okur (HUD satırı)
@@ -2156,7 +2165,11 @@ func durum(ids: PackedInt32Array, konumlar: PackedVector3Array, tipler: PackedBy
 		if not dusmanlar.has(did):
 			var tip: int = int(tipler[i])
 			var yedek_renk: Color = Color.ORANGE if tip == 1 else Color.RED
-			var n: Node3D = _asset_ornekle(dusman_sahneleri[tip], "Dusman", yedek_renk)
+			var n: Node3D
+			if oyuncu_sahne != null and not oyuncu_sahne.resource_path.is_empty() and oyuncu_sahne.can_instantiate():
+				n = _yaratik_oyuncu_ornekle(tip)
+			else:
+				n = _asset_ornekle(dusman_sahneleri[tip], "Dusman", yedek_renk)
 			add_child(n)
 			if tip == 1:
 				_cel_uniform_logla(n, "tip1")
@@ -2164,16 +2177,62 @@ func durum(ids: PackedInt32Array, konumlar: PackedVector3Array, tipler: PackedBy
 			if bekleyen_dusunce.has(did):
 				_dusunce_etiketi_hazirla(n)
 				bekleyen_dusunce.erase(did)
+		var oran: float = clampf(can_oranlari[i], 0.0, 1.0) if i < can_oranlari.size() else 1.0
+		var yeni_gorunum := not dusman_can_gorunum.has(did)
+		var kayit: Dictionary = dusman_can_gorunum.get(did, {"hedef": oran, "mevcut": oran, "parilti": 0.0})
+		if not yeni_gorunum and oran > float(kayit["hedef"]) + 0.005:
+			kayit["parilti"] = 1.0
+		kayit["hedef"] = oran
+		dusman_can_gorunum[did] = kayit
 		dusmanlar[did].position = konumlar[i]
 		dusmanlar[did].rotate_y(0.05)
 	for did in dusmanlar.keys():
 		if not gorulen.has(did):
 			dusmanlar[did].queue_free()
 			dusmanlar.erase(did)
+			dusman_can_gorunum.erase(did)
 			bekleyen_dusunce.erase(did)
 			dusunce_gosterimleri.erase(did)
 			dusunce_son_kod.erase(did)
 	_dusunce_gosterimleri_guncelle()
+
+
+# Uyarlandı: YOK — glue: yaratık düğümünü oyuncu modelinden eklem/kontrol bağı olmadan örnekler
+func _yaratik_oyuncu_ornekle(tip: int) -> Node3D:
+	var n: Node3D = oyuncu_sahne.instantiate()
+	n.scale = Vector3(0.88, 0.95, 0.88) if tip == 1 else Vector3(1.15, 1.15, 1.15)
+	_boya(n, Color.ORANGE if tip == 1 else Color.RED)
+	return n
+
+
+# Uyarlandı: YOK — glue: yaratık can oranını cel malzeme parlaklık ve doygunluğuna yumuşakça uygular
+func _yaratik_can_gorunum_guncelle(did: int, dt: float) -> void:
+	if not dusmanlar.has(did) or not dusman_can_gorunum.has(did):
+		return
+	var kayit: Dictionary = dusman_can_gorunum[did]
+	var hedef: float = float(kayit["hedef"])
+	var mevcut: float = float(kayit["mevcut"])
+	var parilti: float = float(kayit["parilti"])
+	if dt > 0.0:
+		mevcut = lerpf(mevcut, hedef, clampf(dt * 8.0, 0.0, 1.0))
+		parilti = maxf(0.0, parilti - dt * 3.0)
+		kayit["mevcut"] = mevcut
+		kayit["parilti"] = parilti
+	var parlaklik: float = lerpf(0.35, 1.0, mevcut) + parilti * 0.35
+	var doygunluk: float = lerpf(0.25, 1.0, mevcut) + parilti * 0.25
+	_dusman_malzeme_can_uygula(dusmanlar[did], parlaklik, doygunluk)
+
+
+# Uyarlandı: YOK — glue: düğüm altındaki cel malzemelerine can parlaklık/doygunluk parametrelerini yazar
+func _dusman_malzeme_can_uygula(n: Node, parlaklik: float, doygunluk: float) -> void:
+	if n is MeshInstance3D:
+		var m_dugumu: MeshInstance3D = n as MeshInstance3D
+		if m_dugumu.material_override is ShaderMaterial:
+			var sm: ShaderMaterial = m_dugumu.material_override as ShaderMaterial
+			sm.set_shader_parameter("can_parlaklik", parlaklik)
+			sm.set_shader_parameter("can_doygunluk", doygunluk)
+	for c in n.get_children():
+		_dusman_malzeme_can_uygula(c, parlaklik, doygunluk)
 
 
 # Uyarlandı: YOK — glue: istemci paketindeki uzak oyuncu hedeflerini karelik yumuşatma için saklar

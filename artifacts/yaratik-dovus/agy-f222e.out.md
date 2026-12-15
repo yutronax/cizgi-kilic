@@ -1,0 +1,2 @@
+- [godot/tests/calistir.gd](file:///C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/godot/tests/calistir.gd#L2764-L2809): `F222_CAN_DUSUS_VE_YUKSELIS_PARILTISI` null/ShaderMaterial FAIL koruması, `F222_YAKLAS_PLANINDA_CAN_ARTMAZ` `applied_plan == "yaklas"` kontrolü ve `F222_SALDIRI_TELEGRAF_CAN_ARTMAZ` eklendi (f222: 8 vaka).
+- [DURUM.md](file:///C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/DURUM.md#L84): Günlük güncellendi.

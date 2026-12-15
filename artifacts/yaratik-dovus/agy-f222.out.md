@@ -1,0 +1,4 @@
+- [cel-shader-base.gdshader](file:///C:/Users/kuyus/OneDrive/Belgeler/Masa%C3%BCst%C3%BC/fortnite/godot/shaders/cel-shader-base.gdshader): `can_parlaklik` ve `can_doygunluk` uniform'ları ile albedo/doygunluk modülasyonu eklendi.
+- [main.gd](file:///C:/Users/kuyus/OneDrive/Belgeler/Masa%C3%BCst%C3%BC/fortnite/godot/main.gd): Yaratıklar `oyuncu_sahne` (`_yaratik_oyuncu_ornekle`) ile tip ölçeği/rengiyle oluşturuldu, `durum()` can oranı senkronu, yumuşak malzeme geçişi/parıltı ve geri çekilmede `YARATIK_YENILENME_HIZI` yenilenmesi eklendi.
+- [calistir.gd](file:///C:/Users/kuyus/OneDrive/Belgeler/Masa%C3%BCst%C3%BC/fortnite/godot/tests/calistir.gd): `f222` test suite'i (5 vaka) eklendi.
+- [DURUM.md](file:///C:/Users/kuyus/OneDrive/Belgeler/Masa%C3%BCst%C3%BC/fortnite/DURUM.md): F2.22 `🟡` işaretlendi ve Günlük'e bir satır eklendi.

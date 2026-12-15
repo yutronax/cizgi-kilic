@@ -1,0 +1,3 @@
+- [godot/main.gd](file:///C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/godot/main.gd): `_yaratik_can_gorunum_guncelle(did, dt)` `_process(dt)` içine bağlandı, `durum()` yalnız hedef/parıltı yazar, `_dusunce_gosterimleri_guncelle()` `durum()` sonuna taşındı.
+- [godot/tests/calistir.gd](file:///C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/godot/tests/calistir.gd): `f222` can geçişi `_process(dt)` + `can_parlaklik` shader parametresiyle doğrulandı, yenilenme 3 ayrı vakaya ayrıldı (toplam 7 vaka).
+- [DURUM.md](file:///C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/DURUM.md): F2.22 günlük satırları tek satırda birleştirildi.
