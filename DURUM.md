@@ -38,6 +38,8 @@
 | G2.1 | ✅ | Shader kalite önerileri | Haiku | Cel: ATTENUATION yönsel olmayan ışıkta ayrıca. Çizgi: eğim telafili (4 karşılıklı çift, ters derinlik düzlem tahmini). 247/0; web inceleme 1. tur ONAY |
 | G2.2 | ✅ | Dış çizgi ekran kenarı | Haiku | Bir uç ekran dışındaysa geçerli yönde 2 komşuyla tek taraflı eğim telafili algılama; 2. komşu da dışarıdaysa tek komşu + 2x eşik. 247/0, kapı GEÇTİ, web inceleme 1. tur ONAY (SORUN YOK); kare `kanit/g22_cel.png` (kenardaki direklerde çizgi var) |
 | F2.19 | ✅ | Yaratık kararları harekete yansıyor | Haiku | Kök neden (Claude): hareket_hesapla yalnız plan "yaklas" içerirse hareket ettiriyordu → "Geri çekil" donuyordu (kullanıcı canlıda fark etti). Artık mesafe_koru 6 m geri çekilir/durur, takimi_ayir algılanan iki oyuncunun ortasına girer, arena sınırı. 264/0, kapı GEÇTİ; web inceleme 1. tur RED (salınım + 6 m aşımı, CİDDİ) → 2. tur ONAY |
+| F2.20 | ⬜ | Yaratıklar oyuncuya hasar veremiyor | | AI Studio tüm-repo taraması buldu, Claude grep ile doğruladı: yaratik_ajan DURMA_MESAFESI 1.2 m ama main.gd:1179 hasar yalnız < 0.7 m; ayrıca saldiri_planini_kuyrukla main.gd'de hiç çağrılmıyor → planner açıkken yaratık oyuncuyu vuramaz |
+| A2 | ⬜ | Oyuncu konumları istemcilere gitmiyor (co-op senkron) | | AI Studio buldu, Claude doğruladı: konum() RPC yalnız sunucuda işleniyor; durum() yalnız yaratık konumu taşıyor; oyuncu konum/yönünü yayınlayan RPC yok → istemciler diğer oyuncuları ilk konumda donmuş görür. Demo koşularında fark edilmedi |
 | A1 | ✅ BİTTİ | DeepWiki bu repoyu dizine ekledi | Kullanıcı | Test: hiper stamina + EVREN anahtarı soruları grep ile doğrulandı. Push sonrası otomatik yeniden dizinleme belirsiz. |
 
 Durum simgeleri: ⬜ yapılmadı · 🟡 sürüyor · ✅ bitti · ⏸ ertelendi · ❌ iptal
@@ -67,6 +69,7 @@ Durum simgeleri: ⬜ yapılmadı · 🟡 sürüyor · ✅ bitti · ⏸ ertelendi
 ## 6. Günlük (en yeni üstte; her ajan 1 satır ekler)
 | Tarih | Kim | Ne yaptı | Sonuç / sonraki |
 |---|---|---|---|
+| 2026-12-15 | Claude | AI Studio ile ilk tüm-repo taraması (Repomix, 166 bin karakter, ~2 dk): çağrı zinciri doğru; 2 gerçek hata (F2.20, A2) buldu, grep ile doğrulandı | panoya eklendi |
 | 2026-12-15 | Claude | Google AI Studio web (`aistudio`) web_sor/web_tarama/web_inceleme araçlarına eklendi; uçtan uca test 25 sn | commit + push |
 | 2026-12-15 | Claude | F2.19 doğrulandı: 264/0, kapı GEÇTİ, canlı koşu hata 0; inceleme 2 turda ONAY. G1: kullanıcının canlı oyununda HILE_KONUM 0 | commit + push |
 | 2026-12-15 | Haiku | F2.19 2. tur: mesafe_koru güvenli mesafede durur (salınım yok), geri çekilme 6 m ile sınırlı, ek testler | PASS 264 / FAIL 0; commit yok |
