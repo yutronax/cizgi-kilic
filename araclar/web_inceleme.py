@@ -22,6 +22,14 @@ def git(*a):
 
 def diff_metni():
     d = git("diff", "HEAD", "--", "godot", "DURUM.md")
+    # Yeni (izlenmeyen) godot dosyaları da gönderilsin (2026-12-15: shader dosyaları görünmüyordu -> yanlış CİDDİ bulgu)
+    for yol in git("ls-files", "--others", "--exclude-standard", "--", "godot").split():
+        if yol.endswith((".gd", ".gdshader", ".gdshaderinc", ".md", ".tscn", ".tres")):
+            try:
+                icerik = open(os.path.join(KOK, yol), encoding="utf-8", errors="replace").read()
+            except OSError:
+                continue
+            d += f"\ndiff --git a/{yol} b/{yol}\nnew file\n--- /dev/null\n+++ b/{yol}\n" + "".join("+" + s + "\n" for s in icerik.splitlines())
     if len(d) <= SINIR:
         return d
     # dosya başına kırp

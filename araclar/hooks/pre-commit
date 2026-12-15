@@ -7,6 +7,8 @@ OZ=$(git diff --cached HEAD -- godot | tr -d '\r' | python -c "import sys,hashli
 if git diff --cached --name-only | grep -qE "^artifacts/.*/inceleme-$OZ\.md$"; then
   F=$(git diff --cached --name-only | grep -E "^artifacts/.*/inceleme-$OZ\.md$" | head -1)
   if grep -q "^WEB_INCELEME: " "$F" && ! grep -q "KARAR: RED" "$F"; then exit 0; fi
+  # Kullanıcı istisnası (2026-12-15 kararı): RED bulguları panoya açık iş yazıldıysa ve kullanıcı onayladıysa
+  if grep -q "^WEB_INCELEME: " "$F" && grep -q "^KULLANICI_KARARI: " "$F"; then echo "pre-commit: RED kullanıcı kararıyla geçildi: $(grep "^KULLANICI_KARARI: " "$F")"; exit 0; fi
   echo "PRE-COMMIT: $F web incelemesi RED veya geçersiz. Bulguları düzelt, yeniden incelet." >&2; exit 1
 fi
 echo "PRE-COMMIT: godot/ değişti ama bu değişikliğin web incelemesi yok (beklenen: artifacts/<gorev>/inceleme-$OZ.md, staged)." >&2

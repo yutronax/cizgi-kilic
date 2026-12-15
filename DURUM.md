@@ -11,6 +11,7 @@
 ## 2. Görev panosu
 | # | Durum | Görev | Sahip | Not |
 |---|---|---|---|---|
+| 2026-12-15 | Claude | G2 doğrulandı: 247/0, kapı GEÇTİ, son kareler alındı; 6. web incelemesi RED (kalite önerileri) kullanıcı kararıyla G2.1 açık iş; pre-commit kancasına `KULLANICI_KARARI:` istisnası eklendi | commit + push |
 | F1 | ✅ BİTTİ | Faz 1 dövüş sistemi | — | Kullanıcı onayladı. 120 test, gerçek 2 kişilik koşu 0 hata. |
 | F2 | ✅ | Faz 2 yaratık zihni (`godot/ai/`) | Codex/Haiku | Canlıda zincir çalışıyor: yerel Qwen komutan → strateji tablosu → hedef seçimi → düşünce yazısı. 234 PASS / 0 FAIL. Alt işler F2.1–F2.18 |
 | F2.1 | ✅ | Çelişen testler AC_S1↔AC_18, AC_S5↔AC_14: birebir eşitlik yerine zorunlu anahtar kontrolü | Haiku | AC_S5 çıktısında pending, resources_released, game_blocked eklendi |
@@ -32,7 +33,8 @@
 | F2.15 | ✅ | Strateji hedef seçimini canlıda değiştiriyor | Codex | Kök neden: takimi_ayir uzakken yükseliyordu, yaklas koşulsuz yüksek tabandaydı. Taban skorlar ATDD koşullarına bağlandı. Canlı 2 oyuncu: BLIND_SPOT→yaklas 118/118, SEPARATE→takimi_ayir 168/168; düşünce 21 takimi_ayir + 11 yaklas (`kanit/f215_host_2oyuncu.log`) |
 | F2.16 | ✅ | Godot→Ollama 34 sn → ~5 sn | Codex+Claude | Kök neden (Claude ölçtü): Ollama yalnız IPv4 127.0.0.1 dinliyor, Godot `localhost`'u önce IPv6 deneyip ~30 sn bekliyordu. Varsayılan URL 127.0.0.1 |
 | G1 | ✅ | Host konum/hız denetimi (ATDD `artifacts/hile-konum/atdd.md`) | Codex | 221/0, kapı GEÇTİ. Canlı: normal 2 oyuncu HILE_KONUM 0; `--hile-isinla` 30 m → reddedildi (izin 3,8 m). Açık: demo oyuncuları az koşuyor → gerçek koşu+atılmada yanlış alarm insan testiyle doğrulanmalı; istemci düzeltmesi kareyle doğrulanmadı |
-| G2 | ⏸ ERTELENDİ | Görsel tur: soluk palet, toon shader + dış çizgi | | |
+| G2 | ✅ | Görsel tur: soluk palet, kademeli cel gölge + mürekkep dış çizgi (`--duz-gorsel` eski görünüm) | Codex+Haiku | 247/0, kapı GEÇTİ. Kök neden düzeltmesi: Godot #85817 (GLB ArrayMesh örneğe özel kopya). Kanıt `artifacts/gorsel-tur/kanit/g2_son_cel.png` / `g2_son_duz.png`. ChatGPT 6. inceleme RED (yalnız kalite önerileri) → kullanıcı kararıyla G2.1 açık iş |
+| G2.1 | ⬜ | Shader kalite önerileri (ChatGPT incelemesi) | | Cel: ATTENUATION bant sonrası ayrı uygulansın (bugün tek DirectionalLight, etkisiz). Çizgi: eğim telafili kenar algılama (karelerde eğik zeminde kararma görülmedi) |
 | A1 | ✅ BİTTİ | DeepWiki bu repoyu dizine ekledi | Kullanıcı | Test: hiper stamina + EVREN anahtarı soruları grep ile doğrulandı. Push sonrası otomatik yeniden dizinleme belirsiz. |
 
 Durum simgeleri: ⬜ yapılmadı · 🟡 sürüyor · ✅ bitti · ⏸ ertelendi · ❌ iptal
@@ -61,6 +63,21 @@ Durum simgeleri: ⬜ yapılmadı · 🟡 sürüyor · ✅ bitti · ⏸ ertelendi
 ## 6. Günlük (en yeni üstte; her ajan 1 satır ekler)
 | Tarih | Kim | Ne yaptı | Sonuç / sonraki |
 |---|---|---|---|
+| 2026-12-15 | Haiku | G2 son inceleme bulguları: GLB kök mesh + oyuncu shader eşitliği testi, derinlik filter_nearest, ALPHA_HASH notu | PASS 247 / FAIL 0, SHADER ERROR yok; commit yok |
+| 2026-12-15 | Haiku | G2 web incelemesi bulguları: Compatibility derinlik, shadow_floor sınırı, GLB test sertleştirme, normal_threshold rezerv yorumu | PASS 247 / FAIL 0, SHADER ERROR yok; commit yok |
+| 2026-12-15 | Codex | G2 vaka 6 regresyonu için örneğe özel mesh kopyalamayı yalnız ArrayMesh ile sınırladı; PrismMesh/BoxMesh/CapsuleMesh eski malzeme atama yolunda kaldı | Test beklentisi değiştirilmedi; statik kapsam ve CRLF kontrolü yapıldı, Godot çalıştırılmadı, commit yapılmadı; Claude vaka 6'yı doğrulayacak |
+| 2026-12-15 | Codex | G2 Godot #85817 geçici çözümüyle cel uygulanacak mesh'i yüzey işlemlerinden önce örneğe özel kopyaladı; PackedScene canlıyken örneği ağaca ekle/çıkar/free eden regresyon vakası ekledi | G2 vaka sayısı 13 oldu; CRLF ve statik kapsam kontrol edildi, Godot çalıştırılmadı, commit yapılmadı; Claude doğrulayacak |
+| 2026-12-15 | Codex | G2 vaka 7 cel malzeme yaşam döngüsü: shader null koruması, surface override slot sınırı ve oyuncu/direk geçerli shader denetimi ekledi | Test beklentileri korundu ve mevcut G2 kontrolleri shader/slot doğrulamasıyla güçlendirildi; CRLF ve statik kapsam kontrol edildi, Godot çalıştırılmadı, commit yapılmadı; Claude doğrulayacak |
+| 2026-12-15 | Codex | G2 vaka 7 dummy renderer hatasının kökünü sahne ağacına hiç eklenmeden doğrudan serbest bırakılan cel yüzey override'lı arena GLB örneği olarak belirledi; örneği test sırasında ağaca ekleyip önce çıkardıktan sonra serbest bıraktı | Beklentiler korunarak yalnız test yaşam döngüsü düzeltildi; instance shader parametresi/null override yazımı bulunmadı; CRLF ve statik kapsam kontrol edildi, Godot çalıştırılmadı, commit yapılmadı; Claude doğrulayacak |
+| 2026-12-15 | Codex | G2 ChatGPT web RED test zayıflıklarını giderdi: saf görsel bayrak ayrıştırıcı, düz GLB/zemin/direk, outline quad sözleşmesi ve direk alfa geri dönüş regresyonları | G2 11 vakaya çıktı; statik diff ve CRLF kontrolü yapıldı, Godot çalıştırılmadı, commit yapılmadı; Claude testleri doğrulayacak |
+| 2026-12-15 | Codex | G2 referans kapısı için `_boya()` ve `_direk_saydamligi()` üstüne kaynak/glue notlarını ekledi | Yalnız notlar ve zorunlu DURUM kaydı değişti; Godot çalıştırılmadı, commit yapılmadı; Claude kapıyı doğrulayacak |
+| 2026-12-15 | Codex | G2 son hata düzeltmesi: vertex-color tespitini ArrayMesh ile sınırladı, cel teşhis loglarını debug/`--gorsel-log` koşuluna bağladı ve vaka 6 null malzemede açık FAIL verecek hale getirildi | Statik kapsam ve satır sonu kontrolü yapıldı; Godot çalıştırılmadı, commit yapılmadı; Claude tam testi doğrulayacak |
+| 2026-12-15 | Codex | G2 dış çizgiyi yalnız mesafeye göre ölçeklenen derinlik süreksizliğinden üretecek şekilde düzeltti; eşikleri ve kalınlığı `main.gd` sabitlerine bağladı | Statik uniform/sözleşme kontrolü geçti; testler gevşetilmedi, Godot çalıştırılmadı, commit yapılmadı; Claude test ve gerçek kareyle doğrulayacak |
+| 2026-12-15 | Codex | G2 ayırt edici `--cizgisiz` bayrağını ve outline kapalıyken cel malzemenin açık kaldığını sınayan regresyon vakasını ekledi | Statik kontrol yapıldı; Godot çalıştırılmadı, commit yapılmadı; Claude G2 testini ve gerçek kareyi doğrulayacak |
+| 2026-12-15 | Codex | G2 cel teşhis logu: cel atanan meshlerde düğüm adı başına kaynak, albedo, doku, yüzey ve sonuç rengini; direk/tip 1 için taban renk ve gölge tabanını ekledi | Yalnız teşhis logu eklendi; statik kontrol yapıldı, Godot çalıştırılmadı, test ve davranış değiştirilmedi, commit yapılmadı; Claude gerçek koşu logunu inceleyecek |
+| 2026-12-15 | Codex | G2 görsel düzeltme turu 2: cel gölge tabanını ışık çağrısından bağımsız emission katkısına taşıdı, doğrudan ışık katkısını dengeledi ve zemin taban rengini açtı | Statik kontrol yapıldı; test değiştirilmedi, Godot çalıştırılmadı, commit yapılmadı; Claude tam suite ve kareyle doğrulayacak |
+| 2026-12-15 | Codex | G2 görsel düzeltme: cel gölge tabanını/ortam ışığını açtı, zemin-direk tonlarını sabitledi, GLB albedo+dokusunu ve yaratık tip fallback rengini taşıdı, düşünce etiketini outline üstüne aldı | 3 yeni regresyon vakası eklendi (G2 toplam 9); statik kontrol yapıldı, Godot çalıştırılmadı, commit yapılmadı; Claude kare ve tam suite ile doğrulayacak |
+| 2026-12-15 | Codex | G2 soluk palet, 3 bant cel shader, GLB/oyuncu/arena uygulaması, alpha hash direk saydamlığı, kamera outline quad'ı ve `--duz-gorsel` geri dönüşü ekledi | 6 regresyon vakası yazıldı; statik kontrol yapıldı, Godot çalıştırılmadı, commit yapılmadı; Claude doğrulayacak |
 | 2026-12-15 | Kullanıcı | F2.18: yaratıkların uzakta beklemesi doğru davranış | Kapatıldı |
 | 2026-12-15 | Claude + Gemini web + Codex | F2.6 teşhis: senkron doğru, sorun kamera/mesafe; F2.18 açıldı | — |
 | 2026-12-15 | Codex | F2.6 Adım 1c: host/istemci teşhis loglarına tüm yaratık konumlarını, istemciye aktif kamera ve yerel oyuncu konumunu ekledi | Yalnız teşhis logu genişletildi; davranış değişmedi, Godot çalıştırılmadı, commit yapılmadı |

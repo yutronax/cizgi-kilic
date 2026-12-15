@@ -55,6 +55,15 @@ const NORMAL_ACI := 100.0             # normal/hiper yay toplam açısı (ATDD)
 const DOVUS := preload("res://dovus.gd")
 const EVREN_KOMUTAN := preload("res://ai/evren_komutan.gd")  # host-only LLM komutan; anahtar yoksa devre dışı
 const YARATIK_AJAN := preload("res://ai/yaratik_ajan.gd")  # yaratık zihni (host-only); planner kapalıysa kullanılmaz
+const CEL_SHADER := preload("res://shaders/cel-shader-base.gdshader")
+const OUTLINE_SHADER := preload("res://shaders/post_process_outline.gdshader")
+const CIZGI_DERINLIK_ESIGI := 0.03
+const CIZGI_NORMAL_ESIGI := 1.0
+const CIZGI_KALINLIK := 1.25
+const OUTLINE_RENDER_ONCELIGI := -1
+const ETIKET_RENDER_ONCELIGI := 1
+const ZEMIN_CEL_RENGI := Color("665c6d")
+const DIREK_CEL_RENGI := Color("6e6266")
 const ALGI_MESAFESI := 14.0            # yaratığın oyuncuyu algıladığı azami mesafe (m)
 const DUSUNCE_GOSTERIM_SURESI := 2.5
 const DUSUNCE_SOLMA_SURESI := 0.5
@@ -64,7 +73,8 @@ const DUSUNCE_ETIKETLERI := {
 	"yaklas": "Yaklaş", "takimi_ayir": "Ayır", "tuket": "Yor",
 	"ritmi_boz": "Ritmi boz", "hayatta_kal": "Geri çekil", "gozle": "Gözle",
 }
-const RENKLER := [Color(0.3, 0.6, 1), Color(1, 0.4, 0.3), Color(0.4, 0.9, 0.4), Color(0.9, 0.5, 1)]
+const RENKLER_ESKI := [Color(0.3, 0.6, 1), Color(1, 0.4, 0.3), Color(0.4, 0.9, 0.4), Color(0.9, 0.5, 1)]
+const RENKLER := [Color(0.43, 0.62, 0.82), Color(0.82, 0.51, 0.45), Color(0.54, 0.78, 0.54), Color(0.76, 0.57, 0.80)]
 
 var oyuncu_sahne: PackedScene
 var katana_sahne: PackedScene
@@ -180,6 +190,10 @@ var ag_koptu := false
 var kamera_hedef_yok_loglandi := false
 var temizlendi := false
 var test_modu := false
+var duz_gorsel := false
+var cizgisiz := false
+var cel_malzeme_loglanan: Dictionary = {}
+var cel_uniform_loglanan: Dictionary = {}
 var creature_planner_enabled := OS.get_environment("CREATURE_PLANNER_ENABLED") != "false"
 var yaratik_ajanlari: Dictionary = {}  # düşman id -> yaratik_ajan (yalnız host)
 var ipucu_etiketi: Label
@@ -201,6 +215,9 @@ func _ready() -> void:
 	if test_modu:
 		return
 	var arg: Array = OS.get_cmdline_user_args()
+	var gorsel_bayraklari: Dictionary = _gorsel_bayraklari_oku(OS.get_cmdline_user_args())
+	duz_gorsel = gorsel_bayraklari.duz_gorsel
+	cizgisiz = gorsel_bayraklari.cizgisiz
 	ozellikler = _ozellik_bayraklari(arg)
 	for bayrak in ozellikler:
 		if not ozellikler[bayrak]:
@@ -210,20 +227,23 @@ func _ready() -> void:
 	var gunes := DirectionalLight3D.new()
 	gunes.rotation_degrees = Vector3(-55, 30, 0)
 	gunes.shadow_enabled = true
-	gunes.light_color = Color("ffd39a") if ozellikler.lighting_fx else Color.WHITE
+	gunes.light_color = Color("f2d6b5") if ozellikler.lighting_fx and not duz_gorsel else (Color("ffd39a") if ozellikler.lighting_fx else Color.WHITE)
+	gunes.light_energy = 1.15 if ozellikler.lighting_fx and not duz_gorsel else 1.0
 	add_child(gunes)
 	var ortam := WorldEnvironment.new()
 	ortam.environment = Environment.new()
 	ortam.environment.background_mode = Environment.BG_COLOR
 	ortam.environment.background_color = Color("20253b") if ozellikler.lighting_fx else Color(0.2, 0.22, 0.28)
 	ortam.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	ortam.environment.ambient_light_color = Color(0.32, 0.36, 0.55) if ozellikler.lighting_fx else Color(0.6, 0.6, 0.65)
+	ortam.environment.ambient_light_color = Color("8f8793") if ozellikler.lighting_fx and not duz_gorsel else (Color(0.32, 0.36, 0.55) if ozellikler.lighting_fx else Color(0.6, 0.6, 0.65))
+	ortam.environment.ambient_light_energy = 0.75 if ozellikler.lighting_fx and not duz_gorsel else 1.0
 	add_child(ortam)
 	kamera = Camera3D.new()
 	kamera.position = Vector3(0, 10, 10)
 	kamera.fov = 58
 	kamera.rotation_degrees = Vector3(-45, 0, 0)
 	add_child(kamera)
+	_outline_ekle(kamera)
 	_arayuz()
 	multiplayer.peer_connected.connect(_oyuncu_ekle)
 	multiplayer.peer_disconnected.connect(_ag_peer_koptu)
@@ -290,9 +310,11 @@ func _guvenli_sahne(yol: String, fallback_adi: String, fallback: PackedScene) ->
 
 
 # Uyarlandı: YOK — glue: fallback üretilirken geçici, uyumsuz sahne örneğini hemen serbest bırakır
-func _asset_ornekle(sahne: PackedScene, ad: String) -> Node3D:
+func _asset_ornekle(sahne: PackedScene, ad: String, yedek_renk: Color = Color(0.62, 0.60, 0.56, 1.0)) -> Node3D:
 	var dugum: Node = sahne.instantiate() if sahne != null and sahne.can_instantiate() else null
 	if dugum is Node3D:
+		if not duz_gorsel and not sahne.resource_path.is_empty():
+			_asset_cel_uygula(dugum, yedek_renk)
 		return dugum as Node3D
 	if dugum != null:
 		dugum.free()
@@ -369,6 +391,152 @@ func _duz_malzeme(renk: Color) -> StandardMaterial3D:
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	return m
+
+
+# Uyarlandı: YOK — glue: görsel komut satırı bayraklarını yan etkisiz ve test edilebilir biçimde ayrıştırır
+func _gorsel_bayraklari_oku(args: PackedStringArray) -> Dictionary:
+	return {"duz_gorsel": "--duz-gorsel" in args, "cizgisiz": "--cizgisiz" in args}
+
+
+# Uyarlandı: godot4-cel-shader/demo/shaders/cel-shader-base.gdshader — cel shader parametrelerini oyun malzemesine bağlar
+func _cel_malzeme(renk: Color, doku: Texture2D = null, vertex_rengi_kullan: bool = false) -> ShaderMaterial:
+	if CEL_SHADER == null:
+		return null
+	var m: ShaderMaterial = ShaderMaterial.new()
+	m.shader = CEL_SHADER
+	if m.shader == null:
+		return null
+	m.set_shader_parameter("color", Color(renk.r, renk.g, renk.b, 1.0))
+	m.set_shader_parameter("alpha", renk.a)
+	m.set_shader_parameter("use_vertex_color", vertex_rengi_kullan)
+	if doku != null:
+		m.set_shader_parameter("albedo_texture", doku)
+		m.set_shader_parameter("albedo_texture_var", true)
+	return m
+
+
+# Uyarlandı: YOK — teşhis: cel atamasının kaynak ve sonucunu düğüm adı başına bir kez yazar
+func _cel_malzeme_logla(mesh_dugumu: MeshInstance3D, kaynak: String, albedo: Color, doku: Texture2D, yuzey: int, sonuc_renk: Color) -> void:
+	if not OS.is_debug_build() and "--gorsel-log" not in OS.get_cmdline_user_args():
+		return
+	var anahtar := String(mesh_dugumu.name)
+	if cel_malzeme_loglanan.has(anahtar):
+		return
+	cel_malzeme_loglanan[anahtar] = true
+	print("CEL_MALZEME dugum=%s kaynak=%s albedo=%s doku=%s yuzey=%d sonuc_renk=%s" % [
+		_dugum_log_adi(mesh_dugumu), kaynak, str(albedo), "var" if doku != null else "yok", yuzey, str(sonuc_renk)
+	])
+
+
+# Uyarlandı: YOK — teşhis: sahneye eklenmemiş örneklerde de okunabilir bir düğüm yolu üretir
+func _dugum_log_adi(n: Node) -> String:
+	var parcalar: PackedStringArray = []
+	var simdiki: Node = n
+	while simdiki != null:
+		parcalar.insert(0, String(simdiki.name))
+		simdiki = simdiki.get_parent()
+	return "/".join(parcalar)
+
+
+# Uyarlandı: YOK — teşhis: direk ve tip 1 yaratığın cel uniformlarını hedef başına bir kez yazar
+func _cel_uniform_logla(n: Node, hedef: String) -> void:
+	if not OS.is_debug_build() and "--gorsel-log" not in OS.get_cmdline_user_args():
+		return
+	if cel_uniform_loglanan.has(hedef):
+		return
+	if n is MeshInstance3D and (n as MeshInstance3D).material_override is ShaderMaterial:
+		var mesh_dugumu := n as MeshInstance3D
+		var cel := mesh_dugumu.material_override as ShaderMaterial
+		cel_uniform_loglanan[hedef] = true
+		print("CEL_UNIFORM hedef=%s dugum=%s taban_renk=%s golge_tabani=%s" % [
+			hedef, _dugum_log_adi(mesh_dugumu), str(cel.get_shader_parameter("color")), str(cel.get_shader_parameter("shadow_floor"))
+		])
+		return
+	for cocuk in n.get_children():
+		_cel_uniform_logla(cocuk, hedef)
+		if cel_uniform_loglanan.has(hedef):
+			return
+
+
+# Uyarlandı: YOK — glue: GLB yüzey renk/dokularını yüzey başına koruyup tüm alt meshleri soluk cel malzemeye geçirir
+func _asset_cel_uygula(n: Node, yedek_renk: Color = Color(0.62, 0.60, 0.56, 1.0)) -> void:
+	if n is MeshInstance3D:
+		var mesh_dugumu: MeshInstance3D = n as MeshInstance3D
+		# Uyarlandı: YOK — glue: Godot #85817 geçici çözümü, paylaşılan mesh RID ömrü
+		if mesh_dugumu.mesh is ArrayMesh:
+			mesh_dugumu.mesh = mesh_dugumu.mesh.duplicate() as Mesh
+		var yuzey_sayisi: int = mesh_dugumu.mesh.get_surface_count() if mesh_dugumu.mesh != null else 0
+		var override_kaynak: Material = mesh_dugumu.material_override
+		for yuzey in yuzey_sayisi:
+			var renk: Color = yedek_renk
+			var doku: Texture2D = null
+			var kaynak_turu: String = "fallback"
+			var kaynak: Material = override_kaynak
+			if kaynak != null:
+				kaynak_turu = "override"
+			elif mesh_dugumu.mesh != null and yuzey < yuzey_sayisi:
+				var yuzey_malzemesi: Material = mesh_dugumu.mesh.surface_get_material(yuzey)
+				if yuzey_malzemesi != null:
+					kaynak = yuzey_malzemesi
+					kaynak_turu = "yuzey"
+			var vertex_rengi_kullan: bool = mesh_dugumu.mesh is ArrayMesh and yuzey < yuzey_sayisi and (((mesh_dugumu.mesh as ArrayMesh).surface_get_format(yuzey) & Mesh.ARRAY_FORMAT_COLOR) != 0)
+			if kaynak is StandardMaterial3D:
+				var standart := kaynak as StandardMaterial3D
+				renk = standart.albedo_color
+				doku = standart.albedo_texture
+				vertex_rengi_kullan = vertex_rengi_kullan or standart.vertex_color_use_as_albedo
+			var kaynak_albedo: Color = renk
+			var kaynak_doku: Texture2D = doku
+			if renk.get_luminance() < 0.02 and doku == null:
+				renk = yedek_renk
+			if mesh_dugumu.name.begins_with("Zemin"):
+				renk = ZEMIN_CEL_RENGI
+				doku = null
+			elif mesh_dugumu.name.begins_with("Direk"):
+				renk = DIREK_CEL_RENGI
+				doku = null
+			var sonuc_renk: Color = _soluklastir(renk)
+			var cel: ShaderMaterial = _cel_malzeme(sonuc_renk, doku, vertex_rengi_kullan)
+			if cel == null or cel.shader == null:
+				continue
+			if override_kaynak != null:
+				mesh_dugumu.material_override = cel
+			else:
+				mesh_dugumu.set_surface_override_material(yuzey, cel)
+			_cel_malzeme_logla(mesh_dugumu, kaynak_turu, kaynak_albedo, kaynak_doku, yuzey, sonuc_renk)
+		if mesh_dugumu.name.begins_with("Direk"):
+			_cel_uniform_logla(mesh_dugumu, "direk")
+	for cocuk in n.get_children():
+		_asset_cel_uygula(cocuk, yedek_renk)
+
+
+# Uyarlandı: YOK — glue: kaynak albedonun ton ve parlaklığını korurken doygunluğu yaklaşık yüzde 35 azaltır
+func _soluklastir(renk: Color) -> Color:
+	var gri := Color(renk.get_luminance(), renk.get_luminance(), renk.get_luminance(), renk.a)
+	return renk.lerp(gri, 0.35)
+
+
+# Uyarlandı: godot-toon-outline/post_process_outline.gdshader — tam ekran quad'ını aktif kameraya bağlar
+func _outline_ekle(hedef_kamera: Camera3D) -> void:
+	if duz_gorsel or cizgisiz or hedef_kamera == null:
+		return
+	var quad := MeshInstance3D.new()
+	quad.name = "G2OutlineQuad"
+	var mesh := QuadMesh.new()
+	mesh.size = Vector2(2, 2)
+	mesh.flip_faces = true
+	quad.mesh = mesh
+	quad.extra_cull_margin = 16384.0
+	quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var malzeme := ShaderMaterial.new()
+	malzeme.shader = OUTLINE_SHADER
+	malzeme.render_priority = OUTLINE_RENDER_ONCELIGI
+	malzeme.set_shader_parameter("outlineColor", Color("1a1612"))
+	malzeme.set_shader_parameter("depth_threshold", CIZGI_DERINLIK_ESIGI)
+	malzeme.set_shader_parameter("normal_threshold", CIZGI_NORMAL_ESIGI)
+	malzeme.set_shader_parameter("max_thickness", CIZGI_KALINLIK)
+	quad.material_override = malzeme
+	hedef_kamera.add_child(quad)
 
 
 # Uyarlandı: YOK — glue: HUD etiketleri, host/katıl menüsü ve stamina çubuğu/BLOK göstergesini bir CanvasLayer içine kurar
@@ -521,6 +689,7 @@ func _gorsel_rpc_iste_uygula(olay: String, gonderen: int, event_id: int, konum: 
 
 # ---------------- Oyuncular ----------------
 
+# Uyarlandı: YOK — glue: oyuncu parçalarını görsel moda göre (cel/düz) boyar
 func _oyuncu_ekle(id: int) -> void:
 	if oyuncular.has(id):
 		return
@@ -530,7 +699,8 @@ func _oyuncu_ekle(id: int) -> void:
 	var k: Node3D = katana_sahne.instantiate()
 	k.rotation_degrees.x = -90          # bıçak ön kol doğrultusunda uzansın
 	el.add_child(k)
-	_boya(o, RENKLER[oyuncular.size() % RENKLER.size()])
+	var oyuncu_renkleri: Array = _oyuncu_renkleri()
+	_boya(o, oyuncu_renkleri[oyuncular.size() % oyuncu_renkleri.size()])
 	o.position = Vector3(randf_range(-2, 2), 0, randf_range(-2, 2))
 	add_child(o)
 	oyuncular[id] = o
@@ -550,12 +720,24 @@ func _oyuncu_sil(id: int) -> void:
 		anim.erase(id)
 
 
+# Uyarlandı: godot4-cel-shader/demo/shaders/cel-shader-base.gdshader (MIT) — oyuncu meshlerini cel malzeme uniformlarına bağlar
+func _oyuncu_renkleri() -> Array:
+	return RENKLER_ESKI if duz_gorsel else RENKLER
+
+
+# Uyarlandı: godot4-cel-shader/demo/shaders/cel-shader-base.gdshader (MIT) — düz/cel malzeme seçimi
 func _boya(n: Node, renk: Color) -> void:
 	for c in n.get_children():
 		if c is MeshInstance3D and (c.name.begins_with("Govde") or c.name.begins_with("OmuzTop") or c.name.begins_with("UstKol")):
-			var m := StandardMaterial3D.new()
-			m.albedo_color = renk
-			c.material_override = m
+			if duz_gorsel:
+				var m := StandardMaterial3D.new()
+				m.albedo_color = renk
+				c.material_override = m
+			else:
+				var cel: ShaderMaterial = _cel_malzeme(renk)
+				if cel != null and cel.shader != null:
+					c.material_override = cel
+					_cel_malzeme_logla(c as MeshInstance3D, "fallback", renk, null, -1, renk)
 		_boya(c, renk)
 
 
@@ -915,14 +1097,32 @@ func _kamera_guncelle(ben: Node3D, dt: float) -> void:
 	_direk_saydamligi(ben.position, dt)
 
 
+# Uyarlandı: YOK — glue: kamera ile oyuncu arasındaki direklerin cel alfa uniformunu yumuşakça değiştirir
 func _direk_saydamligi(oyuncu_konumu: Vector3, dt: float) -> void:
 	var a := Vector2(kamera.position.x, kamera.position.z)
 	var b := Vector2(oyuncu_konumu.x, oyuncu_konumu.z)
 	for dugum in find_children("Direk*", "MeshInstance3D", true, false):
 		var direk: MeshInstance3D = dugum
-		var p := Vector2(direk.global_position.x, direk.global_position.z)
+		var direk_konumu: Vector3 = direk.global_position if direk.is_inside_tree() else direk.position
+		var p := Vector2(direk_konumu.x, direk_konumu.z)
 		var yakin: Vector2 = Geometry2D.get_closest_point_to_segment(p, a, b)
 		var hedef_alfa: float = 0.25 if p.distance_to(yakin) < 0.7 else 1.0
+		if direk.material_override is ShaderMaterial:
+			var cel := direk.material_override as ShaderMaterial
+			var mevcut_alfa: float = float(cel.get_shader_parameter("alpha"))
+			cel.set_shader_parameter("alpha", move_toward(mevcut_alfa, hedef_alfa, dt / 0.2))
+			continue
+		var yuzey_cel_guncellendi: bool = false
+		if direk.mesh != null:
+			var override_yuzey_sayisi: int = direk.get_surface_override_material_count()
+			for yuzey in mini(direk.mesh.get_surface_count(), override_yuzey_sayisi):
+				var yuzey_cel: ShaderMaterial = direk.get_surface_override_material(yuzey) as ShaderMaterial
+				if yuzey_cel != null and yuzey_cel.shader != null:
+					var mevcut_yuzey_alfa: float = float(yuzey_cel.get_shader_parameter("alpha"))
+					yuzey_cel.set_shader_parameter("alpha", move_toward(mevcut_yuzey_alfa, hedef_alfa, dt / 0.2))
+					yuzey_cel_guncellendi = true
+		if yuzey_cel_guncellendi:
+			continue
 		var malzeme: StandardMaterial3D
 		if direk.material_override is StandardMaterial3D:
 			malzeme = direk.material_override as StandardMaterial3D
@@ -1219,6 +1419,7 @@ func _dusunce_etiketi_hazirla(n: Node3D) -> Label3D:
 		etiket.font_size = 32
 		etiket.pixel_size = 0.006
 		etiket.outline_size = 6
+		etiket.render_priority = ETIKET_RENDER_ONCELIGI
 		etiket.visible = false
 		n.add_child(etiket)
 	return etiket
@@ -1874,8 +2075,12 @@ func durum(ids: PackedInt32Array, konumlar: PackedVector3Array, tipler: PackedBy
 		var did := ids[i]
 		gorulen[did] = true
 		if not dusmanlar.has(did):
-			var n: Node3D = _asset_ornekle(dusman_sahneleri[tipler[i]], "Dusman")
+			var tip: int = int(tipler[i])
+			var yedek_renk: Color = Color.ORANGE if tip == 1 else Color.RED
+			var n: Node3D = _asset_ornekle(dusman_sahneleri[tip], "Dusman", yedek_renk)
 			add_child(n)
+			if tip == 1:
+				_cel_uniform_logla(n, "tip1")
 			dusmanlar[did] = n
 			if bekleyen_dusunce.has(did):
 				_dusunce_etiketi_hazirla(n)

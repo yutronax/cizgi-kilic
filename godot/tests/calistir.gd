@@ -42,7 +42,7 @@ func _ana_kosucu() -> void:
 	var calistirilabilir := OS.get_executable_path()
 	var proje_yolu := ProjectSettings.globalize_path("res://")
 	var headless := DisplayServer.get_name() == "headless"
-	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9}
+	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "g2": 13}
 	for suite in vaka_sayilari:
 		for vaka in vaka_sayilari[suite]:
 			var cikti: Array = []
@@ -147,6 +147,8 @@ func _alt_kosucu(suite: String) -> void:
 			_f216_testleri()
 		"g1":
 			_g1_testleri()
+		"g2":
+			_g2_testleri()
 		_:
 			_basarisiz("suite_%s" % suite, "bilinmeyen suite")
 
@@ -1574,6 +1576,255 @@ func _g1_testleri() -> void:
 		var peer_karar: Dictionary = _d(_cagir(m, "_konum_host_uygula", [2, Vector3(0.4, 0, 0), 0.2, 1000, 1], v))
 		var host_karar: Dictionary = _d(_cagir(m, "_konum_host_uygula", [1, Vector3(30, 0, 0), NAN, 1000, 1], v))
 		_esit_dogrula(v, [peer_karar.kabul, peer2.position, peer3.position, host_karar.neden], [true, Vector3(0.4, 0, 0), Vector3.ZERO, "host_yerel"])
+
+
+# Uyarlandı: YOK — glue: G2 cel/outline entegrasyonunu materyal türü, GLB ağacı, alfa ve düz görünüm sözleşmeleriyle sınar
+func _g2_testleri() -> void:
+	var kaynak = _yukle("res://main.gd", "G2_MAIN_YUKLENIR")
+	var m = _nesne(kaynak, "G2_MAIN_ORNEK") if kaynak != null else null
+	if m == null:
+		return
+	m.test_modu = true
+	var cel_shader: Shader = load("res://shaders/cel-shader-base.gdshader")
+	var v := "G2_AC1_CEL_MALZEME_DOGRU_SHADER"
+	if _vaka_sec():
+		var cel: Material = m._cel_malzeme(Color(0.4, 0.5, 0.6))
+		_esit_dogrula(v, [cel is ShaderMaterial, (cel as ShaderMaterial).shader], [true, cel_shader])
+
+	v = "G2_AC1_OYUNCU_PARCLARI_VE_GLB_MESHLERI_CEL"
+	if _vaka_sec():
+		var oyuncu := Node3D.new()
+		for ad in ["Govde", "OmuzTop_R", "UstKol_L"]:
+			var parca := MeshInstance3D.new()
+			parca.name = ad
+			parca.mesh = BoxMesh.new()
+			oyuncu.add_child(parca)
+		m._boya(oyuncu, Color.RED)
+		var oyuncu_cel := true
+		for parca in oyuncu.get_children():
+			oyuncu_cel = oyuncu_cel and parca.material_override is ShaderMaterial and (parca.material_override as ShaderMaterial).shader == cel_shader
+		var glb: PackedScene = load("res://assets/dusman_kup.glb")
+		var ornek: Node3D = m._asset_ornekle(glb, "Dusman")
+		var meshler := ornek.find_children("*", "MeshInstance3D", true, false)
+		if ornek is MeshInstance3D:
+			meshler.append(ornek)
+		var glb_cel := not meshler.is_empty()
+		for mesh in meshler:
+			var mesh3d: MeshInstance3D = mesh as MeshInstance3D
+			if mesh3d.mesh == null or mesh3d.mesh.get_surface_count() == 0:
+				glb_cel = false
+				continue
+			if mesh3d.material_override is ShaderMaterial:
+				glb_cel = glb_cel and (mesh3d.material_override as ShaderMaterial).shader == cel_shader
+				continue
+			for yuzey in mesh3d.mesh.get_surface_count():
+				if yuzey >= mesh3d.get_surface_override_material_count():
+					glb_cel = false
+					continue
+				var yuzey_cel: ShaderMaterial = mesh3d.get_surface_override_material(yuzey) as ShaderMaterial
+				glb_cel = glb_cel and yuzey_cel != null and yuzey_cel.shader == cel_shader
+		_esit_dogrula(v, [oyuncu_cel, glb_cel], [true, true])
+		oyuncu.free()
+		ornek.free()
+
+	v = "G2_AC3_DUZ_MALZEME_UNSHADED_KALIR"
+	if _vaka_sec():
+		var duz: StandardMaterial3D = m._duz_malzeme(Color.WHITE)
+		_esit_dogrula(v, [duz is StandardMaterial3D, duz.shading_mode], [true, BaseMaterial3D.SHADING_MODE_UNSHADED])
+
+	v = "G2_AC4_DIREK_SHADER_ALPHA_MALZEMEYI_KORUR"
+	if _vaka_sec():
+		var direk := MeshInstance3D.new()
+		direk.name = "DirekG2"
+		direk.position = Vector3.ZERO
+		direk.mesh = BoxMesh.new()
+		var cel: ShaderMaterial = m._cel_malzeme(Color.WHITE)
+		direk.material_override = cel
+		m.add_child(direk)
+		m.kamera = Camera3D.new()
+		m.kamera.position = Vector3(0, 2, 2)
+		m._direk_saydamligi(Vector3(0, 0, -2), 0.2)
+		_esit_dogrula(v, [direk.material_override, float(cel.get_shader_parameter("alpha"))], [cel, 0.25])
+		direk.free()
+		m.kamera.free()
+		m.kamera = null
+
+	v = "G2_AC4_DIREK_ENGEL_KALKINCA_OPAKLASIR"
+	if _vaka_sec():
+		var direk := MeshInstance3D.new()
+		direk.name = "DirekG2"
+		direk.mesh = BoxMesh.new()
+		var cel: ShaderMaterial = m._cel_malzeme(Color.WHITE)
+		direk.material_override = cel
+		m.add_child(direk)
+		m.kamera = Camera3D.new()
+		m.kamera.position = Vector3(0, 2, 2)
+		m._direk_saydamligi(Vector3(0, 0, -2), 0.2)
+		for _adim in 4:
+			m._direk_saydamligi(Vector3(4, 0, 2), 0.05)
+		_esit_dogrula(v, [direk.material_override, float(cel.get_shader_parameter("alpha"))], [cel, 1.0])
+		direk.free()
+		m.kamera.free()
+		m.kamera = null
+
+	v = "G2_AC2_KAMERADA_OUTLINE_QUAD"
+	if _vaka_sec():
+		var cam := Camera3D.new()
+		m._outline_ekle(cam)
+		var quad := cam.get_node_or_null("G2OutlineQuad") as MeshInstance3D
+		var dogru := quad != null and quad.mesh is QuadMesh and (quad.mesh as QuadMesh).flip_faces and quad.material_override is ShaderMaterial
+		var outline_shader: Shader = load("res://shaders/post_process_outline.gdshader")
+		if dogru:
+			dogru = (quad.material_override as ShaderMaterial).shader == outline_shader and quad.extra_cull_margin >= 1000.0 and quad.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_esit_dogrula(v, dogru, true)
+		cam.free()
+
+	v = "G2_AC8_HIZLI_YARATIK_TURUNCU_CEL"
+	if _vaka_sec():
+		var hizli := Node3D.new()
+		var govde := MeshInstance3D.new()
+		govde.mesh = PrismMesh.new()
+		var siyah_kaynak := StandardMaterial3D.new()
+		siyah_kaynak.albedo_color = Color.BLACK
+		govde.material_override = siyah_kaynak
+		hizli.add_child(govde)
+		m._asset_cel_uygula(hizli, Color.ORANGE)
+		var cel := govde.material_override as ShaderMaterial
+		if cel == null:
+			_basarisiz(v, "fallback PrismMesh icin cel malzeme atanmadi")
+		else:
+			var renk: Color = cel.get_shader_parameter("color")
+			_esit_dogrula(v, [renk.r > 0.8, renk.g > 0.35, renk.b < 0.25, renk.get_luminance() > 0.35], [true, true, true, true])
+		hizli.free()
+
+	v = "G2_AC9_ZEMIN_DIREK_CEL_TABANI_AYDINLIK"
+	if _vaka_sec():
+		var arena_sahnesi: PackedScene = load("res://assets/arena.glb")
+		var arena: Node3D = m._asset_ornekle(arena_sahnesi, "Arena")
+		root.add_child(arena)
+		var zemin_sayisi: int = 0
+		var direk_sayisi: int = 0
+		var renkler_dogru: bool = true
+		for dugum in arena.find_children("*", "MeshInstance3D", true, false):
+			var parca: MeshInstance3D = dugum as MeshInstance3D
+			if parca.name.begins_with("Zemin") or parca.name.begins_with("Direk"):
+				var cel: ShaderMaterial = parca.material_override as ShaderMaterial
+				if cel == null and parca.mesh != null and parca.mesh.get_surface_count() > 0:
+					cel = parca.get_surface_override_material(0) as ShaderMaterial
+				var beklenen: Color = m._soluklastir(m.ZEMIN_CEL_RENGI if parca.name.begins_with("Zemin") else m.DIREK_CEL_RENGI)
+				if cel == null:
+					renkler_dogru = false
+				else:
+					var cel_renk: Color = cel.get_shader_parameter("color")
+					renkler_dogru = renkler_dogru and cel_renk.is_equal_approx(beklenen)
+				zemin_sayisi += 1 if parca.name.begins_with("Zemin") else 0
+				direk_sayisi += 1 if parca.name.begins_with("Direk") else 0
+		_esit_dogrula(v, [zemin_sayisi > 0, direk_sayisi > 0, renkler_dogru], [true, true, true])
+		root.remove_child(arena)
+		arena.free()
+
+	v = "G2_PACKED_SCENE_TUTULURKEN_ORNEK_YASAM_DONGUSU"
+	if _vaka_sec():
+		var tutulan_sahne: PackedScene = load("res://assets/arena.glb")
+		var gecici_ornek: Node3D = m._asset_ornekle(tutulan_sahne, "Arena")
+		root.add_child(gecici_ornek)
+		root.remove_child(gecici_ornek)
+		gecici_ornek.free()
+		_esit_dogrula(v, [tutulan_sahne != null, tutulan_sahne.can_instantiate()], [true, true])
+
+	v = "G2_COK_YUZEYLI_MESH_RENKLERI_KORUNUR"
+	if _vaka_sec():
+		var coklu := ArrayMesh.new()
+		var kirmizi_diziler: Array = []
+		kirmizi_diziler.resize(Mesh.ARRAY_MAX)
+		kirmizi_diziler[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3.UP])
+		coklu.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, kirmizi_diziler)
+		var mavi_diziler: Array = []
+		mavi_diziler.resize(Mesh.ARRAY_MAX)
+		mavi_diziler[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3.LEFT, Vector3.UP])
+		coklu.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, mavi_diziler)
+		var kirmizi := StandardMaterial3D.new()
+		kirmizi.albedo_color = Color.RED
+		var mavi := StandardMaterial3D.new()
+		mavi.albedo_color = Color.BLUE
+		coklu.surface_set_material(0, kirmizi)
+		coklu.surface_set_material(1, mavi)
+		var parca: MeshInstance3D = MeshInstance3D.new()
+		parca.mesh = coklu
+		m._asset_cel_uygula(parca)
+		var cel0: ShaderMaterial = parca.get_surface_override_material(0) as ShaderMaterial
+		var cel1: ShaderMaterial = parca.get_surface_override_material(1) as ShaderMaterial
+		_esit_dogrula(v, [parca.get_surface_override_material_count(), cel0 != null, cel1 != null, cel0.shader, cel1.shader, cel0 != cel1, cel0.get_shader_parameter("color"), cel1.get_shader_parameter("color")], [2, true, true, cel_shader, cel_shader, true, m._soluklastir(Color.RED), m._soluklastir(Color.BLUE)])
+		parca.free()
+
+	v = "G2_AC10_DUSUNCE_ETIKETI_OUTLINE_USTUNDE"
+	if _vaka_sec():
+		var cam := Camera3D.new()
+		m._outline_ekle(cam)
+		var quad := cam.get_node("G2OutlineQuad") as MeshInstance3D
+		var dusman := Node3D.new()
+		var etiket: Label3D = m._dusunce_etiketi_hazirla(dusman)
+		var outline_onceligi: int = (quad.material_override as ShaderMaterial).render_priority
+		_esit_dogrula(v, etiket.render_priority > outline_onceligi, true)
+		dusman.free()
+		cam.free()
+
+	v = "G2_AC7_DUZ_GORSEL_CEL_VE_OUTLINE_KAPALI"
+	if _vaka_sec():
+		var bayraklar: Dictionary = m._gorsel_bayraklari_oku(PackedStringArray(["--duz-gorsel"]))
+		m.duz_gorsel = bayraklar.duz_gorsel
+		m.cizgisiz = bayraklar.cizgisiz
+		var oyuncu := Node3D.new()
+		var govde := MeshInstance3D.new()
+		govde.name = "Govde"
+		govde.mesh = BoxMesh.new()
+		oyuncu.add_child(govde)
+		var renk_indeksi: int = 2
+		var eski_renk: Color = m._oyuncu_renkleri()[renk_indeksi]
+		m._boya(oyuncu, eski_renk)
+		var govde_malzeme: StandardMaterial3D = govde.material_override as StandardMaterial3D
+		var cam := Camera3D.new()
+		m._outline_ekle(cam)
+		var outline: Node = cam.get_node_or_null("G2OutlineQuad")
+		var dusman_sahnesi: PackedScene = load("res://assets/dusman_kup.glb")
+		var duz_dusman: Node3D = m._asset_ornekle(dusman_sahnesi, "Dusman")
+		var dusman_meshleri: Array[Node] = duz_dusman.find_children("*", "MeshInstance3D", true, false)
+		var dusman_cel_yok: bool = not dusman_meshleri.is_empty()
+		for mesh in dusman_meshleri:
+			dusman_cel_yok = dusman_cel_yok and not (mesh as MeshInstance3D).material_override is ShaderMaterial
+		var arena_sahnesi: PackedScene = load("res://assets/arena.glb")
+		var duz_arena: Node3D = m._asset_ornekle(arena_sahnesi, "Arena")
+		var zemin_direk_sayisi: int = 0
+		var zemin_direk_cel_yok: bool = true
+		for mesh in duz_arena.find_children("*", "MeshInstance3D", true, false):
+			var mesh3d: MeshInstance3D = mesh as MeshInstance3D
+			if mesh3d.name.begins_with("Zemin") or mesh3d.name.begins_with("Direk"):
+				zemin_direk_sayisi += 1
+				zemin_direk_cel_yok = zemin_direk_cel_yok and not mesh3d.material_override is ShaderMaterial
+		_esit_dogrula(v, [bayraklar, govde_malzeme != null, govde_malzeme.shading_mode != BaseMaterial3D.SHADING_MODE_UNSHADED, govde_malzeme.albedo_color, eski_renk, dusman_cel_yok, zemin_direk_sayisi > 0, zemin_direk_cel_yok, is_instance_valid(outline)], [{"duz_gorsel": true, "cizgisiz": false}, true, true, m.RENKLER_ESKI[renk_indeksi], m.RENKLER_ESKI[renk_indeksi], true, true, true, false])
+		oyuncu.free()
+		duz_dusman.free()
+		duz_arena.free()
+		cam.free()
+
+	v = "G2_CIZGISIZ_OUTLINE_KAPALI_CEL_ACIK"
+	if _vaka_sec():
+		var bayraklar: Dictionary = m._gorsel_bayraklari_oku(PackedStringArray(["--cizgisiz"]))
+		m.duz_gorsel = bayraklar.duz_gorsel
+		m.cizgisiz = bayraklar.cizgisiz
+		var oyuncu := Node3D.new()
+		var govde := MeshInstance3D.new()
+		govde.name = "Govde"
+		govde.mesh = BoxMesh.new()
+		oyuncu.add_child(govde)
+		m._boya(oyuncu, Color.RED)
+		var cam := Camera3D.new()
+		m._outline_ekle(cam)
+		var outline: Node = cam.get_node_or_null("G2OutlineQuad")
+		_esit_dogrula(v, [bayraklar, govde.material_override is ShaderMaterial, is_instance_valid(outline)], [{"duz_gorsel": false, "cizgisiz": true}, true, false])
+		oyuncu.free()
+		cam.free()
+	m.free()
 
 # F2.10: yerel model (Ollama) sağlayıcı sırası, istek gövdesi, ısınma (RED önce yazıldı)
 func _d(x: Variant) -> Dictionary:
