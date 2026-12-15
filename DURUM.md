@@ -19,7 +19,7 @@
 | F2.4 | ✅ | EVREN anahtarı: ortam değişkeni `EVREN_LLM_API_KEY` (eski EVREN_API_KEY kaldırıldı) | Haiku | Anahtar ASLA koda/loga; yoksa `KOMUTAN_DEVRE_DISI reason=anahtar_yok` |
 | F2.5 | ✅ | Düşünce metni Label3D ile kafa üstünde; host'un kendi oyuncusu da algılanıyor | Haiku | Host + istemci karesinde "yaklas" yazısı görüldü; istemci HUD "Dalga 1" (durum paketiyle senkron) |
 | F2.6 | ✅ HATA DEĞİL | İstemcide yaratık az görünmesi | Claude (+Gemini tarama, Codex teşhis logu) | Teşhis: istemci düğümleri ağaçta, görünür, modelli; tüm yaratık konumları host ile BİREBİR aynı (`kanit/f26_teshis_*.log`). Yaratıklar oyuncudan 7–11 m uzakta, kamera görüşü dışında; önceki kare farkı kayıt zamanlaması. Teşhis logları geri alındı |
-| F2.18 | ⬜ | Yaratıklar BALANCED/SEPARATE altında oyunculara 7–11 m mesafede bekliyor (ilk yaratık 7,6 m'de duruyor), saldırıya girmiyor gibi | | Oynanış kararı: takimi_ayir/mesafe_koru ne kadar uzak durmalı? Kullanıcıya sorulacak |
+| F2.18 | ✅ KARAR | Yaratıkların 7–11 m uzakta beklemesi | Kullanıcı | Kullanıcı kararı 2026-12-15: uzakta beklemesi DOĞRU (takimi_ayir / mesafe_koru tasarım gereği). Değişiklik yok |
 | F2.7 | 🟡 | EVREN komutan cevabı yaratık davranışına (utility ağırlıkları) bağlandı | Haiku | f27 13/0, tam suite 171/0 ×3, kapı GEÇTİ. Gerçek koşu EVREN code=0 → BALANCED fallback; canlı etki kanıtlanmadı. Rapor: `f27-rapor.md`. Commit/push YOK |
 | F2.8 | ✅ | Düşünce yazıları küçük, süreli, kümeli, Türkçe | Codex | 231/0, kapı GEÇTİ. Gemini web 1. inceleme RED (bellek sızıntısı + kontur solmuyor) → düzeltildi, 2. inceleme ONAY. Kare `kanit/f28_host_120.png`: tek 'Yaklaş ×6' |
 | F2.17 | ✅ | Düşünce etiketi kümelemesi: kararlı temsilci, ömür en yeni üyeye göre, üye tabanlı dikey katman | Codex | İlk tam zincir: Gemini web tarama → Codex (tarama kilidiyle) → testler 234/0 → ChatGPT web inceleme RED (test zayıf) → güçlendirildi → ONAY; kapı GEÇTİ |
@@ -61,6 +61,7 @@ Durum simgeleri: ⬜ yapılmadı · 🟡 sürüyor · ✅ bitti · ⏸ ertelendi
 ## 6. Günlük (en yeni üstte; her ajan 1 satır ekler)
 | Tarih | Kim | Ne yaptı | Sonuç / sonraki |
 |---|---|---|---|
+| 2026-12-15 | Kullanıcı | F2.18: yaratıkların uzakta beklemesi doğru davranış | Kapatıldı |
 | 2026-12-15 | Claude + Gemini web + Codex | F2.6 teşhis: senkron doğru, sorun kamera/mesafe; F2.18 açıldı | — |
 | 2026-12-15 | Codex | F2.6 Adım 1c: host/istemci teşhis loglarına tüm yaratık konumlarını, istemciye aktif kamera ve yerel oyuncu konumunu ekledi | Yalnız teşhis logu genişletildi; davranış değişmedi, Godot çalıştırılmadı, commit yapılmadı |
 | 2026-12-15 | Codex | F2.6 Adım 1b: `HOST_DURUM_YAYIN` loguna `id0`, `konum0` ve varsa `dugum0` alanlarını ekledi | Yalnız teşhis logu genişletildi; davranış değişmedi, Godot çalıştırılmadı, commit yapılmadı |
