@@ -42,7 +42,7 @@ func _ana_kosucu() -> void:
 	var calistirilabilir := OS.get_executable_path()
 	var proje_yolu := ProjectSettings.globalize_path("res://")
 	var headless := DisplayServer.get_name() == "headless"
-	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 17}
+	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 17, "f220": 6}
 	for suite in vaka_sayilari:
 		for vaka in vaka_sayilari[suite]:
 			var cikti: Array = []
@@ -153,6 +153,8 @@ func _alt_kosucu(suite: String) -> void:
 			_g2_testleri()
 		"f219":
 			_f219_testleri()
+		"f220":
+			_f220_testleri()
 		_:
 			_basarisiz("suite_%s" % suite, "bilinmeyen suite")
 
@@ -2400,4 +2402,72 @@ func _f219_testleri() -> void:
 			var s = _cagir(a, &"hareket_hesapla", [Vector3(6, 0, 0), Vector3(0, 0, 0), 2.0, 1.0, ["yaklas", "mesafe_koru"], [], INF], v)
 			if s != null:
 				_esit_dogrula(v, _f219_yakin(s, Vector3(6, 0, 0)), true)
+
+
+# Uyarlandı: YOK — glue: F2.20 saldırı entegrasyonu için tek oyunculu host sahnesi ve sabit yaratık kurar
+func _f220_kur() -> Variant:
+	var m = _dovus_sahne_kur()
+	m.creature_planner_enabled = false
+	m.dalga_durum = "AKTIF"
+	m.sunucu_dusman[220] = {"pos": Vector3(1.2, 0, 0), "tip": 0, "can": 50}
+	return m
+
+
+# Uyarlandı: YOK — glue: F2.20 host telegraf, menzil iptali, istemci otoritesi ve ajan menzil sözleşmesini sınar
+func _f220_testleri() -> void:
+	var v := "F220_1_2M_TELEGRAF_SONUNDA_HASAR"
+	if _vaka_sec():
+		var m = _f220_kur()
+		m._sunucu_adim(0.0)
+		m._sunucu_adim(0.51)
+		_esit_dogrula(v, [m.takim_can, m.sunucu_dusman.has(220)], [9, false])
+		m.free()
+
+	v = "F220_PLANNER_1_2M_DURUR_VE_TELEGRAF_SONUNDA_HASAR"
+	if _vaka_sec():
+		var m = _f220_kur()
+		m.creature_planner_enabled = true
+		m.sunucu_dusman[220].pos = Vector3(3, 0, 0)
+		for adim in 10:
+			m._sunucu_adim(0.1)
+		var durma_mesafesi: float = m.sunucu_dusman[220].pos.distance_to(m.oyuncular[1].position)
+		m._sunucu_adim(0.51)
+		_esit_dogrula(v, [is_equal_approx(durma_mesafesi, 1.2), m.takim_can, m.sunucu_dusman.has(220)], [true, 9, false])
+		m.free()
+
+	v = "F220_TELEGRAF_BITMEDEN_HASAR_YOK"
+	if _vaka_sec():
+		var m = _f220_kur()
+		m._sunucu_adim(0.0)
+		m._yaratik_saldiri_adim(220, m.oyuncular[1], 0.49)
+		_esit_dogrula(v, [m.takim_can, m.sunucu_dusman.has(220), m.sunucu_dusman[220].has("saldiri_telegraf_kalan")], [10, true, true])
+		m.free()
+
+	v = "F220_TELEGRAFTA_MENZILDEN_CIKARSA_VURMAZ"
+	if _vaka_sec():
+		var m = _f220_kur()
+		m._sunucu_adim(0.0)
+		m.oyuncular[1].position = Vector3(5, 0, 0)
+		m._yaratik_saldiri_adim(220, m.oyuncular[1], 0.51)
+		_esit_dogrula(v, [m.takim_can, m.sunucu_dusman.has(220), m.sunucu_dusman[220].has("saldiri_telegraf_kalan")], [10, true, false])
+		m.free()
+
+	v = "F220_ISTEMCI_HASAR_UYGULAMAZ"
+	if _vaka_sec():
+		var m = _f220_kur()
+		m._sunucu_adim(0.0)
+		var istemci: ENetMultiplayerPeer = ENetMultiplayerPeer.new()
+		istemci.create_client("127.0.0.1", 65534)
+		m.multiplayer.multiplayer_peer = istemci
+		m._sunucu_adim(1.0)
+		_esit_dogrula(v, [m.takim_can, m.sunucu_dusman.has(220), m.sunucu_dusman[220].has("saldiri_telegraf_kalan")], [10, true, true])
+		m.multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+		istemci.close()
+		m.free()
+
+	v = "F220_SALDIRI_MENZILI_DURMA_MESAFESINDEN_BUYUK"
+	if _vaka_sec():
+		var main_kaynagi = load("res://main.gd")
+		var ajan_kaynagi = load("res://ai/yaratik_ajan.gd")
+		_esit_dogrula(v, float(main_kaynagi.YARATIK_SALDIRI_MENZILI) > float(ajan_kaynagi.DURMA_MESAFESI), true)
 

@@ -69,6 +69,8 @@ const DUSUNCE_GOSTERIM_SURESI := 2.5
 const DUSUNCE_SOLMA_SURESI := 0.5
 const DUSUNCE_KUME_MESAFESI := 2.5
 const DUSUNCE_KATMAN_YUKSEKLIGI := 0.35
+const YARATIK_SALDIRI_MENZIL_PAYI := 0.15
+const YARATIK_SALDIRI_MENZILI := YARATIK_AJAN.DURMA_MESAFESI + YARATIK_SALDIRI_MENZIL_PAYI
 const DUSUNCE_ETIKETLERI := {
 	"yaklas": "Yaklaş", "takimi_ayir": "Ayır", "tuket": "Yor",
 	"ritmi_boz": "Ritmi boz", "hayatta_kal": "Geri çekil", "gozle": "Gözle",
@@ -1167,6 +1169,8 @@ func _gorus_uygula(ben: Node3D) -> void:
 
 # Uyarlandı: YOK — glue: sunucu adımı; düşman darbesi Dovus.blok_darbesi ile çözülür (blok/hasar)
 func _sunucu_adim(dt: float) -> void:
+	if not multiplayer.is_server():
+		return
 	gecen_sure += dt
 	dogma_sayac -= dt
 	_dalga_adim(dt)
@@ -1181,9 +1185,7 @@ func _sunucu_adim(dt: float) -> void:
 			# Uyarlandı: YOK — glue: CREATURE_PLANNER_ENABLED=false yolu; Faz 1 "en yakın oyuncuya yürü" davranışı aynen korunur
 			var hiz := 3.2 if d.tip == 1 else 1.8
 			d.pos += (hedef.position - d.pos).normalized() * hiz * dt
-		if d.pos.distance_to(hedef.position) < 0.7:
-			sunucu_dusman.erase(did)
-			_darbe_uygula(oyuncular.find_key(hedef), d.pos)
+		_yaratik_saldiri_adim(did, hedef, dt)
 	for ajan_id in yaratik_ajanlari.keys():
 		if not sunucu_dusman.has(ajan_id):
 			yaratik_ajanlari.erase(ajan_id)
@@ -1211,6 +1213,35 @@ func _sunucu_adim(dt: float) -> void:
 			dusunce_durumu.erase(k)
 	var oyuncu_paketi: Dictionary = _oyuncu_durum_paketi()
 	durum.rpc(ids, konumlar, tipler, takim_can, skor, dalga_no, dusunce_durumu, komutan_strateji, oyuncu_paketi.ids, oyuncu_paketi.konumlar, oyuncu_paketi.yonler)
+
+
+# Uyarlandı: YOK — glue: host yaratık saldırısını menzil, tek telegraf kuyruğu ve darbe anında hedef doğrulamasıyla yürütür
+func _yaratik_saldiri_adim(did: int, hedef: Node3D, dt: float) -> void:
+	if not sunucu_dusman.has(did):
+		return
+	var d: Dictionary = sunucu_dusman[did]
+	if d.has("saldiri_telegraf_kalan"):
+		var hedef_id: int = int(d.get("saldiri_hedef_id", -1))
+		if not oyuncular.has(hedef_id) or d.pos.distance_to((oyuncular[hedef_id] as Node3D).position) > YARATIK_SALDIRI_MENZILI:
+			d.erase("saldiri_telegraf_kalan")
+			d.erase("saldiri_hedef_id")
+			return
+		var kalan: float = float(d["saldiri_telegraf_kalan"]) - dt
+		if kalan > 0.0:
+			d["saldiri_telegraf_kalan"] = kalan
+			return
+		var darbe_konumu: Vector3 = d.pos
+		sunucu_dusman.erase(did)
+		_darbe_uygula(hedef_id, darbe_konumu)
+		return
+	if d.pos.distance_to(hedef.position) > YARATIK_SALDIRI_MENZILI:
+		return
+	var hedef_id: int = int(oyuncular.find_key(hedef))
+	if not yaratik_ajanlari.has(did):
+		yaratik_ajanlari[did] = YARATIK_AJAN.new()
+	var sonuc: Dictionary = yaratik_ajanlari[did].saldiri_planini_kuyrukla(_simdi(), false, {"action": "saldir", "target_id": hedef_id})
+	d["saldiri_telegraf_kalan"] = float(sonuc.get("telegraph_seconds", 0.0))
+	d["saldiri_hedef_id"] = hedef_id
 
 
 # Uyarlandı: YOK — glue: host'un kabul edilmiş oyuncu düğümlerini durum yayını için paralel dizilere döker

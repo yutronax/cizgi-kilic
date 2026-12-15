@@ -1,0 +1,3 @@
+[ORTA] tests/calistir.gd:2433 — Planner vakasında 1,2 m'ye ulaşınca takım canının hâlâ 10 olduğu ve telegrafın başladığı doğrulanmıyor (erken hasar regresyonu kaçabilir) — son _sunucu_adim(0.51) öncesi can ve telegraf durumunu doğrula.
+ENGEL: YOK
+KARAR: ONAY
