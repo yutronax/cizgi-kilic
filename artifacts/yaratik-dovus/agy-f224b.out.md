@@ -1,0 +1,1 @@
+- [calistir.gd](file:///C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/godot/tests/calistir.gd#L2862-L2877): `ic`, `dis`, `taban`, `gorus_ic`, `soguma_ic`, `soguma_dis` değişkenlerine açık `Dictionary` tipi verildi (f224: 6 vaka).

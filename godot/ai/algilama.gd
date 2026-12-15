@@ -15,12 +15,17 @@ func guncelle(girdi: Dictionary) -> Dictionary:
 	var gorunur: bool = bool(girdi.get("visible", false)) and not bool(girdi.get("los_blocked", false))
 	var duyuldu: bool = bool(girdi.get("heard", false))
 	if (gorunur or duyuldu) and girdi.has("position"):
-		_bilgi[pid] = {
+		var kayit: Dictionary = {
 			"zaman": simdi,
 			"konum": girdi["position"],
 			"blok": bool(girdi.get("blocking", false)),
 			"stamina_bandi": stamina_bandi(float(girdi.get("stamina", -1.0))),
 		}
+		if girdi.has("gorus_icinde"):
+			kayit["gorus_icinde"] = bool(girdi["gorus_icinde"])
+		if girdi.has("gorus_aci"):
+			kayit["gorus_aci"] = float(girdi["gorus_aci"])
+		_bilgi[pid] = kayit
 	return taze_bilgi(pid, simdi)
 
 
@@ -30,7 +35,12 @@ func taze_bilgi(pid: int, simdi: float) -> Dictionary:
 	if kayit == null or simdi - float(kayit["zaman"]) > ALGI_SURE:
 		_bilgi.erase(pid)
 		return {"ok": true, "code": "AI_TARGET_UNAVAILABLE", "player_id": pid, "position": null, "blocking": null, "stamina_band": null}
-	return {"ok": true, "code": "AI_PERCEIVED", "player_id": pid, "position": kayit["konum"], "blocking": kayit["blok"], "stamina_band": kayit["stamina_bandi"]}
+	var sonuc: Dictionary = {"ok": true, "code": "AI_PERCEIVED", "player_id": pid, "position": kayit["konum"], "blocking": kayit["blok"], "stamina_band": kayit["stamina_bandi"]}
+	if kayit.has("gorus_icinde"):
+		sonuc["gorus_icinde"] = bool(kayit["gorus_icinde"])
+	if kayit.has("gorus_aci"):
+		sonuc["gorus_aci"] = float(kayit["gorus_aci"])
+	return sonuc
 
 
 # Uyarlandı: YOK — glue: tüm taze hedeflerin sıralı listesi (player_id artan; deterministik)

@@ -42,7 +42,7 @@ func _ana_kosucu() -> void:
 	var calistirilabilir := OS.get_executable_path()
 	var proje_yolu := ProjectSettings.globalize_path("res://")
 	var headless := DisplayServer.get_name() == "headless"
-	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 22, "f220": 6, "f221": 10, "f222": 7, "f223": 8}
+	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 22, "f220": 6, "f221": 10, "f222": 7, "f223": 8, "f224": 6}
 	for suite in vaka_sayilari:
 		for vaka in vaka_sayilari[suite]:
 			var cikti: Array = []
@@ -161,6 +161,8 @@ func _alt_kosucu(suite: String) -> void:
 			_f221_testleri()
 		"f223":
 			_f223_testleri()
+		"f224":
+			_f224_testleri()
 		_:
 			_basarisiz("suite_%s" % suite, "bilinmeyen suite")
 
@@ -937,7 +939,7 @@ func _yaratik_zihni_testleri() -> void:
 		var ajan = _ai_nesne(AI_AJAN, v)
 		var sonuc = _cagir(ajan, "karar_ver", [{"host": true, "enemy_id": 31, "seed": 77, "players": [{"id": 1, "visible": true, "position": Vector3(0, 0, 3)}]}], v)
 		# F2.15: taban skor ölçeği yeniden dengelendi
-		if sonuc != null: _esit_dogrula(v, sonuc, {"ok": true, "authority": "host", "target_id": 1, "goal": "yaklas", "dusunce_kodu": "yaklas", "neden": "", "strategy": "BALANCED", "scores": {"yaklas": 0.675, "tuket": 0.15, "hayatta_kal": 0.15, "ritmi_boz": 0.15, "takimi_ayir": 0.1}, "plan": ["hedefe_don", "yaklas"], "max_depth": 6})
+		if sonuc != null: _esit_dogrula(v, sonuc, {"ok": true, "authority": "host", "target_id": 1, "goal": "yaklas", "dusunce_kodu": "yaklas", "neden": "", "strategy": "BALANCED", "scores": {"yaklas": 0.675, "tuket": 0.15, "hayatta_kal": 0.15, "ritmi_boz": 0.15, "takimi_ayir": 0.1}, "plan": ["hedefe_don", "yaklas"], "max_depth": 6, "gorus_icinde": true, "gorus_aci": 0.0})
 
 	v = "AC_2_gorunmeyen_kesin_bilgi_sizmaz_ve_4sn_eski"
 	if _vaka_sec():
@@ -1598,6 +1600,7 @@ func _a2_testleri() -> void:
 	var v: String = "A2_YAYIN_TUM_OYUNCULARI_ID_KONUM_YON_ILE_ICERIR"
 	if _vaka_sec():
 		var m = _dovus_sahne_kur()
+		m.oyuncular[1].rotation.y = PI
 		m._oyuncu_ekle(2)
 		m.oyuncular[1].position = Vector3(1, 0, 2)
 		m.oyuncular[1].rotation.y = 0.25
@@ -1621,6 +1624,7 @@ func _a2_testleri() -> void:
 	v = "A2_DIGER_OYUNCU_PAKETE_DOGRU_YUMUSAR"
 	if _vaka_sec():
 		var m = _dovus_sahne_kur()
+		m.oyuncular[1].rotation.y = PI
 		m._oyuncu_ekle(2)
 		m.oyuncular[2].position = Vector3.ZERO
 		m._oyuncu_hedeflerini_kaydet(PackedInt32Array([2]), PackedVector3Array([Vector3(4, 0, 0)]), PackedFloat32Array([0.75]), 1)
@@ -1646,6 +1650,7 @@ func _a2_testleri() -> void:
 	v = "A2_HOST_DURUM_OYUNCU_PAKETINI_UYGULAMAZ"
 	if _vaka_sec():
 		var m = _dovus_sahne_kur()
+		m.oyuncular[1].rotation.y = PI
 		m._oyuncu_ekle(2)
 		m.oyuncular[1].position = Vector3(2, 0, 2)
 		m.oyuncular[1].rotation.y = 0.25
@@ -2456,6 +2461,7 @@ func _f219_testleri() -> void:
 		var m = _dovus_sahne_kur()
 		m.creature_planner_enabled = true
 		m.dalga_durum = "AKTIF"
+		m.oyuncular[1].rotation.y = PI
 		m._oyuncu_ekle(2)
 		m.oyuncular[2].position = Vector3(0, m.ALGI_MESAFESI, 4)
 		m._oyuncu_ekle(3)
@@ -2781,6 +2787,7 @@ func _f222_testleri() -> void:
 		var m = _dovus_sahne_kur()
 		m._oyuncu_ekle(1)
 		m.oyuncular[1].position = Vector3.ZERO
+		m.oyuncular[1].rotation.y = PI
 		m.sunucu_dusman[10] = {"pos": Vector3(0, 0, 2.0), "tip": 0, "can": 10.0}
 		var peer := ENetMultiplayerPeer.new()
 		peer.create_client("127.0.0.1", 7777)
@@ -2818,6 +2825,7 @@ func _f222_testleri() -> void:
 		var m = _dovus_sahne_kur()
 		m._oyuncu_ekle(1)
 		m.oyuncular[1].position = Vector3.ZERO
+		m.oyuncular[1].rotation.y = PI
 		m.sunucu_dusman[10] = {"pos": Vector3(0, 0, 2.0), "tip": 0, "can": 10.0}
 		m.yaratik_zihni_adim(10, 1.0)
 		var yeni_can := float(m.sunucu_dusman[10]["can"])
@@ -2836,6 +2844,81 @@ func _f222_testleri() -> void:
 		var katana_yok: bool = d.find_child("Katana*", true, false) == null
 		var kontrol_yok: bool = (not m.oyuncular.has(5)) and (not m.anim.has(5))
 		_esit_dogrula(v, [d.find_child("Govde*", true, false) != null, katana_yok, kontrol_yok], [true, true, true])
+		m.free()
+
+
+func _f224_testleri() -> void:
+	var utility_betik := load("res://ai/utility_hedef_secici.gd")
+	var ajan_betik := load("res://ai/yaratik_ajan.gd")
+	var v := "F224_ARKADAKI_YARATIK_GORUS_DISI"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m._oyuncu_ekle(1)
+		var o: Node3D = m.oyuncular[1]
+		o.position = Vector3.ZERO
+		o.rotation.y = 0.0
+		var ondeki: Dictionary = m._yaratik_gorus_bilgisi(o, Vector3(0, 0, -4.0))
+		var arkadaki: Dictionary = m._yaratik_gorus_bilgisi(o, Vector3(0, 0, 4.0))
+		_esit_dogrula(v, [bool(ondeki["gorus_icinde"]), bool(arkadaki["gorus_icinde"])], [true, false])
+		m.free()
+
+	v = "F224_GORUS_DISI_YAKLAS_YUKSEK"
+	if _vaka_sec():
+		var u = utility_betik.new()
+		var ic: Dictionary = u.hedef_sec({"target_id": 1, "gorus_icinde": true, "gorus_disi_aci": 0.0, "can_orani": 1.0}, {})
+		var dis: Dictionary = u.hedef_sec({"target_id": 1, "gorus_icinde": false, "gorus_disi_aci": 180.0, "can_orani": 1.0}, {})
+		_esit_dogrula(v, float(dis["scores"]["yaklas"]) > float(ic["scores"]["yaklas"]), true)
+
+	v = "F224_GORUS_ICINDE_DUSUK_CAN_HAYATTA_KAL"
+	if _vaka_sec():
+		var u = utility_betik.new()
+		var taban: Dictionary = u.hedef_sec({"target_id": 1, "can_orani": 0.45}, {})
+		var gorus_ic: Dictionary = u.hedef_sec({"target_id": 1, "gorus_icinde": true, "can_orani": 0.45}, {})
+		_esit_dogrula(v, float(gorus_ic["scores"]["hayatta_kal"]) > float(taban["scores"]["hayatta_kal"]), true)
+
+	v = "F224_SOGUMADA_HAYATTA_KAL_SECILMEZ"
+	if _vaka_sec():
+		var u = utility_betik.new()
+		var soguma_ic: Dictionary = u.hedef_sec({"target_id": 1, "gorus_icinde": true, "can_orani": 0.2, "hayatta_kal_izinli": false, "geri_cekilme_zorunlu_yaklas": true}, {})
+		var soguma_dis: Dictionary = u.hedef_sec({"target_id": 1, "gorus_icinde": false, "can_orani": 0.2, "hayatta_kal_izinli": false, "geri_cekilme_zorunlu_yaklas": true}, {})
+		_esit_dogrula(v, [String(soguma_ic["goal"]), String(soguma_dis["goal"])], ["yaklas", "yaklas"])
+
+	v = "F224_UTILITY_LOG_VE_DUSUNCE_ARKADAN"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		var ajan = ajan_betik.new()
+		var karar: Dictionary = ajan.karar_ver({"host": true, "now": 1.0, "enemy_id": 1, "enemy_pos": Vector3(0, 0, 4.0), "seed": 1, "players": [{"id": 1, "visible": true, "position": Vector3.ZERO, "gorus_icinde": false, "gorus_aci": 180.0}], "can_orani": 1.0})
+		m._utility_logla(1, karar)
+		var log_ok: bool = m.son_utility_log.contains("gorus=dis") and m.son_utility_log.contains("aci=180.0")
+		_esit_dogrula(v, [String(karar["dusunce_kodu"]), m._dusunce_gorunum_metni(String(karar["dusunce_kodu"])), bool(karar["gorus_icinde"]), is_equal_approx(float(karar["gorus_aci"]), 180.0), log_ok], ["yaklas:arkadan", "Arkadan yaklaş", false, true, true])
+		m.free()
+
+	v = "F224_GORUS_DISI_ACI_KARAR_VERE_ULASIR"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m._oyuncu_ekle(1)
+		m.oyuncular[1].position = Vector3.ZERO
+		m.oyuncular[1].rotation.y = 0.0
+		m.sunucu_dusman[7] = {"pos": Vector3(3.0, 0, 3.0), "tip": 0, "can": float(m.DUSMAN_CAN)}
+		var beklenen_gorus: Dictionary = m._yaratik_gorus_bilgisi(m.oyuncular[1], Vector3(3.0, 0, 3.0))
+		var beklenen_aci: float = float(beklenen_gorus["gorus_aci"])
+		m.yaratik_zihni_adim(7, 0.1)
+		var aci_metni: String = "aci=%.1f" % beklenen_aci
+		_esit_dogrula(v, [String(m.sunucu_dusman[7].get("dusunce_kodu", "")), m.son_utility_log.contains(aci_metni)], ["yaklas:arkadan", true])
+		m.free()
+
+	v = "F224_IKI_OYUNCU_SECILEN_HEDEF_GORUS"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m._oyuncu_ekle(1)
+		m._oyuncu_ekle(2)
+		m.oyuncular[1].position = Vector3(0, 0, -5.0)
+		m.oyuncular[1].rotation.y = PI
+		m.oyuncular[2].position = Vector3(0, 0, 2.0)
+		m.oyuncular[2].rotation.y = PI
+		m.sunucu_dusman[8] = {"pos": Vector3.ZERO, "tip": 0, "can": float(m.DUSMAN_CAN)}
+		var adim: Dictionary = m.yaratik_zihni_adim(8, 0.1)
+		_esit_dogrula(v, [int(adim["perceived_player_id"]), String(m.sunucu_dusman[8].get("dusunce_kodu", "")), m.son_utility_log.contains("gorus=dis")], [2, "yaklas:arkadan", true])
 		m.free()
 
 

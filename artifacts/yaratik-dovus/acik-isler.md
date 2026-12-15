@@ -7,3 +7,10 @@
 
 ## 2026-12-15 21:43 inceleme d27d8b38c180
 [KÜÇÜK] DURUM.md — tek satır birleştirme diff'te görünmüyor.
+
+## 2026-12-15 22:05 inceleme 981ff2fb0b0e
+[KÜÇÜK] DURUM.md:84 — F2.24 günlük satırlarını tek satırda birleştir.
+
+## 2026-12-15 22:18 inceleme 4cf73baccc11
+[ORTA] tests/calistir.gd:2910 — F224_IKI_OYUNCU_SECILEN_HEDEF_GORUS: sırtı dönük oyuncu 2 zaten daha yakın; eski _en_yakin_oyuncu hatasını ayırt etmiyor — seçilen UZAK hedefin sırtı dönük olduğu vaka ekle.
+[KÜÇÜK] DURUM.md — F2.24 günlük satırları birleştirmesi diff'te yok.

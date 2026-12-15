@@ -1504,6 +1504,8 @@ func _dusunce_gorunum_metni(kod: String) -> String:
 		return "Geri çekil: canım az"
 	if kod == "hayatta_kal:cok_kayip":
 		return "Geri çekil: çok kayıp"
+	if kod == "yaklas:arkadan":
+		return "Arkadan yaklaş"
 	return String(DUSUNCE_ETIKETLERI.get(kod, kod))
 
 
@@ -1624,6 +1626,19 @@ func _spawn_konumu_algilanabilir_yap(aday: Vector3) -> Vector3:
 	return guvenli_spawn.limit_length(11.5)
 
 
+# Uyarlandı: YOK — glue: oyuncunun bakış yönüne göre yaratığın görüş konisi içinde olup olmadığını ve açısını hesaplar
+func _yaratik_gorus_bilgisi(o: Node3D, yaratik_pos: Vector3) -> Dictionary:
+	var fark: Vector3 = yaratik_pos - o.position
+	fark.y = 0.0
+	var mesafe := fark.length()
+	if mesafe <= 0.0001:
+		return {"gorus_icinde": true, "gorus_aci": 0.0}
+	var ileri := _ileri(o)
+	var aci := rad_to_deg(ileri.angle_to(fark / mesafe))
+	var gorus_icinde := aci <= GORUS_ACI * 0.5 and mesafe <= GORUS_MESAFE
+	return {"gorus_icinde": gorus_icinde, "gorus_aci": aci}
+
+
 # Uyarlandı: YOK — glue: host tarafında tek yaratığın algı→karar→hareket adımı; yalnız ajan sonucunu uygular
 func yaratik_zihni_adim(did: int, dt: float) -> Dictionary:
 	var d: Dictionary = sunucu_dusman[did]
@@ -1634,7 +1649,8 @@ func yaratik_zihni_adim(did: int, dt: float) -> Dictionary:
 	for pid in oyuncular:
 		var o: Node3D = oyuncular[pid]
 		var dovus_durumu: Dictionary = _durum(pid)
-		algilananlar.append({"id": pid, "visible": d.pos.distance_to(o.position) <= ALGI_MESAFESI, "position": o.position, "blocking": bool(dovus_durumu.get("blok_aktif", false)), "stamina": float(dovus_durumu.get("stamina", 100.0))})
+		var gorus: Dictionary = _yaratik_gorus_bilgisi(o, d.pos)
+		algilananlar.append({"id": pid, "visible": d.pos.distance_to(o.position) <= ALGI_MESAFESI, "position": o.position, "blocking": bool(dovus_durumu.get("blok_aktif", false)), "stamina": float(dovus_durumu.get("stamina", 100.0)), "gorus_icinde": bool(gorus["gorus_icinde"]), "gorus_aci": float(gorus["gorus_aci"])})
 	var olum_yogunlugu := float(dalga_olen) / float(dalga_toplam) if dalga_toplam > 0 else 0.0
 	var karar: Dictionary = ajan.karar_ver({"host": true, "now": _simdi(), "enemy_id": did, "enemy_pos": d.pos, "seed": did, "players": algilananlar, "komutan_strateji": komutan_strateji, "komut_agirliklari": komutan_agirliklari, "can_orani": float(d.get("can", DUSMAN_CAN)) / float(DUSMAN_CAN), "olum_yogunlugu": olum_yogunlugu, "ritim_duzenli": _saldiri_ritmi_ozeti().begins_with("duzenli")})
 	var uygulanan_plan: Array = karar.get("plan", [])
@@ -1666,6 +1682,9 @@ func yaratik_zihni_adim(did: int, dt: float) -> Dictionary:
 	return {"authority": "host", "perceived_player_id": hedef_id, "agent_moved": hareket, "applied_plan": uygulanan_plan.duplicate()}
 
 
+var son_utility_log: String = ""
+
+
 # Uyarlandı: YOK — glue: host utility kararını yaratık başına en çok saniyede bir kez tanı loguna yazar
 func _utility_logla(did: int, karar: Dictionary) -> void:
 	var simdi := _simdi()
@@ -1681,7 +1700,10 @@ func _utility_logla(did: int, karar: Dictionary) -> void:
 		secilen = "YOK neden=%s" % String(karar.get("code", "AI_NO_PLAN"))
 	var uygulanan_strateji := String(karar.get("strategy", komutan_strateji))
 	var strateji_metni := "%s->%s" % [komutan_strateji, uygulanan_strateji] if uygulanan_strateji != komutan_strateji else uygulanan_strateji
-	print("UTILITY did=%d strateji=%s secilen=%s neden=%s skorlar=%s" % [did, strateji_metni, secilen, String(karar.get("neden", "")), ",".join(parcalar)])
+	var gorus_etiket := "ic" if bool(karar.get("gorus_icinde", true)) else "dis"
+	var gorus_aci := float(karar.get("gorus_aci", 0.0))
+	son_utility_log = "UTILITY did=%d strateji=%s secilen=%s neden=%s gorus=%s aci=%.1f skorlar=%s" % [did, strateji_metni, secilen, String(karar.get("neden", "")), gorus_etiket, gorus_aci, ",".join(parcalar)]
+	print(son_utility_log)
 
 
 # Uyarlandı: YOK — glue: hedef yok sonucunu yaratık başına saniyede en çok bir kez görünür kılar

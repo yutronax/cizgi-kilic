@@ -1,0 +1,5 @@
+- [utility_hedef_secici.gd](file:///C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/godot/ai/utility_hedef_secici.gd): `gorus_icinde` tabanlı `yaklas` (×1.4), `hayatta_kal` (+0.3) ve `ritmi_boz` (+0.15) puanları + soğuma önceliği eklendi.
+- [yaratik_ajan.gd](file:///C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/godot/ai/yaratik_ajan.gd): `gorus_icinde` / `gorus_aci` girdileri `karar_ver` üzerinden `hedef_sec` ve dönüşe bağlandı, `yaklas:arkadan` kodu eklendi.
+- [main.gd](file:///C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/godot/main.gd): `_yaratik_gorus_bilgisi`, `yaratik_zihni_adim` bağlantısı, `UTILITY` `gorus=ic|dis aci=...` logu ve `"Arkadan yaklaş"` metni eklendi.
+- [calistir.gd](file:///C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/godot/tests/calistir.gd): `f224` suite'i 6 vaka ile eklendi.
+- [DURUM.md](file:///C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/DURUM.md): F2.24 🟡 olarak güncellendi ve Günlük satırı eklendi.

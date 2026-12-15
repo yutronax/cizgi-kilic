@@ -40,12 +40,17 @@ func karar_ver(girdi: Dictionary) -> Dictionary:
 		}
 	var simdi := float(girdi.get("now", 0.0))
 	for p in girdi.get("players", []):
-		var algi_sonucu: Dictionary = _algi.guncelle({
+		var algi_girdi: Dictionary = {
 			"now": simdi,
 			"player_id": p.get("id", -1),
 			"visible": bool(p.get("visible", false)),
 			"position": p.get("position", Vector3.ZERO),
-		})
+		}
+		if p.has("gorus_icinde"):
+			algi_girdi["gorus_icinde"] = bool(p["gorus_icinde"])
+		if p.has("gorus_aci"):
+			algi_girdi["gorus_aci"] = float(p["gorus_aci"])
+		var algi_sonucu: Dictionary = _algi.guncelle(algi_girdi)
 		if not bool(algi_sonucu.get("ok", false)):
 			return {"ok": false, "code": "AI_INVALID_PERCEPTION", "target_id": -1, "goal": "", "dusunce_kodu": "gozle", "scores": {}, "plan": VARSAYILAN_PLAN.duplicate(), "search_position": Vector3.ZERO}
 	var taze: Array = _algi.taze_tum(simdi)
@@ -57,7 +62,14 @@ func karar_ver(girdi: Dictionary) -> Dictionary:
 	var durum: Dictionary = _inanc.dunya_durumu(hedef, dusman_konumu, int(girdi.get("enemy_id", -1)), seed)
 	# Uyarlandı: YOK — glue: utility koşullarını yalnız host'un adil algı ve dövüş özetinden gelen sinyallere bağlar
 	durum["blocking"] = bool(hedef.get("blocking", false))
-	durum["gorus_disi_aci"] = bool(girdi.get("gorus_disi_aci", false))
+	var gorus_var: bool = hedef.has("gorus_icinde") or girdi.has("gorus_icinde")
+	var gorus_icinde: bool = bool(hedef.get("gorus_icinde", girdi.get("gorus_icinde", true)))
+	var gorus_aci: float = float(hedef.get("gorus_aci", girdi.get("gorus_aci", 0.0)))
+	var gorus_disi_aci: float = float(girdi.get("gorus_disi_aci", 0.0 if gorus_icinde else gorus_aci))
+	durum["gorus_disi_aci"] = gorus_disi_aci
+	if gorus_var:
+		durum["gorus_icinde"] = gorus_icinde
+	durum["gorus_aci"] = gorus_aci
 	durum["ritim_duzenli"] = bool(girdi.get("ritim_duzenli", false))
 	durum["can_orani"] = float(girdi.get("can_orani", 1.0))
 	durum["olum_yogunlugu"] = float(girdi.get("olum_yogunlugu", 0.0))
@@ -82,17 +94,22 @@ func karar_ver(girdi: Dictionary) -> Dictionary:
 	var karar: Dictionary = _utility.hedef_sec(durum, agirlik)
 	var plan_sonuc: Dictionary = _planlayici.planla(durum, String(karar["goal"]), seed)
 	var plan: Array = plan_sonuc.get("plan", VARSAYILAN_PLAN.duplicate())
+	var dusunce_kodu := "%s:%s" % [karar["goal"], karar["neden"]] if karar["goal"] == "hayatta_kal" else String(karar["goal"])
+	if String(karar["goal"]) == "yaklas" and durum.has("gorus_icinde") and not bool(durum.get("gorus_icinde", true)):
+		dusunce_kodu = "yaklas:arkadan"
 	return {
 		"ok": true,
 		"authority": "host",
 		"target_id": int(hedef["player_id"]),
 		"goal": karar["goal"],
-		"dusunce_kodu": "%s:%s" % [karar["goal"], karar["neden"]] if karar["goal"] == "hayatta_kal" else karar["goal"],
+		"dusunce_kodu": dusunce_kodu,
 		"neden": karar["neden"],
 		"strategy": uygulanan_strateji,
 		"scores": karar["scores"],
 		"plan": plan,
 		"max_depth": PLANLAYICI.MAX_DERINLIK,
+		"gorus_icinde": bool(durum.get("gorus_icinde", true)),
+		"gorus_aci": float(durum.get("gorus_aci", 0.0)),
 	}
 
 

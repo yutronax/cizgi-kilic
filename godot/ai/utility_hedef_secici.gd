@@ -7,6 +7,10 @@ const PROFILLER := {
 	"KILIC_YANKISI": {"break_rhythm": 1.5},
 }
 const HEDEF_SIRASI := ["hayatta_kal", "ritmi_boz", "takimi_ayir", "tuket", "yaklas"]
+const GORUS_DISI_YAKLAS_CARPAN := 1.4
+const GORUS_ICINDE_HAYATTA_KAL_EK := 0.3
+const GORUS_ICINDE_CAN_ESIK := 0.5
+const GORUS_ICINDE_RITIM_EK := 0.15
 const GOAL_WEIGHT_TO_GOAL := {
 	"survive": "hayatta_kal",
 	"blind_angle": "yaklas",
@@ -20,7 +24,10 @@ const GOAL_WEIGHT_TO_GOAL := {
 func hedef_sec(durum: Dictionary, agirliklar: Dictionary) -> Dictionary:
 	var stamina_bandi := String(durum.get("stamina_band", "orta"))
 	var blokluyor := bool(durum.get("blocking", false))
-	var gorus_disi_aci := bool(durum.get("gorus_disi_aci", false))
+	var gorus_icinde_var: bool = durum.has("gorus_icinde")
+	var gorus_icinde: bool = bool(durum.get("gorus_icinde", true))
+	var gorus_disi_aci: float = float(durum.get("gorus_disi_aci", 0.0))
+	var gorus_disi: bool = (not gorus_icinde) if gorus_icinde_var else (gorus_disi_aci > 0.0)
 	var ritim_duzenli := bool(durum.get("ritim_duzenli", false))
 	var can_orani := clampf(float(durum.get("can_orani", 1.0)), 0.0, 1.0)
 	var olum_yogunlugu := clampf(float(durum.get("olum_yogunlugu", 0.0)), 0.0, 1.0)
@@ -34,12 +41,20 @@ func hedef_sec(durum: Dictionary, agirliklar: Dictionary) -> Dictionary:
 		neden = "can_az" if can_orani <= 0.35 else "cok_kayip"
 	var ayirma_tetikli := oyuncu_sayisi >= 2 and takim_mesafesi <= 5.0
 	var puanlar: Dictionary = {
-		"yaklas": (1.2 if blokluyor or gorus_disi_aci else 0.45) * _agirlik(agirliklar, "blind_angle"),
+		"yaklas": (1.2 if blokluyor or gorus_disi else 0.45) * _agirlik(agirliklar, "blind_angle"),
 		"tuket": (1.15 if stamina_bandi == "yuksek" else 0.15) * _agirlik(agirliklar, "exhaust"),
 		"hayatta_kal": -INF if zorunlu_yaklas or not hayatta_kal_izinli else (1.2 if hayatta_kal_tetikli else 0.15) * _agirlik(agirliklar, "survive"),
 		"ritmi_boz": (1.15 if ritim_duzenli else 0.15) * _agirlik(agirliklar, "break_rhythm"),
 		"takimi_ayir": (1.25 if ayirma_tetikli else 0.1) * _agirlik(agirliklar, "separate"),
 	}
+	if gorus_icinde_var:
+		if not gorus_icinde:
+			puanlar["yaklas"] = float(puanlar["yaklas"]) * GORUS_DISI_YAKLAS_CARPAN
+		elif can_orani <= GORUS_ICINDE_CAN_ESIK:
+			if not zorunlu_yaklas and hayatta_kal_izinli:
+				puanlar["hayatta_kal"] = float(puanlar["hayatta_kal"]) + GORUS_ICINDE_HAYATTA_KAL_EK
+		else:
+			puanlar["ritmi_boz"] = float(puanlar["ritmi_boz"]) + GORUS_ICINDE_RITIM_EK
 	if zorunlu_yaklas:
 		return {"target_id": int(durum.get("target_id", -1)), "goal": "yaklas", "score": puanlar["yaklas"], "scores": puanlar, "neden": ""}
 	var secilen := ""
