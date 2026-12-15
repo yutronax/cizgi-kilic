@@ -12,7 +12,7 @@
 | # | Durum | Görev | Sahip | Not |
 |---|---|---|---|---|
 | F1 | ✅ BİTTİ | Faz 1 dövüş sistemi | — | Kullanıcı onayladı. 120 test, gerçek 2 kişilik koşu 0 hata. |
-| F2 | 🟡 ÇEKİRDEK BİTTİ | Faz 2 yaratık zihni (`godot/ai/`) | Haiku | 164 PASS / 0 FAIL, kapı GEÇTİ, gerçek 2 kişilik koşu 0 hata, kareler `artifacts/yaratik-zihni/kanit/*_son.png` (Claude doğruladı). Kalan: F2.6–F2.8. Rapor: `f2-rapor.md`. |
+| F2 | ✅ | Faz 2 yaratık zihni (`godot/ai/`) | Codex/Haiku | Canlıda zincir çalışıyor: yerel Qwen komutan → strateji tablosu → hedef seçimi → düşünce yazısı. 234 PASS / 0 FAIL. Alt işler F2.1–F2.18 |
 | F2.1 | ✅ | Çelişen testler AC_S1↔AC_18, AC_S5↔AC_14: birebir eşitlik yerine zorunlu anahtar kontrolü | Haiku | AC_S5 çıktısında pending, resources_released, game_blocked eklendi |
 | F2.2 | ✅ | Kararsız zamanlama testleri (0,149 vs 0,15): tolerans 1,5 ms (ms çözünürlük) | Haiku | 3 kez üst üste FAIL 0 |
 | F2.3 | ✅ | Dalga sistemi: dalga N'de 4+2N yaratık, ölünce 5 sn ara, HUD "Dalga N" | Haiku | evren_komutan arka planda; geç cevap → KOMUTAN_GEC_CEVAP (ağırlık davranışa bağlanmadı) |
@@ -20,11 +20,11 @@
 | F2.5 | ✅ | Düşünce metni Label3D ile kafa üstünde; host'un kendi oyuncusu da algılanıyor | Haiku | Host + istemci karesinde "yaklas" yazısı görüldü; istemci HUD "Dalga 1" (durum paketiyle senkron) |
 | F2.6 | ✅ HATA DEĞİL | İstemcide yaratık az görünmesi | Claude (+Gemini tarama, Codex teşhis logu) | Teşhis: istemci düğümleri ağaçta, görünür, modelli; tüm yaratık konumları host ile BİREBİR aynı (`kanit/f26_teshis_*.log`). Yaratıklar oyuncudan 7–11 m uzakta, kamera görüşü dışında; önceki kare farkı kayıt zamanlaması. Teşhis logları geri alındı |
 | F2.18 | ✅ KARAR | Yaratıkların 7–11 m uzakta beklemesi | Kullanıcı | Kullanıcı kararı 2026-12-15: uzakta beklemesi DOĞRU (takimi_ayir / mesafe_koru tasarım gereği). Değişiklik yok |
-| F2.7 | 🟡 | EVREN komutan cevabı yaratık davranışına (utility ağırlıkları) bağlandı | Haiku | f27 13/0, tam suite 171/0 ×3, kapı GEÇTİ. Gerçek koşu EVREN code=0 → BALANCED fallback; canlı etki kanıtlanmadı. Rapor: `f27-rapor.md`. Commit/push YOK |
+| F2.7 | ✅ | Komutan stratejisi hedef seçimine bağlandı | Haiku | F2.11/F2.12/F2.14/F2.15 ile canlıda doğrulandı |
 | F2.8 | ✅ | Düşünce yazıları küçük, süreli, kümeli, Türkçe | Codex | 231/0, kapı GEÇTİ. Gemini web 1. inceleme RED (bellek sızıntısı + kontur solmuyor) → düzeltildi, 2. inceleme ONAY. Kare `kanit/f28_host_120.png`: tek 'Yaklaş ×6' |
 | F2.17 | ✅ | Düşünce etiketi kümelemesi: kararlı temsilci, ömür en yeni üyeye göre, üye tabanlı dikey katman | Codex | İlk tam zincir: Gemini web tarama → Codex (tarama kilidiyle) → testler 234/0 → ChatGPT web inceleme RED (test zayıf) → güçlendirildi → ONAY; kapı GEÇTİ |
-| F2.9 | 🟡 | Godot HTTP isteği: `EVREN_HTTP_ERROR code=0` | Haiku | Kök: `result=TIMEOUT` (4.8 enum TIMEOUT=13; motor 60 sn yerine 14 sn'de düşürdü). Düzeltme: motor timeout 0, süre komutan gerçek saniye sayacında. Canlı istek 200 (8.4 sn). 3×171/0, kapı GEÇTİ. Açık: `EVREN_STRATEGY_APPLIED` görülmedi (API 429 eşzamanlı 2 sınırı). Rapor: `f29-rapor.md`. Commit/push YOK |
-| F2.10 | 🟡 | Komutan için yerel model: Ollama `qwen3:4b` (sıra: ollama → evren → BALANCED) | Haiku | 187/0 ×3, kapı GEÇTİ, canlı ollama SUCCESS. Gerçek host koşusunda dalga 1 cevabı gelmedi (EVREN_STRATEGY_APPLIED kanıtlanmadı). Rapor: `artifacts/yaratik-zihni/f210-rapor.md`. Commit/push YOK |
+| F2.9 | ✅ | Godot HTTP zaman aşımı (EVREN) | Haiku | Kök: result=TIMEOUT; düzeltildi. Yerel model F2.16 ile ~5 sn |
+| F2.10 | ✅ | Yerel model Ollama qwen3:4b (ollama → evren → BALANCED) | Haiku | F2.11 sonrası canlıda strateji uygulandı |
 | F2.11 | ✅ | Demo `--dalga-hizli`: dalga ≤20 sn, ara 2 sn | Codex | Claude doğruladı: 190/0, kapı GEÇTİ. Gerçek koşu: 4 dalga, `EVREN_STRATEGY_APPLIED strategy=SEPARATE` (ollama), log `kanit/f211_host.log` |
 | F2.12 | ✅ | Strateji ağırlıkları hedef seçimini değiştiriyor | Codex | Kök neden: puan ölçeği (uzak oyuncuda yaklas 2,25, takimi_ayir separate=2 ile bile 0,4). Eşleme: blind_angle→yaklas, exhaust→tuket, break_rhythm→ritmi_boz, separate→takimi_ayir, survive→hayatta_kal. 193/0, kapı GEÇTİ. Canlı koşuda model BLIND_SPOT seçti → yaklas beklenen; `UTILITY` logu var |
 | F2.13 | ✅ | Boş karar (hedefsiz donma) giderildi | Codex | Kök neden: 11,5 m spawn halkasının karşı tarafı kenardaki oyuncunun 14 m algı menzili dışında; hedefsiz ajan hareketsiz/sessizdi. Spawn algılanabilir, hedef yoksa AI_TARGET_UNAVAILABLE + plan ATDD'ye uygun (gozle, mesafe_koru) + search_position ile arama. Claude: 196/0, kapı GEÇTİ, canlı boş karar %54 → %0 (315/315) |
