@@ -1,0 +1,3 @@
+- `godot/main.gd`: Tekrarlı saldırı, 1,2 sn bekleme ve 0,6 m geri sekme; 6 vaka.
+- `godot/tests/calistir.gd`: F220 güncellendi, F223 suite eklendi; 6 yeni vaka.
+- `DURUM.md`: F2.23 🟡 ve günlük güncellendi; Godot çalıştırılmadı.

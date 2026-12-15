@@ -12,6 +12,10 @@
 | # | Durum | Görev | Sahip | Not |
 |---|---|---|---|---|
 | F2.21 | ✅ | Yaratıklar "Geri çekil"de takılıyordu | Codex | Kök neden: hayatta_kal tetiği (can ≤0.35 / ölüm yoğunluğu ≥0.5) süresiz; tek oyuncuda SEPARATE uygulanıyordu. Geri çekilme ≤4 sn + 6 sn soğuma (soğumada -INF, zorunlu yaklas), neden alanı, tek oyuncuda BALANCED, düşünce "Geri çekil: canım az". 293/0; inceleme 3 tur (RED, RED, ONAY). Canlı: geri çekil %65 → %11, hata 0, EVREN kare: neden yazısı görünüyor (`kanit/f221_geri_cekil.png`) |
+| F2.23 | ✅ | Yaratık temasta yok olmuyor, tekrar vuruyor | Codex | Darbe anında silme kaldırıldı; 1,2 sn bekleme + yeniden telegraf; 0,6 m geri sekme (çakışık konumda deterministik yön); ölüm yalnız can 0. 301/0 (3 koşu kararlı); inceleme RED → ONAY. Canlı: yaratık darbesi 31 (önce 10), 4 dalga, hata 0. Not: takım daha çabuk ölebilir (denge) |
+| F2.22 | ⬜ | Yaratık görünümü oyuncu modeli + can parlaklığı | | Kullanıcı: oyuncu modeli kullanılsın; can azaldıkça parlaklık düşsün, geri çekilip yenilenince eski renk/kontrast dönsün (yenilenme görünür) |
+| F2.24 | ⬜ | Görüş alanı puanı | | Kullanıcı: yaratık oyuncunun görüş alanında mı → utility puanı; görüş dışıysa saldırı, görüş içinde + can az ise geri çekil ağırlığı |
+| F2.25 | ⬜ | Yardımlaşma: canı azın önüne geç | | Kullanıcı: canı azalan yaratığı korumak için diğerleri bir anda oyuncu ile onun arasına girsin |
 | F2.19.2 | ✅ | Vaka 21 yinelenen görünürlük kontrolü | Codex | Yinelenen kontrol kaldırıldı, iddia aynı güçte. 283/0, web inceleme 1. tur ONAY |
 | 2026-12-15 | Claude | Akış düzeltmeleri (kullanıcı onayı): önce teşhis kuralı, işe göre yazıcı (Codex/Haiku), inceleme son-tur diff + ≤3 tur + yalnız CİDDİ engeller, ortak özet `araclar/agac_ozeti.py`, Codex kota algılama (exit 4) | Kanca ve kota algılama denendi; commit + push |
 | 2026-12-15 | Claude | G2 doğrulandı: 247/0, kapı GEÇTİ, son kareler alındı; 6. web incelemesi RED (kalite önerileri) kullanıcı kararıyla G2.1 açık iş; pre-commit kancasına `KULLANICI_KARARI:` istisnası eklendi | commit + push |
@@ -77,6 +81,9 @@ Durum simgeleri: ⬜ yapılmadı · 🟡 sürüyor · ✅ bitti · ⏸ ertelendi
 ## 6. Günlük (en yeni üstte; her ajan 1 satır ekler)
 | Tarih | Kim | Ne yaptı | Sonuç / sonraki |
 |---|---|---|---|
+| 2026-12-15 | Codex | F2.23 web RED: çakışık konuma deterministik 0,6 m sekme ve tam `_sunucu_adim` ikinci darbe zinciri ekledi | f223 8 vaka; CRLF korundu, Godot çalıştırılamadı, commit yapılmadı |
+| 2026-12-15 | Codex | F2.23 2. turda dalga anahtarsız devam vakasının eski temasla silinme bağımlılığını kaldırdı | Yaratıklar can 0 ile öldürülüyor; test çalıştırma Godot erişim engeli nedeniyle yapılamadı, commit yapılmadı |
+| 2026-12-15 | Codex | F2.23 yaratığı darbe anında silmeyi kaldırdı; bekleme, tekrar saldırı ve geri sekme ekledi | f220 beklentileri güncellendi, 6 f223 regresyon vakası eklendi; Godot çalıştırılmadı |
 | 2026-12-15 | Codex | F2.21 vaka 8 rakip skorunu strateji ağırlığıyla yaklaş skorunun üstüne çıkardı | İddia korunarak yalnız vaka kurulumu düzeltildi; f221 10 vaka, oyun kodu değişmedi |
 | 2026-12-15 | Codex | F2.21 üçüncü turda soğumada koşulsuz hayatta_kal puanını -INF yaptı ve yüksek rakip skor testini sertleştirdi | f221 10 vaka; CRLF korundu, Godot çalıştırılmadı, commit yapılmadı |
 | 2026-12-15 | Codex | F2.21 ikinci tur RED bulgularını düzeltti: soğumada zorunlu yaklaşma, aktif durum temizliği ve sabit soğuma bitişi | f221 9 vaka; süre/BALANCED skor kontrolleri güçlendirildi, Godot çalıştırılmadı, commit yapılmadı |

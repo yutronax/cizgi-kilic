@@ -71,6 +71,8 @@ const DUSUNCE_KUME_MESAFESI := 2.5
 const DUSUNCE_KATMAN_YUKSEKLIGI := 0.35
 const YARATIK_SALDIRI_MENZIL_PAYI := 0.15
 const YARATIK_SALDIRI_MENZILI := YARATIK_AJAN.DURMA_MESAFESI + YARATIK_SALDIRI_MENZIL_PAYI
+const YARATIK_SALDIRI_BEKLEME_SN := 1.2
+const YARATIK_GERI_SEKME_M := 0.6
 const DUSUNCE_ETIKETLERI := {
 	"yaklas": "Yaklaş", "takimi_ayir": "Ayır", "tuket": "Yor",
 	"ritmi_boz": "Ritmi boz", "hayatta_kal": "Geri çekil", "gozle": "Gözle",
@@ -1220,6 +1222,12 @@ func _yaratik_saldiri_adim(did: int, hedef: Node3D, dt: float) -> void:
 	if not sunucu_dusman.has(did):
 		return
 	var d: Dictionary = sunucu_dusman[did]
+	if d.has("saldiri_bekleme_kalan"):
+		var bekleme_kalan: float = float(d["saldiri_bekleme_kalan"]) - dt
+		if bekleme_kalan > 0.0:
+			d["saldiri_bekleme_kalan"] = bekleme_kalan
+			return
+		d.erase("saldiri_bekleme_kalan")
 	if d.has("saldiri_telegraf_kalan"):
 		var hedef_id: int = int(d.get("saldiri_hedef_id", -1))
 		if not oyuncular.has(hedef_id) or d.pos.distance_to((oyuncular[hedef_id] as Node3D).position) > YARATIK_SALDIRI_MENZILI:
@@ -1231,7 +1239,15 @@ func _yaratik_saldiri_adim(did: int, hedef: Node3D, dt: float) -> void:
 			d["saldiri_telegraf_kalan"] = kalan
 			return
 		var darbe_konumu: Vector3 = d.pos
-		sunucu_dusman.erase(did)
+		var geri_yon: Vector3 = darbe_konumu - (oyuncular[hedef_id] as Node3D).position
+		geri_yon.y = 0.0
+		if geri_yon.length_squared() <= 0.0001:
+			var geri_aci := deg_to_rad(float(posmod(did * 137, 360)))
+			geri_yon = Vector3(cos(geri_aci), 0.0, sin(geri_aci))
+		d.pos += geri_yon.normalized() * YARATIK_GERI_SEKME_M
+		d.erase("saldiri_telegraf_kalan")
+		d.erase("saldiri_hedef_id")
+		d["saldiri_bekleme_kalan"] = YARATIK_SALDIRI_BEKLEME_SN
 		_darbe_uygula(hedef_id, darbe_konumu)
 		return
 	if d.pos.distance_to(hedef.position) > YARATIK_SALDIRI_MENZILI:

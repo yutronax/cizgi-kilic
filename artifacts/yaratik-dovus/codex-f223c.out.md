@@ -1,0 +1,3 @@
+- `godot/main.gd`: Çakışık konumda deterministik 0,6 m geri sekme eklendi — 8 F2.23 vakası.
+- `godot/tests/calistir.gd`: Çakışık sekme ve bütünleşik iki-darbe döngüsü eklendi — 8 vaka; Godot çalıştırılamadı.
+- `DURUM.md`: Görev panosu ve günlük güncellendi — commit yapılmadı.
