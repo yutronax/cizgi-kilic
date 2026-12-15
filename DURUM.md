@@ -21,7 +21,7 @@
 | F2.6 | ⬜ | İstemcide yaratık sayısı host'tan az görünüyor (istemci ~1, host 6) | | Kök neden bulunamadı: senkron mu kamera mı? |
 | F2.7 | 🟡 | EVREN komutan cevabı yaratık davranışına (utility ağırlıkları) bağlandı | Haiku | f27 13/0, tam suite 171/0 ×3, kapı GEÇTİ. Gerçek koşu EVREN code=0 → BALANCED fallback; canlı etki kanıtlanmadı. Rapor: `f27-rapor.md`. Commit/push YOK |
 | F2.8 | ✅ | Düşünce yazıları küçük, süreli, kümeli, Türkçe | Codex | 231/0, kapı GEÇTİ. Gemini web 1. inceleme RED (bellek sızıntısı + kontur solmuyor) → düzeltildi, 2. inceleme ONAY. Kare `kanit/f28_host_120.png`: tek 'Yaklaş ×6' |
-| F2.17 | ⬜ | Gemini notu: küme yazısının süresi en küçük id'li üyeye bağlı, yeni katılanın yazısı erken sönebilir; dikey katman yalnız temsilci konumuna bakıyor | | `artifacts/yaratik-zihni/inceleme-af48fa7b89e1.md` |
+| F2.17 | ✅ | Düşünce etiketi kümelemesi: kararlı temsilci, ömür en yeni üyeye göre, üye tabanlı dikey katman | Codex | İlk tam zincir: Gemini web tarama → Codex (tarama kilidiyle) → testler 234/0 → ChatGPT web inceleme RED (test zayıf) → güçlendirildi → ONAY; kapı GEÇTİ |
 | F2.9 | 🟡 | Godot HTTP isteği: `EVREN_HTTP_ERROR code=0` | Haiku | Kök: `result=TIMEOUT` (4.8 enum TIMEOUT=13; motor 60 sn yerine 14 sn'de düşürdü). Düzeltme: motor timeout 0, süre komutan gerçek saniye sayacında. Canlı istek 200 (8.4 sn). 3×171/0, kapı GEÇTİ. Açık: `EVREN_STRATEGY_APPLIED` görülmedi (API 429 eşzamanlı 2 sınırı). Rapor: `f29-rapor.md`. Commit/push YOK |
 | F2.10 | 🟡 | Komutan için yerel model: Ollama `qwen3:4b` (sıra: ollama → evren → BALANCED) | Haiku | 187/0 ×3, kapı GEÇTİ, canlı ollama SUCCESS. Gerçek host koşusunda dalga 1 cevabı gelmedi (EVREN_STRATEGY_APPLIED kanıtlanmadı). Rapor: `artifacts/yaratik-zihni/f210-rapor.md`. Commit/push YOK |
 | F2.11 | ✅ | Demo `--dalga-hizli`: dalga ≤20 sn, ara 2 sn | Codex | Claude doğruladı: 190/0, kapı GEÇTİ. Gerçek koşu: 4 dalga, `EVREN_STRATEGY_APPLIED strategy=SEPARATE` (ollama), log `kanit/f211_host.log` |
@@ -41,6 +41,7 @@ Durum simgeleri: ⬜ yapılmadı · 🟡 sürüyor · ✅ bitti · ⏸ ertelendi
 - **Tarama / "kod nerede değişecek"**: önce WEB modeller (DeepWiki, ChatGPT web, Gemini web, Perplexity, Manus→Notion), sonra EVREN API.
 - **Kod yazma** (kullanıcı kararı 2026-12-14): **Codex** yazar (`codex exec -s workspace-write`, effort low, yalnız verilen dosya listesi; Godot ÇALIŞTIRMAZ). Testleri, kapıyı, gerçek koşuyu ve kareyi Claude koşar. Silme görülürse tur geri alınır. Yedek: Haiku; küçük tek dosya: EVREN/yerel Qwen.
 - **Web incelemesi ZORUNLU** (kullanıcı kararı 2026-12-15): her kod turunda Codex'ten sonra `python -I araclar/web_inceleme.py hazirla/kaydet` ile diff Gemini/ChatGPT web'e incelettirilir → `artifacts/<görev>/inceleme-<ağaç>.md`. `araclar/hooks/pre-commit` (core.hooksPath) godot/ değişikliğinde inceleme yoksa ya da KARAR: RED ise commit'i reddeder. `--no-verify` YASAK. Codex isteminden önce "nerede değişecek" sorusu da bir web modeline sorulur.
+- **Web taraması ZORUNLU** (kullanıcı kararı 2026-12-15): Codex yalnız `sh araclar/codex_calistir.sh <istem.md> <cikti.md>` ile çalışır; istemde `WEB_TARAMA: artifacts/<görev>/tarama-<ad>.md` satırı ve geçerli tarama dosyası (`araclar/web_tarama.py` deepwiki|hazirla/kaydet) yoksa Codex ÇALIŞMAZ, `web_inceleme.py hazirla` da reddeder.
 - **Araştırma**: Manus (`web_sor.py manus --notion`), Perplexity, Gemini/ChatGPT web.
 - **Kullanıcı**: karar verir, onaylar, gerçek oyunda dener.
 
@@ -59,6 +60,8 @@ Durum simgeleri: ⬜ yapılmadı · 🟡 sürüyor · ✅ bitti · ⏸ ertelendi
 ## 6. Günlük (en yeni üstte; her ajan 1 satır ekler)
 | Tarih | Kim | Ne yaptı | Sonuç / sonraki |
 |---|---|---|---|
+| 2026-12-15 | Claude + Gemini + ChatGPT web | Tarama kilidi eklendi; F2.17 tam zincirle bitti (Gemini tarama, ChatGPT inceleme RED→ONAY) | — |
+| 2026-12-15 | Codex | F2.17 küme temsilcisini kararlı tuttu; küme ömrünü en yeni üyeye, dikey katmanı en yakın üye çiftine bağladı | 3 regresyon vakası eklendi; statik kontroller yapıldı, Godot çalıştırılmadı, Claude doğrulayacak |
 | 2026-12-15 | Claude + Gemini web | İlk zorunlu web incelemesi: Gemini 2 gerçek hata yakaladı (Claude kaçırmıştı); pre-commit kilidi kuruldu | F2.8 ✅ |
 | 2026-12-15 | Codex | F2.8 RED düzeltmesi: gösterim kaydı yaşam döngüsü, ayrı son-kod kaydı, outline solması ve float32 yaklaşık testleri | 2 regresyon vakası eklendi; statik kontroller yapıldı, Godot çalıştırılmadı, commit yapılmadı |
 | 2026-12-15 | Codex | F2.8 düşünce etiketlerini küçülttü; kod değişiminde 2,5 sn gösterim/solma, yakın aynı kod kümelemesi, farklı kod katmanlama ve Türkçe görünüm sözlüğü ekledi | 8 F2.8 regresyon vakası yazıldı; Godot çalıştırılmadı, doğrulama Claude'da |

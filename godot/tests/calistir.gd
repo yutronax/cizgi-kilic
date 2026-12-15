@@ -42,7 +42,7 @@ func _ana_kosucu() -> void:
 	var calistirilabilir := OS.get_executable_path()
 	var proje_yolu := ProjectSettings.globalize_path("res://")
 	var headless := DisplayServer.get_name() == "headless"
-	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 10, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9}
+	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9}
 	for suite in vaka_sayilari:
 		for vaka in vaka_sayilari[suite]:
 			var cikti: Array = []
@@ -1864,4 +1864,58 @@ func _f28_testleri() -> void:
 		var e1: Label3D = m.dusmanlar[1].find_child("Dusunce", false, false) as Label3D
 		var e2: Label3D = m.dusmanlar[2].find_child("Dusunce", false, false) as Label3D
 		_esit_dogrula(v, [e1.visible, e2.visible, is_equal_approx(absf(e1.position.y - e2.position.y), 0.35)], [true, true, true])
+		m.free()
+
+	v = "F28_YENI_UYE_KUME_OMRUNU_UZATIR"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m.durum(PackedInt32Array([1, 2, 3]), PackedVector3Array([Vector3.ZERO, Vector3(1, 0, 0), Vector3(2, 0, 0)]), PackedByteArray([0, 0, 0]), 10, 0, 0, {})
+		m.dusunce_goster(1, "yaklas")
+		m.dusunce_goster(2, "yaklas")
+		m.zaman_kaydirma += 2.4
+		m.dusunce_goster(3, "yaklas")
+		m._dusunce_gosterimleri_guncelle()
+		var e: Label3D = m.dusmanlar[1].find_child("Dusunce", false, false) as Label3D
+		var ilk_kayitlar: int = m.dusunce_gosterimleri.size()
+		var ilk_gorunum: bool = e.visible and e.text == "Yaklaş ×3"
+		var tam_opak: bool = is_equal_approx(e.modulate.a, 1.0) and is_equal_approx(e.outline_modulate.a, 1.0)
+		m.zaman_kaydirma += 2.5
+		m._dusunce_gosterimleri_guncelle()
+		_esit_dogrula(v, [ilk_gorunum, ilk_kayitlar, tam_opak, e.visible, m.dusunce_gosterimleri.is_empty()], [true, 3, true, false, true])
+		m.free()
+
+	v = "F28_KUME_UYELERI_DIKEY_KATMAN"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m.durum(PackedInt32Array([1, 2, 3, 4]), PackedVector3Array([Vector3(0, 0, 0), Vector3(2, 0, 0), Vector3(4.8, 0, 0), Vector3(2.4, 0, 0)]), PackedByteArray([0, 0, 0, 0]), 10, 0, 0, {})
+		m.dusunce_goster(1, "yaklas")
+		m.dusunce_goster(2, "yaklas")
+		m.dusunce_goster(3, "gozle")
+		m.dusunce_goster(4, "gozle")
+		m._dusunce_gosterimleri_guncelle()
+		var e1: Label3D = m.dusmanlar[1].find_child("Dusunce", false, false) as Label3D
+		var e3: Label3D = m.dusmanlar[3].find_child("Dusunce", false, false) as Label3D
+		var temsilciler_uzak: bool = (m.dusmanlar[1] as Node3D).global_position.distance_to((m.dusmanlar[3] as Node3D).global_position) >= m.DUSUNCE_KUME_MESAFESI
+		_esit_dogrula(v, [temsilciler_uzak, e1.visible, e3.visible, is_equal_approx(absf(e1.position.y - e3.position.y), 0.35)], [true, true, true, true])
+		m.free()
+
+	v = "F28_KUME_DAGILINCA_ESKI_UYE_BELIRMEZ"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m.durum(PackedInt32Array([1, 2]), PackedVector3Array([Vector3.ZERO, Vector3(1, 0, 0)]), PackedByteArray([0, 0]), 10, 0, 0, {})
+		# F2.17: senaryo — üye 1'in kendi süresi dolmuş olmalı (Claude teşhisi)
+		m.dusunce_goster(1, "yaklas")
+		m.zaman_kaydirma += 2.4
+		m.dusunce_goster(2, "yaklas")
+		m.zaman_kaydirma += 0.3
+		m._dusunce_gosterimleri_guncelle()
+		var tasinmadan_once_eski_uye_kayitli: bool = m.dusunce_gosterimleri.has(1)
+		var tasinmadan_once_eski_uye_etiketi: Label3D = m.dusmanlar[1].find_child("Dusunce", false, false) as Label3D
+		var tasinmadan_once_eski_uye_gorunur: bool = tasinmadan_once_eski_uye_etiketi.visible
+		var tasinmadan_once_eski_uye_metni: String = tasinmadan_once_eski_uye_etiketi.text
+		(m.dusmanlar[1] as Node3D).global_position = Vector3(10, 0, 0)
+		m._dusunce_gosterimleri_guncelle()
+		var e1: Label3D = m.dusmanlar[1].find_child("Dusunce", false, false) as Label3D
+		var e2: Label3D = m.dusmanlar[2].find_child("Dusunce", false, false) as Label3D
+		_esit_dogrula(v, [tasinmadan_once_eski_uye_kayitli, tasinmadan_once_eski_uye_gorunur, tasinmadan_once_eski_uye_metni, e1.visible, m.dusunce_gosterimleri.has(1), e2.visible, e2.text], [true, true, "Yaklaş ×2", false, false, true, "Yaklaş"])
 		m.free()

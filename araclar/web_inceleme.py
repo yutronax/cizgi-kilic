@@ -21,7 +21,7 @@ def git(*a):
 
 
 def diff_metni():
-    d = git("diff", "HEAD", "--", "godot")
+    d = git("diff", "HEAD", "--", "godot", "DURUM.md")
     if len(d) <= SINIR:
         return d
     # dosya başına kırp
@@ -38,6 +38,11 @@ def agac_ozeti():
 
 
 def hazirla(a):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from tarama_denetle import gecerli
+    ok, msg = gecerli(a.istem or "")
+    if not ok:
+        sys.exit("İNCELEME HAZIRLANMADI — " + msg)
     istem_ozeti = ""
     if a.istem and os.path.exists(a.istem):
         istem_ozeti = open(a.istem, encoding="utf-8").read()[:2500]
@@ -74,7 +79,7 @@ def kaydet(a):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     alt = p.add_subparsers(dest="komut", required=True)
-    h = alt.add_parser("hazirla"); h.add_argument("--gorev", required=True); h.add_argument("--site", default="gemini", choices=["gemini", "chatgpt"]); h.add_argument("--istem")
+    h = alt.add_parser("hazirla"); h.add_argument("--gorev", required=True); h.add_argument("--site", default="gemini", choices=["gemini", "chatgpt"]); h.add_argument("--istem", required=True)
     k = alt.add_parser("kaydet"); k.add_argument("--gorev", required=True); k.add_argument("--site", required=True); k.add_argument("--cevap", required=True)
     a = p.parse_args()
     hazirla(a) if a.komut == "hazirla" else kaydet(a)

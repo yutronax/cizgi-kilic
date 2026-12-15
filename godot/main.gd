@@ -1260,16 +1260,19 @@ func _dusunce_gosterimleri_guncelle() -> void:
 			etiket.modulate.a = 1.0
 			etiket.outline_modulate.a = 1.0
 			etiket.position.y = 1.9
-		if yas >= DUSUNCE_GOSTERIM_SURESI or (not dusmanlar.has(did) and not bekleyen_dusunce.has(did)):
+		else:
+			if yas < DUSUNCE_GOSTERIM_SURESI and bekleyen_dusunce.has(did):
+				continue
 			dusunce_gosterimleri.erase(did)
-			if not dusmanlar.has(did) and not bekleyen_dusunce.has(did):
+			if not bekleyen_dusunce.has(did):
 				dusunce_son_kod.erase(did)
 			continue
-		if dusmanlar.has(did):
-			aktifler.append(did)
+		aktifler.append(did)
 	var islenen: Dictionary = {}
 	var temsilciler: Array[int] = []
 	var kume_boyutlari: Dictionary = {}
+	var kume_baslangiclari: Dictionary = {}
+	var kume_uyeleri: Dictionary = {}
 	aktifler.sort()
 	for did: int in aktifler:
 		if islenen.has(did):
@@ -1278,8 +1281,18 @@ func _dusunce_gosterimleri_guncelle() -> void:
 		for uye: int in kume:
 			islenen[uye] = true
 		var temsilci: int = int(kume.min())
+		var kume_baslangici: float = -INF
+		for uye: int in kume:
+			var uye_kayit: Dictionary = dusunce_gosterimleri[uye]
+			kume_baslangici = maxf(kume_baslangici, float(uye_kayit.get("baslangic", simdi)))
+		if simdi - kume_baslangici >= DUSUNCE_GOSTERIM_SURESI:
+			for uye: int in kume:
+				dusunce_gosterimleri.erase(uye)
+			continue
 		temsilciler.append(temsilci)
 		kume_boyutlari[temsilci] = kume.size()
+		kume_baslangiclari[temsilci] = kume_baslangici
+		kume_uyeleri[temsilci] = kume
 	for temsilci: int in temsilciler:
 		var temsilci_kayit: Dictionary = dusunce_gosterimleri[temsilci]
 		var kod: String = String(temsilci_kayit.get("kod", ""))
@@ -1291,10 +1304,19 @@ func _dusunce_gosterimleri_guncelle() -> void:
 			if onceki == temsilci:
 				break
 			var onceki_kod: String = String((dusunce_gosterimleri[onceki] as Dictionary).get("kod", ""))
-			if onceki_kod != kod and (dusmanlar[onceki] as Node3D).global_position.distance_to((dusmanlar[temsilci] as Node3D).global_position) < DUSUNCE_KUME_MESAFESI:
+			var kumeler_cakisiyor: bool = false
+			if onceki_kod != kod:
+				for uye: int in kume_uyeleri[temsilci]:
+					for onceki_uye: int in kume_uyeleri[onceki]:
+						if (dusmanlar[uye] as Node3D).global_position.distance_to((dusmanlar[onceki_uye] as Node3D).global_position) < DUSUNCE_KUME_MESAFESI:
+							kumeler_cakisiyor = true
+							break
+					if kumeler_cakisiyor:
+						break
+			if kumeler_cakisiyor:
 				katman += 1
 		etiket.position.y = 1.9 + float(katman) * DUSUNCE_KATMAN_YUKSEKLIGI
-		var yas: float = simdi - float(temsilci_kayit.get("baslangic", simdi))
+		var yas: float = simdi - float(kume_baslangiclari[temsilci])
 		if yas > DUSUNCE_GOSTERIM_SURESI - DUSUNCE_SOLMA_SURESI:
 			var alfa: float = clampf((DUSUNCE_GOSTERIM_SURESI - yas) / DUSUNCE_SOLMA_SURESI, 0.0, 1.0)
 			etiket.modulate.a = alfa
