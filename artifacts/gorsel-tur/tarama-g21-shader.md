@@ -1,0 +1,6 @@
+WEB_TARAMA: chatgpt
+TARIH: 2026-12-15 15:13
+
+ChatGPT web (2026-12-15) G2.1 önerisi:
+1) base-cel-shader.gdshaderinc cel_diffuse'a `bool is_directional` parametresi; `float ndotl = dot(normal, light) * attenuation; float band = cel_band(ndotl, shadow_floor); float light_attenuation = is_directional ? 1.0 : attenuation; return albedo * light_color * band * light_attenuation;` — cel-shader-base.gdshader light() çağrısına `LIGHT_IS_DIRECTIONAL` eklenir. DirectionalLight görünümü değişmez; Omni/Spot mesafeyle zayıflar. Risk: noktasal ışıkta attenuation iki kez → daha güçlü kararma.
+2) post_process_outline.gdshader fragment(): 8 komşu mutlak fark yerine 4 karşılıklı çift (yatay, dikey, iki çapraz). Ekran dışı UV çiftleri atlanır. Perspektifte (`abs(PROJECTION_MATRIX[3][3]) < 0.5`) ters derinlikten düzlem tahmini: `predicted = 2/(1/d- + 1/d+)`, `edge = abs(center - predicted)`; ortografikte `abs(d- + d+ - 2*center)*0.5`. `distance_scale = max(1.0, min(center, d-, d+) * 0.1)`, `scaled_threshold = depth_threshold * distance_scale`, `depth_edge = max(depth_edge, step(scaled_threshold, edge))`. linear_depth ve Compatibility #if bloğu aynen kalır; yeni uniform yok. Riskler: depth_threshold yeniden ayar gerekebilir; kavisli yüzeyler hâlâ kenar; ekran sınırında çizgi kaybı; gökyüzü/uzak düzlem test edilmeli.

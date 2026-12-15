@@ -90,7 +90,9 @@ def son_tur_diff(gorev):
 
 
 def tur_sayisi(gorev):
-    return len([f for f in os.listdir(os.path.join(KOK, gorev)) if f.startswith("inceleme-") and f.endswith(".md")]) if os.path.isdir(os.path.join(KOK, gorev)) else 0
+    """Bu turdaki inceleme sayısı: henüz commit edilmemiş (izlenmeyen) inceleme dosyaları — önceki işlerin kayıtları sayılmaz."""
+    izlenmeyen = git("ls-files", "--others", "--exclude-standard", "--", gorev).split()
+    return len([f for f in izlenmeyen if os.path.basename(f).startswith("inceleme-") and f.endswith(".md")])
 
 
 def hazirla(a):
@@ -114,7 +116,8 @@ def hazirla(a):
         "En sona tek satır karar: `KARAR: ONAY` ya da `KARAR: RED`.\n\n"
         f"=== GÖREV ===\n{istem_ozeti}\n\n"
     )
-    son = None if a.tam else son_tur_diff(a.gorev)
+    # İlk tur (bu iş için kayıtlı inceleme yok) her zaman tam diff; sonraki turlar yalnız son tur farkı
+    son = None if (a.tam or tur_sayisi(a.gorev) == 0) else son_tur_diff(a.gorev)
     if son is not None:
         metin += "=== SON TUR DIFF (önceki incelemeden bu yana değişen kısım; önceki bulgular düzeltildi mi diye bak) ===\n" + son[:SINIR] + "\n"
     else:

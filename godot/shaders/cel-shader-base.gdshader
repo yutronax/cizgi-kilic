@@ -23,5 +23,5 @@ void fragment() {
 }
 
 void light() {
-	DIFFUSE_LIGHT += cel_diffuse(ALBEDO, LIGHT_COLOR, LIGHT, NORMAL, ATTENUATION, shadow_floor);
+	DIFFUSE_LIGHT += cel_diffuse(ALBEDO, LIGHT_COLOR, LIGHT, NORMAL, ATTENUATION, shadow_floor, LIGHT_IS_DIRECTIONAL);
 }

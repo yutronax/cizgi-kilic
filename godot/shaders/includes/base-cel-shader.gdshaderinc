@@ -6,7 +6,9 @@ float cel_band(float ndotl, float shadow_floor) {
 	return aydinlik * max(0.80 - shadow_floor, 0.0) + parlak * 0.20;
 }
 
-vec3 cel_diffuse(vec3 albedo, vec3 light_color, vec3 light, vec3 normal, float attenuation, float shadow_floor) {
+vec3 cel_diffuse(vec3 albedo, vec3 light_color, vec3 light, vec3 normal, float attenuation, float shadow_floor, bool is_directional) {
 	float ndotl = dot(normal, light) * attenuation;
-	return albedo * light_color * cel_band(ndotl, shadow_floor);
+	float band = cel_band(ndotl, shadow_floor);
+	float light_attenuation = is_directional ? 1.0 : attenuation;
+	return albedo * light_color * band * light_attenuation;
 }

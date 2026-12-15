@@ -22,19 +22,35 @@ void vertex() {
 	POSITION = vec4(VERTEX, 1.0);
 }
 
+// Karşılıklı çift (ters yön) farkı: eğim telafili kenar ölçüsü.
+// Perspektifte derinlik ters derinlikle (1/d) doğrusal değişir; iki komşudan düzlemi tahmin edip sapmaya bakar.
+float pair_edge(float center, float d_minus, float d_plus, bool is_perspective, float threshold) {
+	float edge;
+	if (is_perspective) {
+		float predicted = 2.0 / max(1.0 / d_minus + 1.0 / d_plus, 1e-6);
+		edge = abs(center - predicted);
+	} else {
+		edge = abs(d_minus + d_plus - 2.0 * center) * 0.5;
+	}
+	float distance_scale = max(1.0, min(center, min(d_minus, d_plus)) * 0.1);
+	return step(threshold * distance_scale, edge);
+}
+
 void fragment() {
 	vec2 pixel = max_thickness / VIEWPORT_SIZE;
 	float center_depth = linear_depth(SCREEN_UV, INV_PROJECTION_MATRIX);
+	bool is_perspective = abs(PROJECTION_MATRIX[3][3]) < 0.5;
 	float depth_edge = 0.0;
-	for (int x = -1; x <= 1; x++) {
-		for (int y = -1; y <= 1; y++) {
-			if (x == 0 && y == 0) { continue; }
-			vec2 uv = SCREEN_UV + vec2(float(x), float(y)) * pixel;
-			float neighbor_depth = linear_depth(uv, INV_PROJECTION_MATRIX);
-			float distance_scale = max(1.0, min(center_depth, neighbor_depth) * 0.1);
-			float scaled_threshold = depth_threshold * distance_scale;
-			depth_edge = max(depth_edge, step(scaled_threshold, abs(center_depth - neighbor_depth)));
-		}
+	// 4 karşılıklı çift: yatay, dikey, iki çapraz
+	vec2 offsets[4] = vec2[4](vec2(1.0, 0.0), vec2(0.0, 1.0), vec2(1.0, 1.0), vec2(1.0, -1.0));
+	for (int i = 0; i < 4; i++) {
+		vec2 uv_minus = SCREEN_UV - offsets[i] * pixel;
+		vec2 uv_plus = SCREEN_UV + offsets[i] * pixel;
+		if (any(lessThan(uv_minus, vec2(0.0))) || any(greaterThan(uv_minus, vec2(1.0)))) { continue; }
+		if (any(lessThan(uv_plus, vec2(0.0))) || any(greaterThan(uv_plus, vec2(1.0)))) { continue; }
+		float d_minus = linear_depth(uv_minus, INV_PROJECTION_MATRIX);
+		float d_plus = linear_depth(uv_plus, INV_PROJECTION_MATRIX);
+		depth_edge = max(depth_edge, pair_edge(center_depth, d_minus, d_plus, is_perspective, depth_threshold));
 	}
 	ALBEDO = outlineColor.rgb;
 	ALPHA = depth_edge * outlineColor.a;
