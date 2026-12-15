@@ -1571,7 +1571,11 @@ func yaratik_zihni_adim(did: int, dt: float) -> Dictionary:
 	if hedef_id >= 0 and oyuncular.has(hedef_id):
 		var eski: Vector3 = d.pos
 		var hiz := 3.2 if d.tip == 1 else 1.8
-		d.pos = ajan.hareket_hesapla(d.pos, oyuncular[hedef_id].position, hiz, dt, karar.get("plan", []))
+		var diger_konumlar: Array = []
+		for a in algilananlar:
+			if bool(a["visible"]) and int(a["id"]) != hedef_id:
+				diger_konumlar.append(a["position"])
+		d.pos = ajan.hareket_hesapla(d.pos, oyuncular[hedef_id].position, hiz, dt, karar.get("plan", []), diger_konumlar, ARENA_APOTEM - 0.8)
 		hareket = d.pos.distance_to(eski) > 0.0001
 	elif String(karar.get("code", "")) == "AI_TARGET_UNAVAILABLE":
 		var arama_eski: Vector3 = d.pos

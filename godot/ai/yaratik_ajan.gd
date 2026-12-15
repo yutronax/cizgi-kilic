@@ -9,6 +9,7 @@ const PLANLAYICI := preload("res://ai/goap_planlayici.gd")
 const TELEGRAF_SURE := 0.5
 const TEPKI_SURE := 0.25
 const DURMA_MESAFESI := 1.2
+const GUVENLI_MESAFE := 6.0
 const VARSAYILAN_PLAN := ["gozle", "mesafe_koru"]
 const VARSAYILAN_PROFIL := "KIR_ACISI"
 
@@ -133,17 +134,50 @@ func saldiri_planini_kuyrukla(_simdi: float, animasyon_suruyor: bool, plan: Dict
 	}
 
 
-# Uyarlandı: godot-goap/goap/actions/find_cover.gd (MIT) — perform/get_cost deseni: plan "yaklas" içeriyorsa hedefe doğru adım; yeniden yazıldı
-func hareket_hesapla(konum: Vector3, hedef: Vector3, hiz: float, dt: float, plan: Array) -> Vector3:
-	if not plan.has("yaklas"):
-		return konum
-	var fark: Vector3 = hedef - konum
-	fark.y = 0.0
+# Uyarlandı: godot-goap/goap/actions/find_cover.gd (MIT) — perform/get_cost deseni: plan kararı harekete çevrilir; öncelik mesafe_koru > takimi_ayir > yaklas/tuket_hamle/ritmi_boz, gozle ve boş plan hareketsiz; yeniden yazıldı (F2.19)
+func hareket_hesapla(konum: Vector3, hedef: Vector3, hiz: float, dt: float, plan: Array, diger_oyuncular: Array = [], arena_yaricap: float = INF) -> Vector3:
+	var adim: float = hiz * dt
+	var hedef_xz: Vector3 = Vector3(hedef.x, konum.y, hedef.z)
+	var fark: Vector3 = hedef_xz - konum
 	var mesafe: float = fark.length()
-	if mesafe <= DURMA_MESAFESI:
-		return konum
-	var adim: float = minf(hiz * dt, mesafe - DURMA_MESAFESI)
-	return konum + fark.normalized() * adim
+	var sonuc: Vector3 = konum
+	if plan.has("mesafe_koru"):
+		# F2.19 2. tur: mesafe >= GUVENLI_MESAFE ise yerinde durur; diger dallara gecilmez (salinim onlenir)
+		if mesafe < GUVENLI_MESAFE:
+			var geri: Vector3 = -fark
+			if geri.length() < 0.0001:
+				geri = Vector3(1, 0, 0)
+			# F2.19 2. tur: geri cekilme GUVENLI_MESAFE'yi asmaz
+			sonuc = konum + geri.normalized() * minf(adim, GUVENLI_MESAFE - mesafe)
+	elif plan.has("takimi_ayir") and not diger_oyuncular.is_empty():
+		var en_yakin: Vector3 = _en_yakin_diger(hedef, diger_oyuncular)
+		var orta: Vector3 = (hedef + en_yakin) * 0.5
+		orta.y = konum.y
+		sonuc = konum.move_toward(orta, adim)
+	elif plan.has("takimi_ayir") or plan.has("yaklas") or plan.has("tuket_hamle") or plan.has("ritmi_boz"):
+		if mesafe > DURMA_MESAFESI:
+			sonuc = konum + fark.normalized() * minf(adim, mesafe - DURMA_MESAFESI)
+	return _arena_kirp(sonuc, arena_yaricap)
+
+
+# F2.19: takımi_ayir için hedefe en yakın diğer oyuncunun konumu (diger_oyuncular boş değilken çağrılır)
+# Uyarlandı: YOK — glue: takimi_ayir için hedefe en yakın diğer algılanan oyuncuyu seçer
+func _en_yakin_diger(hedef: Vector3, diger: Array) -> Vector3:
+	var en: Vector3 = diger[0]
+	for p in diger:
+		if hedef.distance_to(p) < hedef.distance_to(en):
+			en = p
+	return en
+
+
+# F2.19: XZ'de arena yarıçapına kırpar; Y korunur
+# Uyarlandı: YOK — glue: yaratık konumunu XZ düzleminde arena yarıçapına kırpar, Y korunur
+func _arena_kirp(p: Vector3, arena_yaricap: float) -> Vector3:
+	var xz: Vector2 = Vector2(p.x, p.z)
+	if xz.length() <= arena_yaricap:
+		return p
+	xz = xz.normalized() * arena_yaricap
+	return Vector3(xz.x, p.y, xz.y)
 
 
 # Uyarlandı: YOK — glue: taze hedefler arasında en yakın olanı seçer (eşitlikte düşük player_id)

@@ -42,7 +42,7 @@ func _ana_kosucu() -> void:
 	var calistirilabilir := OS.get_executable_path()
 	var proje_yolu := ProjectSettings.globalize_path("res://")
 	var headless := DisplayServer.get_name() == "headless"
-	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "g2": 13}
+	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "g2": 13, "f219": 17}
 	for suite in vaka_sayilari:
 		for vaka in vaka_sayilari[suite]:
 			var cikti: Array = []
@@ -149,6 +149,8 @@ func _alt_kosucu(suite: String) -> void:
 			_g1_testleri()
 		"g2":
 			_g2_testleri()
+		"f219":
+			_f219_testleri()
 		_:
 			_basarisiz("suite_%s" % suite, "bilinmeyen suite")
 
@@ -2170,3 +2172,145 @@ func _f28_testleri() -> void:
 		var e2: Label3D = m.dusmanlar[2].find_child("Dusunce", false, false) as Label3D
 		_esit_dogrula(v, [tasinmadan_once_eski_uye_kayitli, tasinmadan_once_eski_uye_gorunur, tasinmadan_once_eski_uye_metni, e1.visible, m.dusunce_gosterimleri.has(1), e2.visible, e2.text], [true, true, "Yaklaş ×2", false, false, true, "Yaklaş"])
 		m.free()
+# F2.19: yaratik kararlari harekete yansir (mesafe_koru geri cekilme, takimi_ayir orta nokta, arena siniri)
+func _f219_yakin(a: Variant, b: Vector3) -> bool:
+	return a is Vector3 and a.distance_to(b) <= 0.01
+
+func _f219_testleri() -> void:
+	var v := "F219_YAKLAS_ESKI_5_PARAMETRE_AYNI"
+	if _vaka_sec():
+		var a = _ai_nesne(AI_AJAN, v)
+		if a != null:
+			var s = _cagir(a, &"hareket_hesapla", [Vector3(0, 0, 0), Vector3(10, 0, 0), 2.0, 1.0, ["yaklas"]], v)
+			if s != null:
+				_esit_dogrula(v, _f219_yakin(s, Vector3(2, 0, 0)), true)
+
+	v = "F219_MESAFE_KORU_3M_GERI_CEKILIR"
+	if _vaka_sec():
+		var a = _ai_nesne(AI_AJAN, v)
+		if a != null:
+			var s = _cagir(a, &"hareket_hesapla", [Vector3(3, 0, 0), Vector3(0, 0, 0), 2.0, 1.0, ["yaklas", "mesafe_koru"], [], INF], v)
+			if s != null:
+				_esit_dogrula(v, _f219_yakin(s, Vector3(5, 0, 0)), true)
+
+	v = "F219_MESAFE_KORU_7M_YERINDE"
+	if _vaka_sec():
+		var a = _ai_nesne(AI_AJAN, v)
+		if a != null:
+			var s = _cagir(a, &"hareket_hesapla", [Vector3(7, 0, 0), Vector3(0, 0, 0), 2.0, 1.0, ["mesafe_koru"], [], INF], v)
+			if s != null:
+				_esit_dogrula(v, _f219_yakin(s, Vector3(7, 0, 0)), true)
+
+	v = "F219_MESAFE_KORU_AYNI_KONUM_DETERMINIST"
+	if _vaka_sec():
+		var a = _ai_nesne(AI_AJAN, v)
+		if a != null:
+			var s1 = _cagir(a, &"hareket_hesapla", [Vector3.ZERO, Vector3.ZERO, 2.0, 1.0, ["mesafe_koru"], [], INF], v)
+			var s2 = _cagir(a, &"hareket_hesapla", [Vector3.ZERO, Vector3.ZERO, 2.0, 1.0, ["mesafe_koru"], [], INF], v)
+			if s1 != null and s2 != null:
+				_esit_dogrula(v, [_f219_yakin(s1, s2), s1.distance_to(Vector3.ZERO) > 0.5], [true, true])
+
+	v = "F219_TAKIMI_AYIR_IKI_OYUNCU_ORTA_NOKTA"
+	if _vaka_sec():
+		var a = _ai_nesne(AI_AJAN, v)
+		if a != null:
+			var s = _cagir(a, &"hareket_hesapla", [Vector3.ZERO, Vector3(10, 0, 0), 100.0, 1.0, ["takimi_ayir"], [Vector3(10, 0, 4)], INF], v)
+			if s != null:
+				_esit_dogrula(v, _f219_yakin(s, Vector3(10, 0, 2)), true)
+
+	v = "F219_TAKIMI_AYIR_TEK_OYUNCU_YAKLASIR"
+	if _vaka_sec():
+		var a = _ai_nesne(AI_AJAN, v)
+		if a != null:
+			var s = _cagir(a, &"hareket_hesapla", [Vector3.ZERO, Vector3(10, 0, 0), 2.0, 1.0, ["takimi_ayir"], [], INF], v)
+			if s != null:
+				_esit_dogrula(v, _f219_yakin(s, Vector3(2, 0, 0)), true)
+
+	v = "F219_GOZLE_HAREKETSIZ"
+	if _vaka_sec():
+		var a = _ai_nesne(AI_AJAN, v)
+		if a != null:
+			var s = _cagir(a, &"hareket_hesapla", [Vector3(4, 0, 0), Vector3(10, 0, 0), 2.0, 1.0, ["gozle"], [], INF], v)
+			if s != null:
+				_esit_dogrula(v, _f219_yakin(s, Vector3(4, 0, 0)), true)
+
+	v = "F219_ARENA_SINIRI_ASILMAZ"
+	if _vaka_sec():
+		var a = _ai_nesne(AI_AJAN, v)
+		if a != null:
+			var s = _cagir(a, &"hareket_hesapla", [Vector3(10, 0, 0), Vector3(30, 0, 0), 5.0, 1.0, ["yaklas"], [], 11.0], v)
+			if s != null:
+				_esit_dogrula(v, [_f219_yakin(s, Vector3(11, 0, 0)), Vector2(s.x, s.z).length() <= 11.0001], [true, true])
+
+	v = "F219_BUYUK_DT_HEDEFI_ASMAZ"
+	if _vaka_sec():
+		var a = _ai_nesne(AI_AJAN, v)
+		if a != null:
+			var s = _cagir(a, &"hareket_hesapla", [Vector3.ZERO, Vector3(3, 0, 0), 10.0, 10.0, ["yaklas"], [], INF], v)
+			if s != null:
+				_esit_dogrula(v, [_f219_yakin(s, Vector3(1.8, 0, 0)), s.x <= 3.0], [true, true])
+
+	v = "F219_Y_KORUNUR"
+	if _vaka_sec():
+		var a = _ai_nesne(AI_AJAN, v)
+		if a != null:
+			var r1 = _cagir(a, &"hareket_hesapla", [Vector3(0, 2, 0), Vector3(10, 5, 0), 2.0, 1.0, ["yaklas"], [], INF], v)
+			var r2 = _cagir(a, &"hareket_hesapla", [Vector3(0, 2, 0), Vector3(1, 5, 0), 2.0, 1.0, ["mesafe_koru"], [], INF], v)
+			if r1 != null and r2 != null:
+				_esit_dogrula(v, [is_equal_approx(r1.y, 2.0), is_equal_approx(r2.y, 2.0)], [true, true])
+	v = "F219_TUKET_HAMLE_YAKLASIR"
+	if _vaka_sec():
+		var a = _ai_nesne(AI_AJAN, v)
+		if a != null:
+			var s = _cagir(a, &"hareket_hesapla", [Vector3.ZERO, Vector3(10, 0, 0), 2.0, 1.0, ["tuket_hamle"], [], INF], v)
+			if s != null:
+				_esit_dogrula(v, _f219_yakin(s, Vector3(2, 0, 0)), true)
+
+	v = "F219_RITMI_BOZ_YAKLASIR"
+	if _vaka_sec():
+		var a = _ai_nesne(AI_AJAN, v)
+		if a != null:
+			var s = _cagir(a, &"hareket_hesapla", [Vector3.ZERO, Vector3(10, 0, 0), 2.0, 1.0, ["ritmi_boz"], [], INF], v)
+			if s != null:
+				_esit_dogrula(v, _f219_yakin(s, Vector3(2, 0, 0)), true)
+
+	v = "F219_BOS_PLAN_HAREKETSIZ"
+	if _vaka_sec():
+		var a = _ai_nesne(AI_AJAN, v)
+		if a != null:
+			var s = _cagir(a, &"hareket_hesapla", [Vector3(4, 0, 0), Vector3(10, 0, 0), 2.0, 1.0, [], [], INF], v)
+			if s != null:
+				_esit_dogrula(v, _f219_yakin(s, Vector3(4, 0, 0)), true)
+
+	v = "F219_TAKIMI_AYIR_EN_YAKIN_DIGER_SECILIR"
+	if _vaka_sec():
+		var a = _ai_nesne(AI_AJAN, v)
+		if a != null:
+			var s = _cagir(a, &"hareket_hesapla", [Vector3.ZERO, Vector3(10, 0, 0), 100.0, 1.0, ["takimi_ayir"], [Vector3(0, 0, 10), Vector3(10, 0, 3)], INF], v)
+			if s != null:
+				_esit_dogrula(v, _f219_yakin(s, Vector3(10, 0, 1.5)), true)
+
+	v = "F219_GERI_CEKILME_6M_ASMAZ"
+	if _vaka_sec():
+		var a = _ai_nesne(AI_AJAN, v)
+		if a != null:
+			var s = _cagir(a, &"hareket_hesapla", [Vector3(5, 0, 0), Vector3(0, 0, 0), 10.0, 1.0, ["mesafe_koru"], [], INF], v)
+			if s != null:
+				_esit_dogrula(v, _f219_yakin(s, Vector3(6, 0, 0)), true)
+
+	v = "F219_KARMA_7M_YERINDE"
+	if _vaka_sec():
+		var a = _ai_nesne(AI_AJAN, v)
+		if a != null:
+			var s = _cagir(a, &"hareket_hesapla", [Vector3(7, 0, 0), Vector3(0, 0, 0), 2.0, 1.0, ["yaklas", "mesafe_koru"], [], INF], v)
+			if s != null:
+				_esit_dogrula(v, _f219_yakin(s, Vector3(7, 0, 0)), true)
+
+	v = "F219_KARMA_6M_YERINDE"
+	if _vaka_sec():
+		var a = _ai_nesne(AI_AJAN, v)
+		if a != null:
+			var s = _cagir(a, &"hareket_hesapla", [Vector3(6, 0, 0), Vector3(0, 0, 0), 2.0, 1.0, ["yaklas", "mesafe_koru"], [], INF], v)
+			if s != null:
+				_esit_dogrula(v, _f219_yakin(s, Vector3(6, 0, 0)), true)
+

@@ -37,6 +37,7 @@
 | G2 | ✅ | Görsel tur: soluk palet, kademeli cel gölge + mürekkep dış çizgi (`--duz-gorsel` eski görünüm) | Codex+Haiku | 247/0, kapı GEÇTİ. Kök neden düzeltmesi: Godot #85817 (GLB ArrayMesh örneğe özel kopya). Kanıt `artifacts/gorsel-tur/kanit/g2_son_cel.png` / `g2_son_duz.png`. ChatGPT 6. inceleme RED (yalnız kalite önerileri) → kullanıcı kararıyla G2.1 açık iş |
 | G2.1 | ✅ | Shader kalite önerileri | Haiku | Cel: ATTENUATION yönsel olmayan ışıkta ayrıca. Çizgi: eğim telafili (4 karşılıklı çift, ters derinlik düzlem tahmini). 247/0; web inceleme 1. tur ONAY |
 | G2.2 | ✅ | Dış çizgi ekran kenarı | Haiku | Bir uç ekran dışındaysa geçerli yönde 2 komşuyla tek taraflı eğim telafili algılama; 2. komşu da dışarıdaysa tek komşu + 2x eşik. 247/0, kapı GEÇTİ, web inceleme 1. tur ONAY (SORUN YOK); kare `kanit/g22_cel.png` (kenardaki direklerde çizgi var) |
+| F2.19 | ✅ | Yaratık kararları harekete yansıyor | Haiku | Kök neden (Claude): hareket_hesapla yalnız plan "yaklas" içerirse hareket ettiriyordu → "Geri çekil" donuyordu (kullanıcı canlıda fark etti). Artık mesafe_koru 6 m geri çekilir/durur, takimi_ayir algılanan iki oyuncunun ortasına girer, arena sınırı. 264/0, kapı GEÇTİ; web inceleme 1. tur RED (salınım + 6 m aşımı, CİDDİ) → 2. tur ONAY |
 | A1 | ✅ BİTTİ | DeepWiki bu repoyu dizine ekledi | Kullanıcı | Test: hiper stamina + EVREN anahtarı soruları grep ile doğrulandı. Push sonrası otomatik yeniden dizinleme belirsiz. |
 
 Durum simgeleri: ⬜ yapılmadı · 🟡 sürüyor · ✅ bitti · ⏸ ertelendi · ❌ iptal
@@ -66,6 +67,9 @@ Durum simgeleri: ⬜ yapılmadı · 🟡 sürüyor · ✅ bitti · ⏸ ertelendi
 ## 6. Günlük (en yeni üstte; her ajan 1 satır ekler)
 | Tarih | Kim | Ne yaptı | Sonuç / sonraki |
 |---|---|---|---|
+| 2026-12-15 | Claude | F2.19 doğrulandı: 264/0, kapı GEÇTİ, canlı koşu hata 0; inceleme 2 turda ONAY. G1: kullanıcının canlı oyununda HILE_KONUM 0 | commit + push |
+| 2026-12-15 | Haiku | F2.19 2. tur: mesafe_koru güvenli mesafede durur (salınım yok), geri çekilme 6 m ile sınırlı, ek testler | PASS 264 / FAIL 0; commit yok |
+| 2026-12-15 | Haiku | F2.19: plan eylemleri harekete bağlandı (mesafe_koru geri çekilme, takimi_ayir orta nokta, arena sınırı) | Testler: kırmızı 9 FAIL (öncesi) → PASS 257 / FAIL 0; canlı koşu yapılamadı: port 7777 başka bir godot host tarafından dolu (ENet), SCRIPT ERROR 0; commit yok |
 | 2026-12-15 | Claude | G2.2 doğrulandı: 247/0, kapı GEÇTİ, kare temiz; web incelemesi 1. turda ONAY (SORUN YOK) | commit + push |
 | 2026-12-15 | Haiku | G2.2: dış çizgi ekran kenarında tek taraflı eğim telafili algılama (2 komşu, ters derinlik) | PASS 247 / FAIL 0, SHADER ERROR yok; demo çalıştı hata yok; commit yok |
 | 2026-12-15 | Claude | G2.1 doğrulandı: 247/0, kapı GEÇTİ, kare temiz (`kanit/g21_cel.png`); yeni akışla ilk web incelemesi tek turda ONAY (CİDDİ yok); ORTA bulgu G2.2 açık iş; inceleme aracında tur sayacı ve ilk tur kapsamı düzeltildi | commit + push |
