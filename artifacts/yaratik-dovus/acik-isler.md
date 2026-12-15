@@ -17,3 +17,12 @@
 
 ## 2026-12-15 22:35 inceleme 588a19850646
 [KÜÇÜK] tests/calistir.gd:2970 — F225_KENDISI_YARALIYSA_KORU_SECILMEZ yalnız goal != "koru" kontrol ediyor; geri çekilmeyi (goal == "hayatta_kal") da doğrula.
+
+## 2026-12-15 23:36 inceleme 52928a08e9ed
+[ORTA] tests/calistir.gd:3033 — F226_GOSTERGE_BLOK_SINIRLARI'nda oyuncu.free() yok (Node3D sızıntısı); yan bant Z kapsamı (±0.5) doğrulanmıyor.
+
+## 2026-12-15 23:44 inceleme 8e48fd227f34
+[ORTA] tests/calistir.gd:389 — Arena dışına taşmama davranışı ve regresyon testi kaldırılmış — blok geometrisine arena sınırı kırpmasını uyarla, regresyon kontrolünü koru.
+
+## 2026-12-16 00:11 inceleme e31c98060d75
+[ORTA] main.gd:809 — İçeride kontrolü toleranslı, kesişim hesabı toleranssız; interpolasyon oranı [0,1] dışına çıkabilir — iki hesapta aynı sınır.

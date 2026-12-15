@@ -1,0 +1,3 @@
+- `godot/main.gd`: Örtüşmesiz 19 m² gösterge ve arena kırpması.
+- `godot/tests/calistir.gd`: Alan + arena kenarı regresyonları; F226 13 vaka.
+- `DURUM.md`: Görev panosu/günlük güncellendi; Godot çalıştırması sandbox tarafından engellendi.

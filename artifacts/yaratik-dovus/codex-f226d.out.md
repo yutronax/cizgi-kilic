@@ -1,0 +1,2 @@
+- `godot/tests/calistir.gd` — sızıntı giderildi; yan bant X/Z sınırları doğrulandı — 1 vaka.
+- `DURUM.md` — görev panosu ve günlük güncellendi — 0 vaka.

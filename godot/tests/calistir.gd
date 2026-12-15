@@ -42,7 +42,7 @@ func _ana_kosucu() -> void:
 	var calistirilabilir := OS.get_executable_path()
 	var proje_yolu := ProjectSettings.globalize_path("res://")
 	var headless := DisplayServer.get_name() == "headless"
-	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 22, "f220": 6, "f221": 10, "f222": 7, "f223": 8, "f224": 7, "f225": 7, "f226": 12}
+	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 22, "f220": 6, "f221": 10, "f222": 7, "f223": 8, "f224": 7, "f225": 7, "f226": 13}
 	for suite in vaka_sayilari:
 		for vaka in vaka_sayilari[suite]:
 			var cikti: Array = []
@@ -389,13 +389,21 @@ func _main_testleri(kaynak: Variant) -> void:
 	m.set_process(false)
 
 	if _vaka_sec():
-		var vaka := "gorus_konisi_sekizgen_disina_tasmaz"
+		var vaka := "gorus_gostergesi_arena_disina_tasmaz"
 		var oyuncu: Node3D = Node3D.new()
 		root.add_child(oyuncu)
-		oyuncu.position = Vector3(10.5, 0, 0)
-		var uc = _cagir(m, "_gorus_uc_noktasi", [oyuncu, PI / 2.0], vaka)
-		if uc != null:
-			_esit_dogrula(vaka, oyuncu.position.x + uc.x <= 11.0001, true)
+		oyuncu.position = Vector3(10.5, 0.0, 0.0)
+		var gosterge: MeshInstance3D = m._gorus_konisi(oyuncu)
+		var noktalar: PackedVector3Array = (gosterge.mesh as ImmediateMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var sinirda: bool = true
+		for nokta in noktalar:
+			var dunya: Vector3 = oyuncu.global_transform * nokta
+			for i in 8:
+				var aci: float = float(i) * PI / 4.0
+				var normal: Vector2 = Vector2(cos(aci), sin(aci))
+				sinirda = sinirda and normal.dot(Vector2(dunya.x, dunya.z)) <= m.ARENA_APOTEM + 0.0001
+		_esit_dogrula(vaka, sinirda, true)
+		gosterge.free()
 		oyuncu.free()
 
 	# CLI bayrakları varsayılan açık ve birbirinden bağımsız olmalı.
@@ -3024,6 +3032,38 @@ func _f226_testleri() -> void:
 		m.dusmanlar = {}
 		m._gorus_uygula(oyuncu)
 		_esit_dogrula(v, [oyuncu.visible, takim_arkadasi.visible], [true, true])
+
+	v = "F226_GOSTERGE_BLOK_SINIRLARI"
+	if _vaka_sec():
+		var oyuncu: Node3D = Node3D.new()
+		m.add_child(oyuncu)
+		var gosterge: MeshInstance3D = m._gorus_konisi(oyuncu)
+		var noktalar: PackedVector3Array = (gosterge.mesh as ImmediateMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var min_x: float = INF
+		var max_x: float = -INF
+		var min_z: float = INF
+		var max_z: float = -INF
+		var on_x: float = 0.0
+		var arka_x: float = 0.0
+		var toplam_alan: float = 0.0
+		for nokta_indeksi in range(0, noktalar.size(), 3):
+			var a: Vector3 = noktalar[nokta_indeksi]
+			var b: Vector3 = noktalar[nokta_indeksi + 1]
+			var c: Vector3 = noktalar[nokta_indeksi + 2]
+			toplam_alan += absf((b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x)) * 0.5
+		for nokta in noktalar:
+			min_x = minf(min_x, nokta.x)
+			max_x = maxf(max_x, nokta.x)
+			min_z = minf(min_z, nokta.z)
+			max_z = maxf(max_z, nokta.z)
+			if is_equal_approx(nokta.z, -3.0):
+				on_x = maxf(on_x, absf(nokta.x))
+			if is_equal_approx(nokta.z, 3.0):
+				arka_x = maxf(arka_x, absf(nokta.x))
+		_esit_dogrula(v, [min_x, max_x, min_z, max_z, on_x, arka_x, is_equal_approx(toplam_alan, 19.0)], [-2.0, 2.0, -3.0, 3.0, 2.0, 1.0, true])
+		gosterge.free()
+		m.remove_child(oyuncu)
+		oyuncu.free()
 	m.free()
 
 

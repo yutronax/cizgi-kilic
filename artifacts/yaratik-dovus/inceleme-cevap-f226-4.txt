@@ -1,0 +1,4 @@
+[CİDDİ] tests/calistir.gd:3058 — Yan bant konum/derinlik kontrolleri kaldırılmış; 19 m² toplam alan tek başına yerleşimi ve örtüşmesizliği garanti etmez — örtüşmeyen yan parçaların x/z sınırlarını ayrıca doğrula. (Yalnız test; oyun davranışı etkilenmez.)
+[ORTA] main.gd:809 — İçeride kontrolü toleranslı, kesişim hesabı toleranssız; interpolasyon oranı [0,1] dışına çıkabilir — iki hesapta aynı sınır.
+ENGEL: VAR
+KARAR: RED

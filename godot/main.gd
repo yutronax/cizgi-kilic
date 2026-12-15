@@ -773,31 +773,49 @@ func _gorus_konisi(oyuncu: Node3D) -> MeshInstance3D:
 
 func _gorus_meshini_yaz(im: ImmediateMesh, oyuncu: Node3D) -> void:
 	im.clear_surfaces()
-	var yarim := deg_to_rad(GORUS_ACI / 2)
-	var n := 24
 	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in n:
-		var a0 := -yarim + 2 * yarim * i / n
-		var a1 := -yarim + 2 * yarim * (i + 1) / n
-		im.surface_add_vertex(Vector3.ZERO)
-		im.surface_add_vertex(_gorus_uc_noktasi(oyuncu, a0))
-		im.surface_add_vertex(_gorus_uc_noktasi(oyuncu, a1))
+	var blok_m: float = GORUS_BLOK_M
+	var on_yarim: float = float(GORUS_ON_GENISLIK) * blok_m * 0.5
+	var arka_yarim: float = float(GORUS_ARKA_GENISLIK) * blok_m * 0.5
+	var yan_dis: float = float(GORUS_YAN_BLOK) * blok_m
+	var yan_derinlik: float = blok_m * 0.5
+	_gorus_dikdortgeni_yaz(im, oyuncu, -on_yarim, on_yarim, -float(GORUS_ON_DERINLIK) * blok_m, 0.0)
+	_gorus_dikdortgeni_yaz(im, oyuncu, -arka_yarim, arka_yarim, 0.0, float(GORUS_ARKA_DERINLIK) * blok_m)
+	_gorus_dikdortgeni_yaz(im, oyuncu, -yan_dis, -arka_yarim, 0.0, yan_derinlik)
+	_gorus_dikdortgeni_yaz(im, oyuncu, arka_yarim, yan_dis, 0.0, yan_derinlik)
 	im.surface_end()
 
 
-func _gorus_uc_noktasi(oyuncu: Node3D, aci: float) -> Vector3:
-	var yerel_yon := Vector3(sin(aci), 0, -cos(aci))
-	var dunya_yon := oyuncu.global_basis * yerel_yon
-	var uzunluk := GORUS_MESAFE
-	var p := Vector2(oyuncu.global_position.x, oyuncu.global_position.z)
-	var d := Vector2(dunya_yon.x, dunya_yon.z)
+func _gorus_dikdortgeni_yaz(im: ImmediateMesh, oyuncu: Node3D, min_x: float, max_x: float, min_z: float, max_z: float) -> void:
+	var cokgen: PackedVector2Array = PackedVector2Array([
+		Vector2(min_x, min_z), Vector2(max_x, min_z), Vector2(max_x, max_z), Vector2(min_x, max_z)
+	])
 	for i in 8:
-		var kenar_aci := i * PI / 4.0
-		var normal := Vector2(cos(kenar_aci), sin(kenar_aci))
-		var payda := normal.dot(d)
-		if payda > 0.0001:
-			uzunluk = minf(uzunluk, maxf(0.0, (ARENA_APOTEM - normal.dot(p)) / payda))
-	return yerel_yon * uzunluk
+		var aci: float = float(i) * PI / 4.0
+		var normal: Vector2 = Vector2(cos(aci), sin(aci))
+		var kirpilmis: PackedVector2Array = PackedVector2Array()
+		if cokgen.is_empty():
+			break
+		for j in cokgen.size():
+			var a_yerel: Vector2 = cokgen[j]
+			var b_yerel: Vector2 = cokgen[(j + 1) % cokgen.size()]
+			var a_dunya3: Vector3 = oyuncu.global_transform * Vector3(a_yerel.x, 0.0, a_yerel.y)
+			var b_dunya3: Vector3 = oyuncu.global_transform * Vector3(b_yerel.x, 0.0, b_yerel.y)
+			var a_dunya: Vector2 = Vector2(a_dunya3.x, a_dunya3.z)
+			var b_dunya: Vector2 = Vector2(b_dunya3.x, b_dunya3.z)
+			var a_ic: bool = normal.dot(a_dunya) <= ARENA_APOTEM + 0.0001
+			var b_ic: bool = normal.dot(b_dunya) <= ARENA_APOTEM + 0.0001
+			if a_ic:
+				kirpilmis.append(a_yerel)
+			if a_ic != b_ic:
+				var payda: float = normal.dot(b_dunya - a_dunya)
+				var oran: float = (ARENA_APOTEM - normal.dot(a_dunya)) / payda
+				kirpilmis.append(a_yerel.lerp(b_yerel, oran))
+		cokgen = kirpilmis
+	for i in range(1, cokgen.size() - 1):
+		im.surface_add_vertex(Vector3(cokgen[0].x, 0.0, cokgen[0].y))
+		im.surface_add_vertex(Vector3(cokgen[i].x, 0.0, cokgen[i].y))
+		im.surface_add_vertex(Vector3(cokgen[i + 1].x, 0.0, cokgen[i + 1].y))
 
 
 # Uyarlandı: YOK — glue: istemci konumunu hız, atılma ve arena sınırıyla saf biçimde doğrular

@@ -1,0 +1,3 @@
+- `godot/main.gd`: Koni, oyuncuyla dönen blok mesh’e çevrildi — 13 F2.26 vaka.
+- `godot/tests/calistir.gd`: Mesh sınırları ve 10 m köşe yokluğu testi eklendi — 13 vaka.
+- `DURUM.md`: Görev panosu ve günlük güncellendi; CRLF korundu, Godot/commit çalıştırılmadı.
