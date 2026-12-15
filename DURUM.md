@@ -73,6 +73,7 @@ Durum simgeleri: ⬜ yapılmadı · 🟡 sürüyor · ✅ bitti · ⏸ ertelendi
 ## 6. Günlük (en yeni üstte; her ajan 1 satır ekler)
 | Tarih | Kim | Ne yaptı | Sonuç / sonraki |
 |---|---|---|---|
+| 2026-12-15 | Claude | F2.20 canlı 2 oyuncu koşusu: host/istemci hata 0, yaratık darbesi HASAR_OK ×10, takım canı %81'e düştü; EVREN kare TAMAM (`artifacts/yaratik-hasar/kanit/`). Not: --write-movie göreli yolda Godot çöküyor, mutlak yol ver | commit + push |
 | 2026-12-15 | Claude | F2.20 doğrulandı: 278/0, inceleme 2 turda ONAY | commit + push |
 | 2026-12-15 | Codex | F2.20 2. tur web RED bulguları için yalnız test suite'i sertleştirildi: planner açıkken 3 m'den gerçek hareketle 1,2 m'de durup telegraf sonunda hasar, `_sunucu_adim` ile telegraf ilerletme ve hostta kuyruklanan saldırının istemcide ilerlememesi eklendi | F2.20 6 vaka; `main.gd` değişmedi, CRLF/statik kapsam kontrol edildi, Godot çalıştırılmadı, commit yapılmadı; Claude doğrulayacak |
 | 2026-12-15 | Codex | F2.20 yaratık saldırısı: ajan durma mesafesinden türetilen menzil, host-only telegraf, menzil dışı iptal ve darbe anında yaratık silme eklendi | 5 F2.20 regresyon vakası eklendi; CRLF/statik kapsam kontrol edildi, Godot çalıştırılmadı, commit yapılmadı; Claude doğrulayacak |

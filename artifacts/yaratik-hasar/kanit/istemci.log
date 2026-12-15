@@ -1,0 +1,64 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+Movie Maker mode enabled, recording movie in 1280×720 @ 30 FPS...
+CEL_MALZEME dugum=arena/Arena/Direk kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/Direk_001 kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/Direk_002 kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/Direk_003 kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/Direk_004 kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/Direk_005 kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/Direk_006 kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/Direk_007 kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani_001 kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani_002 kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani_003 kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani_004 kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani_005 kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani_006 kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani_007 kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/IcKenarHalkasi kaynak=yuzey albedo=(0.9063, 0.7014, 0.4366, 1.0) doku=yok yuzey=0 sonuc_renk=(0.8432, 0.71, 0.5379, 1.0)
+CEL_MALZEME dugum=arena/Arena/Zemin kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.3909, 0.3654, 0.4087, 1.0)
+CEL_MALZEME dugum=arena/Arena/ZeminCevre kaynak=yuzey albedo=(0.3656, 0.3959, 0.5064, 1.0) doku=yok yuzey=0 sonuc_renk=(0.3909, 0.3654, 0.4087, 1.0)
+CEL_MALZEME dugum=oyuncu/Oyuncu/Govde kaynak=fallback albedo=(0.43, 0.62, 0.82, 1.0) doku=yok yuzey=-1 sonuc_renk=(0.43, 0.62, 0.82, 1.0)
+CEL_MALZEME dugum=oyuncu/Oyuncu/Omuz_L/OmuzTop_L kaynak=fallback albedo=(0.43, 0.62, 0.82, 1.0) doku=yok yuzey=-1 sonuc_renk=(0.43, 0.62, 0.82, 1.0)
+CEL_MALZEME dugum=oyuncu/Oyuncu/Omuz_L/UstKol_L kaynak=fallback albedo=(0.43, 0.62, 0.82, 1.0) doku=yok yuzey=-1 sonuc_renk=(0.43, 0.62, 0.82, 1.0)
+CEL_MALZEME dugum=oyuncu/Oyuncu/Omuz_R/OmuzTop_R kaynak=fallback albedo=(0.43, 0.62, 0.82, 1.0) doku=yok yuzey=-1 sonuc_renk=(0.43, 0.62, 0.82, 1.0)
+CEL_MALZEME dugum=oyuncu/Oyuncu/Omuz_R/UstKol_R kaynak=fallback albedo=(0.43, 0.62, 0.82, 1.0) doku=yok yuzey=-1 sonuc_renk=(0.43, 0.62, 0.82, 1.0)
+CEL_MALZEME dugum=dusman_kup/AgirUyari kaynak=yuzey albedo=(0.9063, 0.2478, 0.1517, 1.0) doku=yok yuzey=0 sonuc_renk=(0.7224, 0.2944, 0.2319, 1.0)
+CEL_MALZEME dugum=dusman_kup/DusmanKup kaynak=yuzey albedo=(0.7674, 0.3811, 0.3811, 1.0) doku=yok yuzey=0 sonuc_renk=(0.6609, 0.4098, 0.4098, 1.0)
+CEL_MALZEME dugum=dusman_kup/KirmiziCatlak kaynak=yuzey albedo=(1.0, 0.3133, 0.1517, 1.0) doku=yok yuzey=0 sonuc_renk=(0.8067, 0.3603, 0.2553, 1.0)
+CEL_MALZEME dugum=dusman_kup/TasMaske kaynak=yuzey albedo=(0.6262, 0.6343, 0.6652, 1.0) doku=yok yuzey=0 sonuc_renk=(0.6292, 0.6344, 0.6545, 1.0)
+CEL_MALZEME dugum=dusman_piramit/DusmanPiramit kaynak=yuzey albedo=(1.0, 0.68, 0.2478, 1.0) doku=yok yuzey=0 sonuc_renk=(0.9009, 0.6929, 0.412, 1.0)
+CAMERA_MODE edge_enter distance=4.99
+CAMERA_HYSTERESIS hold=EDGE distance=5.01
+CAMERA_HYSTERESIS hold=EDGE distance=5.10
+CAMERA_HYSTERESIS hold=EDGE distance=5.19
+CAMERA_HYSTERESIS hold=EDGE distance=5.29
+CAMERA_HYSTERESIS hold=EDGE distance=5.38
+CAMERA_HYSTERESIS hold=EDGE distance=5.54
+CAMERA_HYSTERESIS hold=EDGE distance=5.70
+CAMERA_MODE edge_exit distance=5.86
+CAMERA_MODE edge_enter distance=4.99
+CAMERA_HYSTERESIS hold=TOP_DOWN distance=5.03
+CAMERA_HYSTERESIS hold=TOP_DOWN distance=5.19
+CAMERA_HYSTERESIS hold=TOP_DOWN distance=5.35
+CAMERA_HYSTERESIS hold=TOP_DOWN distance=5.51
+CAMERA_HYSTERESIS hold=TOP_DOWN distance=5.68
+CAMERA_MODE edge_exit distance=5.84
+CAMERA_MODE edge_enter distance=5.00
+VISUAL_EVENT_APPLIED event=3 source=authority
+CAMERA_HYSTERESIS hold=EDGE distance=5.07
+CAMERA_HYSTERESIS hold=EDGE distance=5.23
+CAMERA_HYSTERESIS hold=EDGE distance=5.39
+CAMERA_HYSTERESIS hold=EDGE distance=5.55
+CAMERA_HYSTERESIS hold=EDGE distance=5.72
+CAMERA_MODE edge_exit distance=5.88
+--------------------------------------------------------------------------------
+Done recording movie at path: C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/artifacts/yaratik-hasar/kanit/i/i.png
+780 frames at 30 FPS (movie length: 00:00:26:00), recorded in 00:00:12 (216% of real-time speed).
+CPU render time: 0.49 seconds (average: 0.62 ms/frame)
+GPU render time: 0.70 seconds (average: 0.90 ms/frame)
+Encoding time: 3.90 seconds (average: 5.01 ms/frame)
+--------------------------------------------------------------------------------
