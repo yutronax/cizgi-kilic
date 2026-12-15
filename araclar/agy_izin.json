@@ -1,0 +1,12 @@
+{
+  "agentMode": "accept-edits",
+  "toolPermission": "request-review",
+  "permissions": {
+    "allow": [
+      "command(regex:\\(?\\s*(git (status|diff|log|show)|rg|grep|findstr|cat|type|ls|dir|head|tail|wc|Get-Content|Select-String|Get-ChildItem|Measure-Object|Test-Path)\\b.*)"
+    ],
+    "deny": [
+      "command(regex:.*(;|&&|\\|\\||>|\\b(rm|del|rmdir|Remove-Item|Set-Content|Out-File|Add-Content|Move-Item|Copy-Item|Invoke-Expression|iex|Invoke-WebRequest|iwr|curl|wget|Start-Process|powershell|cmd|python|node|godot)\\b|git (push|commit|reset|checkout|clean|restore|stash)).*)"
+    ]
+  }
+}

@@ -9,7 +9,7 @@ A="$LOCALAPPDATA/agy/bin/agy.exe"
 [ -x "$A" ] || { echo "AGY YOK: $A bulunamadı. Haiku'ya ver." >&2; exit 4; }
 set +e
 cd "$KOK"
-"$A" -p "$(cat "$KOK/araclar/yazici_kisa.txt" "$1")" --model gemini-4-hydrogen-low --effort low --mode accept-edits --sandbox --dangerously-skip-permissions \
+"$A" -p "$(cat "$KOK/araclar/yazici_kisa.txt" "$1")" --model gemini-4-hydrogen-low --effort low --mode accept-edits --sandbox --settings "$KOK/araclar/agy_izin.json" \
   --output-format text --print-timeout 30m > "$2" 2> "${2%.md}.err.txt"
 KOD=$?
 if grep -qiE "quota|rate limit|usage limit|limit reached|exhausted" "${2%.md}.err.txt" "$2"; then
