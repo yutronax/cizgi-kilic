@@ -2463,9 +2463,8 @@ func _f219_testleri() -> void:
 		var pos: Vector3 = m.sunucu_dusman[219]["pos"]
 		var ajan = m.yaratik_ajanlari[219]
 		var algilanan_ids: Array = ajan._algi.taze_tum(m._simdi()).map(func(kayit: Dictionary) -> int: return int(kayit["player_id"]))
-		var gorunmez_3b_menzil_disinda: bool = baslangic.distance_to(m.oyuncular[2].position) > m.ALGI_MESAFESI
 		var gorunmez_visible_false: bool = baslangic.distance_to(m.oyuncular[2].position) > m.ALGI_MESAFESI
-		_esit_dogrula(v, [gorunmez_3b_menzil_disinda, gorunmez_visible_false, algilanan_ids.has(2), sonuc.get("applied_plan", []).has("takimi_ayir"), bool(sonuc.get("agent_moved", false)), _f219_yakin(pos, beklenen_konum), _f219_yakin(pos, gorunmez_dahil_beklenen)], [true, true, false, true, true, true, false])
+		_esit_dogrula(v, [gorunmez_visible_false, algilanan_ids.has(2), sonuc.get("applied_plan", []).has("takimi_ayir"), bool(sonuc.get("agent_moved", false)), _f219_yakin(pos, beklenen_konum), _f219_yakin(pos, gorunmez_dahil_beklenen)], [true, false, true, true, true, false])
 		m.free()
 
 

@@ -1,0 +1,1 @@
+- `godot/tests/calistir.gd`, `DURUM.md`: yinelenen kontrol kaldırıldı, iddialar ve CRLF korundu; 1 vaka, Godot çalıştırılmadı.
