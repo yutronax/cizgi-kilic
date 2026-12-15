@@ -9,7 +9,7 @@ set +e
 "$C" exec -s workspace-write --skip-git-repo-check --ephemeral -c model_reasoning_effort=low -C "$KOK" -o "$2" - < "$1" > "${2%.md}.err.txt" 2>&1
 KOD=$?
 if grep -qiE "usage limit|rate limit|quota" "${2%.md}.err.txt"; then
-  echo "CODEX KOTA DOLU — hiçbir dosya değişmedi. Bu turu Haiku alt ajanına ver (effort low). $(grep -oiE 'try again at [0-9: APM]+' "${2%.md}.err.txt" | head -1)" >&2
+  echo "CODEX KOTA DOLU — hiçbir dosya değişmedi. Bu turu agy ile çalıştır: sh araclar/agy_calistir.sh <istem> <cikti> (o da dolarsa Haiku). $(grep -oiE 'try again at [0-9: APM]+' "${2%.md}.err.txt" | head -1)" >&2
   exit 4
 fi
 echo "codex exit=$KOD"
