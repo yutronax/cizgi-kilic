@@ -1,16 +1,21 @@
 #!/bin/sh
 # Kural (kullanıcı kararı 2026-12-15): godot/ değişikliği, bir WEB modeli incelemesi olmadan commit edilemez.
 # İnceleme: python -I araclar/web_inceleme.py hazirla/kaydet  -> artifacts/<gorev>/inceleme-<agac>.md (staged olmalı)
+# Yalnız CİDDİ bulgu (ENGEL: VAR) commit'i engeller; ORTA/KÜÇÜK -> acik-isler.md + DURUM.md panosu.
 # --no-verify ile atlatmak YASAK.
 if ! git diff --cached --name-only | grep -q '^godot/'; then exit 0; fi
-OZ=$(git diff --cached HEAD -- godot | tr -d '\r' | python -c "import sys,hashlib;print(hashlib.sha1(sys.stdin.buffer.read()).hexdigest()[:12])")
-if git diff --cached --name-only | grep -qE "^artifacts/.*/inceleme-$OZ\.md$"; then
-  F=$(git diff --cached --name-only | grep -E "^artifacts/.*/inceleme-$OZ\.md$" | head -1)
-  if grep -q "^WEB_INCELEME: " "$F" && ! grep -q "KARAR: RED" "$F"; then exit 0; fi
-  # Kullanıcı istisnası (2026-12-15 kararı): RED bulguları panoya açık iş yazıldıysa ve kullanıcı onayladıysa
-  if grep -q "^WEB_INCELEME: " "$F" && grep -q "^KULLANICI_KARARI: " "$F"; then echo "pre-commit: RED kullanıcı kararıyla geçildi: $(grep "^KULLANICI_KARARI: " "$F")"; exit 0; fi
-  echo "PRE-COMMIT: $F web incelemesi RED veya geçersiz. Bulguları düzelt, yeniden incelet." >&2; exit 1
+OZ=$(python -I araclar/agac_ozeti.py --index)
+F=$(git diff --cached --name-only | grep -E "^artifacts/.*/inceleme-$OZ\.md$" | head -1)
+if [ -z "$F" ]; then
+  echo "PRE-COMMIT: godot/ değişti ama bu değişikliğin web incelemesi yok (beklenen: artifacts/<gorev>/inceleme-$OZ.md, staged)." >&2
+  echo "  python -I araclar/web_inceleme.py hazirla --gorev artifacts/<gorev> --istem <codex-istemi.md>" >&2
+  echo "  (çalışma ağacı staged içerikten farklıysa özet tutmaz: önce tüm değişiklikleri stage et)" >&2
+  exit 1
 fi
-echo "PRE-COMMIT: godot/ değişti ama bu değişikliğin web incelemesi yok (beklenen: artifacts/<gorev>/inceleme-$OZ.md, staged)." >&2
-echo "  python -I araclar/web_inceleme.py hazirla --gorev artifacts/<gorev> --istem <codex-istemi.md>" >&2
-exit 1
+grep -q "^WEB_INCELEME: " "$F" || { echo "PRE-COMMIT: $F geçerli bir web incelemesi değil." >&2; exit 1; }
+if grep -q "^KULLANICI_KARARI: " "$F"; then echo "pre-commit: kullanıcı kararıyla geçildi: $(grep "^KULLANICI_KARARI: " "$F")"; exit 0; fi
+if grep -q "^ENGEL: YOK" "$F"; then exit 0; fi
+if grep -q "^ENGEL: VAR" "$F"; then echo "PRE-COMMIT: $F CİDDİ bulgu içeriyor. Düzelt ve yeniden incelet (3 tur sonra kullanıcıya sor)." >&2; exit 1; fi
+# Eski biçim (ENGEL satırı yok): RED engeller
+grep -q "KARAR: RED" "$F" && { echo "PRE-COMMIT: $F RED (eski biçim)." >&2; exit 1; }
+exit 0

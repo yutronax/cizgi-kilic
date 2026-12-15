@@ -41,8 +41,56 @@ def diff_metni():
 
 
 def agac_ozeti():
-    """godot/ altındaki mevcut değişikliklerin özeti: kanca aynı değeri hesaplar."""
-    return hashlib.sha1(git("diff", "HEAD", "--", "godot").replace("\r", "").encode("utf-8")).hexdigest()[:12]
+    """Kanca ile ortak özet (araclar/agac_ozeti.py) — izlenmeyen yeni dosyalar dahil."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from agac_ozeti import ozet
+    return ozet(index=False)
+
+
+TUR_SINIRI = 3
+GOZ = (".gd", ".gdshader", ".gdshaderinc", ".md", ".tscn", ".tres")
+
+
+def _goz_dizini(gorev):
+    return os.path.join(KOK, ".git", "inceleme-goz", os.path.basename(gorev.rstrip("/\\")))
+
+
+def _goz_al(gorev):
+    """İncelenen godot dosyalarının anlık kopyası: sonraki tur yalnız farkı (son tur diff'i) gönderir."""
+    import shutil
+    d = _goz_dizini(gorev)
+    shutil.rmtree(d, ignore_errors=True)
+    yollar = git("diff", "--name-only", "HEAD", "--", "godot").split() + git("ls-files", "--others", "--exclude-standard", "--", "godot").split()
+    for yol in yollar:
+        kaynak = os.path.join(KOK, yol)
+        if os.path.isfile(kaynak):
+            os.makedirs(os.path.dirname(os.path.join(d, yol)), exist_ok=True)
+            shutil.copyfile(kaynak, os.path.join(d, yol))
+
+
+def son_tur_diff(gorev):
+    """Önceki incelenen anlık kopya ile şimdiki dosyalar arasındaki fark (yoksa None)."""
+    d = _goz_dizini(gorev)
+    if not os.path.isdir(d):
+        return None
+    out = []
+    yollar = set(git("diff", "--name-only", "HEAD", "--", "godot").split() + git("ls-files", "--others", "--exclude-standard", "--", "godot").split())
+    for kok, _, dosyalar in os.walk(d):
+        for f in dosyalar:
+            yollar.add(os.path.relpath(os.path.join(kok, f), d).replace(os.sep, "/"))
+    for yol in sorted(yollar):
+        if not yol.endswith(GOZ):
+            continue
+        eski = os.path.join(d, yol); yeni = os.path.join(KOK, yol)
+        r = subprocess.run(["git", "diff", "--no-index", "--ignore-cr-at-eol", "--", eski if os.path.exists(eski) else os.devnull, yeni if os.path.exists(yeni) else os.devnull],
+                           cwd=KOK, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if r.stdout.strip():
+            out.append(f"### {yol}\n" + r.stdout)
+    return "\n".join(out) if out else "(önceki incelemeden beri godot/ değişmedi)"
+
+
+def tur_sayisi(gorev):
+    return len([f for f in os.listdir(os.path.join(KOK, gorev)) if f.startswith("inceleme-") and f.endswith(".md")]) if os.path.isdir(os.path.join(KOK, gorev)) else 0
 
 
 def hazirla(a):
@@ -51,6 +99,9 @@ def hazirla(a):
     ok, msg = gecerli(a.istem or "")
     if not ok:
         sys.exit("İNCELEME HAZIRLANMADI — " + msg)
+    oz = agac_ozeti()
+    if os.path.exists(os.path.join(KOK, a.gorev, f"inceleme-{oz}.md")) and not a.zorla:
+        sys.exit(f"İNCELEME HAZIRLANMADI — bu ağaç ({oz}) zaten incelendi; kod değişmemiş (yazıcı kotası dolmuş olabilir). Yeniden incelemek için --zorla.")
     istem_ozeti = ""
     if a.istem and os.path.exists(a.istem):
         istem_ozeti = open(a.istem, encoding="utf-8").read()[:2500]
@@ -59,9 +110,15 @@ def hazirla(a):
         "Görev tanımı (kısaltılmış) ve diff'i incele. Yalnız GERÇEK sorunları yaz: mantık hatası, görevle çelişki, silinen/bozulan davranış, "
         "test beklentisinin gevşetilmesi, GDScript parse/tip hatası (özellikle `var x := <tipsiz>`), ağ/host otoritesi hatası, güvenlik.\n"
         "Biçim: her bulgu için `- [CİDDİ|ORTA|KÜÇÜK] dosya:satır — sorun — öneri`. Sorun yoksa tek satır: `SORUN YOK`.\n"
+        "CİDDİ = oyun/test bozuk, veri kaybı, güvenlik, görevle açık çelişki. ORTA/KÜÇÜK = iyileştirme. Yalnız CİDDİ varsa RED ver.\n"
         "En sona tek satır karar: `KARAR: ONAY` ya da `KARAR: RED`.\n\n"
-        f"=== GÖREV ===\n{istem_ozeti}\n\n=== DIFF ===\n{diff_metni()}\n"
+        f"=== GÖREV ===\n{istem_ozeti}\n\n"
     )
+    son = None if a.tam else son_tur_diff(a.gorev)
+    if son is not None:
+        metin += "=== SON TUR DIFF (önceki incelemeden bu yana değişen kısım; önceki bulgular düzeltildi mi diye bak) ===\n" + son[:SINIR] + "\n"
+    else:
+        metin += f"=== DIFF ===\n{diff_metni()}\n"
     yol = os.path.join(KOK, ".playwright-mcp", "inceleme_istem.md")
     os.makedirs(os.path.dirname(yol), exist_ok=True)
     open(yol, "w", encoding="utf-8").write(metin)
@@ -69,7 +126,9 @@ def hazirla(a):
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
     sys.stderr.write(r.stderr)
     print(r.stdout.strip())
-    print(f"AGAC={agac_ozeti()}  karakter={len(metin)}  -> browser_run_code_unsafe filename=.playwright-mcp/istek.js")
+    _goz_al(a.gorev)
+    print(f"TUR={tur_sayisi(a.gorev) + 1}/{TUR_SINIRI}  KAPSAM={'son tur' if son is not None else 'tam'}")
+    print(f"AGAC={oz}  karakter={len(metin)}  -> browser_run_code_unsafe filename=.playwright-mcp/istek.js")
 
 
 def kaydet(a):
@@ -81,13 +140,27 @@ def kaydet(a):
     open(hedef, "w", encoding="utf-8").write(
         f"WEB_INCELEME: {a.site}\nAGAC: {oz}\nTARIH: {datetime.datetime.now():%Y-%m-%d %H:%M}\n\n{cevap}\n")
     karar = "RED" if "KARAR: RED" in cevap else ("ONAY" if "KARAR: ONAY" in cevap else "BELİRSİZ")
-    print(f"{hedef}\nKARAR={karar}")
+    ciddi = "[CİDDİ]" in cevap or "[CIDDI]" in cevap.upper()
+    engel = "VAR" if ciddi or karar == "BELİRSİZ" else "YOK"
+    with open(hedef, "a", encoding="utf-8") as f:
+        f.write(f"\nENGEL: {engel}\n")
+    # ORTA/KÜÇÜK bulgular açık iş olarak birikir (DURUM.md'ye Claude taşır)
+    diger = [s.strip() for s in cevap.replace("- [", "\n- [").splitlines() if s.strip().startswith(("- [ORTA]", "- [KÜÇÜK]", "[ORTA]", "[KÜÇÜK]"))]
+    if diger:
+        with open(os.path.join(KOK, a.gorev, "acik-isler.md"), "a", encoding="utf-8") as f:
+            f.write(f"\n## {datetime.datetime.now():%Y-%m-%d %H:%M} inceleme {oz}\n" + "\n".join(diger) + "\n")
+    tur = tur_sayisi(a.gorev)
+    print(f"{hedef}\nKARAR={karar}  ENGEL={engel}  TUR={tur}/{TUR_SINIRI}  açık-iş={len(diger)}")
+    if engel == "YOK" and diger:
+        print("-> CİDDİ yok: commit serbest. ORTA/KÜÇÜK bulgular acik-isler.md'de; DURUM.md panosuna taşı.")
+    if engel == "VAR" and tur >= TUR_SINIRI:
+        print("-> TUR SINIRI doldu: döngüyü sürdürme, kullanıcıya sor (KULLANICI_KARARI).")
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     alt = p.add_subparsers(dest="komut", required=True)
-    h = alt.add_parser("hazirla"); h.add_argument("--gorev", required=True); h.add_argument("--site", default="gemini", choices=["gemini", "chatgpt"]); h.add_argument("--istem", required=True)
+    h = alt.add_parser("hazirla"); h.add_argument("--gorev", required=True); h.add_argument("--site", default="gemini", choices=["gemini", "chatgpt"]); h.add_argument("--istem", required=True); h.add_argument("--tam", action="store_true", help="son tur yerine tüm diff"); h.add_argument("--zorla", action="store_true", help="aynı ağacı yeniden incele")
     k = alt.add_parser("kaydet"); k.add_argument("--gorev", required=True); k.add_argument("--site", required=True); k.add_argument("--cevap", required=True)
     a = p.parse_args()
     hazirla(a) if a.komut == "hazirla" else kaydet(a)
