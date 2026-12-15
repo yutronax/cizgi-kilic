@@ -36,7 +36,7 @@
 | G1 | ✅ | Host konum/hız denetimi (ATDD `artifacts/hile-konum/atdd.md`) | Codex | 221/0, kapı GEÇTİ. Canlı: normal 2 oyuncu HILE_KONUM 0; `--hile-isinla` 30 m → reddedildi (izin 3,8 m). Açık: demo oyuncuları az koşuyor → gerçek koşu+atılmada yanlış alarm insan testiyle doğrulanmalı; istemci düzeltmesi kareyle doğrulanmadı |
 | G2 | ✅ | Görsel tur: soluk palet, kademeli cel gölge + mürekkep dış çizgi (`--duz-gorsel` eski görünüm) | Codex+Haiku | 247/0, kapı GEÇTİ. Kök neden düzeltmesi: Godot #85817 (GLB ArrayMesh örneğe özel kopya). Kanıt `artifacts/gorsel-tur/kanit/g2_son_cel.png` / `g2_son_duz.png`. ChatGPT 6. inceleme RED (yalnız kalite önerileri) → kullanıcı kararıyla G2.1 açık iş |
 | G2.1 | ✅ | Shader kalite önerileri | Haiku | Cel: ATTENUATION yönsel olmayan ışıkta ayrıca. Çizgi: eğim telafili (4 karşılıklı çift, ters derinlik düzlem tahmini). 247/0; web inceleme 1. tur ONAY |
-| G2.2 | ⬜ | Dış çizgi ekran kenarı | | Karşılıklı çiftin bir ucu ekran dışındaysa çift atlanıyor → kenardaki nesnede o yönde çizgi kaybı; tek taraflı algılamaya dön (ChatGPT ORTA, 2026-12-15) |
+| G2.2 | ✅ | Dış çizgi ekran kenarı | Haiku | Bir uç ekran dışındaysa geçerli yönde 2 komşuyla tek taraflı eğim telafili algılama; 2. komşu da dışarıdaysa tek komşu + 2x eşik. 247/0, kapı GEÇTİ, web inceleme 1. tur ONAY (SORUN YOK); kare `kanit/g22_cel.png` (kenardaki direklerde çizgi var) |
 | A1 | ✅ BİTTİ | DeepWiki bu repoyu dizine ekledi | Kullanıcı | Test: hiper stamina + EVREN anahtarı soruları grep ile doğrulandı. Push sonrası otomatik yeniden dizinleme belirsiz. |
 
 Durum simgeleri: ⬜ yapılmadı · 🟡 sürüyor · ✅ bitti · ⏸ ertelendi · ❌ iptal
@@ -66,6 +66,8 @@ Durum simgeleri: ⬜ yapılmadı · 🟡 sürüyor · ✅ bitti · ⏸ ertelendi
 ## 6. Günlük (en yeni üstte; her ajan 1 satır ekler)
 | Tarih | Kim | Ne yaptı | Sonuç / sonraki |
 |---|---|---|---|
+| 2026-12-15 | Claude | G2.2 doğrulandı: 247/0, kapı GEÇTİ, kare temiz; web incelemesi 1. turda ONAY (SORUN YOK) | commit + push |
+| 2026-12-15 | Haiku | G2.2: dış çizgi ekran kenarında tek taraflı eğim telafili algılama (2 komşu, ters derinlik) | PASS 247 / FAIL 0, SHADER ERROR yok; demo çalıştı hata yok; commit yok |
 | 2026-12-15 | Claude | G2.1 doğrulandı: 247/0, kapı GEÇTİ, kare temiz (`kanit/g21_cel.png`); yeni akışla ilk web incelemesi tek turda ONAY (CİDDİ yok); ORTA bulgu G2.2 açık iş; inceleme aracında tur sayacı ve ilk tur kapsamı düzeltildi | commit + push |
 | 2026-12-15 | Haiku | G2.1: cel ATTENUATION yönsel olmayan ışıkta ayrıca uygulanır; dış çizgi eğim telafili (4 karşılıklı çift, ters derinlik tahmini) | PASS 247 / FAIL 0, SHADER ERROR yok; render koşusu (--host --demo) hatasız; commit yok |
 | 2026-12-15 | Haiku | G2 son inceleme bulguları: GLB kök mesh + oyuncu shader eşitliği testi, derinlik filter_nearest, ALPHA_HASH notu | PASS 247 / FAIL 0, SHADER ERROR yok; commit yok |
