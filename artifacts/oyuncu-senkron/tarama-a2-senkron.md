@@ -1,0 +1,8 @@
+WEB_TARAMA: aistudio
+TARIH: 2026-12-15 17:57
+
+Google AI Studio tüm-repo taraması (2026-12-15, Repomix paketi, ~61 bin token) + Claude teyidi (RPC imza listesi):
+- Kök neden: main.gd _process her karede konum.rpc(ben.position, ben.rotation.y) gönderiyor; konum() RPC fonksiyonu başında "if not multiplayer.is_server(): return" var → istemciler bu RPC'yi işlemiyor. Sunucunun herkese yayınladığı durum() RPC'si (call_local, reliable) yalnız yaratık id/konum/tip, takım canı, skor, dalga, düşünceler ve strateji taşıyor; oyuncu konumu/yönü yok. Başka bir oyuncu-senkron RPC'si yok (RPC listesi: gorsel_rpc_iste, konum_duzelt, dusunce_goster, kosu_bildir, hiper_reddi, dovus_iste, dovus_durumu_al, olum_goster, isabet_goster, dalga, durum).
+- Etki: istemciler host'u ve diğer istemcileri _oyuncu_ekle'de verilen ilk konumda donmuş görür; host diğerlerini görür (konum sunucuda işleniyor ve G1 denetiminden geçiyor).
+- Önerilen düzeltme yeri: sunucu, G1 denetiminden geçmiş (kabul edilmiş) oyuncu konum+yönlerini istemcilere yaymalı. Seçenek A: durum() paketine oyuncu id/konum/yön dizileri eklemek (zaten her sunucu adımında gidiyor). Seçenek B: ayrı unreliable bir oyuncular_durum RPC'si. İstemci kendi oyuncusunu yerel girdiyle sürer; gelen pakette KENDİ id'sini uygulamamalı (aksi halde titreme); yalnız diğer oyuncuları (tercihen yumuşatarak, lerp) günceller. G1 düzeltme yolu (konum_duzelt) korunmalı.
+- Riskler: kendi oyuncusunu ezme/titreme; paket boyutu (4 oyuncu, küçük); durum() imzası değişirse eski testler/çağrılar güncellenmeli; host'un kendi oyuncusu da (id 1) yayına dahil olmalı.

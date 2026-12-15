@@ -82,6 +82,7 @@ var arena_sahne: PackedScene
 var dusman_sahneleri: Array[PackedScene] = []
 
 var oyuncular := {}            # peer_id -> Node3D
+var oyuncu_hedefleri: Dictionary = {} # peer_id -> {konum, yon}; yalnız istemci yumuşatması
 var anim := {}                 # peer_id -> eklem düğümleri ve animasyon durumu
 var dusmanlar := {}            # id -> Node3D  (görüntü)
 var sunucu_dusman := {}        # id -> {pos, tip}   (yalnız sunucuda)
@@ -713,11 +714,13 @@ func _oyuncu_ekle(id: int) -> void:
 		o.add_child(_gorus_konisi(o))
 
 
+# Uyarlandı: YOK — glue: oyuncu düğümünü ve A2 uzak hedef kaydını temizler
 func _oyuncu_sil(id: int) -> void:
 	if oyuncular.has(id):
 		oyuncular[id].queue_free()
 		oyuncular.erase(id)
 		anim.erase(id)
+	oyuncu_hedefleri.erase(id)
 
 
 # Uyarlandı: godot4-cel-shader/demo/shaders/cel-shader-base.gdshader (MIT) — oyuncu meshlerini cel malzeme uniformlarına bağlar
@@ -982,6 +985,8 @@ func _process(dt: float) -> void:
 		_animasyon(id, 0.0 if yerel and hit_stop_kalan > 0.0 else dt)
 	_dovus_adim(dt)
 	_geri_al_adim(dt)
+	if not multiplayer.is_server():
+		_oyuncu_hedeflerini_uygula(dt)
 	_kosu_gonder(Input.is_key_pressed(KEY_SHIFT) and _yon_girdisi() != Vector3.ZERO)
 	if not _bagli():
 		return
@@ -1204,7 +1209,21 @@ func _sunucu_adim(dt: float) -> void:
 	for k in dusunce_durumu.keys():
 		if not sunucu_dusman.has(k):
 			dusunce_durumu.erase(k)
-	durum.rpc(ids, konumlar, tipler, takim_can, skor, dalga_no, dusunce_durumu, komutan_strateji)
+	var oyuncu_paketi: Dictionary = _oyuncu_durum_paketi()
+	durum.rpc(ids, konumlar, tipler, takim_can, skor, dalga_no, dusunce_durumu, komutan_strateji, oyuncu_paketi.ids, oyuncu_paketi.konumlar, oyuncu_paketi.yonler)
+
+
+# Uyarlandı: YOK — glue: host'un kabul edilmiş oyuncu düğümlerini durum yayını için paralel dizilere döker
+func _oyuncu_durum_paketi() -> Dictionary:
+	var ids: PackedInt32Array = PackedInt32Array()
+	var konumlar: PackedVector3Array = PackedVector3Array()
+	var yonler: PackedFloat32Array = PackedFloat32Array()
+	for id in oyuncular:
+		var oyuncu: Node3D = oyuncular[id]
+		ids.append(int(id))
+		konumlar.append(oyuncu.position)
+		yonler.append(oyuncu.rotation.y)
+	return {"ids": ids, "konumlar": konumlar, "yonler": yonler}
 
 
 # Uyarlandı: YOK — glue: dalga durum makinesi (ARA → SPAWN → AKTIF → ARA); dalga N'de 4+2N yaratık, hepsi ölünce 5 sn ara
@@ -2063,7 +2082,7 @@ func dovus_durumu_al(y: Dictionary) -> void:
 
 @rpc("authority", "reliable", "call_local")
 # Uyarlandı: YOK — glue: durum paketi; skor/can/dalga ve düşünce etiketlerini istemciye senkronlar
-func durum(ids: PackedInt32Array, konumlar: PackedVector3Array, tipler: PackedByteArray, can: int, s: int, dalga_n: int, dusunceler: Dictionary, strateji: String = "BALANCED") -> void:
+func durum(ids: PackedInt32Array, konumlar: PackedVector3Array, tipler: PackedByteArray, can: int, s: int, dalga_n: int, dusunceler: Dictionary, strateji: String = "BALANCED", oyuncu_ids: PackedInt32Array = PackedInt32Array(), oyuncu_konumlari: PackedVector3Array = PackedVector3Array(), oyuncu_yonleri: PackedFloat32Array = PackedFloat32Array()) -> void:
 	takim_can = can
 	skor = s
 	# Uyarlandı: YOK — glue: strateji host kararıdır; istemci yalnız durum paketinden okur (HUD satırı)
@@ -2074,6 +2093,8 @@ func durum(ids: PackedInt32Array, konumlar: PackedVector3Array, tipler: PackedBy
 		bilgi.text = hud_bilgi_satiri()
 	for k in dusunceler.keys():
 		dusunce_goster(int(k), String(dusunceler[k]))
+	if not multiplayer.is_server():
+		_oyuncu_hedeflerini_kaydet(oyuncu_ids, oyuncu_konumlari, oyuncu_yonleri, multiplayer.get_unique_id())
 	var gorulen := {}
 	for i in ids.size():
 		var did := ids[i]
@@ -2099,6 +2120,46 @@ func durum(ids: PackedInt32Array, konumlar: PackedVector3Array, tipler: PackedBy
 			dusunce_gosterimleri.erase(did)
 			dusunce_son_kod.erase(did)
 	_dusunce_gosterimleri_guncelle()
+
+
+# Uyarlandı: YOK — glue: istemci paketindeki uzak oyuncu hedeflerini karelik yumuşatma için saklar
+func _oyuncu_hedeflerini_kaydet(ids: PackedInt32Array, konumlar: PackedVector3Array, yonler: PackedFloat32Array, yerel_id: int) -> void:
+	var adet: int = mini(ids.size(), mini(konumlar.size(), yonler.size()))
+	for i in adet:
+		var id: int = ids[i]
+		if id == yerel_id or not konumlar[i].is_finite() or not is_finite(yonler[i]):
+			continue
+		if not oyuncular.has(id):
+			_oyuncu_ekle(id)
+		oyuncu_hedefleri[id] = {"konum": konumlar[i], "yon": yonler[i]}
+
+
+# Uyarlandı: YOK — glue: istemcide uzak oyuncuları her kare son ağ hedefine 15/sn oranla yaklaştırır
+func _oyuncu_hedeflerini_uygula(dt: float) -> void:
+	var oran: float = clampf(15.0 * dt, 0.0, 1.0)
+	var yerel_id: int = multiplayer.get_unique_id()
+	for id in oyuncu_hedefleri:
+		if int(id) == yerel_id or not oyuncular.has(id):
+			continue
+		var hedef: Dictionary = oyuncu_hedefleri[id]
+		var oyuncu: Node3D = oyuncular[id]
+		oyuncu.position = oyuncu.position.lerp(hedef.konum, oran)
+		oyuncu.rotation.y = float(hedef.yon)
+
+
+# Uyarlandı: YOK — glue: istemci kendi oyuncusunu korur, uzak oyuncuları durum paketine doğru yumuşatır
+func _oyuncu_durum_uygula(ids: PackedInt32Array, konumlar: PackedVector3Array, yonler: PackedFloat32Array, yerel_id: int, dt: float) -> void:
+	var adet: int = mini(ids.size(), mini(konumlar.size(), yonler.size()))
+	var oran: float = clampf(15.0 * dt, 0.0, 1.0)
+	for i in adet:
+		var id: int = ids[i]
+		if id == yerel_id or not konumlar[i].is_finite() or not is_finite(yonler[i]):
+			continue
+		if not oyuncular.has(id):
+			_oyuncu_ekle(id)
+		var oyuncu: Node3D = oyuncular[id]
+		oyuncu.position = oyuncu.position.lerp(konumlar[i], oran)
+		oyuncu.rotation.y = yonler[i]
 
 
 ## Kılıç ucu çizilen çizgiyi baştan sona takip eder (her ekranda aynı).

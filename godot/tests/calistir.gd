@@ -42,7 +42,7 @@ func _ana_kosucu() -> void:
 	var calistirilabilir := OS.get_executable_path()
 	var proje_yolu := ProjectSettings.globalize_path("res://")
 	var headless := DisplayServer.get_name() == "headless"
-	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "g2": 13, "f219": 17}
+	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 17}
 	for suite in vaka_sayilari:
 		for vaka in vaka_sayilari[suite]:
 			var cikti: Array = []
@@ -147,6 +147,8 @@ func _alt_kosucu(suite: String) -> void:
 			_f216_testleri()
 		"g1":
 			_g1_testleri()
+		"a2":
+			_a2_testleri()
 		"g2":
 			_g2_testleri()
 		"f219":
@@ -1578,6 +1580,91 @@ func _g1_testleri() -> void:
 		var peer_karar: Dictionary = _d(_cagir(m, "_konum_host_uygula", [2, Vector3(0.4, 0, 0), 0.2, 1000, 1], v))
 		var host_karar: Dictionary = _d(_cagir(m, "_konum_host_uygula", [1, Vector3(30, 0, 0), NAN, 1000, 1], v))
 		_esit_dogrula(v, [peer_karar.kabul, peer2.position, peer3.position, host_karar.neden], [true, Vector3(0.4, 0, 0), Vector3.ZERO, "host_yerel"])
+
+
+# Uyarlandı: YOK — glue: A2 oyuncu durum yayınını paket içeriği, yerel koruma, yumuşatma ve geç katılım vakalarıyla sınar
+func _a2_testleri() -> void:
+	var v: String = "A2_YAYIN_TUM_OYUNCULARI_ID_KONUM_YON_ILE_ICERIR"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m._oyuncu_ekle(2)
+		m.oyuncular[1].position = Vector3(1, 0, 2)
+		m.oyuncular[1].rotation.y = 0.25
+		m.oyuncular[2].position = Vector3(3, 0, 4)
+		m.oyuncular[2].rotation.y = -0.5
+		var paket: Dictionary = m._oyuncu_durum_paketi()
+		var indeks1: int = paket.ids.find(1)
+		var indeks2: int = paket.ids.find(2)
+		_esit_dogrula(v, [paket.ids.size(), paket.konumlar[indeks1], paket.yonler[indeks1], paket.konumlar[indeks2], paket.yonler[indeks2]], [2, Vector3(1, 0, 2), 0.25, Vector3(3, 0, 4), -0.5])
+		m.free()
+
+	v = "A2_ISTEMCI_KENDI_ID_KONUMUNU_UYGULAMAZ"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m.oyuncular[1].position = Vector3(2, 0, 2)
+		m._oyuncu_durum_uygula(PackedInt32Array([1]), PackedVector3Array([Vector3(9, 0, 9)]), PackedFloat32Array([1.5]), 1, 1.0 / 60.0)
+		_esit_dogrula(v, [m.oyuncular[1].position, m.oyuncular[1].rotation.y], [Vector3(2, 0, 2), 0.0])
+		m.free()
+
+	v = "A2_DIGER_OYUNCU_PAKETE_DOGRU_YUMUSAR"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m._oyuncu_ekle(2)
+		m.oyuncular[2].position = Vector3.ZERO
+		m._oyuncu_durum_uygula(PackedInt32Array([2]), PackedVector3Array([Vector3(4, 0, 0)]), PackedFloat32Array([0.75]), 1, 1.0 / 30.0)
+		_esit_dogrula(v, [m.oyuncular[2].position, m.oyuncular[2].rotation.y], [Vector3(2, 0, 0), 0.75])
+		m.free()
+
+	v = "A2_HOST_ID_1_PAKETTE_VAR"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		var paket: Dictionary = m._oyuncu_durum_paketi()
+		_esit_dogrula(v, paket.ids.has(1), true)
+		m.free()
+
+	v = "A2_BILINMEYEN_ID_DUGUM_EKLER_COKMEZ"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m._oyuncu_durum_uygula(PackedInt32Array([7]), PackedVector3Array([Vector3(6, 0, 0)]), PackedFloat32Array([-1.0]), 1, 1.0)
+		_esit_dogrula(v, [m.oyuncular.has(7), m.oyuncular[7].position, m.oyuncular[7].rotation.y], [true, Vector3(6, 0, 0), -1.0])
+		m.free()
+
+	v = "A2_HOST_DURUM_OYUNCU_PAKETINI_UYGULAMAZ"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m.oyuncular[1].position = Vector3(2, 0, 2)
+		m.durum(PackedInt32Array(), PackedVector3Array(), PackedByteArray(), 10, 0, 0, {}, "BALANCED", PackedInt32Array([1]), PackedVector3Array([Vector3(9, 0, 9)]), PackedFloat32Array([1.5]))
+		_esit_dogrula(v, [m.oyuncular[1].position, m.oyuncu_hedefleri.is_empty()], [Vector3(2, 0, 2), true])
+		m.free()
+
+	v = "A2_ISTEMCI_DURUM_HEDEF_KAYDEDER_PROCESS_YAKLASTIRIR"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		var istemci: ENetMultiplayerPeer = ENetMultiplayerPeer.new()
+		istemci.create_client("127.0.0.1", 65534)
+		m.multiplayer.multiplayer_peer = istemci
+		m.durum(PackedInt32Array(), PackedVector3Array(), PackedByteArray(), 10, 0, 0, {}, "BALANCED", PackedInt32Array([2]), PackedVector3Array([Vector3(8, 0, 0)]), PackedFloat32Array([0.5]))
+		var baslangic: Vector3 = m.oyuncular[2].position
+		for i in 3:
+			m._process(1.0 / 60.0)
+		var son: Vector3 = m.oyuncular[2].position
+		_esit_dogrula(v, [m.oyuncu_hedefleri.has(2), son.distance_to(Vector3(8, 0, 0)) < baslangic.distance_to(Vector3(8, 0, 0)), m.oyuncular[2].rotation.y], [true, true, 0.5])
+		m.multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+		istemci.close()
+		m.free()
+
+	v = "A2_ISTEMCI_KENDI_ID_HEDEF_KAYDINA_GIRMEZ"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		var istemci: ENetMultiplayerPeer = ENetMultiplayerPeer.new()
+		istemci.create_client("127.0.0.1", 65534)
+		m.multiplayer.multiplayer_peer = istemci
+		var kendi_id: int = m.multiplayer.get_unique_id()
+		m.durum(PackedInt32Array(), PackedVector3Array(), PackedByteArray(), 10, 0, 0, {}, "BALANCED", PackedInt32Array([kendi_id]), PackedVector3Array([Vector3(9, 0, 9)]), PackedFloat32Array([1.5]))
+		_esit_dogrula(v, m.oyuncu_hedefleri.has(kendi_id), false)
+		m.multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+		istemci.close()
+		m.free()
 
 
 # Uyarlandı: YOK — glue: G2 cel/outline entegrasyonunu materyal türü, GLB ağacı, alfa ve düz görünüm sözleşmeleriyle sınar

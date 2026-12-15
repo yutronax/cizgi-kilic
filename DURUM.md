@@ -39,7 +39,8 @@
 | G2.2 | ✅ | Dış çizgi ekran kenarı | Haiku | Bir uç ekran dışındaysa geçerli yönde 2 komşuyla tek taraflı eğim telafili algılama; 2. komşu da dışarıdaysa tek komşu + 2x eşik. 247/0, kapı GEÇTİ, web inceleme 1. tur ONAY (SORUN YOK); kare `kanit/g22_cel.png` (kenardaki direklerde çizgi var) |
 | F2.19 | ✅ | Yaratık kararları harekete yansıyor | Haiku | Kök neden (Claude): hareket_hesapla yalnız plan "yaklas" içerirse hareket ettiriyordu → "Geri çekil" donuyordu (kullanıcı canlıda fark etti). Artık mesafe_koru 6 m geri çekilir/durur, takimi_ayir algılanan iki oyuncunun ortasına girer, arena sınırı. 264/0, kapı GEÇTİ; web inceleme 1. tur RED (salınım + 6 m aşımı, CİDDİ) → 2. tur ONAY |
 | F2.20 | ⬜ | Yaratıklar oyuncuya hasar veremiyor | | AI Studio tüm-repo taraması buldu, Claude grep ile doğruladı: yaratik_ajan DURMA_MESAFESI 1.2 m ama main.gd:1179 hasar yalnız < 0.7 m; ayrıca saldiri_planini_kuyrukla main.gd'de hiç çağrılmıyor → planner açıkken yaratık oyuncuyu vuramaz |
-| A2 | 🟡 doğrulanıyor | Oyuncu konumları istemcilere gitmiyor (co-op senkron) | Codex | Host `call_local` paketini uygulamıyor; istemci uzak hedefleri saklayıp her kare 15/sn yumuşatıyor, kendi id'sini atlıyor ve ayrılan hedefi temizliyor. A2 8 vaka; Godot'u Claude çalıştıracak. |
+| A2 | ✅ | Oyuncu konumları istemcilere gidiyor (co-op senkron) | Codex | durum() paketi tüm oyuncuların id/konum/yönünü taşıyor; yalnız istemci uygular, hedef saklanıp _process'te 15/sn yumuşatılır, kendi id atlanır. 272/0, kapı GEÇTİ, 2 oyuncu koşusu hata 0, EVREN kare: 2 oyuncu görünür. Web inceleme 1. tur RED (host uygulaması + kesikli yumuşatma) → 2. tur ONAY |
+| A2.1 | ⬜ | A2 test sertleştirme | | ChatGPT ORTA: host otoritesi testine uzak oyuncu (id 2) ekle; ilk 5 vaka eski _oyuncu_durum_uygula yerine yeni hedef/uygula yoluna bağlansın |
 | A1 | ✅ BİTTİ | DeepWiki bu repoyu dizine ekledi | Kullanıcı | Test: hiper stamina + EVREN anahtarı soruları grep ile doğrulandı. Push sonrası otomatik yeniden dizinleme belirsiz. |
 
 Durum simgeleri: ⬜ yapılmadı · 🟡 sürüyor · ✅ bitti · ⏸ ertelendi · ❌ iptal
@@ -71,6 +72,7 @@ Durum simgeleri: ⬜ yapılmadı · 🟡 sürüyor · ✅ bitti · ⏸ ertelendi
 ## 6. Günlük (en yeni üstte; her ajan 1 satır ekler)
 | Tarih | Kim | Ne yaptı | Sonuç / sonraki |
 |---|---|---|---|
+| 2026-12-15 | Claude | A2 doğrulandı: 272/0, kapı GEÇTİ, 2 oyuncu koşusu hata 0, EVREN kare kontrolü TAMAM; inceleme 2. turda ONAY; ORTA bulgular A2.1 | commit + push |
 | 2026-12-15 | Codex | A2 ikinci tur: host otoritesi korundu; istemci oyuncu hedef kaydı paket alımından ayrılıp karelik yumuşatmaya taşındı, ayrılmada temizlendi; host/entegrasyon/kendi-id testleri eklendi | A2 8 vaka; statik ve CRLF kontrolü yapıldı, Godot çalıştırılmadı, commit yapılmadı; Claude doğrulayacak |
 | 2026-12-15 | Codex | A2 oyuncu senkronu: durum paketine tüm oyuncuların id/konum/yönü, istemcide kendi id'sini atlama ve 15/sn uzak oyuncu yumuşatması eklendi; bilinmeyen id mevcut ekleme yolunu kullanıyor | 5 A2 regresyon vakası eklendi; CRLF ve statik kapsam kontrol edildi, Godot çalıştırılmadı, commit yapılmadı; Claude doğrulayacak |
 | 2026-12-15 | Claude | Kod okuma kilidi kancası eklendi (.claude/settings.json + araclar/hooks/claude_kod_kilidi.py); canlı denendi, bir oyun kod dosyasını okuma reddedildi | commit + push |
