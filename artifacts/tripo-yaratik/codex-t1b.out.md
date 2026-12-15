@@ -1,0 +1,3 @@
+- `godot/main.gd` — Kemikli model, 5 animasyon, cel/can ve fallback bağlandı; 7 vaka.
+- `godot/tests/calistir.gd` — Yeni `t1` suite’i eklendi; 7 vaka.
+- `DURUM.md` — T1 panosu ve günlük güncellendi; Godot çalıştırılmadı.

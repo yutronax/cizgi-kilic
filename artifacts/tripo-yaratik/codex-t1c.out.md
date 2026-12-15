@@ -1,0 +1,1 @@
+[godot/tests/calistir.gd](C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/godot/tests/calistir.gd) + [DURUM.md](C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/DURUM.md): StringName→String düzeltildi; 7 vaka, Godot erişim engeli.

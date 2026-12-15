@@ -42,7 +42,7 @@ func _ana_kosucu() -> void:
 	var calistirilabilir := OS.get_executable_path()
 	var proje_yolu := ProjectSettings.globalize_path("res://")
 	var headless := DisplayServer.get_name() == "headless"
-	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 22, "f220": 6, "f221": 10, "f222": 7, "f223": 8, "f224": 7, "f225": 7, "f226": 13}
+	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 22, "f220": 6, "f221": 10, "f222": 7, "f223": 8, "f224": 7, "f225": 7, "f226": 13, "t1": 7}
 	for suite in vaka_sayilari:
 		for vaka in vaka_sayilari[suite]:
 			var cikti: Array = []
@@ -167,6 +167,8 @@ func _alt_kosucu(suite: String) -> void:
 			_f225_testleri()
 		"f226":
 			_f226_testleri()
+		"t1":
+			_t1_testleri()
 		_:
 			_basarisiz("suite_%s" % suite, "bilinmeyen suite")
 
@@ -2857,6 +2859,65 @@ func _f222_testleri() -> void:
 		var kontrol_yok: bool = (not m.oyuncular.has(5)) and (not m.anim.has(5))
 		_esit_dogrula(v, [d.find_child("Govde*", true, false) != null, katana_yok, kontrol_yok], [true, true, true])
 		m.free()
+
+
+# Uyarlandı: YOK — glue: T1 kemikli yaratık modeli, animasyonları, cel malzemesi ve geri dönüşünü sınar
+func _t1_testleri() -> void:
+	var m = _dovus_sahne_kur()
+	m._varliklari_yukle()
+	var v := ""
+	v = "T1_GLB_YOKSA_OYUNCU_GERI_DONUSU"
+	if _vaka_sec():
+		m.yaratik_sahne = m.oyuncu_sahne
+		var n: Node3D = m._yaratik_oyuncu_ornekle(0)
+		_esit_dogrula(v, [n.find_child("Govde*", true, false) != null, n.find_child("AnimationPlayer", true, false) == null], [true, true])
+		n.free()
+	v = "T1_GLB_BES_ANIMASYON"
+	if _vaka_sec():
+		var n: Node3D = m._yaratik_oyuncu_ornekle(0)
+		var ap: AnimationPlayer = n.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		var adlar: Array[String] = ["idle", "yuru", "saldir", "darbe", "olum"]
+		var hepsi: bool = ap != null
+		for ad in adlar:
+			hepsi = hepsi and ap.has_animation(ad)
+		_esit_dogrula(v, hepsi, true)
+		n.free()
+	v = "T1_HAREKET_YURU_DURMA_IDLE"
+	if _vaka_sec():
+		m.durum(PackedInt32Array([1]), PackedVector3Array([Vector3.ZERO]), PackedByteArray([0]), 10, 0, 1, {})
+		m.dusmanlar[1].position = Vector3(1, 0, 0)
+		m._yaratik_animasyon_guncelle(1, 0.5)
+		var ap: AnimationPlayer = m.dusmanlar[1].find_child("AnimationPlayer", true, false) as AnimationPlayer
+		var hareket: String = ap.current_animation
+		m._yaratik_animasyon_guncelle(1, 0.5)
+		_esit_dogrula(v, [hareket, String(ap.current_animation)], ["yuru", "idle"])
+	v = "T1_SALDIR_DARBE_OLUM_TETIKLERI"
+	if _vaka_sec():
+		m.durum(PackedInt32Array([2]), PackedVector3Array([Vector3.ZERO]), PackedByteArray([0]), 10, 0, 1, {}, "BALANCED", PackedInt32Array(), PackedVector3Array(), PackedFloat32Array(), PackedFloat32Array([1.0]), PackedByteArray([1]))
+		var ap: AnimationPlayer = m.dusmanlar[2].find_child("AnimationPlayer", true, false) as AnimationPlayer
+		var saldir: String = ap.current_animation
+		m.durum(PackedInt32Array([2]), PackedVector3Array([Vector3.ZERO]), PackedByteArray([0]), 10, 0, 1, {}, "BALANCED", PackedInt32Array(), PackedVector3Array(), PackedFloat32Array(), PackedFloat32Array([0.5]))
+		var darbe: String = ap.current_animation
+		m._yaratik_animasyon_oynat(2, "olum", false, 1.0)
+		_esit_dogrula(v, [saldir, darbe, String(ap.current_animation)], ["saldir", "darbe", "olum"])
+	v = "T1_CEL_CAN_SKINNED_MESH"
+	if _vaka_sec():
+		m.durum(PackedInt32Array([3]), PackedVector3Array([Vector3.ZERO]), PackedByteArray([0]), 10, 0, 1, {}, "BALANCED", PackedInt32Array(), PackedVector3Array(), PackedFloat32Array(), PackedFloat32Array([0.2]))
+		m._yaratik_can_gorunum_guncelle(3, 0.1)
+		var mesh: MeshInstance3D = m.dusmanlar[3].find_child("Govde*", true, false) as MeshInstance3D
+		var cel_var: Variant = mesh.material_override if mesh != null else null
+		var cel: ShaderMaterial = cel_var as ShaderMaterial
+		_esit_dogrula(v, cel != null and float(cel.get_shader_parameter("can_parlaklik")) < 1.0, true)
+	v = "T1_BOY_BIR_NOKTA_SEKIZ_METRE"
+	if _vaka_sec():
+		var n: Node3D = m._yaratik_oyuncu_ornekle(0)
+		_esit_dogrula(v, is_equal_approx(n.scale.y, 1.8 * 1.15), true)
+		n.free()
+	v = "T1_ESKI_EKLEM_ANIMASYONU_YARATIGA_BAGLANMAZ"
+	if _vaka_sec():
+		m.durum(PackedInt32Array([4]), PackedVector3Array([Vector3.ZERO]), PackedByteArray([0]), 10, 0, 1, {})
+		_esit_dogrula(v, [m.anim.has(4), m.oyuncular.has(4)], [false, false])
+	m.free()
 
 
 func _f224_testleri() -> void:

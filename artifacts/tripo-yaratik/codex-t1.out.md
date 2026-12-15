@@ -1,0 +1,5 @@
+- `blender/tripo_iskelet.py`: Geometri tabanlı eklem/parçalama ve GLB dışa aktarımı; 0 çalıştırılmış test.
+- `godot/main.gd`: Özel yaratık modeli, fallback, doku/cel/can ve tip tonu desteği; 0 çalıştırılmış test.
+- `godot/tests/calistir.gd`: Yeni `t1` suite’i 4 vaka; F2.22’nin 7 vakası korundu.
+- `DURUM.md`: T1 görev panosu ve günlük güncellendi; 0 test.
+- Statik kontroller geçti; Blender ve Godot çalıştırılmadı.

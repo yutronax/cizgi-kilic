@@ -19,7 +19,8 @@
 | F2.25 | ✅ | Yardımlaşma: canı azın önüne geç | agy (yarım, kota) + Haiku | Host yarali_dost (can ≤0.35, 8 m) + tehdit eden oyuncu; "koru" hedefi (KORU_TABAN 1.5), en çok 2 koruyucu, yaralı ile oyuncu arasına 1.6× hızla; düşünce "Koru!"; soğuma kuralı korunur. 321/0; AI Studio 1. tur ONAY (KÜÇÜK açık iş). Canlı 90 sn: koru 3 karar, hata 0 |
 | F2.26 | ✅ | Görüş alanı blok şekli (AI + ekran) | Codex | Kullanıcı kararı: 1 blok = 1 m; ön 4×3, arka 2×3, yanlar 2'şer blok. Tek kaynak gorus_bolgesinde(); yaratık kararları ve ekran görünürlüğü aynı şekli kullanıyor. Gösterge örtüşmesiz 19 m² birleşim olarak çiziliyor ve arena sekizgenine kırpılıyor. F226 13 vaka; vaka 12'nin ağaç dışı global_transform hatası test yaşam döngüsüyle düzeltildi.. Gösterge de blok şekli (örtüşmesiz 19 m², arena kırpması), 335/0, KULLANICI_KARARI ile commit |
 | F2.26.1 | ⬜ | Gösterge test/tolerans | | ChatGPT: yan bant x/z sınırlarını ayrıca doğrula (CİDDİ, yalnız test); main.gd ~809 kırpmada içeride/kesişim aynı tolerans (ORTA) |
-| T1 | 🟡 | Tripo ile ilk yaratık modeli | Claude | Gemini konsept → Tripo H2.5 image-to-3D (7.962 üçgen) → Blender 1,8 m, pivot ayak. `blender/tripo/samuray_yaratik.glb` (repoda değil, lisans kararı bekliyor). Açık: iskelet/animasyon, oyuna bağlama. Ayrıntı `artifacts/tripo-yaratik/arastirma.md` |
+| T1 | ✅ | Tripo yaratık modeli oyunda (kemikli + animasyonlu) | Claude + Codex | Gemini konsept → Tripo H2.5 + auto-rig (Mixamo iskeleti) → Mixamo zombi animasyonları (idle/yuru/saldir/darbe/olum) Blender'da birleştirildi → godot/assets/yaratik_samuray.glb; yaratıklar bunu 1.8 m kullanıyor, duruma göre animasyon, cel+can parametreleri, glb yoksa eski yol. 342/0; AI Studio ONAY. Canlı hata 0, kare: yürüyen/düşen yaratıklar. Atıf ATIFLAR.md |
+| T1.1 | ⬜ | Yaratık görünüm/animasyon iyileştirme | | Tip rengi dokuyu tamamen boyuyor (kırmızı siluet) — tonu hafiflet; yuru/idle titreme için 0.1–0.15 sn durma eşiği (AI Studio ORTA); malzeme çift atama sadeleştir |
 | F2.19.2 | ✅ | Vaka 21 yinelenen görünürlük kontrolü | Codex | Yinelenen kontrol kaldırıldı, iddia aynı güçte. 283/0, web inceleme 1. tur ONAY |
 | 2026-12-15 | Claude | Akış düzeltmeleri (kullanıcı onayı): önce teşhis kuralı, işe göre yazıcı (Codex/Haiku), inceleme son-tur diff + ≤3 tur + yalnız CİDDİ engeller, ortak özet `araclar/agac_ozeti.py`, Codex kota algılama (exit 4) | Kanca ve kota algılama denendi; commit + push |
 | 2026-12-15 | Claude | G2 doğrulandı: 247/0, kapı GEÇTİ, son kareler alındı; 6. web incelemesi RED (kalite önerileri) kullanıcı kararıyla G2.1 açık iş; pre-commit kancasına `KULLANICI_KARARI:` istisnası eklendi | commit + push |
@@ -83,6 +84,8 @@ Durum simgeleri: ⬜ yapılmadı · 🟡 sürüyor · ✅ bitti · ⏸ ertelendi
 - Ayrıntılı ve test edilmiş komutlar: `HANDOFF.md` "Komutlar".
 
 ## 6. Günlük (en yeni üstte; her ajan 1 satır ekler)
+| 2026-12-16 | Codex | T1 vaka 2 ve 3 animasyon sonuçlarını karşılaştırma öncesi String'e çevirerek StringName tip farkını giderdi | T1 7 vaka; CRLF korundu, Godot çalıştırması erişim engeline takıldı |
+| 2026-12-16 | Codex | T1 kemikli yaratık GLB bağlantısı, 5 animasyon durumu, cel/can skinned mesh uygulaması ve 7 regresyon vakası eklendi; Godot çalıştırılmadı, commit yapılmadı |
 | 2026-12-15 | Codex | F2.26 vaka 12'de gösterge kırpmasından önce oyuncu test düğümünü sahne ağacına ekledi; sonra çıkarıp serbest bıraktı | F226 1 hedef vaka; Godot sandbox erişimi engelledi, beklenti gevşetilmedi |
 | Tarih | Kim | Ne yaptı | Sonuç / sonraki |
 |---|---|---|---|

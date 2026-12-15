@@ -83,6 +83,9 @@ const YARATIK_SALDIRI_MENZIL_PAYI := 0.15
 const YARATIK_SALDIRI_MENZILI := YARATIK_AJAN.DURMA_MESAFESI + YARATIK_SALDIRI_MENZIL_PAYI
 const YARATIK_SALDIRI_BEKLEME_SN := 1.2
 const YARATIK_GERI_SEKME_M := 0.6
+const YARATIK_MODEL_YOLU := "res://assets/yaratik_samuray.glb"
+const YARATIK_MODEL_BOY_OLCEGI := 1.8
+const YARATIK_ANIM_BLEND := 0.15
 const DUSUNCE_ETIKETLERI := {
 	"yaklas": "Yaklaş", "takimi_ayir": "Ayır", "tuket": "Yor",
 	"ritmi_boz": "Ritmi boz", "hayatta_kal": "Geri çekil", "gozle": "Gözle", "koru": "Koru!",
@@ -94,12 +97,14 @@ var oyuncu_sahne: PackedScene
 var katana_sahne: PackedScene
 var arena_sahne: PackedScene
 var dusman_sahneleri: Array[PackedScene] = []
+var yaratik_sahne: PackedScene
 
 var oyuncular := {}            # peer_id -> Node3D
 var oyuncu_hedefleri: Dictionary = {} # peer_id -> {konum, yon}; yalnız istemci yumuşatması
 var anim := {}                 # peer_id -> eklem düğümleri ve animasyon durumu
 var dusmanlar := {}            # id -> Node3D  (görüntü)
 var dusman_can_gorunum: Dictionary = {} # id -> {hedef, mevcut, parilti}
+var dusman_anim_durumu: Dictionary = {}
 var sunucu_dusman := {}        # id -> {pos, tip}   (yalnız sunucuda)
 var sonraki_id := 0
 var dogma_sayac := 0.0
@@ -287,6 +292,7 @@ func _varliklari_yukle() -> void:
 	var sonuclar: Array = []
 	oyuncu_sahne = _guvenli_sahne("res://assets/oyuncu.glb", "CapsuleMesh", _fallback_oyuncu())
 	sonuclar.append(oyuncu_sahne.resource_path != "")
+	yaratik_sahne = _yaratik_sahnesini_yukle()
 	katana_sahne = _guvenli_sahne("res://assets/katana.glb", "BoxMesh", _fallback_katana())
 	sonuclar.append(katana_sahne.resource_path != "")
 	dusman_sahneleri.append(_guvenli_sahne("res://assets/dusman_kup.glb", "BoxMesh", _fallback_dusman(false)))
@@ -298,6 +304,15 @@ func _varliklari_yukle() -> void:
 	var ozet: Dictionary = varlik_secimi.ozet(sonuclar)
 	if ozet.fallback > 0:
 		print(ozet.log)
+
+
+# Uyarlandı: YOK — glue: kemikli yaratık GLB'sini varsa seçer, yoksa oyuncu modelini geri dönüş olarak kullanır
+func _yaratik_sahnesini_yukle() -> PackedScene:
+	if ResourceLoader.exists(YARATIK_MODEL_YOLU):
+		var kaynak: Resource = ResourceLoader.load(YARATIK_MODEL_YOLU)
+		if kaynak is PackedScene and _sahne_gecerli(kaynak as PackedScene):
+			return kaynak as PackedScene
+	return oyuncu_sahne
 
 
 # Uyarlandı: YOK — glue: GLB doğrulamasının geçici örneğini sahne ağacına eklemeden serbest bırakır
@@ -1009,6 +1024,8 @@ func _process(dt: float) -> void:
 	_dusunce_gosterimleri_guncelle()
 	for did in dusman_can_gorunum.keys():
 		_yaratik_can_gorunum_guncelle(did, dt)
+	for did in dusman_anim_durumu.keys():
+		_yaratik_animasyon_guncelle(int(did), dt)
 	_ipucu_guncelle()
 	fx_yas += dt
 	_imlec_guncelle()
@@ -1242,9 +1259,11 @@ func _sunucu_adim(dt: float) -> void:
 			dusunce_durumu.erase(k)
 	var oyuncu_paketi: Dictionary = _oyuncu_durum_paketi()
 	var canlar := PackedFloat32Array()
+	var animasyonlar := PackedByteArray()
 	for did in sunucu_dusman:
 		canlar.append(clampf(float(sunucu_dusman[did].get("can", DUSMAN_CAN)) / float(DUSMAN_CAN), 0.0, 1.0))
-	durum.rpc(ids, konumlar, tipler, takim_can, skor, dalga_no, dusunce_durumu, komutan_strateji, oyuncu_paketi.ids, oyuncu_paketi.konumlar, oyuncu_paketi.yonler, canlar)
+		animasyonlar.append(1 if sunucu_dusman[did].has("saldiri_telegraf_kalan") else 0)
+	durum.rpc(ids, konumlar, tipler, takim_can, skor, dalga_no, dusunce_durumu, komutan_strateji, oyuncu_paketi.ids, oyuncu_paketi.konumlar, oyuncu_paketi.yonler, canlar, animasyonlar)
 
 
 # Uyarlandı: YOK — glue: host yaratık saldırısını menzil, tek telegraf kuyruğu ve darbe anında hedef doğrulamasıyla yürütür
@@ -2257,7 +2276,7 @@ func dovus_durumu_al(y: Dictionary) -> void:
 
 @rpc("authority", "reliable", "call_local")
 # Uyarlandı: YOK — glue: durum paketi; skor/can/dalga ve düşünce etiketlerini istemciye senkronlar
-func durum(ids: PackedInt32Array, konumlar: PackedVector3Array, tipler: PackedByteArray, can: int, s: int, dalga_n: int, dusunceler: Dictionary, strateji: String = "BALANCED", oyuncu_ids: PackedInt32Array = PackedInt32Array(), oyuncu_konumlari: PackedVector3Array = PackedVector3Array(), oyuncu_yonleri: PackedFloat32Array = PackedFloat32Array(), can_oranlari: PackedFloat32Array = PackedFloat32Array()) -> void:
+func durum(ids: PackedInt32Array, konumlar: PackedVector3Array, tipler: PackedByteArray, can: int, s: int, dalga_n: int, dusunceler: Dictionary, strateji: String = "BALANCED", oyuncu_ids: PackedInt32Array = PackedInt32Array(), oyuncu_konumlari: PackedVector3Array = PackedVector3Array(), oyuncu_yonleri: PackedFloat32Array = PackedFloat32Array(), can_oranlari: PackedFloat32Array = PackedFloat32Array(), animasyonlar: PackedByteArray = PackedByteArray()) -> void:
 	takim_can = can
 	skor = s
 	# Uyarlandı: YOK — glue: strateji host kararıdır; istemci yalnız durum paketinden okur (HUD satırı)
@@ -2278,7 +2297,7 @@ func durum(ids: PackedInt32Array, konumlar: PackedVector3Array, tipler: PackedBy
 			var tip: int = int(tipler[i])
 			var yedek_renk: Color = Color.ORANGE if tip == 1 else Color.RED
 			var n: Node3D
-			if oyuncu_sahne != null and not oyuncu_sahne.resource_path.is_empty() and oyuncu_sahne.can_instantiate():
+			if yaratik_sahne != null and yaratik_sahne.can_instantiate():
 				n = _yaratik_oyuncu_ornekle(tip)
 			else:
 				n = _asset_ornekle(dusman_sahneleri[tip], "Dusman", yedek_renk)
@@ -2286,23 +2305,37 @@ func durum(ids: PackedInt32Array, konumlar: PackedVector3Array, tipler: PackedBy
 			if tip == 1:
 				_cel_uniform_logla(n, "tip1")
 			dusmanlar[did] = n
+			dusman_anim_durumu[did] = {"onceki_konum": konumlar[i], "tek_sefer": false}
+			_yaratik_animasyon_oynat(did, "idle", true, 1.0)
 			if bekleyen_dusunce.has(did):
 				_dusunce_etiketi_hazirla(n)
 				bekleyen_dusunce.erase(did)
 		var oran: float = clampf(can_oranlari[i], 0.0, 1.0) if i < can_oranlari.size() else 1.0
-		var yeni_gorunum := not dusman_can_gorunum.has(did)
+		var yeni_gorunum: bool = not dusman_can_gorunum.has(did)
 		var kayit: Dictionary = dusman_can_gorunum.get(did, {"hedef": oran, "mevcut": oran, "parilti": 0.0})
+		if not yeni_gorunum and oran < float(kayit["hedef"]) - 0.005:
+			_yaratik_animasyon_oynat(did, "darbe", false, 1.0)
 		if not yeni_gorunum and oran > float(kayit["hedef"]) + 0.005:
 			kayit["parilti"] = 1.0
 		kayit["hedef"] = oran
 		dusman_can_gorunum[did] = kayit
 		dusmanlar[did].position = konumlar[i]
-		dusmanlar[did].rotate_y(0.05)
+		if i < animasyonlar.size() and animasyonlar[i] == 1:
+			_yaratik_animasyon_oynat(did, "saldir", false, 1.0)
+		if yaratik_sahne == null or yaratik_sahne.resource_path != YARATIK_MODEL_YOLU:
+			dusmanlar[did].rotate_y(0.05)
 	for did in dusmanlar.keys():
 		if not gorulen.has(did):
-			dusmanlar[did].queue_free()
+			_yaratik_animasyon_oynat(int(did), "olum", false, 1.0)
+			var oynatici: AnimationPlayer = dusmanlar[did].find_child("AnimationPlayer", true, false) as AnimationPlayer
+			var gecikme: float = oynatici.get_animation("olum").length if oynatici != null and oynatici.has_animation("olum") else 0.0
+			if gecikme > 0.0:
+				get_tree().create_timer(gecikme).timeout.connect(dusmanlar[did].queue_free)
+			else:
+				dusmanlar[did].queue_free()
 			dusmanlar.erase(did)
 			dusman_can_gorunum.erase(did)
+			dusman_anim_durumu.erase(did)
 			bekleyen_dusunce.erase(did)
 			dusunce_gosterimleri.erase(did)
 			dusunce_son_kod.erase(did)
@@ -2311,10 +2344,65 @@ func durum(ids: PackedInt32Array, konumlar: PackedVector3Array, tipler: PackedBy
 
 # Uyarlandı: YOK — glue: yaratık düğümünü oyuncu modelinden eklem/kontrol bağı olmadan örnekler
 func _yaratik_oyuncu_ornekle(tip: int) -> Node3D:
-	var n: Node3D = oyuncu_sahne.instantiate()
-	n.scale = Vector3(0.88, 0.95, 0.88) if tip == 1 else Vector3(1.15, 1.15, 1.15)
-	_boya(n, Color.ORANGE if tip == 1 else Color.RED)
+	var n: Node3D = yaratik_sahne.instantiate()
+	var tip_olcegi: float = 0.88 if tip == 1 else 1.15
+	if yaratik_sahne.resource_path == YARATIK_MODEL_YOLU:
+		n.scale = Vector3.ONE * YARATIK_MODEL_BOY_OLCEGI * tip_olcegi
+		n.rotation.y = PI
+		var meshler: Array[Node] = n.find_children("*", "MeshInstance3D", true, false)
+		if not meshler.is_empty():
+			meshler[0].name = "Govde"
+		_asset_cel_uygula(n, Color.ORANGE if tip == 1 else Color.RED)
+		var ton: Color = _soluklastir(Color.ORANGE if tip == 1 else Color.RED)
+		for mesh_dugumu in meshler:
+			var mesh: MeshInstance3D = mesh_dugumu as MeshInstance3D
+			if mesh.mesh != null and mesh.mesh.get_surface_count() > 0:
+				var yuzey_malzeme: Material = mesh.get_surface_override_material(0)
+				if yuzey_malzeme is ShaderMaterial:
+					var cel: ShaderMaterial = (yuzey_malzeme as ShaderMaterial).duplicate() as ShaderMaterial
+					cel.set_shader_parameter("color", ton)
+					mesh.material_override = cel
+	else:
+		n.scale = Vector3(0.88, 0.95, 0.88) if tip == 1 else Vector3(1.15, 1.15, 1.15)
+		_boya(n, Color.ORANGE if tip == 1 else Color.RED)
 	return n
+
+
+# Uyarlandı: YOK — glue: kemikli yaratık kliplerini kısa karışımla oynatır
+func _yaratik_animasyon_oynat(did: int, ad: String, dongu: bool, hiz: float) -> void:
+	if not dusmanlar.has(did):
+		return
+	var oynatici: AnimationPlayer = dusmanlar[did].find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if oynatici == null or not oynatici.has_animation(ad):
+		return
+	if oynatici.current_animation == ad and oynatici.is_playing():
+		oynatici.speed_scale = hiz
+		return
+	var klip: Animation = oynatici.get_animation(ad)
+	klip.loop_mode = Animation.LOOP_LINEAR if dongu else Animation.LOOP_NONE
+	oynatici.play(ad, YARATIK_ANIM_BLEND, hiz)
+	if dusman_anim_durumu.has(did):
+		dusman_anim_durumu[did]["tek_sefer"] = not dongu
+
+
+# Uyarlandı: YOK — glue: ağ konum farkından idle/yürü döngüsünü ve yürüme hızını seçer
+func _yaratik_animasyon_guncelle(did: int, dt: float) -> void:
+	if dt <= 0.0 or not dusmanlar.has(did) or not dusman_anim_durumu.has(did):
+		return
+	var kayit: Dictionary = dusman_anim_durumu[did]
+	var oynatici: AnimationPlayer = dusmanlar[did].find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if oynatici == null:
+		return
+	if bool(kayit.get("tek_sefer", false)) and oynatici.is_playing():
+		return
+	kayit["tek_sefer"] = false
+	var onceki: Vector3 = kayit["onceki_konum"]
+	var hiz: float = dusmanlar[did].position.distance_to(onceki) / dt
+	kayit["onceki_konum"] = dusmanlar[did].position
+	if hiz > 0.05:
+		_yaratik_animasyon_oynat(did, "yuru", true, clampf(hiz / 1.8, 0.6, 1.8))
+	else:
+		_yaratik_animasyon_oynat(did, "idle", true, 1.0)
 
 
 # Uyarlandı: YOK — glue: yaratık can oranını cel malzeme parlaklık ve doygunluğuna yumuşakça uygular
@@ -2343,6 +2431,12 @@ func _dusman_malzeme_can_uygula(n: Node, parlaklik: float, doygunluk: float) -> 
 			var sm: ShaderMaterial = m_dugumu.material_override as ShaderMaterial
 			sm.set_shader_parameter("can_parlaklik", parlaklik)
 			sm.set_shader_parameter("can_doygunluk", doygunluk)
+		if m_dugumu.mesh != null:
+			for yuzey in m_dugumu.mesh.get_surface_count():
+				var yuzey_malzeme: Material = m_dugumu.get_surface_override_material(yuzey)
+				if yuzey_malzeme is ShaderMaterial:
+					(yuzey_malzeme as ShaderMaterial).set_shader_parameter("can_parlaklik", parlaklik)
+					(yuzey_malzeme as ShaderMaterial).set_shader_parameter("can_doygunluk", doygunluk)
 	for c in n.get_children():
 		_dusman_malzeme_can_uygula(c, parlaklik, doygunluk)
 
