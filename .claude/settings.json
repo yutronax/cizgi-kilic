@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Edit|Write|NotebookEdit|Grep|Glob|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I \"$CLAUDE_PROJECT_DIR/araclar/hooks/claude_kod_kilidi.py\"",
+            "timeout": 10,
+            "statusMessage": "Kod kilidi"
+          }
+        ]
+      }
+    ]
+  }
+}
