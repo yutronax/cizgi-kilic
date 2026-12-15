@@ -9,12 +9,13 @@ A="$LOCALAPPDATA/agy/bin/agy.exe"
 [ -x "$A" ] || { echo "AGY YOK: $A bulunamadı. Haiku'ya ver." >&2; exit 4; }
 set +e
 cd "$KOK"
-"$A" -p "$(cat "$1")" --model gemini-4-hydrogen-low --effort low --mode accept-edits --sandbox \
+"$A" -p "$(cat "$KOK/araclar/yazici_kisa.txt" "$1")" --model gemini-4-hydrogen-low --effort low --mode accept-edits --sandbox --dangerously-skip-permissions \
   --output-format text --print-timeout 30m > "$2" 2> "${2%.md}.err.txt"
 KOD=$?
 if grep -qiE "quota|rate limit|usage limit|limit reached|exhausted" "${2%.md}.err.txt" "$2"; then
   echo "AGY KOTA DOLU — bu turu Haiku alt ajanına ver (effort low)." >&2
   exit 4
 fi
+if grep -q "no output produced" "$2" "${2%.md}.err.txt"; then echo "AGY ÇIKTI YOK (izin reddi?) — err dosyasına bak." >&2; exit 5; fi
 echo "agy exit=$KOD"
 exit $KOD

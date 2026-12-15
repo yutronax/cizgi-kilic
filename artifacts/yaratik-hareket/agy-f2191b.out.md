@@ -1,0 +1,2 @@
+- [calistir.gd](file:///C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/godot/tests/calistir.gd#L2457): `f219_vaka_21` içindeki var olmayan `_ai_ajan_adim` çağrısı `main.gd`'deki `yaratik_zihni_adim` ile değiştirildi (`f219` 22 vaka).
+- [DURUM.md](file:///C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/DURUM.md#L75): Günlük bölümü güncellendi.

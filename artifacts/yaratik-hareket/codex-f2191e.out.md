@@ -1,0 +1,3 @@
+- `godot/tests/calistir.gd`: F2.19 vaka 21 görünmezlik, plan ve ayırt edici hareket doğrulandı; 22 vaka.
+- `DURUM.md`: F2.19.1 görev ve günlük kayıtları tek satırda güncellendi; 22 vaka.
+- Godot çalıştırılmadı, commit yapılmadı.

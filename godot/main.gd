@@ -1610,6 +1610,7 @@ func yaratik_zihni_adim(did: int, dt: float) -> Dictionary:
 		algilananlar.append({"id": pid, "visible": d.pos.distance_to(o.position) <= ALGI_MESAFESI, "position": o.position, "blocking": bool(dovus_durumu.get("blok_aktif", false)), "stamina": float(dovus_durumu.get("stamina", 100.0))})
 	var olum_yogunlugu := float(dalga_olen) / float(dalga_toplam) if dalga_toplam > 0 else 0.0
 	var karar: Dictionary = ajan.karar_ver({"host": true, "now": _simdi(), "enemy_id": did, "enemy_pos": d.pos, "seed": did, "players": algilananlar, "komut_agirliklari": komutan_agirliklari, "can_orani": float(d.get("can", DUSMAN_CAN)) / float(DUSMAN_CAN), "olum_yogunlugu": olum_yogunlugu, "ritim_duzenli": _saldiri_ritmi_ozeti().begins_with("duzenli")})
+	var uygulanan_plan: Array = karar.get("plan", [])
 	var hedef_id := int(karar.get("target_id", -1))
 	var kod := String(karar.get("dusunce_kodu", karar.get("goal", "")))
 	if kod != "" and kod != String(d.get("dusunce_kodu", "")):
@@ -1625,7 +1626,7 @@ func yaratik_zihni_adim(did: int, dt: float) -> Dictionary:
 		for a in algilananlar:
 			if bool(a["visible"]) and int(a["id"]) != hedef_id:
 				diger_konumlar.append(a["position"])
-		d.pos = ajan.hareket_hesapla(d.pos, oyuncular[hedef_id].position, hiz, dt, karar.get("plan", []), diger_konumlar, ARENA_APOTEM - 0.8)
+		d.pos = ajan.hareket_hesapla(d.pos, oyuncular[hedef_id].position, hiz, dt, uygulanan_plan, diger_konumlar, ARENA_APOTEM - 0.8)
 		hareket = d.pos.distance_to(eski) > 0.0001
 	elif String(karar.get("code", "")) == "AI_TARGET_UNAVAILABLE":
 		var arama_eski: Vector3 = d.pos
@@ -1633,7 +1634,7 @@ func yaratik_zihni_adim(did: int, dt: float) -> Dictionary:
 		var arama_hedefi: Vector3 = karar.get("search_position", Vector3.ZERO)
 		d.pos = d.pos.move_toward(arama_hedefi, arama_hizi * dt)
 		hareket = d.pos.distance_to(arama_eski) > 0.0001
-	return {"authority": "host", "perceived_player_id": hedef_id, "agent_moved": hareket}
+	return {"authority": "host", "perceived_player_id": hedef_id, "agent_moved": hareket, "applied_plan": uygulanan_plan.duplicate()}
 
 
 # Uyarlandı: YOK — glue: host utility kararını yaratık başına en çok saniyede bir kez tanı loguna yazar

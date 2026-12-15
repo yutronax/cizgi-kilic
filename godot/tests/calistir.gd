@@ -42,7 +42,7 @@ func _ana_kosucu() -> void:
 	var calistirilabilir := OS.get_executable_path()
 	var proje_yolu := ProjectSettings.globalize_path("res://")
 	var headless := DisplayServer.get_name() == "headless"
-	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 17, "f220": 6}
+	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 22, "f220": 6}
 	for suite in vaka_sayilari:
 		for vaka in vaka_sayilari[suite]:
 			var cikti: Array = []
@@ -1042,7 +1042,7 @@ func _yaratik_zihni_testleri() -> void:
 		m.sunucu_dusman[71] = {"pos": Vector3(0, 0, 8), "tip": 0, "can": 50}
 		var once: Vector3 = m.sunucu_dusman[71].pos
 		var sonuc = _cagir(m, "yaratik_zihni_adim", [71, 0.25], v)
-		if sonuc != null: _esit_dogrula(v, [m.sunucu_dusman[71].pos != once, sonuc], [true, {"authority": "host", "perceived_player_id": 1, "agent_moved": true}])
+		if sonuc != null: _esit_dogrula(v, [m.sunucu_dusman[71].pos != once, sonuc], [true, {"authority": "host", "perceived_player_id": 1, "agent_moved": true, "applied_plan": ["hedefe_don", "yaklas"]}])
 		m.free()
 
 
@@ -2409,6 +2409,64 @@ func _f219_testleri() -> void:
 			var s = _cagir(a, &"hareket_hesapla", [Vector3(6, 0, 0), Vector3(0, 0, 0), 2.0, 1.0, ["yaklas", "mesafe_koru"], [], INF], v)
 			if s != null:
 				_esit_dogrula(v, _f219_yakin(s, Vector3(6, 0, 0)), true)
+
+	v = "F219_RITMI_BOZ_DURUR"
+	if _vaka_sec():
+		var a = _ai_nesne(AI_AJAN, v)
+		if a != null:
+			var s = _cagir(a, &"hareket_hesapla", [Vector3(1.2, 0, 0), Vector3.ZERO, 2.0, 1.0, ["ritmi_boz"], [], INF], v)
+			if s != null:
+				_esit_dogrula(v, _f219_yakin(s, Vector3(1.2, 0, 0)), true)
+
+	v = "F219_TUKET_HAMLE_DURUR"
+	if _vaka_sec():
+		var a = _ai_nesne(AI_AJAN, v)
+		if a != null:
+			var s = _cagir(a, &"hareket_hesapla", [Vector3(1.2, 0, 0), Vector3.ZERO, 2.0, 1.0, ["tuket_hamle"], [], INF], v)
+			if s != null:
+				_esit_dogrula(v, _f219_yakin(s, Vector3(1.2, 0, 0)), true)
+
+	v = "F219_TAKIMI_AYIR_FARKLI_Y_EN_YAKIN"
+	if _vaka_sec():
+		var a = _ai_nesne(AI_AJAN, v)
+		if a != null:
+			var s = _cagir(a, &"hareket_hesapla", [Vector3.ZERO, Vector3(10, 0, 0), 100.0, 1.0, ["takimi_ayir"], [Vector3(10, 10, 2), Vector3(10, 0, 4)], INF], v)
+			if s != null:
+				_esit_dogrula(v, _f219_yakin(s, Vector3(10, 0, 2)), true)
+
+	v = "F219_KARMA_TAKIMI_AYIR_7M_YERINDE"
+	if _vaka_sec():
+		var a = _ai_nesne(AI_AJAN, v)
+		if a != null:
+			var s = _cagir(a, &"hareket_hesapla", [Vector3(7, 0, 0), Vector3.ZERO, 2.0, 1.0, ["takimi_ayir", "mesafe_koru"], [Vector3(0, 0, 4)], INF], v)
+			if s != null:
+				_esit_dogrula(v, _f219_yakin(s, Vector3(7, 0, 0)), true)
+
+	v = "F219_MAIN_GORUNMEZ_OYUNCU_TAKIMI_AYIR_ETKILEMEZ"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m.creature_planner_enabled = true
+		m.dalga_durum = "AKTIF"
+		m._oyuncu_ekle(2)
+		m.oyuncular[2].position = Vector3(0, m.ALGI_MESAFESI, 4)
+		m._oyuncu_ekle(3)
+		m.oyuncular[3].position = Vector3(4, 0, 0)
+		var baslangic := Vector3(0, 0, 3)
+		var gorunur_orta := Vector3(2, 0, 0)
+		var gorunmez_dahil_orta := Vector3(0, 0, 2)
+		var hiz: float = 1.8
+		var delta: float = 1.0
+		var beklenen_konum: Vector3 = baslangic.move_toward(gorunur_orta, hiz * delta)
+		var gorunmez_dahil_beklenen: Vector3 = baslangic.move_toward(gorunmez_dahil_orta, hiz * delta)
+		m.sunucu_dusman[219] = {"pos": baslangic, "tip": 0, "can": 50}
+		var sonuc: Dictionary = m.yaratik_zihni_adim(219, delta)
+		var pos: Vector3 = m.sunucu_dusman[219]["pos"]
+		var ajan = m.yaratik_ajanlari[219]
+		var algilanan_ids: Array = ajan._algi.taze_tum(m._simdi()).map(func(kayit: Dictionary) -> int: return int(kayit["player_id"]))
+		var gorunmez_3b_menzil_disinda: bool = baslangic.distance_to(m.oyuncular[2].position) > m.ALGI_MESAFESI
+		var gorunmez_visible_false: bool = baslangic.distance_to(m.oyuncular[2].position) > m.ALGI_MESAFESI
+		_esit_dogrula(v, [gorunmez_3b_menzil_disinda, gorunmez_visible_false, algilanan_ids.has(2), sonuc.get("applied_plan", []).has("takimi_ayir"), bool(sonuc.get("agent_moved", false)), _f219_yakin(pos, beklenen_konum), _f219_yakin(pos, gorunmez_dahil_beklenen)], [true, true, false, true, true, true, false])
+		m.free()
 
 
 # Uyarlandı: YOK — glue: F2.20 saldırı entegrasyonu için tek oyunculu host sahnesi ve sabit yaratık kurar

@@ -1,0 +1,1 @@
+- `godot/tests/calistir.gd`, `DURUM.md`: İki değişken `bool` yapıldı, CRLF korundu; 22 vaka.

@@ -1,0 +1,1 @@
+`godot/tests/calistir.gd` + `DURUM.md`: vaka 14’e gerçek `applied_plan` eklendi; 1 vaka, Godot erişim engeli.

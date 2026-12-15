@@ -1,0 +1,5 @@
+- `godot/main.gd`: Gerçek uygulanan plan döndürülüyor — 22 vaka.
+- `godot/tests/calistir.gd`: Vaka 21 kesin konum ve karşıt beklentiyle sertleştirildi — 22 vaka.
+- `artifacts/yaratik-hareket/f2191-rapor.md`: Algı koşulları raporlandı — 22 vaka.
+- `DURUM.md`: Görev panosu ve günlük güncellendi — 22 vaka.
+- Test çalıştırılmadı; commit yapılmadı.
