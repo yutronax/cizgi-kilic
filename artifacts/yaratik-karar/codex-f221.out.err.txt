@@ -1,0 +1,2423 @@
+2026-12-15T17:08:35.900193Z ERROR codex_core::session::session: failed to load skill C:\Users\kuyus\.agents\skills\vps-deploy\SKILL.md: missing YAML frontmatter delimited by ---
+OpenAI Codex v0.167.0-alpha.4.1
+--------
+workdir: C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+model: gpt-5.6-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: low
+reasoning summaries: none
+session id: 01a27aad-674c-79e0-ad31-8aa167fbc5ae
+--------
+user
+KISA ÇALIŞ (kullanıcı kararı): Açıklama yapma, plan anlatma, ara durum yazma. Kodu yaz, bitir.
+Kod içine gereksiz yorum ekleme (yalnız zorunlu "# Uyarlandı:" notu). Son rapor EN ÇOK 5 madde, her biri tek satır: değişen dosya + ne + test vakası sayısı.
+
+Proje: Çizgi Kılıç (Godot 4.8, GDScript, host-otoriteli). Önce DURUM.md oku.
+WEB_TARAMA: artifacts/yaratik-karar/tarama-f221.md
+
+Görev F2.21: Yaratıklar "Geri çekil"de (hayatta_kal / mesafe_koru) takılı kalıyor; oyuncu neden ve ne zaman bittiğini bilmiyor. Tarama dosyasını oku (kök neden + dosya:satır).
+Yap:
+1. Geri çekilme süreli olsun: yaratık başına hayatta_kal tetiği en çok GERI_CEKILME_AZAMI_SN (4 sn) sürer, sonra GERI_CEKILME_SOGUMA_SN (6 sn) boyunca hayatta_kal tetiklenmez → yaklas'a döner. Durum ajan/yaratık başına tutulur (karar_ver tarafı); hareket_hesapla imzası değişmez. Saf fonksiyonların determinizmi korunsun (zamanı parametre olarak al).
+2. Karar sonucuna neden ekle: "can_az" (can_orani <= 0.35) ya da "cok_kayip" (olum_yogunlugu >= 0.5). UTILITY logu nedeni de yazsın (ör. neden=cok_kayip).
+3. Tek oyuncu: oyuncu_sayisi < 2 iken SEPARATE stratejisi BALANCED olarak uygulansın; log satırı bunu belirtsin.
+4. Düşünce yazısı nedeni göstersin: "Geri çekil: canım az" / "Geri çekil: çok kayıp"; soğuma bitince normal etiketler. Kümeleme bozulmasın.
+5. Testler (yeni suite "f221", vaka_sayilari + _alt_kosucu match): (a) 4 sn sonra tetik kapanır, yaklas seçilir; (b) soğuma sırasında koşul sürse de hayatta_kal seçilmez; (c) soğuma bitince koşul sürüyorsa yeniden tetiklenir; (d) neden alanı doğru; (e) tek oyuncuda SEPARATE → BALANCED, iki oyuncuda SEPARATE kalır; (f) düşünce metni nedeni içerir. Mevcut testleri silme/gevşetme; tam sözlük eşitliği bekleyenleri gerçek yeni alanla güncelle.
+Kurallar: main.gd ve calistir.gd CRLF. Silme yok. Tipi çıkarılamayan ifadeye `:=` yazma. Yeni fonksiyonlara "# Uyarlandı: YOK — glue: ..." notu. Godot çalıştırma, commit yapma. DURUM.md panoya F2.21 satırı + Günlük'e bir satır.
+
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\kuyus\.codex\config.toml): `computer_use.windows.always_allowed_app_ids` is ignored.
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (C:\Users\kuyus\.codex\config.toml): `computer_use.windows.always_allowed_app_ids` is ignored.
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content -Raw DURUM.md; "`n---TARAMA---`n"; Get-Content -Raw artifacts/yaratik-karar/tarama-f221.md; "`n---FILES---`n"; rg -n "hayatta_kal|mesafe_koru|SEPARATE|UTILITY|dusunce|düşünce|hareket_hesapla|karar_ver|vaka_sayilari|_alt_kosucu" .' in C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+ exited 1 in 1049ms:
+# DURUM â€” ortak hafÄ±za (TÃœM ajanlar Ã¶nce bunu okur)
+
+> Bu dosya projedeki herkesin (Claude, Codex, Haiku, EVREN, Gemini, ChatGPT, Perplexity, Manus, DeepWiki) **tek doÄŸruluk kaynaÄŸÄ±dÄ±r.**
+> Kural: Ä°ÅŸe baÅŸlamadan OKU. Ä°ÅŸ bitince **"GÃ¶rev panosu" ve "GÃ¼nlÃ¼k"** bÃ¶lÃ¼mlerini GÃœNCELLE (kendi adÄ±nla), sonra commit + push.
+> AyrÄ±ntÄ±lÄ± geÃ§miÅŸ: `HANDOFF.md`. GÃ¶rev kayÄ±tlarÄ±: `artifacts/<gÃ¶rev>/` (atdd.md, plan.md).
+> Repo: https://github.com/yutronax/cizgi-kilic (herkese aÃ§Ä±k; gizli anahtar/kiÅŸisel bilgi YAZMA).
+
+## 1. Proje (tek paragraf)
+**Ã‡izgi KÄ±lÄ±Ã§**: 1400'ler JaponyasÄ±, samuraylar lanetli yaratÄ±klara karÅŸÄ±, 2â€“4 kiÅŸilik online co-op arena. Godot 4.8 (GDScript) + Blender 5.3 (`blender/varliklar.py` â†’ `godot/assets/*.glb`). DÃ¶vÃ¼ÅŸ: sol tÄ±k saldÄ±rÄ±, Ã§ift sol tÄ±k hiper saldÄ±rÄ± (stamina >%50 ise %20 yer), saÄŸ tÄ±k blok, Shift koÅŸ, Space atÄ±l. Kamera arkada 70Â° kuÅŸbakÄ±ÅŸÄ±. YaratÄ±klar "durumu anlayan, akÄ±l yÃ¼rÃ¼ten" (GOAP + utility + LLM komutan).
+
+## 2. GÃ¶rev panosu
+| # | Durum | GÃ¶rev | Sahip | Not |
+|---|---|---|---|---|
+| F2.19.2 | âœ… | Vaka 21 yinelenen gÃ¶rÃ¼nÃ¼rlÃ¼k kontrolÃ¼ | Codex | Yinelenen kontrol kaldÄ±rÄ±ldÄ±, iddia aynÄ± gÃ¼Ã§te. 283/0, web inceleme 1. tur ONAY |
+| 2026-12-15 | Claude | AkÄ±ÅŸ dÃ¼zeltmeleri (kullanÄ±cÄ± onayÄ±): Ã¶nce teÅŸhis kuralÄ±, iÅŸe gÃ¶re yazÄ±cÄ± (Codex/Haiku), inceleme son-tur diff + â‰¤3 tur + yalnÄ±z CÄ°DDÄ° engeller, ortak Ã¶zet `araclar/agac_ozeti.py`, Codex kota algÄ±lama (exit 4) | Kanca ve kota algÄ±lama denendi; commit + push |
+| 2026-12-15 | Claude | G2 doÄŸrulandÄ±: 247/0, kapÄ± GEÃ‡TÄ°, son kareler alÄ±ndÄ±; 6. web incelemesi RED (kalite Ã¶nerileri) kullanÄ±cÄ± kararÄ±yla G2.1 aÃ§Ä±k iÅŸ; pre-commit kancasÄ±na `KULLANICI_KARARI:` istisnasÄ± eklendi | commit + push |
+| F1 | âœ… BÄ°TTÄ° | Faz 1 dÃ¶vÃ¼ÅŸ sistemi | â€” | KullanÄ±cÄ± onayladÄ±. 120 test, gerÃ§ek 2 kiÅŸilik koÅŸu 0 hata. |
+| F2 | âœ… | Faz 2 yaratÄ±k zihni (`godot/ai/`) | Codex/Haiku | CanlÄ±da zincir Ã§alÄ±ÅŸÄ±yor: yerel Qwen komutan â†’ strateji tablosu â†’ hedef seÃ§imi â†’ dÃ¼ÅŸÃ¼nce yazÄ±sÄ±. 234 PASS / 0 FAIL. Alt iÅŸler F2.1â€“F2.18 |
+| F2.1 | âœ… | Ã‡eliÅŸen testler AC_S1â†”AC_18, AC_S5â†”AC_14: birebir eÅŸitlik yerine zorunlu anahtar kontrolÃ¼ | Haiku | AC_S5 Ã§Ä±ktÄ±sÄ±nda pending, resources_released, game_blocked eklendi |
+| F2.2 | âœ… | KararsÄ±z zamanlama testleri (0,149 vs 0,15): tolerans 1,5 ms (ms Ã§Ã¶zÃ¼nÃ¼rlÃ¼k) | Haiku | 3 kez Ã¼st Ã¼ste FAIL 0 |
+| F2.3 | âœ… | Dalga sistemi: dalga N'de 4+2N yaratÄ±k, Ã¶lÃ¼nce 5 sn ara, HUD "Dalga N" | Haiku | evren_komutan arka planda; geÃ§ cevap â†’ KOMUTAN_GEC_CEVAP (aÄŸÄ±rlÄ±k davranÄ±ÅŸa baÄŸlanmadÄ±) |
+| F2.4 | âœ… | EVREN anahtarÄ±: ortam deÄŸiÅŸkeni `EVREN_LLM_API_KEY` (eski EVREN_API_KEY kaldÄ±rÄ±ldÄ±) | Haiku | Anahtar ASLA koda/loga; yoksa `KOMUTAN_DEVRE_DISI reason=anahtar_yok` |
+| F2.5 | âœ… | DÃ¼ÅŸÃ¼nce metni Label3D ile kafa Ã¼stÃ¼nde; host'un kendi oyuncusu da algÄ±lanÄ±yor | Haiku | Host + istemci karesinde "yaklas" yazÄ±sÄ± gÃ¶rÃ¼ldÃ¼; istemci HUD "Dalga 1" (durum paketiyle senkron) |
+| F2.6 | âœ… HATA DEÄÄ°L | Ä°stemcide yaratÄ±k az gÃ¶rÃ¼nmesi | Claude (+Gemini tarama, Codex teÅŸhis logu) | TeÅŸhis: istemci dÃ¼ÄŸÃ¼mleri aÄŸaÃ§ta, gÃ¶rÃ¼nÃ¼r, modelli; tÃ¼m yaratÄ±k konumlarÄ± host ile BÄ°REBÄ°R aynÄ± (`kanit/f26_teshis_*.log`). YaratÄ±klar oyuncudan 7â€“11 m uzakta, kamera gÃ¶rÃ¼ÅŸÃ¼ dÄ±ÅŸÄ±nda; Ã¶nceki kare farkÄ± kayÄ±t zamanlamasÄ±. TeÅŸhis loglarÄ± geri alÄ±ndÄ± |
+| F2.18 | âœ… KARAR | YaratÄ±klarÄ±n 7â€“11 m uzakta beklemesi | KullanÄ±cÄ± | KullanÄ±cÄ± kararÄ± 2026-12-15: uzakta beklemesi DOÄRU (takimi_ayir / mesafe_koru tasarÄ±m gereÄŸi). DeÄŸiÅŸiklik yok |
+| F2.7 | âœ… | Komutan stratejisi hedef seÃ§imine baÄŸlandÄ± | Haiku | F2.11/F2.12/F2.14/F2.15 ile canlÄ±da doÄŸrulandÄ± |
+| F2.8 | âœ… | DÃ¼ÅŸÃ¼nce yazÄ±larÄ± kÃ¼Ã§Ã¼k, sÃ¼reli, kÃ¼meli, TÃ¼rkÃ§e | Codex | 231/0, kapÄ± GEÃ‡TÄ°. Gemini web 1. inceleme RED (bellek sÄ±zÄ±ntÄ±sÄ± + kontur solmuyor) â†’ dÃ¼zeltildi, 2. inceleme ONAY. Kare `kanit/f28_host_120.png`: tek 'YaklaÅŸ Ã—6' |
+| F2.17 | âœ… | DÃ¼ÅŸÃ¼nce etiketi kÃ¼melemesi: kararlÄ± temsilci, Ã¶mÃ¼r en yeni Ã¼yeye gÃ¶re, Ã¼ye tabanlÄ± dikey katman | Codex | Ä°lk tam zincir: Gemini web tarama â†’ Codex (tarama kilidiyle) â†’ testler 234/0 â†’ ChatGPT web inceleme RED (test zayÄ±f) â†’ gÃ¼Ã§lendirildi â†’ ONAY; kapÄ± GEÃ‡TÄ° |
+| F2.9 | âœ… | Godot HTTP zaman aÅŸÄ±mÄ± (EVREN) | Haiku | KÃ¶k: result=TIMEOUT; dÃ¼zeltildi. Yerel model F2.16 ile ~5 sn |
+| F2.10 | âœ… | Yerel model Ollama qwen3:4b (ollama â†’ evren â†’ BALANCED) | Haiku | F2.11 sonrasÄ± canlÄ±da strateji uygulandÄ± |
+| F2.11 | âœ… | Demo `--dalga-hizli`: dalga â‰¤20 sn, ara 2 sn | Codex | Claude doÄŸruladÄ±: 190/0, kapÄ± GEÃ‡TÄ°. GerÃ§ek koÅŸu: 4 dalga, `EVREN_STRATEGY_APPLIED strategy=SEPARATE` (ollama), log `kanit/f211_host.log` |
+| F2.12 | âœ… | Strateji aÄŸÄ±rlÄ±klarÄ± hedef seÃ§imini deÄŸiÅŸtiriyor | Codex | KÃ¶k neden: puan Ã¶lÃ§eÄŸi (uzak oyuncuda yaklas 2,25, takimi_ayir separate=2 ile bile 0,4). EÅŸleme: blind_angleâ†’yaklas, exhaustâ†’tuket, break_rhythmâ†’ritmi_boz, separateâ†’takimi_ayir, surviveâ†’hayatta_kal. 193/0, kapÄ± GEÃ‡TÄ°. CanlÄ± koÅŸuda model BLIND_SPOT seÃ§ti â†’ yaklas beklenen; `UTILITY` logu var |
+| F2.13 | âœ… | BoÅŸ karar (hedefsiz donma) giderildi | Codex | KÃ¶k neden: 11,5 m spawn halkasÄ±nÄ±n karÅŸÄ± tarafÄ± kenardaki oyuncunun 14 m algÄ± menzili dÄ±ÅŸÄ±nda; hedefsiz ajan hareketsiz/sessizdi. Spawn algÄ±lanabilir, hedef yoksa AI_TARGET_UNAVAILABLE + plan ATDD'ye uygun (gozle, mesafe_koru) + search_position ile arama. Claude: 196/0, kapÄ± GEÃ‡TÄ°, canlÄ± boÅŸ karar %54 â†’ %0 (315/315) |
+| F2.14 | âœ… | GerÃ§ek dalga Ã¶zeti + aÄŸÄ±rlÄ±klar strateji tablosundan (kullanÄ±cÄ± kararÄ± 2026-12-15, ATDD AC-11 notu) | Codex | 202/0, kapÄ± GEÃ‡TÄ°. CanlÄ± 2 oyuncu: SEPARATE tablodan uygulandÄ±, hata 0. Model Ã§eÅŸitliliÄŸi 3/5 (modelin sÄ±nÄ±rÄ±) |
+| F2.15 | âœ… | Strateji hedef seÃ§imini canlÄ±da deÄŸiÅŸtiriyor | Codex | KÃ¶k neden: takimi_ayir uzakken yÃ¼kseliyordu, yaklas koÅŸulsuz yÃ¼ksek tabandaydÄ±. Taban skorlar ATDD koÅŸullarÄ±na baÄŸlandÄ±. CanlÄ± 2 oyuncu: BLIND_SPOTâ†’yaklas 118/118, SEPARATEâ†’takimi_ayir 168/168; dÃ¼ÅŸÃ¼nce 21 takimi_ayir + 11 yaklas (`kanit/f215_host_2oyuncu.log`) |
+| F2.16 | âœ… | Godotâ†’Ollama 34 sn â†’ ~5 sn | Codex+Claude | KÃ¶k neden (Claude Ã¶lÃ§tÃ¼): Ollama yalnÄ±z IPv4 127.0.0.1 dinliyor, Godot `localhost`'u Ã¶nce IPv6 deneyip ~30 sn bekliyordu. VarsayÄ±lan URL 127.0.0.1 |
+| G1 | âœ… | Host konum/hÄ±z denetimi (ATDD `artifacts/hile-konum/atdd.md`) | Codex | 221/0, kapÄ± GEÃ‡TÄ°. CanlÄ±: normal 2 oyuncu HILE_KONUM 0; `--hile-isinla` 30 m â†’ reddedildi (izin 3,8 m). AÃ§Ä±k: demo oyuncularÄ± az koÅŸuyor â†’ gerÃ§ek koÅŸu+atÄ±lmada yanlÄ±ÅŸ alarm insan testiyle doÄŸrulanmalÄ±; istemci dÃ¼zeltmesi kareyle doÄŸrulanmadÄ± |
+| G2 | âœ… | GÃ¶rsel tur: soluk palet, kademeli cel gÃ¶lge + mÃ¼rekkep dÄ±ÅŸ Ã§izgi (`--duz-gorsel` eski gÃ¶rÃ¼nÃ¼m) | Codex+Haiku | 247/0, kapÄ± GEÃ‡TÄ°. KÃ¶k neden dÃ¼zeltmesi: Godot #85817 (GLB ArrayMesh Ã¶rneÄŸe Ã¶zel kopya). KanÄ±t `artifacts/gorsel-tur/kanit/g2_son_cel.png` / `g2_son_duz.png`. ChatGPT 6. inceleme RED (yalnÄ±z kalite Ã¶nerileri) â†’ kullanÄ±cÄ± kararÄ±yla G2.1 aÃ§Ä±k iÅŸ |
+| G2.1 | âœ… | Shader kalite Ã¶nerileri | Haiku | Cel: ATTENUATION yÃ¶nsel olmayan Ä±ÅŸÄ±kta ayrÄ±ca. Ã‡izgi: eÄŸim telafili (4 karÅŸÄ±lÄ±klÄ± Ã§ift, ters derinlik dÃ¼zlem tahmini). 247/0; web inceleme 1. tur ONAY |
+| G2.2 | âœ… | DÄ±ÅŸ Ã§izgi ekran kenarÄ± | Haiku | Bir uÃ§ ekran dÄ±ÅŸÄ±ndaysa geÃ§erli yÃ¶nde 2 komÅŸuyla tek taraflÄ± eÄŸim telafili algÄ±lama; 2. komÅŸu da dÄ±ÅŸarÄ±daysa tek komÅŸu + 2x eÅŸik. 247/0, kapÄ± GEÃ‡TÄ°, web inceleme 1. tur ONAY (SORUN YOK); kare `kanit/g22_cel.png` (kenardaki direklerde Ã§izgi var) |
+| F2.19 | âœ… | YaratÄ±k kararlarÄ± harekete yansÄ±yor | Haiku | KÃ¶k neden (Claude): hareket_hesapla yalnÄ±z plan "yaklas" iÃ§erirse hareket ettiriyordu â†’ "Geri Ã§ekil" donuyordu (kullanÄ±cÄ± canlÄ±da fark etti). ArtÄ±k mesafe_koru 6 m geri Ã§ekilir/durur, takimi_ayir algÄ±lanan iki oyuncunun ortasÄ±na girer, arena sÄ±nÄ±rÄ±. 264/0, kapÄ± GEÃ‡TÄ°; web inceleme 1. tur RED (salÄ±nÄ±m + 6 m aÅŸÄ±mÄ±, CÄ°DDÄ°) â†’ 2. tur ONAY |
+| F2.19.1 | âœ… | YaratÄ±k hareket testleri tamamlandÄ± | agy+Codex | agy 5 vaka yazdÄ± (1 uydurma fonksiyon); Codex teÅŸhis: vaka 21 test hatasÄ±, algÄ± yalnÄ±z menzil; applied_plan dÃ¶nÃ¼ÅŸÃ¼ eklendi. 283/0. Ä°nceleme 3/3 RED (2 yanlÄ±ÅŸ alarm) â†’ KULLANICI_KARARI ile commit |
+| F2.19.2 | âœ… | Vaka 21 yinelenen gÃ¶rÃ¼nÃ¼rlÃ¼k kontrolÃ¼ | Codex | Yinelenen kontrol kaldÄ±rÄ±ldÄ±, iddia aynÄ± gÃ¼Ã§te. 283/0, web inceleme 1. tur ONAY |
+| F2.20 | âœ… | YaratÄ±klar oyuncuya hasar veremiyor | Codex | KÃ¶k neden: hasar < 0.7 m ama yaratÄ±k 1.2 m'de duruyor; saldiri_planini_kuyrukla Ã§aÄŸrÄ±lmÄ±yordu. Menzil DURMA_MESAFESI + 0.15, host-only telegraf, menzil dÄ±ÅŸÄ± iptal, darbe anÄ±nda silme. 278/0; web inceleme 1. tur RED (planner aÃ§Ä±k yol testsiz) â†’ 2. tur ONAY |
+| F2.20.1 | âœ… | F2.20 test sertleÅŸtirme | Codex | Planner vakasÄ± darbe Ã¶ncesi can + telegraf baÅŸlangÄ±cÄ±nÄ±, istemci vakasÄ± kuyruklanmÄ±ÅŸ saldÄ±rÄ±nÄ±n hasarsÄ±zlÄ±ÄŸÄ±nÄ± doÄŸruluyor. 278/0, web inceleme 1. tur ONAY |
+| A2 | âœ… | Oyuncu konumlarÄ± istemcilere gidiyor (co-op senkron) | Codex | durum() paketi tÃ¼m oyuncularÄ±n id/konum/yÃ¶nÃ¼nÃ¼ taÅŸÄ±yor; yalnÄ±z istemci uygular, hedef saklanÄ±p _process'te 15/sn yumuÅŸatÄ±lÄ±r, kendi id atlanÄ±r. 272/0, kapÄ± GEÃ‡TÄ°, 2 oyuncu koÅŸusu hata 0, EVREN kare: 2 oyuncu gÃ¶rÃ¼nÃ¼r. Web inceleme 1. tur RED (host uygulamasÄ± + kesikli yumuÅŸatma) â†’ 2. tur ONAY |
+| A2.1 | âœ… | A2 test sertleÅŸtirme | Codex | Host otoritesi vakasÄ±na uzak oyuncu (id 2) eklendi; ilk 5 vaka yeni hedef/yumuÅŸatma yoluna baÄŸlandÄ±. 278/0, web inceleme 1. tur ONAY |
+| A1 | âœ… BÄ°TTÄ° | DeepWiki bu repoyu dizine ekledi | KullanÄ±cÄ± | Test: hiper stamina + EVREN anahtarÄ± sorularÄ± grep ile doÄŸrulandÄ±. Push sonrasÄ± otomatik yeniden dizinleme belirsiz. |
+
+Durum simgeleri: â¬œ yapÄ±lmadÄ± Â· ğŸŸ¡ sÃ¼rÃ¼yor Â· âœ… bitti Â· â¸ ertelendi Â· âŒ iptal
+
+## 3. Kim ne yapar (iÅŸ bÃ¶lÃ¼mÃ¼)
+- **Claude**: yÃ¶netir. ATDD, gÃ¶rev paketi, doÄŸrulama. **Kod dosyasÄ± OKUMAZ.** Kontrol: test Ã§Ä±ktÄ±sÄ±, `git diff --stat`, log, oyun ekran karesi.
+- **Tarama / "kod nerede deÄŸiÅŸecek"**: Ã¶nce WEB modeller (DeepWiki, ChatGPT web, Gemini web, Perplexity, Manusâ†’Notion), sonra EVREN API.
+- **Claude kod okumaz â€” KANCA** (kullanÄ±cÄ± kararÄ± 2026-12-15): Claude'un iÅŸi yalnÄ±z kurallar, gÃ¶rev gÃ¶nderimi (Codex/Haiku/web modelleri) ve test doÄŸrulamasÄ±. `.claude/settings.json` PreToolUse kancasÄ± (`araclar/hooks/claude_kod_kilidi.py`) ana oturumun oyun kod dosyalarÄ±nÄ± (GDScript, shader, sahne) dosya araÃ§larÄ±yla ya da kabuk okuyucularÄ±yla aÃ§masÄ±nÄ±/dÃ¼zenlemesini reddeder. Serbest: test/oyun koÅŸusu, git, araclar/, DURUM.md, artifacts/. Alt ajanlar (yazÄ±cÄ±) etkilenmez. Kod sorusu â†’ web modeli (aistudio tÃ¼m-repo taramasÄ±) ya da Haiku teÅŸhis turu.
+- **Kare kontrolÃ¼ EVREN'de** (kullanÄ±cÄ± kararÄ± 2026-12-15): ekran kareleri `araclar/kare_kontrol.py` ile EVREN gÃ¶rsel modeline sorulur; Claude PNG okumaz (ÅŸÃ¼phede tek kare istisna). Web modeli Ã§aÄŸrÄ±larÄ± kÄ±sa stub ile (Playwright Ã§Ä±ktÄ±sÄ± ~300 karakter).
+- **Kod yazma** (kullanÄ±cÄ± kararÄ± 2026-12-14, gÃ¼ncelleme 2026-12-15): iÅŸe gÃ¶re yazÄ±cÄ±. **Codex**: kÃ¶k nedeni belli, net yazma iÅŸleri (`sh araclar/codex_calistir.sh`, effort low, Godot Ã‡ALIÅTIRMAZ). **SÄ±ra (kullanÄ±cÄ± kararÄ± 2026-12-15): Codex â†’ agy â†’ Haiku.** **agy** (Antigravity CLI, Gemini 4 Hydrogen low): Codex kotasÄ± dolunca `sh araclar/agy_calistir.sh <istem.md> <cikti.md>` (aynÄ± tarama kilidi; kota/kurulu deÄŸil â†’ exit 4). **Haiku** (effort low): Godot koÅŸusu/kendi testini gerektiren iÅŸler, teÅŸhis turlarÄ± ve Codex kotasÄ± dolunca (sarÄ±cÄ± `exit 4` + "CODEX KOTA DOLU" verir). KÃ¼Ã§Ã¼k tek dosya: EVREN/yerel Qwen. Testleri, kapÄ±yÄ±, gerÃ§ek koÅŸuyu ve kareyi Claude doÄŸrular. Silme gÃ¶rÃ¼lÃ¼rse tur geri alÄ±nÄ±r.
+- **Ã–nce teÅŸhis, sonra kod** (kullanÄ±cÄ± kararÄ± 2026-12-15): test kÄ±rmÄ±zÄ± ve neden belli deÄŸilse yazÄ±cÄ±ya gitmeden Ã¶nce hatayÄ± yeniden Ã¼reten kÄ±sa prob betiÄŸi (`godot/.tmp_tani/`, iÅŸ bitince silinir) ile Ã¶lÃ§Ã¼lÃ¼r; kanÄ±t + ilgili kod parÃ§asÄ± web modeline (`araclar/web_tarama.py --grep`) sorulur. YazÄ±cÄ± yalnÄ±z kÃ¶k neden kesinleÅŸince yazar. (G2: tahminle 4 boÅŸa Codex turu â†’ kanÄ±tla 1 tur.)
+- **Web incelemesi ZORUNLU** (kullanÄ±cÄ± kararÄ± 2026-12-15): her kod turunda Codex'ten sonra `python -I araclar/web_inceleme.py hazirla/kaydet` ile diff Gemini/ChatGPT web'e incelettirilir â†’ `artifacts/<gÃ¶rev>/inceleme-<aÄŸaÃ§>.md`. `araclar/hooks/pre-commit` (core.hooksPath) godot/ deÄŸiÅŸikliÄŸinde inceleme yoksa ya da KARAR: RED ise commit'i reddeder. `--no-verify` YASAK. Codex isteminden Ã¶nce "nerede deÄŸiÅŸecek" sorusu da bir web modeline sorulur. **Kurallar (2026-12-15):** (a) Ä°lk turdan sonra yalnÄ±z **son tur diff'i** gÃ¶nderilir (Ã¶nceki incelenen kopya `.git/inceleme-goz/`; tam diff iÃ§in `--tam`). (b) AynÄ± aÄŸaÃ§ ikinci kez incelenmez (`--zorla` hariÃ§) â€” kod deÄŸiÅŸmediyse yazÄ±cÄ± Ã§alÄ±ÅŸmamÄ±ÅŸtÄ±r. (c) **YalnÄ±z CÄ°DDÄ° bulgu commit'i engeller** (`ENGEL: VAR`); ORTA/KÃœÃ‡ÃœK `artifacts/<gÃ¶rev>/acik-isler.md`'ye yazÄ±lÄ±r, Claude DURUM.md panosuna taÅŸÄ±r. (d) **En Ã§ok 3 inceleme turu**; sonra kullanÄ±cÄ±ya sorulur, onay `KULLANICI_KARARI:` satÄ±rÄ±yla kayda geÃ§er. (e) Kanca ve inceleme aynÄ± Ã¶zeti kullanÄ±r: `araclar/agac_ozeti.py` (izlenmeyen yeni dosyalar dahil).
+- **Web taramasÄ± ZORUNLU** (kullanÄ±cÄ± kararÄ± 2026-12-15): Codex yalnÄ±z `sh araclar/codex_calistir.sh <istem.md> <cikti.md>` ile Ã§alÄ±ÅŸÄ±r; istemde `WEB_TARAMA: artifacts/<gÃ¶rev>/tarama-<ad>.md` satÄ±rÄ± ve geÃ§erli tarama dosyasÄ± (`araclar/web_tarama.py` deepwiki|hazirla/kaydet) yoksa Codex Ã‡ALIÅMAZ, `web_inceleme.py hazirla` da reddeder. TarayÄ±cÄ± (kullanÄ±cÄ± kararÄ± 2026-12-15): playwright-edge kullanÄ±cÄ±nÄ±n Edge hesabÄ±na uzantÄ±yla baÄŸlanÄ±r ama AYRI bir pencerede Ã§alÄ±ÅŸÄ±r (kullanÄ±cÄ±nÄ±n sekmeleriyle karÄ±ÅŸmaz); her site iÃ§in TEK sekme (web_sor.js sekmeAl, yeni sekme aÃ§maz). Siteler: gemini, chatgpt, **aistudio** (Google AI Studio web, Ã§ok bÃ¼yÃ¼k baÄŸlam â€” tÃ¼m repo taramasÄ± iÃ§in tercih; 2026-12-15 eklendi).
+- **AraÅŸtÄ±rma**: Manus (`web_sor.py manus --notion`), Perplexity, Gemini/ChatGPT web.
+- **KullanÄ±cÄ±**: karar verir, onaylar, gerÃ§ek oyunda dener.
+
+## 4. DeÄŸiÅŸmez kurallar
+1. SÄ±fÄ±rdan mekanik yazdÄ±rma: Ã¶nce GitHub'da Ã§alÄ±ÅŸan Ã¶rnek bul, `gh` ile varlÄ±k+lisans doÄŸrula; her uyarlanan fonksiyona `# UyarlandÄ±: <repo/yol>` notu.
+2. Testler geÃ§ti â‰  bitti. Her turdan sonra gerÃ§ek oyun: host + istemci koÅŸusu, log'da `error|leak` = 0, bir kareye bak.
+3. Var olan Ã¶zelliÄŸi silip testini de silme. `main.gd` kÃ¼Ã§Ã¼lÃ¼rse (â‰¥1548 satÄ±r) DUR.
+4. Gizli anahtar, ÅŸifre, e-posta, kiÅŸisel bilgi bu repoya girmez (repo herkese aÃ§Ä±k).
+5. DoÄŸrulanan her committen sonra push â†’ repo hep gÃ¼ncel (web modeller buradan okur).
+
+## 5. Komutlar
+- Testler: `godot --headless --path godot -s res://tests/calistir.gd` â†’ sonda `PASS n / FAIL m`.
+- GerÃ§ek koÅŸu: host `godot --path godot -- --host --demo`, 4 sn sonra istemci `-- --join 127.0.0.1 --demo`.
+- AyrÄ±ntÄ±lÄ± ve test edilmiÅŸ komutlar: `HANDOFF.md` "Komutlar".
+
+## 6. GÃ¼nlÃ¼k (en yeni Ã¼stte; her ajan 1 satÄ±r ekler)
+| Tarih | Kim | Ne yaptÄ± | SonuÃ§ / sonraki |
+|---|---|---|---|
+| 2026-12-15 | Codex | F2.19.2 vaka 21'de yinelenen `gorunmez_3b_menzil_disinda` kontrolÃ¼nÃ¼ kaldÄ±rdÄ± | Kalan menzil kontrolÃ¼ ve tÃ¼m ayÄ±rt edici iddialar korundu; 1 vaka, Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, commit yapÄ±lmadÄ± |
+| 2026-12-15 | Codex | F2.19.2 vaka 14 beklentisine gerÃ§ek `applied_plan` deÄŸeri eklendi | Tam eÅŸitlik korundu; 1 vaka, `main.gd` deÄŸiÅŸmedi; Godot Ã§alÄ±ÅŸtÄ±rma eriÅŸim engeline takÄ±ldÄ± |
+| 2026-12-15 | Codex | F2.19.1 son RED turunda vaka 21'i gerÃ§ek uygulanan plan ve kesin hareket konumuyla sertleÅŸtirdi | AlgÄ±nÄ±n yalnÄ±z 3B menzil koÅŸulu kullandÄ±ÄŸÄ± raporlandÄ±; f219 22 vaka, Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, commit yapÄ±lmadÄ± |
+| 2026-12-15 | Codex | F2.19.1 vaka 21 parse hatasÄ± iÃ§in iki bool deÄŸiÅŸkene aÃ§Ä±k tip eklendi | MantÄ±k ve 22 vaka korunarak yalnÄ±z tip Ã§Ä±karÄ±mÄ± dÃ¼zeltildi; Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ± |
+| 2026-12-15 | Codex + agy + Gemini 4 Hydrogen | F2.19.1 f219 suite'ine 5 regresyon vakasÄ± eklendi; vaka 21 gerÃ§ek `yaratik_zihni_adim` yolunda gÃ¶rÃ¼nmez oyuncuyu XZ algÄ± menzilinde tutup 3B mesafe koÅŸuluyla `visible=false` yaptÄ±, takimi_ayir planÄ±nÄ± ve ayÄ±rt edici hareketi doÄŸruladÄ± | f219 22 vaka; oyun koduna dokunulmadÄ±, Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, commit yapÄ±lmadÄ± |
+| 2026-12-15 | Codex | A2.1 yalnÄ±z a2 test suite'i sertleÅŸtirildi: host paketinde id 1 + id 2 otorite korumasÄ± ve ilk 5 vakada yeni hedef kaydÄ±/karelik uygulama yolu doÄŸrulandÄ± | A2 vaka sayÄ±sÄ± 8; beklentiler korunup gÃ¼Ã§lendirildi, oyun koduna dokunulmadÄ±, Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, commit yapÄ±lmadÄ± |
+| 2026-12-15 | Codex | F2.20.1 yalnÄ±z f220 test suite'i sertleÅŸtirildi: planner darbe Ã¶ncesi can/telegraf ve istemcide baÅŸlangÄ±Ã§ canÄ±nÄ±n korunmasÄ± aÃ§Ä±kÃ§a doÄŸrulandÄ± | f220 6 vaka; oyun koduna dokunulmadÄ±, Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, commit yapÄ±lmadÄ± |
+| 2026-12-15 | Claude | F2.20 canlÄ± 2 oyuncu koÅŸusu: host/istemci hata 0, yaratÄ±k darbesi HASAR_OK Ã—10, takÄ±m canÄ± %81'e dÃ¼ÅŸtÃ¼; EVREN kare TAMAM (`artifacts/yaratik-hasar/kanit/`). Not: --write-movie gÃ¶reli yolda Godot Ã§Ã¶kÃ¼yor, mutlak yol ver | commit + push |
+| 2026-12-15 | Claude | F2.20 doÄŸrulandÄ±: 278/0, inceleme 2 turda ONAY | commit + push |
+| 2026-12-15 | Claude | A2.1 doÄŸrulandÄ± (278/0, inceleme ONAY). Antigravity CLI (agy 1.5.31) kuruldu, baÅŸsÄ±z duman testi geÃ§ti; `araclar/agy_calistir.sh` eklendi, yazÄ±cÄ± sÄ±rasÄ± Codex â†’ agy â†’ Haiku | commit + push |
+| 2026-12-15 | Codex | F2.20 2. tur web RED bulgularÄ± iÃ§in yalnÄ±z test suite'i sertleÅŸtirildi: planner aÃ§Ä±kken 3 m'den gerÃ§ek hareketle 1,2 m'de durup telegraf sonunda hasar, `_sunucu_adim` ile telegraf ilerletme ve hostta kuyruklanan saldÄ±rÄ±nÄ±n istemcide ilerlememesi eklendi | F2.20 6 vaka; `main.gd` deÄŸiÅŸmedi, CRLF/statik kapsam kontrol edildi, Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, commit yapÄ±lmadÄ±; Claude doÄŸrulayacak |
+| 2026-12-15 | Codex | F2.20 yaratÄ±k saldÄ±rÄ±sÄ±: ajan durma mesafesinden tÃ¼retilen menzil, host-only telegraf, menzil dÄ±ÅŸÄ± iptal ve darbe anÄ±nda yaratÄ±k silme eklendi | 5 F2.20 regresyon vakasÄ± eklendi; CRLF/statik kapsam kontrol edildi, Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, commit yapÄ±lmadÄ±; Claude doÄŸrulayacak |
+| 2026-12-15 | Claude | A2 doÄŸrulandÄ±: 272/0, kapÄ± GEÃ‡TÄ°, 2 oyuncu koÅŸusu hata 0, EVREN kare kontrolÃ¼ TAMAM; inceleme 2. turda ONAY; ORTA bulgular A2.1 | commit + push |
+| 2026-12-15 | Codex | A2 ikinci tur: host otoritesi korundu; istemci oyuncu hedef kaydÄ± paket alÄ±mÄ±ndan ayrÄ±lÄ±p karelik yumuÅŸatmaya taÅŸÄ±ndÄ±, ayrÄ±lmada temizlendi; host/entegrasyon/kendi-id testleri eklendi | A2 8 vaka; statik ve CRLF kontrolÃ¼ yapÄ±ldÄ±, Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, commit yapÄ±lmadÄ±; Claude doÄŸrulayacak |
+| 2026-12-15 | Codex | A2 oyuncu senkronu: durum paketine tÃ¼m oyuncularÄ±n id/konum/yÃ¶nÃ¼, istemcide kendi id'sini atlama ve 15/sn uzak oyuncu yumuÅŸatmasÄ± eklendi; bilinmeyen id mevcut ekleme yolunu kullanÄ±yor | 5 A2 regresyon vakasÄ± eklendi; CRLF ve statik kapsam kontrol edildi, Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, commit yapÄ±lmadÄ±; Claude doÄŸrulayacak |
+| 2026-12-15 | Claude | Kod okuma kilidi kancasÄ± eklendi (.claude/settings.json + araclar/hooks/claude_kod_kilidi.py); canlÄ± denendi, bir oyun kod dosyasÄ±nÄ± okuma reddedildi | commit + push |
+| 2026-12-15 | Claude | AI Studio ile ilk tÃ¼m-repo taramasÄ± (Repomix, 166 bin karakter, ~2 dk): Ã§aÄŸrÄ± zinciri doÄŸru; 2 gerÃ§ek hata (F2.20, A2) buldu, grep ile doÄŸrulandÄ± | panoya eklendi |
+| 2026-12-15 | Claude | Google AI Studio web (`aistudio`) web_sor/web_tarama/web_inceleme araÃ§larÄ±na eklendi; uÃ§tan uca test 25 sn | commit + push |
+| 2026-12-15 | Claude | F2.19 doÄŸrulandÄ±: 264/0, kapÄ± GEÃ‡TÄ°, canlÄ± koÅŸu hata 0; inceleme 2 turda ONAY. G1: kullanÄ±cÄ±nÄ±n canlÄ± oyununda HILE_KONUM 0 | commit + push |
+| 2026-12-15 | Haiku | F2.19 2. tur: mesafe_koru gÃ¼venli mesafede durur (salÄ±nÄ±m yok), geri Ã§ekilme 6 m ile sÄ±nÄ±rlÄ±, ek testler | PASS 264 / FAIL 0; commit yok |
+| 2026-12-15 | Haiku | F2.19: plan eylemleri harekete baÄŸlandÄ± (mesafe_koru geri Ã§ekilme, takimi_ayir orta nokta, arena sÄ±nÄ±rÄ±) | Testler: kÄ±rmÄ±zÄ± 9 FAIL (Ã¶ncesi) â†’ PASS 257 / FAIL 0; canlÄ± koÅŸu yapÄ±lamadÄ±: port 7777 baÅŸka bir godot host tarafÄ±ndan dolu (ENet), SCRIPT ERROR 0; commit yok |
+| 2026-12-15 | Claude | G2.2 doÄŸrulandÄ±: 247/0, kapÄ± GEÃ‡TÄ°, kare temiz; web incelemesi 1. turda ONAY (SORUN YOK) | commit + push |
+| 2026-12-15 | Haiku | G2.2: dÄ±ÅŸ Ã§izgi ekran kenarÄ±nda tek taraflÄ± eÄŸim telafili algÄ±lama (2 komÅŸu, ters derinlik) | PASS 247 / FAIL 0, SHADER ERROR yok; demo Ã§alÄ±ÅŸtÄ± hata yok; commit yok |
+| 2026-12-15 | Claude | G2.1 doÄŸrulandÄ±: 247/0, kapÄ± GEÃ‡TÄ°, kare temiz (`kanit/g21_cel.png`); yeni akÄ±ÅŸla ilk web incelemesi tek turda ONAY (CÄ°DDÄ° yok); ORTA bulgu G2.2 aÃ§Ä±k iÅŸ; inceleme aracÄ±nda tur sayacÄ± ve ilk tur kapsamÄ± dÃ¼zeltildi | commit + push |
+| 2026-12-15 | Haiku | G2.1: cel ATTENUATION yÃ¶nsel olmayan Ä±ÅŸÄ±kta ayrÄ±ca uygulanÄ±r; dÄ±ÅŸ Ã§izgi eÄŸim telafili (4 karÅŸÄ±lÄ±klÄ± Ã§ift, ters derinlik tahmini) | PASS 247 / FAIL 0, SHADER ERROR yok; render koÅŸusu (--host --demo) hatasÄ±z; commit yok |
+| 2026-12-15 | Haiku | G2 son inceleme bulgularÄ±: GLB kÃ¶k mesh + oyuncu shader eÅŸitliÄŸi testi, derinlik filter_nearest, ALPHA_HASH notu | PASS 247 / FAIL 0, SHADER ERROR yok; commit yok |
+| 2026-12-15 | Haiku | G2 web incelemesi bulgularÄ±: Compatibility derinlik, shadow_floor sÄ±nÄ±rÄ±, GLB test sertleÅŸtirme, normal_threshold rezerv yorumu | PASS 247 / FAIL 0, SHADER ERROR yok; commit yok |
+| 2026-12-15 | Codex | G2 vaka 6 regresyonu iÃ§in Ã¶rneÄŸe Ã¶zel mesh kopyalamayÄ± yalnÄ±z ArrayMesh ile sÄ±nÄ±rladÄ±; PrismMesh/BoxMesh/CapsuleMesh eski malzeme atama yolunda kaldÄ± | Test beklentisi deÄŸiÅŸtirilmedi; statik kapsam ve CRLF kontrolÃ¼ yapÄ±ldÄ±, Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, commit yapÄ±lmadÄ±; Claude vaka 6'yÄ± doÄŸrulayacak |
+| 2026-12-15 | Codex | G2 Godot #85817 geÃ§ici Ã§Ã¶zÃ¼mÃ¼yle cel uygulanacak mesh'i yÃ¼zey iÅŸlemlerinden Ã¶nce Ã¶rneÄŸe Ã¶zel kopyaladÄ±; PackedScene canlÄ±yken Ã¶rneÄŸi aÄŸaca ekle/Ã§Ä±kar/free eden regresyon vakasÄ± ekledi | G2 vaka sayÄ±sÄ± 13 oldu; CRLF ve statik kapsam kontrol edildi, Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, commit yapÄ±lmadÄ±; Claude doÄŸrulayacak |
+| 2026-12-15 | Codex | G2 vaka 7 cel malzeme yaÅŸam dÃ¶ngÃ¼sÃ¼: shader null korumasÄ±, surface override slot sÄ±nÄ±rÄ± ve oyuncu/direk geÃ§erli shader denetimi ekledi | Test beklentileri korundu ve mevcut G2 kontrolleri shader/slot doÄŸrulamasÄ±yla gÃ¼Ã§lendirildi; CRLF ve statik kapsam kontrol edildi, Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, commit yapÄ±lmadÄ±; Claude doÄŸrulayacak |
+| 2026-12-15 | Codex | G2 vaka 7 dummy renderer hatasÄ±nÄ±n kÃ¶kÃ¼nÃ¼ sahne aÄŸacÄ±na hiÃ§ eklenmeden doÄŸrudan serbest bÄ±rakÄ±lan cel yÃ¼zey override'lÄ± arena GLB Ã¶rneÄŸi olarak belirledi; Ã¶rneÄŸi test sÄ±rasÄ±nda aÄŸaca ekleyip Ã¶nce Ã§Ä±kardÄ±ktan sonra serbest bÄ±raktÄ± | Beklentiler korunarak yalnÄ±z test yaÅŸam dÃ¶ngÃ¼sÃ¼ dÃ¼zeltildi; instance shader parametresi/null override yazÄ±mÄ± bulunmadÄ±; CRLF ve statik kapsam kontrol edildi, Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, commit yapÄ±lmadÄ±; Claude doÄŸrulayacak |
+| 2026-12-15 | Codex | G2 ChatGPT web RED test zayÄ±flÄ±klarÄ±nÄ± giderdi: saf gÃ¶rsel bayrak ayrÄ±ÅŸtÄ±rÄ±cÄ±, dÃ¼z GLB/zemin/direk, outline quad sÃ¶zleÅŸmesi ve direk alfa geri dÃ¶nÃ¼ÅŸ regresyonlarÄ± | G2 11 vakaya Ã§Ä±ktÄ±; statik diff ve CRLF kontrolÃ¼ yapÄ±ldÄ±, Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, commit yapÄ±lmadÄ±; Claude testleri doÄŸrulayacak |
+| 2026-12-15 | Codex | G2 referans kapÄ±sÄ± iÃ§in `_boya()` ve `_direk_saydamligi()` Ã¼stÃ¼ne kaynak/glue notlarÄ±nÄ± ekledi | YalnÄ±z notlar ve zorunlu DURUM kaydÄ± deÄŸiÅŸti; Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, commit yapÄ±lmadÄ±; Claude kapÄ±yÄ± doÄŸrulayacak |
+| 2026-12-15 | Codex | G2 son hata dÃ¼zeltmesi: vertex-color tespitini ArrayMesh ile sÄ±nÄ±rladÄ±, cel teÅŸhis loglarÄ±nÄ± debug/`--gorsel-log` koÅŸuluna baÄŸladÄ± ve vaka 6 null malzemede aÃ§Ä±k FAIL verecek hale getirildi | Statik kapsam ve satÄ±r sonu kontrolÃ¼ yapÄ±ldÄ±; Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, commit yapÄ±lmadÄ±; Claude tam testi doÄŸrulayacak |
+| 2026-12-15 | Codex | G2 dÄ±ÅŸ Ã§izgiyi yalnÄ±z mesafeye gÃ¶re Ã¶lÃ§eklenen derinlik sÃ¼reksizliÄŸinden Ã¼retecek ÅŸekilde dÃ¼zeltti; eÅŸikleri ve kalÄ±nlÄ±ÄŸÄ± `main.gd` sabitlerine baÄŸladÄ± | Statik uniform/sÃ¶zleÅŸme kontrolÃ¼ geÃ§ti; testler gevÅŸetilmedi, Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, commit yapÄ±lmadÄ±; Claude test ve gerÃ§ek kareyle doÄŸrulayacak |
+| 2026-12-15 | Codex | G2 ayÄ±rt edici `--cizgisiz` bayraÄŸÄ±nÄ± ve outline kapalÄ±yken cel malzemenin aÃ§Ä±k kaldÄ±ÄŸÄ±nÄ± sÄ±nayan regresyon vakasÄ±nÄ± ekledi | Statik kontrol yapÄ±ldÄ±; Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, commit yapÄ±lmadÄ±; Claude G2 testini ve gerÃ§ek kareyi doÄŸrulayacak |
+| 2026-12-15 | Codex | G2 cel teÅŸhis logu: cel atanan meshlerde dÃ¼ÄŸÃ¼m adÄ± baÅŸÄ±na kaynak, albedo, doku, yÃ¼zey ve sonuÃ§ rengini; direk/tip 1 iÃ§in taban renk ve gÃ¶lge tabanÄ±nÄ± ekledi | YalnÄ±z teÅŸhis logu eklendi; statik kontrol yapÄ±ldÄ±, Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, test ve davranÄ±ÅŸ deÄŸiÅŸtirilmedi, commit yapÄ±lmadÄ±; Claude gerÃ§ek koÅŸu logunu inceleyecek |
+| 2026-12-15 | Codex | G2 gÃ¶rsel dÃ¼zeltme turu 2: cel gÃ¶lge tabanÄ±nÄ± Ä±ÅŸÄ±k Ã§aÄŸrÄ±sÄ±ndan baÄŸÄ±msÄ±z emission katkÄ±sÄ±na taÅŸÄ±dÄ±, doÄŸrudan Ä±ÅŸÄ±k katkÄ±sÄ±nÄ± dengeledi ve zemin taban rengini aÃ§tÄ± | Statik kontrol yapÄ±ldÄ±; test deÄŸiÅŸtirilmedi, Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, commit yapÄ±lmadÄ±; Claude tam suite ve kareyle doÄŸrulayacak |
+| 2026-12-15 | Codex | G2 gÃ¶rsel dÃ¼zeltme: cel gÃ¶lge tabanÄ±nÄ±/ortam Ä±ÅŸÄ±ÄŸÄ±nÄ± aÃ§tÄ±, zemin-direk tonlarÄ±nÄ± sabitledi, GLB albedo+dokusunu ve yaratÄ±k tip fallback rengini taÅŸÄ±dÄ±, dÃ¼ÅŸÃ¼nce etiketini outline Ã¼stÃ¼ne aldÄ± | 3 yeni regresyon vakasÄ± eklendi (G2 toplam 9); statik kontrol yapÄ±ldÄ±, Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, commit yapÄ±lmadÄ±; Claude kare ve tam suite ile doÄŸrulayacak |
+| 2026-12-15 | Codex | G2 soluk palet, 3 bant cel shader, GLB/oyuncu/arena uygulamasÄ±, alpha hash direk saydamlÄ±ÄŸÄ±, kamera outline quad'Ä± ve `--duz-gorsel` geri dÃ¶nÃ¼ÅŸÃ¼ ekledi | 6 regresyon vakasÄ± yazÄ±ldÄ±; statik kontrol yapÄ±ldÄ±, Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, commit yapÄ±lmadÄ±; Claude doÄŸrulayacak |
+| 2026-12-15 | KullanÄ±cÄ± | F2.18: yaratÄ±klarÄ±n uzakta beklemesi doÄŸru davranÄ±ÅŸ | KapatÄ±ldÄ± |
+| 2026-12-15 | Claude + Gemini web + Codex | F2.6 teÅŸhis: senkron doÄŸru, sorun kamera/mesafe; F2.18 aÃ§Ä±ldÄ± | â€” |
+| 2026-12-15 | Codex | F2.6 AdÄ±m 1c: host/istemci teÅŸhis loglarÄ±na tÃ¼m yaratÄ±k konumlarÄ±nÄ±, istemciye aktif kamera ve yerel oyuncu konumunu ekledi | YalnÄ±z teÅŸhis logu geniÅŸletildi; davranÄ±ÅŸ deÄŸiÅŸmedi, Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, commit yapÄ±lmadÄ± |
+| 2026-12-15 | Codex | F2.6 AdÄ±m 1b: `HOST_DURUM_YAYIN` loguna `id0`, `konum0` ve varsa `dugum0` alanlarÄ±nÄ± ekledi | YalnÄ±z teÅŸhis logu geniÅŸletildi; davranÄ±ÅŸ deÄŸiÅŸmedi, Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, commit yapÄ±lmadÄ± |
+| 2026-12-15 | Codex | F2.6 AdÄ±m 1: istemci durum dÃ¼ÄŸÃ¼mÃ¼/sahne teÅŸhisi, host yayÄ±n sayÄ±larÄ± ve tek-seferlik asset fallback loglarÄ± ekledi | YalnÄ±z statik kontrol; davranÄ±ÅŸ deÄŸiÅŸmedi, Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, Claude gerÃ§ek koÅŸuda loglarÄ± inceleyecek |
+| 2026-12-15 | Claude + Gemini + ChatGPT web | Tarama kilidi eklendi; F2.17 tam zincirle bitti (Gemini tarama, ChatGPT inceleme REDâ†’ONAY) | â€” |
+| 2026-12-15 | Codex | F2.17 kÃ¼me temsilcisini kararlÄ± tuttu; kÃ¼me Ã¶mrÃ¼nÃ¼ en yeni Ã¼yeye, dikey katmanÄ± en yakÄ±n Ã¼ye Ã§iftine baÄŸladÄ± | 3 regresyon vakasÄ± eklendi; statik kontroller yapÄ±ldÄ±, Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, Claude doÄŸrulayacak |
+| 2026-12-15 | Claude + Gemini web | Ä°lk zorunlu web incelemesi: Gemini 2 gerÃ§ek hata yakaladÄ± (Claude kaÃ§Ä±rmÄ±ÅŸtÄ±); pre-commit kilidi kuruldu | F2.8 âœ… |
+| 2026-12-15 | Codex | F2.8 RED dÃ¼zeltmesi: gÃ¶sterim kaydÄ± yaÅŸam dÃ¶ngÃ¼sÃ¼, ayrÄ± son-kod kaydÄ±, outline solmasÄ± ve float32 yaklaÅŸÄ±k testleri | 2 regresyon vakasÄ± eklendi; statik kontroller yapÄ±ldÄ±, Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, commit yapÄ±lmadÄ± |
+| 2026-12-15 | Codex | F2.8 dÃ¼ÅŸÃ¼nce etiketlerini kÃ¼Ã§Ã¼lttÃ¼; kod deÄŸiÅŸiminde 2,5 sn gÃ¶sterim/solma, yakÄ±n aynÄ± kod kÃ¼melemesi, farklÄ± kod katmanlama ve TÃ¼rkÃ§e gÃ¶rÃ¼nÃ¼m sÃ¶zlÃ¼ÄŸÃ¼ ekledi | 8 F2.8 regresyon vakasÄ± yazÄ±ldÄ±; Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, doÄŸrulama Claude'da |
+| 2026-12-15 | Claude | G1 doÄŸrulandÄ±: hile Ä±ÅŸÄ±nlanmasÄ± yakalandÄ±, normal oyunda yanlÄ±ÅŸ alarm yok | â€” |
+| 2026-12-15 | Codex | G1 host konum/hÄ±z denetimi, reliable dÃ¼zeltme RPC'si, peer red penceresi ve `--demo --hile-isinla` kanÄ±t bayraÄŸÄ±nÄ± ekledi | 9 g1 regresyon vakasÄ± yazÄ±ldÄ±; Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, doÄŸrulama Claude'da |
+| 2026-12-15 | Claude | F2.15+F2.16 doÄŸrulandÄ±: 212/0, kapÄ± GEÃ‡TÄ°, canlÄ±da stratejiâ†’hedefâ†’dÃ¼ÅŸÃ¼nce zinciri Ã§alÄ±ÅŸÄ±yor, komutan cevabÄ± ~5 sn | Faz 2 Ã§ekirdeÄŸi tamam |
+| 2026-12-15 | Codex | F2.16 varsayÄ±lan Ollama adresini IPv4'e Ã§evirdi; silinen `_takim_arasi_acik()` fonksiyonunu HEAD'den geri ekledi | URL regresyon testi eklendi; Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, commit yapÄ±lmadÄ± |
+| 2026-12-15 | Codex | F2.15 koÅŸulsuz utility tabanlarÄ±nÄ± dÃ¼ÅŸÃ¼rdÃ¼; F212 fark senaryosunu oyuncular >5 m olacak ÅŸekilde gÃ¼ncelledi | Beklenti korundu; Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, doÄŸrulama Claude'da |
+| 2026-12-15 | Codex | F2.15 utility tabanlarÄ±nÄ± ATDD koÅŸullarÄ±na gÃ¶re yeniden dengeledi; F2.16 Ollama HTTP baÄŸlantÄ±sÄ±nÄ± yanÄ±tla birlikte kapatÄ±p iÅŸ parÃ§acÄ±klÄ± yaptÄ± | 9 regresyon vakasÄ± eklendi/gÃ¼ncellendi; Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, canlÄ± sÃ¼re ve tam suite doÄŸrulamasÄ± Claude'da |
+| 2026-12-15 | Claude | F2.14 bitti (tablo aÄŸÄ±rlÄ±klarÄ±); F2.15 puan Ã¶lÃ§eÄŸi, F2.16 HTTP gecikmesi aÃ§Ä±ldÄ± | â€” |
+| 2026-12-15 | Codex | F2.14 strateji aÄŸÄ±rlÄ±klarÄ±nÄ± sabit tabloya baÄŸladÄ±; model aÄŸÄ±rlÄ±klarÄ±nÄ± yalnÄ±z ÅŸema doÄŸrulamasÄ±nda tuttu, BALANCED fallback ve Ollama sÃ¼re tanÄ±sÄ± ekledi | Kod ve regresyon testleri gÃ¼ncellendi; Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, doÄŸrulama Claude'da |
+| 2026-12-14 | Claude | F2.14 kÄ±smi: gerÃ§ek dalga Ã¶zeti + istem; canlÄ± Ã§eÅŸitlilik 3/5, aÄŸÄ±rlÄ±klar tutarsÄ±z | KullanÄ±cÄ± kararÄ± bekleniyor |
+| 2026-12-14 | Codex | F2.14 komutan karar tablosu, gerÃ§ek altÄ± alanlÄ± dalga Ã¶zeti, Ollama temperature 0.2, canlÄ± Ã§eÅŸitlilik betiÄŸi ve 3 regresyon vakasÄ± | Kod yazÄ±ldÄ±; Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, doÄŸrulama Claude'da |
+| 2026-12-14 | Claude | F2.13 doÄŸrulandÄ±; kullanÄ±cÄ± kararÄ±: plan ATDD'ye dÃ¶ndÃ¼ | SÄ±radaki F2.14 |
+| 2026-12-14 | Codex | F2.13 dÃ¼zeltme turu: hedefsiz plan ATDD'ye dÃ¶ndÃ¼ (`gozle`, `mesafe_koru`), arama hareketi `search_position` alanÄ±na baÄŸlandÄ± | Kod ve regresyon beklentisi gÃ¼ncellendi; Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, commit yapÄ±lmadÄ± |
+| 2026-12-14 | Codex | F2.13 spawn algÄ± sÄ±nÄ±rÄ±, `AI_TARGET_UNAVAILABLE` logu, `gozle` dÃ¼ÅŸÃ¼ncesi, merkeze arama hareketi ve 3 regresyon vakasÄ± | Kod yazÄ±ldÄ±; Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, doÄŸrulama Claude'da |
+| 2026-12-14 | Claude | F2.12 doÄŸrulandÄ± (Codex): 193/0, canlÄ± 4 dalga, strateji UTILITY loguna geÃ§iyor; F2.13/F2.14 aÃ§Ä±ldÄ± | â€” |
+| 2026-12-14 | Codex | F2.12 utility skor Ã¶lÃ§eÄŸi, hedef tabanlÄ± dÃ¼ÅŸÃ¼nce kodu, 1 Hz host UTILITY logu ve 3 regresyon vakasÄ± | Kod yazÄ±ldÄ±; Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, doÄŸrulama Claude'da |
+| 2026-12-14 | Claude | F2.11 doÄŸrulandÄ± (Codex'in ilk turu): yerel model stratejisi gerÃ§ek oyunda uygulandÄ±; F2.12 aÃ§Ä±ldÄ± | â€” |
+| 2026-12-14 | Codex | F2.11 `--demo --dalga-hizli`: gerÃ§ek saatle 20 sn dalga sÄ±nÄ±rÄ±, 2 sn ara ve 3 regresyon vakasÄ± eklendi | Kod yazÄ±ldÄ±; Godot Ã§alÄ±ÅŸtÄ±rÄ±lmadÄ±, doÄŸrulama Claude'da |
+| 2026-12-14 | Claude | F2.10 doÄŸrulandÄ± (187/0); iÅŸ bÃ¶lÃ¼mÃ¼: kodu artÄ±k Codex yazar | SÄ±radaki F2.11 (Codex) |
+| 2026-12-14 | Haiku | F2.10 ollama saÄŸlayÄ±cÄ± sÄ±rasÄ± + Ä±sÄ±nma + f210 testleri (f210-rapor.md) | 187/0 Ã—3, kapÄ± GEÃ‡TÄ°, canlÄ± ollama SUCCESS. Host koÅŸusunda dalga 1 cevabÄ± gelmedi; aÃ§Ä±k: EVREN_STRATEGY_APPLIED. Commit/push YOK |
+| 2026-12-14 | Claude | Ollama + qwen3:4b kuruldu, komutan ÅŸemasÄ±yla test (ÅŸemasÄ±z 1/8, ÅŸemalÄ± 8/8); F2.9 commit 1daf36c | F2.10 Haiku'da |
+| 2026-12-14 | Haiku | F2.9 teÅŸhis+dÃ¼zeltme (f29-rapor.md) | KÃ¶k: result=TIMEOUT (4.8 enum 13); timeout 0 + komutan sayacÄ±. evren_canli 200. 3Ã—171/0, kapÄ± GEÃ‡TÄ°, main.gd 1717. AÃ§Ä±k: strateji uygulanmasÄ± 429 ile gÃ¶rÃ¼lmedi. Commit/push YOK |
+| 2026-12-14 | Claude | F2.7 doÄŸrulandÄ±: 171/0, HUD 'Strateji: BALANCED'; canlÄ± EVREN code=0 â†’ F2.9 aÃ§Ä±ldÄ± | baÄŸlantÄ± kodu commit |
+| 2026-12-14 | Haiku | F2.7 uygulandÄ± (f27-rapor.md) | KÄ±rmÄ±zÄ±â†’yeÅŸil f27 0 FAIL; tam suite 171/0 Ã—3; kapÄ± GEÃ‡TÄ°; main.gd 1717. GerÃ§ek koÅŸu EVREN code=0 (fallback). AÃ§Ä±k: canlÄ± EVREN etkisi, Ã§oklu dalga. Commit/push YOK |
+| 2026-12-14 | Claude | F2 doÄŸrulama: testler 164/0, gerÃ§ek koÅŸu kareleri (Dalga + Label3D) incelendi | âœ… Ã§ekirdek; aÃ§Ä±k: F2.6â€“F2.8 |
+| 2026-12-14 | Claude + DeepWiki | DeepWiki ile repo testi | âœ… `dovus.gd` host_istek_dogrula/tik_ayir, `main.gd` HIPER_ESIK/HIPER_MALIYET doÄŸru; F2.4 hatasÄ± teyit edildi |
+| 2026-12-14 | Claude | DURUM.md ortak hafÄ±za kuruldu; repo GitHub'a aÃ§Ä±ldÄ± | DeepWiki dizini bekleniyor (A1) |
+| 2026-12-14 | Claude | Manusâ†’Notion kÃ¶prÃ¼sÃ¼ (`web_sor.py --notion`), DeepWiki MCP eklendi | Repo araÅŸtÄ±rmacÄ±: Repomix + DeepWiki + Gitingest |
+| 2026-12-14 | Haiku | F2 dÃ¼zeltme turu: istemci HUD dalga senkronu (durum paketi), dÃ¼ÅŸÃ¼nce Label3D (bekleyen dÃ¼ÅŸÃ¼nce + paket) | 164/0 Ã—3, kapÄ± GEÃ‡TÄ°, main.gd 1697; kareler kanit/host_son.png, istemci_son.png. AÃ§Ä±k: istemci yaratÄ±k sayÄ±sÄ± eÅŸitliÄŸi kanÄ±tlanmadÄ±. Commit/push YOK |
+| 2026-12-14 | Haiku | F2.1â€“F2.5 uygulandÄ± (artifacts/yaratik-zihni/f2-rapor.md) | 160/0 Ã—3, kapÄ± GEÃ‡TÄ°, main.gd 1654. AÃ§Ä±k: kare kanÄ±tÄ± (movie writer signal 11), EVREN cevabÄ± gerÃ§ek koÅŸuda dÃ¶nmedi. Commit/push YOK |
+| 2026-12-14 | Claude | HANDOFF.md yazÄ±ldÄ± | SÄ±radaki: F2 alt iÅŸleri (Haiku) |
+
+
+---TARAMA---
+
+WEB_TARAMA: aistudio
+TARIH: 2026-12-15 20:08
+
+AI Studio taramasÄ± (2026-12-15) + canlÄ± log kanÄ±tÄ± (kullanÄ±cÄ±nÄ±n tek oyunculu oyunu, artifacts/yaratik-hasar/kanit/oyun_host.log): 5180 UTILITY kararÄ±nÄ±n 3390'Ä± strateji=SEPARATE secilen=hayatta_kal (skor 0.720 sabit).
+- KÃ¶k neden: ai/utility_hedef_secici.gd:29,34 â€” can_orani <= 0.35 or olum_yogunlugu >= 0.5 ise hayatta_kal_tetikli=true, taban 0.15 yerine 1.2. ai/evren_komutan.gd:16 STRATEJI_AGIRLIKLARI SEPARATE survive 0.6 â†’ 0.72 (tetiksiz 0.09). Histerezis/sÃ¼re/soÄŸuma yok â†’ koÅŸul sÃ¼rdÃ¼kÃ§e sonsuz geri Ã§ekilme.
+- ai/yaratik_ajan.gd:144-146 hareket_hesapla: mesafe_koru 6 m'ye Ã§ekilip durur, baÅŸka dala geÃ§mez â†’ yaratÄ±k 6 m'de bekler.
+- Tek oyuncu: utility_hedef_secici.gd:27,30,36 ayirma_tetikli oyuncu_sayisi >= 2 ister; takimi_ayir asla tetiklenmez ama evren_komutan SEPARATE'i tek oyuncuda da uyguluyor (filtre yok) â†’ diÄŸer hedefler bastÄ±rÄ±lÄ±yor.
+- DÃ¼ÅŸÃ¼nce yazÄ±sÄ± nedeni gÃ¶stermiyor: main.gd:74-76 DUSUNCE_ETIKETLERI, 1437-1440 _dusunce_yayinla, 1479-1480 _dusunce_gorunum_metni.
+- DÃ¼zeltme Ã¶nerisi: (a) yaratÄ±k baÅŸÄ±na geri Ã§ekilme azami sÃ¼resi + soÄŸuma (karar_ver/ajan durumu; hareket_hesapla imzasÄ± korunur), sÃ¼re dolunca hayatta_kal tetiÄŸi kapanÄ±r â†’ yaklas; (b) karar sÃ¶zlÃ¼ÄŸÃ¼ne neden alanÄ± (can_az / cok_kayip); (c) oyuncu_sayisi < 2 iken SEPARATE â†’ BALANCED; (d) dÃ¼ÅŸÃ¼nce metni "Geri Ã§ekil: canÄ±m az" / "Geri Ã§ekil: Ã§ok kayÄ±p".
+- Riskler: tam sÃ¶zlÃ¼k eÅŸitliÄŸi bekleyen testler tests/calistir.gd:934,953, 1353+ (_f212), 932-955 determinizm (F213), 2288 (F2.19), 1388,1412 (F214 SEPARATE testleri oyuncu_sayisi vermiyorsa), 2269; main.gd:1493 kÃ¼meleme kod eÅŸitliÄŸi.
+- Belirsiz: can_orani ve olum_yogunlugu hesaplanÄ±ÅŸÄ±; hangisinin canlÄ±da tetiklediÄŸi.
+
+
+---FILES---
+
+rg : The term 'rg' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spe
+lling of the name, or if a path was included, verify that the path is correct and try again.
+At line:2 char:124
++ ... artifacts/yaratik-karar/tarama-f221.md; "`n---FILES---`n"; rg -n "hay ...
++                                                                ~~
+    + CategoryInfo          : ObjectNotFound: (rg:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$files = Get-ChildItem godot -Recurse -File -Include *.gd; $files | Select-String -Pattern '"'func karar_ver|func hareket_hesapla|hayatta_kal|SEPARATE|UTILITY|DUSUNCE_ETIKETLERI|_dusunce_yayinla|_dusunce_gorunum_metni|vaka_sayilari|_alt_kosucu' | ForEach-Object { \""'$($_.Path):$($_.LineNumber):$($_.Line)" }' in C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+ succeeded in 462ms:
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\ai\evren_komutan.gd:10:const STRATEJILER := ["BLIND_SPOT", "EXHAUSTION", "RHYTHM_BREAK", "SEPARATE", "BALANCED"]
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\ai\evren_komutan.gd:11:const AGIRLIKLAR := ["survive", "blind_angle", "exhaust", "break_rhythm", "separate"]
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\ai\evren_komutan.gd:13:	"BLIND_SPOT": {"survive": 0.6, "blind_angle": 2.0, "exhaust": 0.6, "break_rhythm": 0.6, "separate": 0.6},
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\ai\evren_komutan.gd:14:	"EXHAUSTION": {"survive": 0.6, "blind_angle": 0.6, "exhaust": 2.0, "break_rhythm": 0.6, "separate": 0.6},
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\ai\evren_komutan.gd:15:	"RHYTHM_BREAK": {"survive": 0.6, "blind_angle": 0.6, "exhaust": 0.6, "break_rhythm": 2.0, "separate": 0.6},
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\ai\evren_komutan.gd:16:	"SEPARATE": {"survive": 0.6, "blind_angle": 0.6, "exhaust": 0.6, "break_rhythm": 0.6, "separate": 2.0},
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\ai\evren_komutan.gd:17:	"BALANCED": {"survive": 1.0, "blind_angle": 1.0, "exhaust": 1.0, "break_rhythm": 1.0, "separate": 1.0},
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\ai\evren_komutan.gd:33:SEPARATE: oyuncu_sayisi >= 2 ve oyuncular_arasi_mesafe <= 5 -> separate yuksek.
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\ai\goap_planlayici.gd:17:	"hayatta_kal": "guvenli_mesafe",
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\ai\utility_hedef_secici.gd:9:const HEDEF_SIRASI := ["hayatta_kal", "ritmi_boz", "takimi_ayir", "tuket", "yaklas"]
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\ai\utility_hedef_secici.gd:11:	"survive": "hayatta_kal",
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\ai\utility_hedef_secici.gd:15:	"separate": "takimi_ayir",
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\ai\utility_hedef_secici.gd:29:	var hayatta_kal_tetikli := can_orani <= 0.35 or olum_yogunlugu >= 0.5
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\ai\utility_hedef_secici.gd:34:		"hayatta_kal": (1.2 if hayatta_kal_tetikli else 0.15) * _agirlik(agirliklar, "survive"),
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\ai\utility_hedef_secici.gd:36:		"takimi_ayir": (1.25 if ayirma_tetikli else 0.1) * _agirlik(agirliklar, "separate"),
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\ai\utility_hedef_secici.gd:50:	var temel: Dictionary = {"survive": 1.0, "blind_angle": 1.0, "exhaust": 1.0, "break_rhythm": 1.0, "separate": 1.0}
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\ai\yaratik_ajan.gd:6:const UTILITY := preload("res://ai/utility_hedef_secici.gd")
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\ai\yaratik_ajan.gd:18:var _utility = UTILITY.new()
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\ai\yaratik_ajan.gd:25:func karar_ver(girdi: Dictionary) -> Dictionary:
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\ai\yaratik_ajan.gd:79:# Uyarlandı: YOK — glue: SEPARATE koşulu için algılanan oyuncu çiftleri arasındaki en kısa mesafeyi deterministik hesaplar
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\ai\yaratik_ajan.gd:138:func hareket_hesapla(konum: Vector3, hedef: Vector3, hiz: float, dt: float, plan: Array, diger_oyuncular: Array = [], arena_yaricap: float = INF) -> Vector3:
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:19:		await _alt_kosucu(suite)
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:45:	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 22, "f220": 6}
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:46:	for suite in vaka_sayilari:
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:47:		for vaka in vaka_sayilari[suite]:
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:99:func _alt_kosucu(suite: String) -> void:
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:917:const AI_UTILITY := "res://ai/utility_hedef_secici.gd"
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:934:		if sonuc != null: _esit_dogrula(v, sonuc, {"ok": true, "authority": "host", "target_id": 1, "goal": "yaklas", "dusunce_kodu": "yaklas", "scores": {"yaklas": 0.675, "tuket": 0.15, "hayatta_kal": 0.15, "ritmi_boz": 0.15, "takimi_ayir": 0.1}, "plan": ["hedefe_don", "yaklas"], "max_depth": 6})
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:991:		var secici = _ai_nesne(AI_UTILITY, v)
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1057:	var gecerli := {"schema_version": 1, "strategy": "EXHAUSTION", "goal_weights": {"survive": 0.5, "blind_angle": 0.75, "exhaust": 2.0, "break_rhythm": 1.25, "separate": 0.0}, "reason_tr": "Nefeslerini tuket."}
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1061:		["AC_11_gecerli_json_atomik_tam_agirlik", "yanit_isle", [5, 200, JSON.stringify(gecerli)], {"ok": true, "code": "EVREN_STRATEGY_APPLIED", "strategy": "EXHAUSTION", "goal_weights": {"survive": 0.6, "blind_angle": 0.6, "exhaust": 2.0, "break_rhythm": 0.6, "separate": 0.6}, "atomic": true, "log": "EVREN_STRATEGY_APPLIED strategy=EXHAUSTION wave=5 agirlik_kaynagi=tablo"}],
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1065:		["AC_13_eksik_weight_reddedilir", "sema_dogrula", [gecerli.merged({"goal_weights": {"survive": 1.0, "blind_angle": 1.0, "exhaust": 1.0, "break_rhythm": 1.0}}, true), 7], {"ok": false, "code": "EVREN_SCHEMA_REJECTED", "field": "goal_weights.separate", "atomic": true, "log": "EVREN_SCHEMA_REJECTED field=goal_weights.separate wave=7"}],
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1116:	return e.visible and e.text == m._dusunce_gorunum_metni(kod) and e.no_depth_test and e.billboard != BaseMaterial3D.BILLBOARD_DISABLED and is_equal_approx(e.position.y, 1.9) and e.font_size == 32 and is_equal_approx(e.pixel_size, 0.006) and e.outline_size == 6
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1247:	var gecerli := JSON.stringify({"schema_version": 1, "strategy": "EXHAUSTION", "goal_weights": {"survive": 0.5, "blind_angle": 0.75, "exhaust": 2.0, "break_rhythm": 1.25, "separate": 0.0}, "reason_tr": "Nefeslerini tuket."})
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1248:	var agir_bozuk := JSON.stringify({"schema_version": 1, "strategy": "RHYTHM_BREAK", "goal_weights": {"survive": 1.0, "blind_angle": 1.0, "exhaust": 2.5, "break_rhythm": 1.0, "separate": 1.0}, "reason_tr": "Ritmi boz."})
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1317:		var u = _ai_nesne(AI_UTILITY, v)
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1319:		var set_a := {"survive": 1.0, "blind_angle": 0.1, "exhaust": 2.0, "break_rhythm": 1.0, "separate": 1.0}
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1326:		var u = _ai_nesne(AI_UTILITY, v)
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1328:		var set_a := {"survive": 1.0, "blind_angle": 1.0, "exhaust": 1.0, "break_rhythm": 1.0, "separate": 1.0}
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1329:		var set_b := {"survive": 1.0, "blind_angle": 0.1, "exhaust": 2.0, "break_rhythm": 1.0, "separate": 1.0}
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1342:# F2.12: SEPARATE utility seçimi, LLM anahtar eşlemesi ve AC-4 determinizmi
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1349:	var blind_spot := {"survive": 0.6, "blind_angle": 2.0, "exhaust": 0.6, "break_rhythm": 0.6, "separate": 0.6}
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1351:	var separate := {"survive": 0.6, "blind_angle": 0.6, "exhaust": 0.6, "break_rhythm": 0.6, "separate": 2.0}
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1353:	var v := "F212_BALANCED_YAKLAS_SEPARATE_FARKLI_HEDEF_DUSUNCE"
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1359:		var rs: Dictionary = b.karar_ver(ortak.merged({"komut_agirliklari": separate}, true))
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1364:		var u = _ai_nesne(AI_UTILITY, v)
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1368:			var agirlik := {"survive": 0.0, "blind_angle": 0.0, "exhaust": 0.0, "break_rhythm": 0.0, "separate": 0.0}
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1377:		var girdi := {"host": true, "now": 1.0, "enemy_id": 42, "enemy_pos": Vector3.ZERO, "seed": 1941, "players": oyuncular, "komut_agirliklari": separate}
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1388:		var adlar := ["BLIND_SPOT", "EXHAUSTION", "RHYTHM_BREAK", "SEPARATE", "BALANCED"]
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1412:	v = "F214_MODEL_SIFIR_AGIRLIK_SEPARATE_TABLODAN"
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1415:		var sifirlar := {"survive": 0.0, "blind_angle": 0.0, "exhaust": 0.0, "break_rhythm": 0.0, "separate": 0.0}
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1416:		var sonuc := _d(_cagir(e, "sema_dogrula", [{"schema_version": 1, "strategy": "SEPARATE", "goal_weights": sifirlar, "reason_tr": "Ayir."}, 4], v))
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1417:		_esit_dogrula(v, sonuc.get("goal_weights"), {"survive": 0.6, "blind_angle": 0.6, "exhaust": 0.6, "break_rhythm": 0.6, "separate": 2.0})
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1422:		var model_agirligi := {"survive": 0.2, "blind_angle": 0.3, "exhaust": 0.4, "break_rhythm": 0.5, "separate": 0.6}
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1424:			"BLIND_SPOT": {"survive": 0.6, "blind_angle": 2.0, "exhaust": 0.6, "break_rhythm": 0.6, "separate": 0.6},
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1425:			"EXHAUSTION": {"survive": 0.6, "blind_angle": 0.6, "exhaust": 2.0, "break_rhythm": 0.6, "separate": 0.6},
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1426:			"RHYTHM_BREAK": {"survive": 0.6, "blind_angle": 0.6, "exhaust": 0.6, "break_rhythm": 2.0, "separate": 0.6},
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1427:			"SEPARATE": {"survive": 0.6, "blind_angle": 0.6, "exhaust": 0.6, "break_rhythm": 0.6, "separate": 2.0},
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1428:			"BALANCED": {"survive": 1.0, "blind_angle": 1.0, "exhaust": 1.0, "break_rhythm": 1.0, "separate": 1.0},
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1439:		var u = _ai_nesne(AI_UTILITY, v)
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1440:		var model_agirligi := {"survive": 1.0, "blind_angle": 1.0, "exhaust": 1.0, "break_rhythm": 1.0, "separate": 1.0}
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1442:		var ayir := _d(_cagir(e, "sema_dogrula", [{"schema_version": 1, "strategy": "SEPARATE", "goal_weights": model_agirligi, "reason_tr": "Ayir."}, 6], v))
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1449:	var u = _ai_nesne(AI_UTILITY, "F215_UTILITY_YUKLENIR")
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1452:	var dusuk := {"survive": 0.6, "blind_angle": 0.6, "exhaust": 0.6, "break_rhythm": 0.6, "separate": 0.6}
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1457:		["F215_SEPARATE_YAKIN_IKI_OYUNCUDA_TAKIMI_AYIR", "separate", "takimi_ayir", {"oyuncu_sayisi": 2, "takim_mesafesi": 4.0}],
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1458:		["F215_SURVIVE_DUSUK_CANDA_HAYATTA_KAL", "survive", "hayatta_kal", {"can_orani": 0.2}],
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1470:	v = "F215_SEPARATE_YAKINDA_SECILIR_UZAKTA_SECILMEZ"
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1473:		agirlik["separate"] = 2.0
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1480:		var balanced := {"survive": 1.0, "blind_angle": 1.0, "exhaust": 1.0, "break_rhythm": 1.0, "separate": 1.0}
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1487:		var agirlik := {"survive": 0.6, "blind_angle": 2.0, "exhaust": 0.6, "break_rhythm": 0.6, "separate": 0.6}
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1950:	var gecerli := JSON.stringify({"schema_version": 1, "strategy": "EXHAUSTION", "goal_weights": {"survive": 0.5, "blind_angle": 0.75, "exhaust": 2.0, "break_rhythm": 1.25, "separate": 0.0}, "reason_tr": "Nefeslerini tuket."})
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:1993:			_esit_dogrula(v, [s.get("fallback"), cv, c.get("strategy"), c.get("goal_weights"), _f210_boyut(t)], ["BALANCED", true, "BALANCED", {"survive": 1.0, "blind_angle": 1.0, "exhaust": 1.0, "break_rhythm": 1.0, "separate": 1.0}, 2])
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:2192:		var kodlar: Array[String] = ["yaklas", "takimi_ayir", "tuket", "ritmi_boz", "hayatta_kal", "gozle", "bilinmeyen"]
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:2195:			metinler.append(m._dusunce_gorunum_metni(kod))
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd:2202:		m._dusunce_yayinla(9, "takimi_ayir")
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:74:const DUSUNCE_ETIKETLERI := {
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:76:	"ritmi_boz": "Ritmi boz", "hayatta_kal": "Geri çekil", "gozle": "Gözle",
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:118:var utility_log_zamani: Dictionary = {}    # host: did -> son UTILITY log zamanı (en çok 1 Hz)
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:1437:func _dusunce_yayinla(did: int, kod: String) -> void:
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:1479:func _dusunce_gorunum_metni(kod: String) -> String:
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:1480:	return String(DUSUNCE_ETIKETLERI.get(kod, kod))
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:1552:		etiket.text = _dusunce_gorunum_metni(kod) + (" ×%d" % adet if adet > 1 else "")
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:1618:		_dusunce_yayinla(did, kod)
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:1648:	for hedef in ["hayatta_kal", "ritmi_boz", "takimi_ayir", "tuket", "yaklas"]:
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:1653:	print("UTILITY did=%d strateji=%s secilen=%s skorlar=%s" % [did, komutan_strateji, secilen, ",".join(parcalar)])
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$paths=@('"'godot/ai/utility_hedef_secici.gd','godot/ai/yaratik_ajan.gd'); foreach("'$p in $paths){"---$p---"; Get-Content $p}; "---main snippets---"; $m=Get-Content godot/main.gd; $m[60..125]; $m[1425..1490]; $m[1595..1660]; "---tests header/dispatch---"; $t=Get-Content godot/tests/calistir.gd; $t[0..125]; $t[900..1010]; $t[1335..1385]; $t[2175..2210]' in C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+ succeeded in 270ms:
+---godot/ai/utility_hedef_secici.gd---
+# UyarlandÄ±: godot-utility-ai/addons/utility_ai/core/utility_ai.gd (MIT) â€” en yÃ¼ksek skoru seÃ§me fikri; rastgele eÅŸitlik yerine sÄ±ralÄ± deterministik tie-break
+extends RefCounted
+
+const PROFILLER := {
+	"KIR_ACISI": {"blind_angle": 1.5},
+	"NEFES_VERGICISI": {"exhaust": 1.5},
+	"KILIC_YANKISI": {"break_rhythm": 1.5},
+}
+const HEDEF_SIRASI := ["hayatta_kal", "ritmi_boz", "takimi_ayir", "tuket", "yaklas"]
+const GOAL_WEIGHT_TO_GOAL := {
+	"survive": "hayatta_kal",
+	"blind_angle": "yaklas",
+	"exhaust": "tuket",
+	"break_rhythm": "ritmi_boz",
+	"separate": "takimi_ayir",
+}
+
+
+# UyarlandÄ±: godot-utility-ai/addons/utility_ai/core/utility_ai_behavior.gd (MIT) â€” aÄŸÄ±rlÄ±klÄ± toplam skor fikri; yeniden yazÄ±ldÄ±
+func hedef_sec(durum: Dictionary, agirliklar: Dictionary) -> Dictionary:
+	var stamina_bandi := String(durum.get("stamina_band", "orta"))
+	var blokluyor := bool(durum.get("blocking", false))
+	var gorus_disi_aci := bool(durum.get("gorus_disi_aci", false))
+	var ritim_duzenli := bool(durum.get("ritim_duzenli", false))
+	var can_orani := clampf(float(durum.get("can_orani", 1.0)), 0.0, 1.0)
+	var olum_yogunlugu := clampf(float(durum.get("olum_yogunlugu", 0.0)), 0.0, 1.0)
+	var oyuncu_sayisi := int(durum.get("oyuncu_sayisi", 1))
+	var takim_mesafesi := float(durum.get("takim_mesafesi", INF))
+	var hayatta_kal_tetikli := can_orani <= 0.35 or olum_yogunlugu >= 0.5
+	var ayirma_tetikli := oyuncu_sayisi >= 2 and takim_mesafesi <= 5.0
+	var puanlar: Dictionary = {
+		"yaklas": (1.2 if blokluyor or gorus_disi_aci else 0.45) * _agirlik(agirliklar, "blind_angle"),
+		"tuket": (1.15 if stamina_bandi == "yuksek" else 0.15) * _agirlik(agirliklar, "exhaust"),
+		"hayatta_kal": (1.2 if hayatta_kal_tetikli else 0.15) * _agirlik(agirliklar, "survive"),
+		"ritmi_boz": (1.15 if ritim_duzenli else 0.15) * _agirlik(agirliklar, "break_rhythm"),
+		"takimi_ayir": (1.25 if ayirma_tetikli else 0.1) * _agirlik(agirliklar, "separate"),
+	}
+	var secilen := ""
+	var en: float = -INF
+	# UyarlandÄ±: YOK â€” glue: sabit sÄ±ra ile yalnÄ±z katÄ± ">" karÅŸÄ±laÅŸtÄ±rmasÄ±; eÅŸitlikte alfabetik ilk kazanÄ±r (deterministik)
+	for hedef in HEDEF_SIRASI:
+		if float(puanlar[hedef]) > en:
+			en = float(puanlar[hedef])
+			secilen = hedef
+	return {"target_id": int(durum.get("target_id", -1)), "goal": secilen, "score": en, "scores": puanlar}
+
+
+# UyarlandÄ±: YOK â€” glue: profil adÄ±ndan aÄŸÄ±rlÄ±k sÃ¶zlÃ¼ÄŸÃ¼ (varsayÄ±lan 1.0; Ã¼Ã§ profil)
+func profil_agirliklari(profil: String) -> Dictionary:
+	var temel: Dictionary = {"survive": 1.0, "blind_angle": 1.0, "exhaust": 1.0, "break_rhythm": 1.0, "separate": 1.0}
+	if PROFILLER.has(profil):
+		for anahtar in PROFILLER[profil].keys():
+			temel[anahtar] = float(PROFILLER[profil][anahtar])
+	return temel
+
+
+# UyarlandÄ±: YOK â€” glue: kiÅŸilik aÄŸÄ±rlÄ±ÄŸÄ± Ã— komutan aÄŸÄ±rlÄ±ÄŸÄ± (anahtar bazlÄ± Ã§arpÄ±m; eksik komutan anahtarÄ± 1.0)
+func komutan_carp(temel: Dictionary, komut: Dictionary) -> Dictionary:
+	var sonuc: Dictionary = temel.duplicate()
+	for anahtar in komut.keys():
+		if sonuc.has(anahtar):
+			sonuc[anahtar] = float(sonuc[anahtar]) * float(komut[anahtar])
+	return sonuc
+
+
+# UyarlandÄ±: YOK â€” glue: eksik aÄŸÄ±rlÄ±k 1.0 kabul edilir
+func _agirlik(agirliklar: Dictionary, anahtar: String) -> float:
+	return float(agirliklar.get(anahtar, 1.0))
+---godot/ai/yaratik_ajan.gd---
+# UyarlandÄ±: godot-goap/goap/agent.gd (MIT) â€” algÄ±â†’hedefâ†’plan dÃ¶ngÃ¼sÃ¼nÃ¼n tek ajan sÄ±nÄ±fÄ±nda toplanmasÄ± fikri; kod yeniden yazÄ±ldÄ±
+extends RefCounted
+
+const ALGILAMA := preload("res://ai/algilama.gd")
+const INANC := preload("res://ai/inanc.gd")
+const UTILITY := preload("res://ai/utility_hedef_secici.gd")
+const PLANLAYICI := preload("res://ai/goap_planlayici.gd")
+
+const TELEGRAF_SURE := 0.5
+const TEPKI_SURE := 0.25
+const DURMA_MESAFESI := 1.2
+const GUVENLI_MESAFE := 6.0
+const VARSAYILAN_PLAN := ["gozle", "mesafe_koru"]
+const VARSAYILAN_PROFIL := "KIR_ACISI"
+
+var _algi = ALGILAMA.new()
+var _inanc = INANC.new()
+var _utility = UTILITY.new()
+var _planlayici = PLANLAYICI.new()
+var _bekleyen_plan: Dictionary = {}
+var _uygulanan_plan: Dictionary = {}
+
+
+# UyarlandÄ±: godot-goap/goap/agent.gd (MIT) â€” karar_ver: algÄ±, hedef ve plan adÄ±mlarÄ±nÄ±n host tarafÄ±nda sÄ±rayla Ã§alÄ±ÅŸmasÄ±
+func karar_ver(girdi: Dictionary) -> Dictionary:
+	if not bool(girdi.get("host", false)):
+		# UyarlandÄ±: YOK â€” glue: istemci yalnÄ±z host'un yayÄ±nladÄ±ÄŸÄ± kodu okur; karar Ã¼retmez
+		var rpc: Dictionary = girdi.get("rpc_state", {})
+		return {
+			"ok": true,
+			"authority": "replica",
+			"decided": false,
+			"dusunce_kodu": rpc.get("dusunce_kodu", "BEKLE"),
+			"hedef_id": rpc.get("hedef_id", -1),
+			"strategy": rpc.get("strategy", "BALANCED"),
+		}
+	var simdi := float(girdi.get("now", 0.0))
+	for p in girdi.get("players", []):
+		var algi_sonucu: Dictionary = _algi.guncelle({
+			"now": simdi,
+			"player_id": p.get("id", -1),
+			"visible": bool(p.get("visible", false)),
+			"position": p.get("position", Vector3.ZERO),
+		})
+		if not bool(algi_sonucu.get("ok", false)):
+			return {"ok": false, "code": "AI_INVALID_PERCEPTION", "target_id": -1, "goal": "", "dusunce_kodu": "gozle", "scores": {}, "plan": VARSAYILAN_PLAN.duplicate(), "search_position": Vector3.ZERO}
+	var taze: Array = _algi.taze_tum(simdi)
+	if taze.is_empty():
+		return {"ok": true, "code": "AI_TARGET_UNAVAILABLE", "target_id": -1, "goal": "", "dusunce_kodu": "gozle", "scores": {}, "plan": VARSAYILAN_PLAN.duplicate(), "search_position": Vector3.ZERO}
+	var dusman_konumu: Vector3 = girdi.get("enemy_pos", Vector3.ZERO)
+	var hedef: Dictionary = _en_yakin_hedef(taze, dusman_konumu)
+	var seed := int(girdi.get("seed", 0))
+	var durum: Dictionary = _inanc.dunya_durumu(hedef, dusman_konumu, int(girdi.get("enemy_id", -1)), seed)
+	# UyarlandÄ±: YOK â€” glue: utility koÅŸullarÄ±nÄ± yalnÄ±z host'un adil algÄ± ve dÃ¶vÃ¼ÅŸ Ã¶zetinden gelen sinyallere baÄŸlar
+	durum["blocking"] = bool(hedef.get("blocking", false))
+	durum["gorus_disi_aci"] = bool(girdi.get("gorus_disi_aci", false))
+	durum["ritim_duzenli"] = bool(girdi.get("ritim_duzenli", false))
+	durum["can_orani"] = float(girdi.get("can_orani", 1.0))
+	durum["olum_yogunlugu"] = float(girdi.get("olum_yogunlugu", 0.0))
+	durum["oyuncu_sayisi"] = taze.size()
+	durum["takim_mesafesi"] = _takim_mesafesi(taze)
+	# UyarlandÄ±: YOK â€” glue: komutan aÄŸÄ±rlÄ±klarÄ± (host'ta doÄŸrulanmÄ±ÅŸ tek paket) kiÅŸilik aÄŸÄ±rlÄ±ÄŸÄ±yla Ã§arpÄ±lÄ±r
+	var agirlik: Dictionary = _utility.komutan_carp(_utility.profil_agirliklari(String(girdi.get("profile", VARSAYILAN_PROFIL))), girdi.get("komut_agirliklari", {}))
+	var karar: Dictionary = _utility.hedef_sec(durum, agirlik)
+	var plan_sonuc: Dictionary = _planlayici.planla(durum, String(karar["goal"]), seed)
+	var plan: Array = plan_sonuc.get("plan", VARSAYILAN_PLAN.duplicate())
+	return {
+		"ok": true,
+		"authority": "host",
+		"target_id": int(hedef["player_id"]),
+		"goal": karar["goal"],
+		"dusunce_kodu": karar["goal"],
+		"scores": karar["scores"],
+		"plan": plan,
+		"max_depth": PLANLAYICI.MAX_DERINLIK,
+	}
+
+
+# UyarlandÄ±: YOK â€” glue: SEPARATE koÅŸulu iÃ§in algÄ±lanan oyuncu Ã§iftleri arasÄ±ndaki en kÄ±sa mesafeyi deterministik hesaplar
+func _takim_mesafesi(taze: Array) -> float:
+	var en_yakin := INF
+	for i in range(taze.size()):
+		for j in range(i + 1, taze.size()):
+			var ilk: Vector3 = taze[i]["position"]
+			var ikinci: Vector3 = taze[j]["position"]
+			en_yakin = minf(en_yakin, ilk.distance_to(ikinci))
+	return en_yakin
+
+
+# UyarlandÄ±: YOK â€” glue: adil algÄ± kayÄ±tlarÄ±ndaki oyuncu konumlarÄ±ndan takÄ±m aÃ§Ä±klÄ±ÄŸÄ±nÄ± Ã¶lÃ§er
+# KullanÄ±lmÄ±yor (F2.15'te _takim_mesafesi ile deÄŸiÅŸti); silme kuralÄ± gereÄŸi korunuyor
+func _takim_arasi_acik(taze: Array) -> bool:
+	for i in range(taze.size()):
+		for j in range(i + 1, taze.size()):
+			var ilk: Vector3 = taze[i]["position"]
+			var ikinci: Vector3 = taze[j]["position"]
+			if ilk.distance_to(ikinci) >= 6.0:
+				return true
+	return false
+
+
+# UyarlandÄ±: YOK â€” glue: dalga baÅŸÄ± bayrak okuma; planner kapalÄ±ysa Faz 1 yolu, EVREN kapalÄ±ysa yerel planner
+func dalga_baslat(girdi: Dictionary) -> Dictionary:
+	var dalga := int(girdi.get("wave", 0))
+	if not bool(girdi.get("host", false)):
+		return {"ok": false, "code": "HOST_AUTHORITY_REQUIRED"}
+	if not bool(girdi.get("planner_enabled", true)):
+		return {"ok": true, "code": "CREATURE_PLANNER_DISABLED", "source": "phase1_legacy", "log": "CREATURE_PLANNER_DISABLED fallback=phase1 wave=%d" % dalga}
+	if not bool(girdi.get("evren_enabled", false)):
+		return {"ok": true, "code": "EVREN_DISABLED", "source": "planner", "log": "EVREN_DISABLED wave=%d" % dalga}
+	return {"ok": true, "code": "EVREN_REQUESTED", "source": "evren", "wave": dalga}
+
+
+# UyarlandÄ±: godot-goap/goap/agent.gd (MIT) â€” plan kuyruÄŸu: saldÄ±rÄ± animasyonu sÃ¼rerken yeni plan ertelenir
+func saldiri_planini_kuyrukla(_simdi: float, animasyon_suruyor: bool, plan: Dictionary) -> Dictionary:
+	if animasyon_suruyor:
+		_bekleyen_plan = plan.duplicate()
+		return {
+			"ok": true,
+			"code": "AI_PLAN_QUEUED",
+			"telegraph_seconds": TELEGRAF_SURE,
+			"reaction_seconds": TEPKI_SURE,
+			"apply_after_animation": true,
+			"attack_started": false,
+		}
+	_uygulanan_plan = plan.duplicate()
+	return {
+		"ok": true,
+		"code": "AI_PLAN_APPLIED",
+		"telegraph_seconds": TELEGRAF_SURE,
+		"reaction_seconds": TEPKI_SURE,
+		"apply_after_animation": false,
+		"attack_started": false,
+	}
+
+
+# UyarlandÄ±: godot-goap/goap/actions/find_cover.gd (MIT) â€” perform/get_cost deseni: plan kararÄ± harekete Ã§evrilir; Ã¶ncelik mesafe_koru > takimi_ayir > yaklas/tuket_hamle/ritmi_boz, gozle ve boÅŸ plan hareketsiz; yeniden yazÄ±ldÄ± (F2.19)
+func hareket_hesapla(konum: Vector3, hedef: Vector3, hiz: float, dt: float, plan: Array, diger_oyuncular: Array = [], arena_yaricap: float = INF) -> Vector3:
+	var adim: float = hiz * dt
+	var hedef_xz: Vector3 = Vector3(hedef.x, konum.y, hedef.z)
+	var fark: Vector3 = hedef_xz - konum
+	var mesafe: float = fark.length()
+	var sonuc: Vector3 = konum
+	if plan.has("mesafe_koru"):
+		# F2.19 2. tur: mesafe >= GUVENLI_MESAFE ise yerinde durur; diger dallara gecilmez (salinim onlenir)
+		if mesafe < GUVENLI_MESAFE:
+			var geri: Vector3 = -fark
+			if geri.length() < 0.0001:
+				geri = Vector3(1, 0, 0)
+			# F2.19 2. tur: geri cekilme GUVENLI_MESAFE'yi asmaz
+			sonuc = konum + geri.normalized() * minf(adim, GUVENLI_MESAFE - mesafe)
+	elif plan.has("takimi_ayir") and not diger_oyuncular.is_empty():
+		var en_yakin: Vector3 = _en_yakin_diger(hedef, diger_oyuncular)
+		var orta: Vector3 = (hedef + en_yakin) * 0.5
+		orta.y = konum.y
+		sonuc = konum.move_toward(orta, adim)
+	elif plan.has("takimi_ayir") or plan.has("yaklas") or plan.has("tuket_hamle") or plan.has("ritmi_boz"):
+		if mesafe > DURMA_MESAFESI:
+			sonuc = konum + fark.normalized() * minf(adim, mesafe - DURMA_MESAFESI)
+	return _arena_kirp(sonuc, arena_yaricap)
+
+
+# F2.19: takÄ±mi_ayir iÃ§in hedefe en yakÄ±n diÄŸer oyuncunun konumu (diger_oyuncular boÅŸ deÄŸilken Ã§aÄŸrÄ±lÄ±r)
+# UyarlandÄ±: YOK â€” glue: takimi_ayir iÃ§in hedefe en yakÄ±n diÄŸer algÄ±lanan oyuncuyu seÃ§er
+func _en_yakin_diger(hedef: Vector3, diger: Array) -> Vector3:
+	var en: Vector3 = diger[0]
+	for p in diger:
+		if hedef.distance_to(p) < hedef.distance_to(en):
+			en = p
+	return en
+
+
+# F2.19: XZ'de arena yarÄ±Ã§apÄ±na kÄ±rpar; Y korunur
+# UyarlandÄ±: YOK â€” glue: yaratÄ±k konumunu XZ dÃ¼zleminde arena yarÄ±Ã§apÄ±na kÄ±rpar, Y korunur
+func _arena_kirp(p: Vector3, arena_yaricap: float) -> Vector3:
+	var xz: Vector2 = Vector2(p.x, p.z)
+	if xz.length() <= arena_yaricap:
+		return p
+	xz = xz.normalized() * arena_yaricap
+	return Vector3(xz.x, p.y, xz.y)
+
+
+# UyarlandÄ±: YOK â€” glue: taze hedefler arasÄ±nda en yakÄ±n olanÄ± seÃ§er (eÅŸitlikte dÃ¼ÅŸÃ¼k player_id)
+func _en_yakin_hedef(taze: Array, konum: Vector3) -> Dictionary:
+	var en: Dictionary = taze[0]
+	var en_mesafe: float = konum.distance_to(en["position"])
+	for h in taze:
+		var m: float = konum.distance_to(h["position"])
+		if m < en_mesafe or (is_equal_approx(m, en_mesafe) and int(h["player_id"]) < int(en["player_id"])):
+			en = h
+			en_mesafe = m
+	return en
+---main snippets---
+const CIZGI_NORMAL_ESIGI := 1.0
+const CIZGI_KALINLIK := 1.25
+const OUTLINE_RENDER_ONCELIGI := -1
+const ETIKET_RENDER_ONCELIGI := 1
+const ZEMIN_CEL_RENGI := Color("665c6d")
+const DIREK_CEL_RENGI := Color("6e6266")
+const ALGI_MESAFESI := 14.0            # yaratÄ±ÄŸÄ±n oyuncuyu algÄ±ladÄ±ÄŸÄ± azami mesafe (m)
+const DUSUNCE_GOSTERIM_SURESI := 2.5
+const DUSUNCE_SOLMA_SURESI := 0.5
+const DUSUNCE_KUME_MESAFESI := 2.5
+const DUSUNCE_KATMAN_YUKSEKLIGI := 0.35
+const YARATIK_SALDIRI_MENZIL_PAYI := 0.15
+const YARATIK_SALDIRI_MENZILI := YARATIK_AJAN.DURMA_MESAFESI + YARATIK_SALDIRI_MENZIL_PAYI
+const DUSUNCE_ETIKETLERI := {
+	"yaklas": "YaklaÅŸ", "takimi_ayir": "AyÄ±r", "tuket": "Yor",
+	"ritmi_boz": "Ritmi boz", "hayatta_kal": "Geri Ã§ekil", "gozle": "GÃ¶zle",
+}
+const RENKLER_ESKI := [Color(0.3, 0.6, 1), Color(1, 0.4, 0.3), Color(0.4, 0.9, 0.4), Color(0.9, 0.5, 1)]
+const RENKLER := [Color(0.43, 0.62, 0.82), Color(0.82, 0.51, 0.45), Color(0.54, 0.78, 0.54), Color(0.76, 0.57, 0.80)]
+
+var oyuncu_sahne: PackedScene
+var katana_sahne: PackedScene
+var arena_sahne: PackedScene
+var dusman_sahneleri: Array[PackedScene] = []
+
+var oyuncular := {}            # peer_id -> Node3D
+var oyuncu_hedefleri: Dictionary = {} # peer_id -> {konum, yon}; yalnÄ±z istemci yumuÅŸatmasÄ±
+var anim := {}                 # peer_id -> eklem dÃ¼ÄŸÃ¼mleri ve animasyon durumu
+var dusmanlar := {}            # id -> Node3D  (gÃ¶rÃ¼ntÃ¼)
+var sunucu_dusman := {}        # id -> {pos, tip}   (yalnÄ±z sunucuda)
+var sonraki_id := 0
+var dogma_sayac := 0.0
+# UyarlandÄ±: YOK â€” glue: dalga sistemi (host): dalga N = 4+2N yaratÄ±k; hepsi Ã¶lÃ¼nce 5 sn ara; EVREN Ã§aÄŸrÄ±sÄ± dalga baÅŸÄ±nda arka planda
+const DALGA_TABAN := 4
+const DALGA_ARTIS := 2
+const DALGA_ARA_SN := 5.0
+const DALGA_HIZLI_ARA_SN := 2.0
+const DALGA_HIZLI_AZAMI_SN := 20.0
+const KOMUTAN_ZAMAN_ASIMI := 60.0
+var dalga_no := 0
+var dalga_durum := "ARA"              # ARA | SPAWN | AKTIF
+var dalga_ara := 0.0
+var dalga_kalan := 0
+var dalga_hizli := false
+var dalga_baslangic_zamani := 0.0
+var komutan = null                    # evren_komutan.gd Ã¶rneÄŸi (yalnÄ±z host)
+var komutan_bekliyor := false
+var dusunce_durumu: Dictionary = {}     # host: did -> gÃ¼ncel dÃ¼ÅŸÃ¼nce kodu (her durum paketinde gider; geÃ§ katÄ±lan istemci de gÃ¶rÃ¼r)
+var bekleyen_dusunce: Dictionary = {}  # henÃ¼z dÃ¼ÄŸÃ¼mÃ¼ olmayan yaratÄ±k iÃ§in dÃ¼ÅŸÃ¼nce metni
+var dusunce_gosterimleri: Dictionary = {} # her eÅŸte did -> {kod, baslangic}; aynÄ± kod paketleri sÃ¼reyi yenilemez
+var dusunce_son_kod: Dictionary = {}    # her eÅŸte did -> son kod; gÃ¶sterim temizlense de aynÄ± kodu yeniden tetiklemez
+var evren_durumu := ""                # son dalga baÅŸÄ± EVREN sonuÃ§ kodu (log/test iÃ§in)
+var komutan_dalga := -1
+var komutan_strateji := "BALANCED"
+var komutan_agirliklari: Dictionary = {}  # host: son uygulanan doÄŸrulanmÄ±ÅŸ goal_weights (boÅŸsa nÃ¶tr 1.0)
+var komutan_bekleyen: Dictionary = {}     # host: gelen ama henÃ¼z uygulanmamÄ±ÅŸ cevap (sonraki dalga baÅŸÄ±nda uygulanÄ±r)
+var komutan_loglari: Array = []           # host: uygulama loglarÄ± (test ve kanÄ±t iÃ§in)
+var utility_log_zamani: Dictionary = {}    # host: did -> son UTILITY log zamanÄ± (en Ã§ok 1 Hz)
+var hedef_yok_log_zamani: Dictionary = {}  # host: did -> son AI_TARGET_UNAVAILABLE log zamanÄ± (en Ã§ok 1 Hz)
+var dalga_olen := 0                         # komutan Ã¶zeti: Ã¶nceki dalgada oyuncularÄ±n Ã¶ldÃ¼rdÃ¼ÄŸÃ¼ yaratÄ±k
+var dalga_toplam := 0                       # komutan Ã¶zeti: Ã¶nceki dalganÄ±n toplam yaratÄ±k sayÄ±sÄ±
+var saldiri_zamanlari: Array[float] = []    # komutan Ã¶zeti: son kabul edilen saldÄ±rÄ±larÄ±n sÄ±nÄ±rlÄ± zaman tamponu
+var gecen_sure := 0.0
+var takim_can := 10
+var skor := 0
+
+		return
+	var c: Dictionary = komutan_bekleyen
+	komutan_bekleyen = {}
+	komutan_strateji = String(c.get("strategy", komutan_strateji))
+	komutan_agirliklari = (c.get("goal_weights", {}) as Dictionary).duplicate()
+	var satir := "EVREN_STRATEGY_APPLIED strategy=%s wave=%d agirlik_kaynagi=tablo uygulandi_dalga=%d" % [komutan_strateji, int(c.get("wave", 0)), dalga_no]
+	komutan_loglari.append(satir)
+	print(satir)
+
+
+# UyarlandÄ±: YOK â€” glue: dÃ¼ÅŸÃ¼nce kodunu host'ta saklar ve herkese yayÄ±nlar; test modunda kayda yazar
+func _dusunce_yayinla(did: int, kod: String) -> void:
+	print("DUSUNCE did=%d kod=%s" % [did, kod])
+	dusunce_durumu[did] = kod
+	if test_modu:
+		yayin_kayitlari.append(["dusunce", did, kod])
+		return
+	dusunce_goster.rpc(did, kod)
+
+
+# UyarlandÄ±: YOK â€” glue: aÄŸdan gelen dÃ¼ÅŸÃ¼nceyi yalnÄ±z kod deÄŸiÅŸtiÄŸinde yerel sÃ¼reli gÃ¶sterime alÄ±r
+@rpc("authority", "unreliable", "call_local")
+func dusunce_goster(did: int, kod: String) -> void:
+	if String(dusunce_son_kod.get(did, "")) == kod:
+		return
+	dusunce_son_kod[did] = kod
+	dusunce_gosterimleri[did] = {"kod": kod, "baslangic": _simdi()}
+	if not dusmanlar.has(did):
+		bekleyen_dusunce[did] = kod  # dÃ¼ÄŸÃ¼m durum() ile oluÅŸunca uygulanÄ±r
+		return
+	_dusunce_etiketi_hazirla(dusmanlar[did])
+	_dusunce_gosterimleri_guncelle()
+
+
+# UyarlandÄ±: YOK â€” glue: dÃ¼ÅŸÃ¼nce Label3D'sini F2.8 boyutlarÄ±yla tek yerde oluÅŸturur
+func _dusunce_etiketi_hazirla(n: Node3D) -> Label3D:
+	var etiket: Label3D = n.find_child("Dusunce", false, false) as Label3D
+	if etiket == null:
+		etiket = Label3D.new()
+		etiket.name = "Dusunce"
+		etiket.position = Vector3(0, 1.9, 0)
+		etiket.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		etiket.no_depth_test = true
+		etiket.font_size = 32
+		etiket.pixel_size = 0.006
+		etiket.outline_size = 6
+		etiket.render_priority = ETIKET_RENDER_ONCELIGI
+		etiket.visible = false
+		n.add_child(etiket)
+	return etiket
+
+
+# UyarlandÄ±: YOK â€” glue: iÃ§ dÃ¼ÅŸÃ¼nce kodunu yalnÄ±z ekranda kÄ±sa TÃ¼rkÃ§e etikete Ã§evirir
+func _dusunce_gorunum_metni(kod: String) -> String:
+	return String(DUSUNCE_ETIKETLERI.get(kod, kod))
+
+
+# UyarlandÄ±: YOK â€” glue: aynÄ± kodlu yakÄ±n yaratÄ±klarÄ± baÄŸlÄ± bileÅŸen olarak kÃ¼meler
+func _dusunce_ayni_kod_kumesi(baslangic: int, adaylar: Array[int]) -> Array[int]:
+	var sonuc: Array[int] = [baslangic]
+	var kuyruk: Array[int] = [baslangic]
+	while not kuyruk.is_empty():
+		var did: int = kuyruk.pop_front()
+		var kod: String = String((dusunce_gosterimleri.get(did, {}) as Dictionary).get("kod", ""))
+		for diger: int in adaylar:
+			if sonuc.has(diger) or not dusmanlar.has(diger):
+	guvenli_spawn.y = 0.0
+	return guvenli_spawn.limit_length(11.5)
+
+
+# UyarlandÄ±: YOK â€” glue: host tarafÄ±nda tek yaratÄ±ÄŸÄ±n algÄ±â†’kararâ†’hareket adÄ±mÄ±; yalnÄ±z ajan sonucunu uygular
+func yaratik_zihni_adim(did: int, dt: float) -> Dictionary:
+	var d: Dictionary = sunucu_dusman[did]
+	if not yaratik_ajanlari.has(did):
+		yaratik_ajanlari[did] = YARATIK_AJAN.new()
+	var ajan = yaratik_ajanlari[did]
+	var algilananlar: Array = []
+	for pid in oyuncular:
+		var o: Node3D = oyuncular[pid]
+		var dovus_durumu: Dictionary = _durum(pid)
+		algilananlar.append({"id": pid, "visible": d.pos.distance_to(o.position) <= ALGI_MESAFESI, "position": o.position, "blocking": bool(dovus_durumu.get("blok_aktif", false)), "stamina": float(dovus_durumu.get("stamina", 100.0))})
+	var olum_yogunlugu := float(dalga_olen) / float(dalga_toplam) if dalga_toplam > 0 else 0.0
+	var karar: Dictionary = ajan.karar_ver({"host": true, "now": _simdi(), "enemy_id": did, "enemy_pos": d.pos, "seed": did, "players": algilananlar, "komut_agirliklari": komutan_agirliklari, "can_orani": float(d.get("can", DUSMAN_CAN)) / float(DUSMAN_CAN), "olum_yogunlugu": olum_yogunlugu, "ritim_duzenli": _saldiri_ritmi_ozeti().begins_with("duzenli")})
+	var uygulanan_plan: Array = karar.get("plan", [])
+	var hedef_id := int(karar.get("target_id", -1))
+	var kod := String(karar.get("dusunce_kodu", karar.get("goal", "")))
+	if kod != "" and kod != String(d.get("dusunce_kodu", "")):
+		d["dusunce_kodu"] = kod
+		_dusunce_yayinla(did, kod)
+	_utility_logla(did, karar)
+	_ai_target_unavailable_logla(did, karar)
+	var hareket := false
+	if hedef_id >= 0 and oyuncular.has(hedef_id):
+		var eski: Vector3 = d.pos
+		var hiz := 3.2 if d.tip == 1 else 1.8
+		var diger_konumlar: Array = []
+		for a in algilananlar:
+			if bool(a["visible"]) and int(a["id"]) != hedef_id:
+				diger_konumlar.append(a["position"])
+		d.pos = ajan.hareket_hesapla(d.pos, oyuncular[hedef_id].position, hiz, dt, uygulanan_plan, diger_konumlar, ARENA_APOTEM - 0.8)
+		hareket = d.pos.distance_to(eski) > 0.0001
+	elif String(karar.get("code", "")) == "AI_TARGET_UNAVAILABLE":
+		var arama_eski: Vector3 = d.pos
+		var arama_hizi := (3.2 if d.tip == 1 else 1.8) * 0.5
+		var arama_hedefi: Vector3 = karar.get("search_position", Vector3.ZERO)
+		d.pos = d.pos.move_toward(arama_hedefi, arama_hizi * dt)
+		hareket = d.pos.distance_to(arama_eski) > 0.0001
+	return {"authority": "host", "perceived_player_id": hedef_id, "agent_moved": hareket, "applied_plan": uygulanan_plan.duplicate()}
+
+
+# UyarlandÄ±: YOK â€” glue: host utility kararÄ±nÄ± yaratÄ±k baÅŸÄ±na en Ã§ok saniyede bir kez tanÄ± loguna yazar
+func _utility_logla(did: int, karar: Dictionary) -> void:
+	var simdi := _simdi()
+	if simdi - float(utility_log_zamani.get(did, -INF)) < 1.0:
+		return
+	utility_log_zamani[did] = simdi
+	var skorlar: Dictionary = karar.get("scores", {})
+	var parcalar := PackedStringArray()
+	for hedef in ["hayatta_kal", "ritmi_boz", "takimi_ayir", "tuket", "yaklas"]:
+		parcalar.append("%s:%.3f" % [hedef, float(skorlar.get(hedef, 0.0))])
+	var secilen := String(karar.get("goal", ""))
+	if secilen == "":
+		secilen = "YOK neden=%s" % String(karar.get("code", "AI_NO_PLAN"))
+	print("UTILITY did=%d strateji=%s secilen=%s skorlar=%s" % [did, komutan_strateji, secilen, ",".join(parcalar)])
+
+
+# UyarlandÄ±: YOK â€” glue: hedef yok sonucunu yaratÄ±k baÅŸÄ±na saniyede en Ã§ok bir kez gÃ¶rÃ¼nÃ¼r kÄ±lar
+func _ai_target_unavailable_logla(did: int, karar: Dictionary) -> void:
+	if String(karar.get("code", "")) != "AI_TARGET_UNAVAILABLE":
+		return
+	var simdi := _simdi()
+	if simdi - float(hedef_yok_log_zamani.get(did, -INF)) < 1.0:
+---tests header/dispatch---
+extends SceneTree
+
+var hata_sayisi := 0
+var basari_sayisi := 0
+var secili_vaka := -1
+var vaka_indeksi := 0
+
+
+func _initialize() -> void:
+	call_deferred("_calistir")
+
+
+func _calistir() -> void:
+	var suite := _suite_arg()
+	if suite.is_empty():
+		_ana_kosucu()
+	else:
+		secili_vaka = _vaka_arg()
+		await _alt_kosucu(suite)
+		if secili_vaka >= 0 and basari_sayisi == 0 and hata_sayisi == 0:
+			_basarisiz("vaka_%d" % secili_vaka, "secilen vaka calistirilmadi")
+	print("PASS %d / FAIL %d" % [basari_sayisi, hata_sayisi])
+	quit(1 if hata_sayisi > 0 else 0)
+
+
+func _suite_arg() -> String:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--test-suite="):
+			return arg.trim_prefix("--test-suite=")
+	return ""
+
+
+func _vaka_arg() -> int:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--test-case="):
+			return arg.trim_prefix("--test-case=").to_int()
+	return -1
+
+
+# UyarlandÄ±: YOK â€” glue: Ã§Ä±kÄ±ÅŸ regresyonunu ayrÄ± bir Godot sÃ¼recinde Ã§alÄ±ÅŸtÄ±rÄ±r
+func _ana_kosucu() -> void:
+	var calistirilabilir := OS.get_executable_path()
+	var proje_yolu := ProjectSettings.globalize_path("res://")
+	var headless := DisplayServer.get_name() == "headless"
+	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 22, "f220": 6}
+	for suite in vaka_sayilari:
+		for vaka in vaka_sayilari[suite]:
+			var cikti: Array = []
+			var argumanlar := PackedStringArray(["--quit-after", "300", "--path", proje_yolu, "-s", "res://tests/calistir.gd", "--", "--test-suite=%s" % suite, "--test-case=%d" % vaka])
+			if headless:
+				argumanlar.insert(0, "--headless")
+			var kod := OS.execute(calistirilabilir, argumanlar, cikti, true)
+			var metin := ""
+			for parca in cikti:
+				metin += str(parca)
+			var vaka_hatalari := _child_cikti_yaz(metin)
+			var ozet := _ozet_oku(metin)
+			var motor_hatasi := _motor_hatasi_var(metin)
+			if ozet.is_empty() or kod != 0 or motor_hatasi or ozet["fail"] > 0 or ozet["pass"] != 1 or not vaka_hatalari.is_empty():
+				var neden := " | ".join(vaka_hatalari)
+				if neden.is_empty():
+					neden = "child exit=%d script_error=%s sonuc=%s" % [kod, motor_hatasi, str(ozet)]
+				_basarisiz("%s_vaka_%d" % [suite, vaka], neden)
+			else:
+				basari_sayisi += 1
+
+
+func _child_cikti_yaz(metin: String) -> PackedStringArray:
+	var hatalar := PackedStringArray()
+	for satir in metin.split("\n"):
+		var temiz := satir.strip_edges()
+		if temiz.begins_with("PASS ") and " / FAIL " in temiz:
+			continue
+		if temiz.begins_with("FAIL "):
+			hatalar.append(temiz.trim_prefix("FAIL "))
+		elif not temiz.is_empty():
+			print(satir)
+	return hatalar
+
+
+func _motor_hatasi_var(metin: String) -> bool:
+	var kucuk := metin.to_lower()
+	return "script error" in kucuk or "parse error" in kucuk or "error:" in kucuk
+
+
+func _ozet_oku(metin: String) -> Dictionary:
+	var satirlar := metin.split("\n")
+	for i in range(satirlar.size() - 1, -1, -1):
+		var satir := satirlar[i].strip_edges()
+		if not satir.begins_with("PASS ") or not " / FAIL " in satir:
+			continue
+		var parcalar := satir.trim_prefix("PASS ").split(" / FAIL ")
+		if parcalar.size() == 2 and parcalar[0].is_valid_int() and parcalar[1].is_valid_int():
+			return {"pass": parcalar[0].to_int(), "fail": parcalar[1].to_int()}
+	return {}
+
+
+# UyarlandÄ±: YOK â€” glue: Ã§Ä±kÄ±ÅŸ regresyonunu mevcut vaka seÃ§imine baÄŸlar
+func _alt_kosucu(suite: String) -> void:
+	match suite:
+		"kamera":
+			var kamera_kaynagi = _yukle("res://kamera_mantigi.gd", "kamera_yardimcisi_yuklenir")
+			if kamera_kaynagi != null:
+				_kamera_testleri(kamera_kaynagi)
+		"fx":
+			var fx_kaynagi = _yukle("res://efekt_butcesi.gd", "efekt_butcesi_yuklenir")
+			if fx_kaynagi != null:
+				_fx_testleri(fx_kaynagi)
+		"varlik":
+			var varlik_kaynagi = _yukle("res://varlik_secimi.gd", "varlik_secimi_yuklenir")
+			if varlik_kaynagi != null:
+				_varlik_testleri(varlik_kaynagi)
+		"main":
+			var main_kaynagi = _yukle("res://main.gd", "main_entegrasyonu_yuklenir")
+			if main_kaynagi != null:
+				await _main_testleri(main_kaynagi)
+		"dovus":
+			_dovus_testleri()
+		"dovus_sahne":
+			_dovus_sahne_testleri()
+		"dovus_v2":
+			_dovus_v2_testleri()
+		"yeni_kamera":
+			await _yeni_kamera_testleri()
+		"cikis":
+			if _vaka_sec():
+		m._dovus_istek("blok_bitir")
+		var d: Dictionary = m._durum(1)
+		_esit_dogrula(v, [d.blok_aktif, absf(absf(float(d.son_yaw)) - 2.2) < 0.05], [false, true])
+		m.free()
+
+	v = "yaw_nan_reddedilir"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m._dovus_host_karar(1, {"tip": "normal", "yaw": NAN, "sequence": 5})
+		_esit_dogrula(v, m._durum(1).get("son_sequence", 0) == 5, false)
+		m.free()
+
+
+# ---------------- Yaratik zihni RED sozlesmesi ----------------
+const AI_ALGILAMA := "res://ai/algilama.gd"
+const AI_INANC := "res://ai/inanc.gd"
+const AI_UTILITY := "res://ai/utility_hedef_secici.gd"
+const AI_GOAP := "res://ai/goap_planlayici.gd"
+const AI_AJAN := "res://ai/yaratik_ajan.gd"
+const AI_EVREN := "res://ai/evren_komutan.gd"
+
+
+func _ai_nesne(yol: String, vaka: String) -> Variant:
+	var kaynak = _yukle(yol, vaka)
+	return _nesne(kaynak, vaka) if kaynak != null else null
+
+
+func _yaratik_zihni_testleri() -> void:
+	var v := "AC_1_algilama_inanc_hedef_plan_host_otoritesi"
+	if _vaka_sec():
+		var ajan = _ai_nesne(AI_AJAN, v)
+		var sonuc = _cagir(ajan, "karar_ver", [{"host": true, "enemy_id": 31, "seed": 77, "players": [{"id": 1, "visible": true, "position": Vector3(0, 0, 3)}]}], v)
+		# F2.15: taban skor Ã¶lÃ§eÄŸi yeniden dengelendi
+		if sonuc != null: _esit_dogrula(v, sonuc, {"ok": true, "authority": "host", "target_id": 1, "goal": "yaklas", "dusunce_kodu": "yaklas", "scores": {"yaklas": 0.675, "tuket": 0.15, "hayatta_kal": 0.15, "ritmi_boz": 0.15, "takimi_ayir": 0.1}, "plan": ["hedefe_don", "yaklas"], "max_depth": 6})
+
+	v = "AC_2_gorunmeyen_kesin_bilgi_sizmaz_ve_4sn_eski"
+	if _vaka_sec():
+		var algi = _ai_nesne(AI_ALGILAMA, v)
+		var once = _cagir(algi, "guncelle", [{"now": 10.0, "player_id": 2, "visible": true, "heard": false, "position": Vector3(4, 0, 1), "blocking": true, "stamina": 73.0}], v)
+		var sonra = _cagir(algi, "guncelle", [{"now": 14.001, "player_id": 2, "visible": false, "heard": false, "los_blocked": true, "position": Vector3(99, 0, 99), "blocking": false, "stamina": 1.0}], v)
+		if once != null and sonra != null: _esit_dogrula(v, sonra, {"ok": true, "code": "AI_TARGET_UNAVAILABLE", "player_id": 2, "position": null, "blocking": null, "stamina_band": null})
+
+	v = "davranis_2_bozuk_algilama_invalid_perception"
+	if _vaka_sec():
+		var algi = _ai_nesne(AI_ALGILAMA, v)
+		var sonuc = _cagir(algi, "guncelle", [{"now": 3.0, "player_id": -1, "visible": "evet", "position": "bozuk"}], v)
+		if sonuc != null: _esit_dogrula(v, sonuc, {"ok": false, "code": "AI_INVALID_PERCEPTION", "fallback": "observe"})
+
+	v = "davranis_3_hedef_kaynak_yok_target_unavailable"
+	if _vaka_sec():
+		var ajan = _ai_nesne(AI_AJAN, v)
+		var sonuc = _cagir(ajan, "karar_ver", [{"host": true, "enemy_id": 31, "seed": 77, "players": []}], v)
+		if sonuc != null: _esit_dogrula(v, sonuc, {"ok": true, "code": "AI_TARGET_UNAVAILABLE", "target_id": -1, "goal": "", "dusunce_kodu": "gozle", "scores": {}, "plan": ["gozle", "mesafe_koru"], "search_position": Vector3.ZERO})
+
+	v = "F213_DALGA_1_VE_3_AYNI_KONUM_AYNI_HEDEF"
+	if _vaka_sec():
+		var dalga1 = _ai_nesne(AI_AJAN, v)
+		var dalga3 = _ai_nesne(AI_AJAN, v)
+		var ortak := {"host": true, "now": 1.0, "enemy_pos": Vector3(0, 0, 8), "players": [{"id": 1, "visible": true, "position": Vector3.ZERO}]}
+		var r1: Dictionary = dalga1.karar_ver(ortak.merged({"enemy_id": 5, "seed": 5}, true))
+		var r3: Dictionary = dalga3.karar_ver(ortak.merged({"enemy_id": 23, "seed": 23}, true))
+		_esit_dogrula(v, [r1.get("target_id"), r1.get("goal"), r3.get("target_id"), r3.get("goal")], [1, "yaklas", 1, "yaklas"])
+
+	v = "F213_HEDEF_YOK_SEARCH_POSITION_HAREKETI"
+	if _vaka_sec():
+		var m = (load("res://main.tscn") as PackedScene).instantiate()
+		root.add_child(m)
+		m.set_process(false)
+		m.test_modu = true
+		m.sunucu_dusman[31] = {"pos": Vector3(0, 0, 8), "tip": 0, "can": m.DUSMAN_CAN}
+		var onceki: Vector3 = m.sunucu_dusman[31].pos
+		var sonuc: Dictionary = m.yaratik_zihni_adim(31, 0.25)
+		var sonraki: Vector3 = m.sunucu_dusman[31].pos
+		_esit_dogrula(v, [sonuc.get("agent_moved"), sonraki.distance_to(Vector3.ZERO) < onceki.distance_to(Vector3.ZERO)], [true, true])
+		m.free()
+
+	v = "F213_SPAWN_KONUMU_ALGILANABILIR"
+	if _vaka_sec():
+		var m = (load("res://main.tscn") as PackedScene).instantiate()
+		root.add_child(m)
+		m.set_process(false)
+		m.test_modu = true
+		m._oyuncu_ekle(1)
+		m.oyuncular[1].position = Vector3(11, 0, 0)
+		var spawn: Vector3 = m._spawn_konumu_algilanabilir_yap(Vector3(-11.5, 0, 0))
+		_esit_dogrula(v, spawn.distance_to(m.oyuncular[1].position) <= m.ALGI_MESAFESI, true)
+		m.free()
+
+	v = "AC_4_ayni_seed_ayni_hedef_ve_plan"
+	if _vaka_sec():
+		var secici = _ai_nesne(AI_UTILITY, v)
+		var planlayici = _ai_nesne(AI_GOAP, v)
+		var durum := {"target_id": 4, "distance": 6.0, "stamina_band": "dusuk", "seed": 1941}
+		var a = [_cagir(secici, "hedef_sec", [durum, {"survive": 1.0, "exhaust": 1.5}], v), _cagir(planlayici, "planla", [durum, "tuket", 1941], v)]
+		var b = [_cagir(secici, "hedef_sec", [durum, {"survive": 1.0, "exhaust": 1.5}], v), _cagir(planlayici, "planla", [durum, "tuket", 1941], v)]
+		if not a.has(null) and not b.has(null): _esit_dogrula(v, b, a)
+
+	v = "AC_6_dongu_derinlik_no_plan_guvenli_eylem_tek_log"
+	if _vaka_sec():
+		var p = _ai_nesne(AI_GOAP, v)
+		var sonuc = _cagir(p, "planla", [{"enemy_id": 31, "loop": true}, "imkansiz", 7], v)
+		if sonuc != null: _esit_dogrula(v, sonuc, {"ok": false, "code": "AI_NO_PLAN", "action": "gozle", "attack": false, "log": "AI_NO_PLAN enemy=31 goal=imkansiz", "log_count": 1})
+
+	v = "AC_9_telgraf_tepki_ve_animasyon_siniri"
+	if _vaka_sec():
+		var ajan = _ai_nesne(AI_AJAN, v)
+		var sonuc = _cagir(ajan, "saldiri_planini_kuyrukla", [12.0, true, {"action": "saldir"}], v)
+		if sonuc != null: _esit_dogrula(v, sonuc, {"ok": true, "code": "AI_PLAN_QUEUED", "telegraph_seconds": 0.5, "reaction_seconds": 0.25, "apply_after_animation": true, "attack_started": false})
+
+	v = "AC_21_istemci_karar_uretmez_host_kodu_uygular"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m.durum(PackedInt32Array(), PackedVector3Array(), PackedByteArray(), 10, 0, 0, {}, "EXHAUSTION")
+		_esit_dogrula(v, [m.get("komutan_strateji"), m.hud_bilgi_satiri().contains("Strateji: EXHAUSTION")], ["EXHAUSTION", true])
+		m.free()
+
+
+# F2.12: SEPARATE utility seÃ§imi, LLM anahtar eÅŸlemesi ve AC-4 determinizmi
+# UyarlandÄ±: YOK â€” glue: F2.12 regresyon vakalarÄ±nÄ± mevcut alt sÃ¼reÃ§ test koÅŸucusuna baÄŸlar
+func _f212_testleri() -> void:
+	var oyuncular := [
+		{"id": 1, "visible": true, "position": Vector3(-2, 0, 4), "blocking": true}, # F2.15: senaryo yakÄ±n+blok, BALANCED yerine BLIND_SPOT (Claude kararÄ±)
+		{"id": 2, "visible": true, "position": Vector3(2, 0, 4)},
+	]
+	var blind_spot := {"survive": 0.6, "blind_angle": 2.0, "exhaust": 0.6, "break_rhythm": 0.6, "separate": 0.6}
+	# KullanÄ±cÄ± kararÄ± 2026-12-15: aÄŸÄ±rlÄ±klar strateji tablosundan
+	var separate := {"survive": 0.6, "blind_angle": 0.6, "exhaust": 0.6, "break_rhythm": 0.6, "separate": 2.0}
+
+	var v := "F212_BALANCED_YAKLAS_SEPARATE_FARKLI_HEDEF_DUSUNCE"
+	if _vaka_sec():
+		var a = _ai_nesne(AI_AJAN, v)
+		var b = _ai_nesne(AI_AJAN, v)
+		var ortak := {"host": true, "now": 1.0, "enemy_id": 41, "enemy_pos": Vector3.ZERO, "seed": 99, "players": oyuncular}
+		var rb: Dictionary = a.karar_ver(ortak.merged({"komut_agirliklari": blind_spot}, true))
+		var rs: Dictionary = b.karar_ver(ortak.merged({"komut_agirliklari": separate}, true))
+		_esit_dogrula(v, [rb.get("goal"), rb.get("dusunce_kodu"), rs.get("goal"), rs.get("dusunce_kodu")], ["yaklas", "yaklas", "takimi_ayir", "takimi_ayir"])
+
+	v = "F212_GOAL_WEIGHT_ANAHTARLARI_HEDEFE_ESLENIR"
+	if _vaka_sec():
+		var u = _ai_nesne(AI_UTILITY, v)
+		var esleme: Dictionary = u.GOAL_WEIGHT_TO_GOAL
+		var secilenler := {}
+		for anahtar in esleme:
+			var agirlik := {"survive": 0.0, "blind_angle": 0.0, "exhaust": 0.0, "break_rhythm": 0.0, "separate": 0.0}
+			agirlik[anahtar] = 2.0
+			secilenler[anahtar] = u.hedef_sec({"stamina_band": "orta", "target_id": 1, "oyuncu_sayisi": 2, "takim_mesafesi": 4.0}, agirlik)["goal"]
+		_esit_dogrula(v, secilenler, esleme)
+
+	v = "F212_AC4_AYNI_SEED_AGIRLIK_AYNI_HEDEF"
+	if _vaka_sec():
+		var a1 = _ai_nesne(AI_AJAN, v)
+		var a2 = _ai_nesne(AI_AJAN, v)
+		var girdi := {"host": true, "now": 1.0, "enemy_id": 42, "enemy_pos": Vector3.ZERO, "seed": 1941, "players": oyuncular, "komut_agirliklari": separate}
+		var r1: Dictionary = a1.karar_ver(girdi)
+		var r2: Dictionary = a2.karar_ver(girdi)
+		_esit_dogrula(v, [r1.get("goal"), r1.get("plan")], [r2.get("goal"), r2.get("plan")])
+
+
+# UyarlandÄ±: YOK â€” glue: F2.14 istem, Ã¶zet ve Ollama gÃ¶vdesi sÃ¶zleÅŸmesini regresyon suite'ine baÄŸlar
+func _f214_testleri() -> void:
+	var v := "F214_SISTEM_KARAR_TABLOSU_VE_DELIMITORLER"
+	if _vaka_sec():
+
+	v = "F28_UZAK_AYNI_KOD_AYRI"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m.durum(PackedInt32Array([1, 2]), PackedVector3Array([Vector3.ZERO, Vector3(3, 0, 0)]), PackedByteArray([0, 0]), 10, 0, 0, {})
+		m.dusunce_goster(1, "yaklas")
+		m.dusunce_goster(2, "yaklas")
+		m._dusunce_gosterimleri_guncelle()
+		var e1: Label3D = m.dusmanlar[1].find_child("Dusunce", false, false) as Label3D
+		var e2: Label3D = m.dusmanlar[2].find_child("Dusunce", false, false) as Label3D
+		_esit_dogrula(v, [e1.visible, e1.text, e2.visible, e2.text], [true, "YaklaÅŸ", true, "YaklaÅŸ"])
+		m.free()
+
+	v = "F28_SOZLUK_ESLEMESI"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		var kodlar: Array[String] = ["yaklas", "takimi_ayir", "tuket", "ritmi_boz", "hayatta_kal", "gozle", "bilinmeyen"]
+		var metinler: Array[String] = []
+		for kod: String in kodlar:
+			metinler.append(m._dusunce_gorunum_metni(kod))
+		_esit_dogrula(v, metinler, ["YaklaÅŸ", "AyÄ±r", "Yor", "Ritmi boz", "Geri Ã§ekil", "GÃ¶zle", "bilinmeyen"])
+		m.free()
+
+	v = "F28_DUSUNCE_KODU_AG_VERISI_DEGISMEZ"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m._dusunce_yayinla(9, "takimi_ayir")
+		_esit_dogrula(v, [m.dusunce_durumu.get(9), m.yayin_kayitlari.back()], ["takimi_ayir", ["dusunce", 9, "takimi_ayir"]])
+		m.free()
+
+	v = "F28_FARKLI_KOD_DIKEY_KATMAN"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m.durum(PackedInt32Array([1, 2]), PackedVector3Array([Vector3.ZERO, Vector3(1, 0, 0)]), PackedByteArray([0, 0]), 10, 0, 0, {})
+		m.dusunce_goster(1, "yaklas")
+		m.dusunce_goster(2, "gozle")
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$t=Get-Content godot/tests/calistir.gd; $t[95..190]' in C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+ succeeded in 267ms:
+
+
+# UyarlandÄ±: YOK â€” glue: Ã§Ä±kÄ±ÅŸ regresyonunu mevcut vaka seÃ§imine baÄŸlar
+func _alt_kosucu(suite: String) -> void:
+	match suite:
+		"kamera":
+			var kamera_kaynagi = _yukle("res://kamera_mantigi.gd", "kamera_yardimcisi_yuklenir")
+			if kamera_kaynagi != null:
+				_kamera_testleri(kamera_kaynagi)
+		"fx":
+			var fx_kaynagi = _yukle("res://efekt_butcesi.gd", "efekt_butcesi_yuklenir")
+			if fx_kaynagi != null:
+				_fx_testleri(fx_kaynagi)
+		"varlik":
+			var varlik_kaynagi = _yukle("res://varlik_secimi.gd", "varlik_secimi_yuklenir")
+			if varlik_kaynagi != null:
+				_varlik_testleri(varlik_kaynagi)
+		"main":
+			var main_kaynagi = _yukle("res://main.gd", "main_entegrasyonu_yuklenir")
+			if main_kaynagi != null:
+				await _main_testleri(main_kaynagi)
+		"dovus":
+			_dovus_testleri()
+		"dovus_sahne":
+			_dovus_sahne_testleri()
+		"dovus_v2":
+			_dovus_v2_testleri()
+		"yeni_kamera":
+			await _yeni_kamera_testleri()
+		"cikis":
+			if _vaka_sec():
+				await _main_cikis_sizinti_testi()
+		"yaratik_zihni":
+			await _yaratik_zihni_testleri()
+		"evren":
+			_evren_testleri()
+		"dalga":
+			await _dalga_testleri()
+		"f27":
+			_f27_testleri()
+		"f28":
+			_f28_testleri()
+		"f210":
+			_f210_testleri()
+		"f212":
+			_f212_testleri()
+		"f214":
+			_f214_testleri()
+		"f215":
+			_f215_testleri()
+		"f216":
+			_f216_testleri()
+		"g1":
+			_g1_testleri()
+		"a2":
+			_a2_testleri()
+		"g2":
+			_g2_testleri()
+		"f219":
+			_f219_testleri()
+		"f220":
+			_f220_testleri()
+		_:
+			_basarisiz("suite_%s" % suite, "bilinmeyen suite")
+
+
+func _yukle(yol: String, vaka: String) -> Variant:
+	if not ResourceLoader.exists(yol):
+		_basarisiz(vaka, "eksik dosya: %s" % yol)
+		return null
+	var kaynak = load(yol)
+	if kaynak == null:
+		_basarisiz(vaka, "yuklenemedi: %s" % yol)
+		return null
+	if secili_vaka < 0:
+		_basarili(vaka)
+	return kaynak
+
+
+func _nesne(kaynak: Variant, vaka: String) -> Variant:
+	if not kaynak.can_instantiate():
+		_basarisiz(vaka, "betik instantiate edilemiyor")
+		return null
+	return kaynak.new()
+
+
+func _cagir(nesne: Variant, metot: StringName, args: Array, vaka: String) -> Variant:
+	if nesne == null:
+		_basarisiz(vaka, "nesne olusturulamadi")
+		return null
+	if not nesne.has_method(metot):
+		_basarisiz(vaka, "eksik API: %s" % metot)
+		return null
+	var sonuc = nesne.callv(metot, args)
+	if sonuc == null:
+		_basarisiz(vaka, "API cagrisi tamamlanmadi veya null dondu: %s" % metot)
+
+apply patch
+patch: completed
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\ai\utility_hedef_secici.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\ai\yaratik_ajan.gd
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd
+diff --git a/godot/ai/utility_hedef_secici.gd b/godot/ai/utility_hedef_secici.gd
+index c4c824cfce4999d04c9148fae24ba9a697fccaec..1f8cfab20f775029da250f49e0fe72d26ef6a81d
+--- a/godot/ai/utility_hedef_secici.gd
++++ b/godot/ai/utility_hedef_secici.gd
+@@ -26,7 +26,10 @@
+ 	var olum_yogunlugu := clampf(float(durum.get("olum_yogunlugu", 0.0)), 0.0, 1.0)
+ 	var oyuncu_sayisi := int(durum.get("oyuncu_sayisi", 1))
+ 	var takim_mesafesi := float(durum.get("takim_mesafesi", INF))
+-	var hayatta_kal_tetikli := can_orani <= 0.35 or olum_yogunlugu >= 0.5
++	var hayatta_kal_tetikli := (can_orani <= 0.35 or olum_yogunlugu >= 0.5) and bool(durum.get("hayatta_kal_izinli", true))
++	var neden := ""
++	if hayatta_kal_tetikli:
++		neden = "can_az" if can_orani <= 0.35 else "cok_kayip"
+ 	var ayirma_tetikli := oyuncu_sayisi >= 2 and takim_mesafesi <= 5.0
+ 	var puanlar: Dictionary = {
+ 		"yaklas": (1.2 if blokluyor or gorus_disi_aci else 0.45) * _agirlik(agirliklar, "blind_angle"),
+@@ -42,7 +45,7 @@
+ 		if float(puanlar[hedef]) > en:
+ 			en = float(puanlar[hedef])
+ 			secilen = hedef
+-	return {"target_id": int(durum.get("target_id", -1)), "goal": secilen, "score": en, "scores": puanlar}
++	return {"target_id": int(durum.get("target_id", -1)), "goal": secilen, "score": en, "scores": puanlar, "neden": neden if secilen == "hayatta_kal" else ""}
+ 
+ 
+ # Uyarlandı: YOK — glue: profil adından ağırlık sözlüğü (varsayılan 1.0; üç profil)
+diff --git a/godot/ai/yaratik_ajan.gd b/godot/ai/yaratik_ajan.gd
+index daa9652277e24af214c5659faa980d5189b0fbc0..a664fbca53177edeeb28c515cbaf28c7f6b96a55
+--- a/godot/ai/yaratik_ajan.gd
++++ b/godot/ai/yaratik_ajan.gd
+@@ -12,6 +12,8 @@
+ const GUVENLI_MESAFE := 6.0
+ const VARSAYILAN_PLAN := ["gozle", "mesafe_koru"]
+ const VARSAYILAN_PROFIL := "KIR_ACISI"
++const GERI_CEKILME_AZAMI_SN := 4.0
++const GERI_CEKILME_SOGUMA_SN := 6.0
+ 
+ var _algi = ALGILAMA.new()
+ var _inanc = INANC.new()
+@@ -19,6 +21,8 @@
+ var _planlayici = PLANLAYICI.new()
+ var _bekleyen_plan: Dictionary = {}
+ var _uygulanan_plan: Dictionary = {}
++var _geri_cekilme_baslangici := -INF
++var _geri_cekilme_soguma_bitisi := -INF
+ 
+ 
+ # Uyarlandı: godot-goap/goap/agent.gd (MIT) — karar_ver: algı, hedef ve plan adımlarının host tarafında sırayla çalışması
+@@ -59,8 +63,19 @@
+ 	durum["olum_yogunlugu"] = float(girdi.get("olum_yogunlugu", 0.0))
+ 	durum["oyuncu_sayisi"] = taze.size()
+ 	durum["takim_mesafesi"] = _takim_mesafesi(taze)
++	var geri_cekilme_kosulu := float(durum["can_orani"]) <= 0.35 or float(durum["olum_yogunlugu"]) >= 0.5
++	if _geri_cekilme_baslangici > -INF and simdi - _geri_cekilme_baslangici >= GERI_CEKILME_AZAMI_SN:
++		_geri_cekilme_baslangici = -INF
++		_geri_cekilme_soguma_bitisi = simdi + GERI_CEKILME_SOGUMA_SN
++	var geri_cekilme_izinli := simdi >= _geri_cekilme_soguma_bitisi
++	if geri_cekilme_kosulu and geri_cekilme_izinli and _geri_cekilme_baslangici == -INF:
++		_geri_cekilme_baslangici = simdi
++	durum["hayatta_kal_izinli"] = geri_cekilme_izinli
+ 	# Uyarlandı: YOK — glue: komutan ağırlıkları (host'ta doğrulanmış tek paket) kişilik ağırlığıyla çarpılır
+-	var agirlik: Dictionary = _utility.komutan_carp(_utility.profil_agirliklari(String(girdi.get("profile", VARSAYILAN_PROFIL))), girdi.get("komut_agirliklari", {}))
++	var strateji := String(girdi.get("komutan_strateji", "BALANCED"))
++	var uygulanan_strateji := "BALANCED" if strateji == "SEPARATE" and taze.size() < 2 else strateji
++	var komut_agirliklari: Dictionary = {} if uygulanan_strateji != strateji else girdi.get("komut_agirliklari", {})
++	var agirlik: Dictionary = _utility.komutan_carp(_utility.profil_agirliklari(String(girdi.get("profile", VARSAYILAN_PROFIL))), komut_agirliklari)
+ 	var karar: Dictionary = _utility.hedef_sec(durum, agirlik)
+ 	var plan_sonuc: Dictionary = _planlayici.planla(durum, String(karar["goal"]), seed)
+ 	var plan: Array = plan_sonuc.get("plan", VARSAYILAN_PLAN.duplicate())
+@@ -69,7 +84,9 @@
+ 		"authority": "host",
+ 		"target_id": int(hedef["player_id"]),
+ 		"goal": karar["goal"],
+-		"dusunce_kodu": karar["goal"],
++		"dusunce_kodu": "%s:%s" % [karar["goal"], karar["neden"]] if karar["goal"] == "hayatta_kal" else karar["goal"],
++		"neden": karar["neden"],
++		"strategy": uygulanan_strateji,
+ 		"scores": karar["scores"],
+ 		"plan": plan,
+ 		"max_depth": PLANLAYICI.MAX_DERINLIK,
+diff --git a/godot/main.gd b/godot/main.gd
+index e7ef2b099433eb3f805061eb193764d58064b5f7..a6b53b9b68e5e416b7c53458e618a9f72373d645
+--- a/godot/main.gd
++++ b/godot/main.gd
+@@ -1477,6 +1477,10 @@
+ 
+ # Uyarlandı: YOK — glue: iç düşünce kodunu yalnız ekranda kısa Türkçe etikete çevirir
+ func _dusunce_gorunum_metni(kod: String) -> String:
++	if kod == "hayatta_kal:can_az":
++		return "Geri çekil: canım az"
++	if kod == "hayatta_kal:cok_kayip":
++		return "Geri çekil: çok kayıp"
+ 	return String(DUSUNCE_ETIKETLERI.get(kod, kod))
+ 
+ 
+@@ -1609,7 +1613,7 @@
+ 		var dovus_durumu: Dictionary = _durum(pid)
+ 		algilananlar.append({"id": pid, "visible": d.pos.distance_to(o.position) <= ALGI_MESAFESI, "position": o.position, "blocking": bool(dovus_durumu.get("blok_aktif", false)), "stamina": float(dovus_durumu.get("stamina", 100.0))})
+ 	var olum_yogunlugu := float(dalga_olen) / float(dalga_toplam) if dalga_toplam > 0 else 0.0
+-	var karar: Dictionary = ajan.karar_ver({"host": true, "now": _simdi(), "enemy_id": did, "enemy_pos": d.pos, "seed": did, "players": algilananlar, "komut_agirliklari": komutan_agirliklari, "can_orani": float(d.get("can", DUSMAN_CAN)) / float(DUSMAN_CAN), "olum_yogunlugu": olum_yogunlugu, "ritim_duzenli": _saldiri_ritmi_ozeti().begins_with("duzenli")})
++	var karar: Dictionary = ajan.karar_ver({"host": true, "now": _simdi(), "enemy_id": did, "enemy_pos": d.pos, "seed": did, "players": algilananlar, "komutan_strateji": komutan_strateji, "komut_agirliklari": komutan_agirliklari, "can_orani": float(d.get("can", DUSMAN_CAN)) / float(DUSMAN_CAN), "olum_yogunlugu": olum_yogunlugu, "ritim_duzenli": _saldiri_ritmi_ozeti().begins_with("duzenli")})
+ 	var uygulanan_plan: Array = karar.get("plan", [])
+ 	var hedef_id := int(karar.get("target_id", -1))
+ 	var kod := String(karar.get("dusunce_kodu", karar.get("goal", "")))
+@@ -1650,7 +1654,9 @@
+ 	var secilen := String(karar.get("goal", ""))
+ 	if secilen == "":
+ 		secilen = "YOK neden=%s" % String(karar.get("code", "AI_NO_PLAN"))
+-	print("UTILITY did=%d strateji=%s secilen=%s skorlar=%s" % [did, komutan_strateji, secilen, ",".join(parcalar)])
++	var uygulanan_strateji := String(karar.get("strategy", komutan_strateji))
++	var strateji_metni := "%s->%s" % [komutan_strateji, uygulanan_strateji] if uygulanan_strateji != komutan_strateji else uygulanan_strateji
++	print("UTILITY did=%d strateji=%s secilen=%s neden=%s skorlar=%s" % [did, strateji_metni, secilen, String(karar.get("neden", "")), ",".join(parcalar)])
+ 
+ 
+ # Uyarlandı: YOK — glue: hedef yok sonucunu yaratık başına saniyede en çok bir kez görünür kılar
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Select-String -Path godot/ai/yaratik_ajan.gd,godot/main.gd -Pattern 'GERI_CEKILME|uygulanan_strateji|canım az|neden=' | ForEach-Object { \""'$($_.Path):$($_.LineNumber):$($_.Line)" }; git diff --stat' in C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+ succeeded in 438ms:
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\ai\yaratik_ajan.gd:15:const GERI_CEKILME_AZAMI_SN := 4.0
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\ai\yaratik_ajan.gd:16:const GERI_CEKILME_SOGUMA_SN := 6.0
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\ai\yaratik_ajan.gd:67:	if _geri_cekilme_baslangici > -INF and simdi - _geri_cekilme_baslangici >= GERI_CEKILME_AZAMI_SN:
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\ai\yaratik_ajan.gd:69:		_geri_cekilme_soguma_bitisi = simdi + GERI_CEKILME_SOGUMA_SN
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\ai\yaratik_ajan.gd:76:	var uygulanan_strateji := "BALANCED" if strateji == "SEPARATE" and taze.size() < 2 else strateji
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\ai\yaratik_ajan.gd:77:	var komut_agirliklari: Dictionary = {} if uygulanan_strateji != strateji else girdi.get("komut_agirliklari", {})
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\ai\yaratik_ajan.gd:89:		"strategy": uygulanan_strateji,
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:841:		var ek: String = " neden=%s" % karar.neden if karar.neden in ["gecersiz", "sinir_disi"] else ""
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:1481:		return "Geri çekil: canım az"
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:1656:		secilen = "YOK neden=%s" % String(karar.get("code", "AI_NO_PLAN"))
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:1657:	var uygulanan_strateji := String(karar.get("strategy", komutan_strateji))
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:1658:	var strateji_metni := "%s->%s" % [komutan_strateji, uygulanan_strateji] if uygulanan_strateji != komutan_strateji else uygulanan_strateji
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\main.gd:1659:	print("UTILITY did=%d strateji=%s secilen=%s neden=%s skorlar=%s" % [did, strateji_metni, secilen, String(karar.get("neden", "")), ",".join(parcalar)])
+ godot/ai/utility_hedef_secici.gd |  7 +++++--
+ godot/ai/yaratik_ajan.gd         | 21 +++++++++++++++++++--
+ godot/main.gd                    | 10 ++++++++--
+ 3 files changed, 32 insertions(+), 6 deletions(-)
+
+apply patch
+patch: completed
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd
+diff --git a/godot/ai/utility_hedef_secici.gd b/godot/ai/utility_hedef_secici.gd
+index c4c824cfce4999d04c9148fae24ba9a697fccaec..1f8cfab20f775029da250f49e0fe72d26ef6a81d
+--- a/godot/ai/utility_hedef_secici.gd
++++ b/godot/ai/utility_hedef_secici.gd
+@@ -26,7 +26,10 @@
+ 	var olum_yogunlugu := clampf(float(durum.get("olum_yogunlugu", 0.0)), 0.0, 1.0)
+ 	var oyuncu_sayisi := int(durum.get("oyuncu_sayisi", 1))
+ 	var takim_mesafesi := float(durum.get("takim_mesafesi", INF))
+-	var hayatta_kal_tetikli := can_orani <= 0.35 or olum_yogunlugu >= 0.5
++	var hayatta_kal_tetikli := (can_orani <= 0.35 or olum_yogunlugu >= 0.5) and bool(durum.get("hayatta_kal_izinli", true))
++	var neden := ""
++	if hayatta_kal_tetikli:
++		neden = "can_az" if can_orani <= 0.35 else "cok_kayip"
+ 	var ayirma_tetikli := oyuncu_sayisi >= 2 and takim_mesafesi <= 5.0
+ 	var puanlar: Dictionary = {
+ 		"yaklas": (1.2 if blokluyor or gorus_disi_aci else 0.45) * _agirlik(agirliklar, "blind_angle"),
+@@ -42,7 +45,7 @@
+ 		if float(puanlar[hedef]) > en:
+ 			en = float(puanlar[hedef])
+ 			secilen = hedef
+-	return {"target_id": int(durum.get("target_id", -1)), "goal": secilen, "score": en, "scores": puanlar}
++	return {"target_id": int(durum.get("target_id", -1)), "goal": secilen, "score": en, "scores": puanlar, "neden": neden if secilen == "hayatta_kal" else ""}
+ 
+ 
+ # Uyarlandı: YOK — glue: profil adından ağırlık sözlüğü (varsayılan 1.0; üç profil)
+diff --git a/godot/ai/yaratik_ajan.gd b/godot/ai/yaratik_ajan.gd
+index daa9652277e24af214c5659faa980d5189b0fbc0..a664fbca53177edeeb28c515cbaf28c7f6b96a55
+--- a/godot/ai/yaratik_ajan.gd
++++ b/godot/ai/yaratik_ajan.gd
+@@ -12,6 +12,8 @@
+ const GUVENLI_MESAFE := 6.0
+ const VARSAYILAN_PLAN := ["gozle", "mesafe_koru"]
+ const VARSAYILAN_PROFIL := "KIR_ACISI"
++const GERI_CEKILME_AZAMI_SN := 4.0
++const GERI_CEKILME_SOGUMA_SN := 6.0
+ 
+ var _algi = ALGILAMA.new()
+ var _inanc = INANC.new()
+@@ -19,6 +21,8 @@
+ var _planlayici = PLANLAYICI.new()
+ var _bekleyen_plan: Dictionary = {}
+ var _uygulanan_plan: Dictionary = {}
++var _geri_cekilme_baslangici := -INF
++var _geri_cekilme_soguma_bitisi := -INF
+ 
+ 
+ # Uyarlandı: godot-goap/goap/agent.gd (MIT) — karar_ver: algı, hedef ve plan adımlarının host tarafında sırayla çalışması
+@@ -59,8 +63,19 @@
+ 	durum["olum_yogunlugu"] = float(girdi.get("olum_yogunlugu", 0.0))
+ 	durum["oyuncu_sayisi"] = taze.size()
+ 	durum["takim_mesafesi"] = _takim_mesafesi(taze)
++	var geri_cekilme_kosulu := float(durum["can_orani"]) <= 0.35 or float(durum["olum_yogunlugu"]) >= 0.5
++	if _geri_cekilme_baslangici > -INF and simdi - _geri_cekilme_baslangici >= GERI_CEKILME_AZAMI_SN:
++		_geri_cekilme_baslangici = -INF
++		_geri_cekilme_soguma_bitisi = simdi + GERI_CEKILME_SOGUMA_SN
++	var geri_cekilme_izinli := simdi >= _geri_cekilme_soguma_bitisi
++	if geri_cekilme_kosulu and geri_cekilme_izinli and _geri_cekilme_baslangici == -INF:
++		_geri_cekilme_baslangici = simdi
++	durum["hayatta_kal_izinli"] = geri_cekilme_izinli
+ 	# Uyarlandı: YOK — glue: komutan ağırlıkları (host'ta doğrulanmış tek paket) kişilik ağırlığıyla çarpılır
+-	var agirlik: Dictionary = _utility.komutan_carp(_utility.profil_agirliklari(String(girdi.get("profile", VARSAYILAN_PROFIL))), girdi.get("komut_agirliklari", {}))
++	var strateji := String(girdi.get("komutan_strateji", "BALANCED"))
++	var uygulanan_strateji := "BALANCED" if strateji == "SEPARATE" and taze.size() < 2 else strateji
++	var komut_agirliklari: Dictionary = {} if uygulanan_strateji != strateji else girdi.get("komut_agirliklari", {})
++	var agirlik: Dictionary = _utility.komutan_carp(_utility.profil_agirliklari(String(girdi.get("profile", VARSAYILAN_PROFIL))), komut_agirliklari)
+ 	var karar: Dictionary = _utility.hedef_sec(durum, agirlik)
+ 	var plan_sonuc: Dictionary = _planlayici.planla(durum, String(karar["goal"]), seed)
+ 	var plan: Array = plan_sonuc.get("plan", VARSAYILAN_PLAN.duplicate())
+@@ -69,7 +84,9 @@
+ 		"authority": "host",
+ 		"target_id": int(hedef["player_id"]),
+ 		"goal": karar["goal"],
+-		"dusunce_kodu": karar["goal"],
++		"dusunce_kodu": "%s:%s" % [karar["goal"], karar["neden"]] if karar["goal"] == "hayatta_kal" else karar["goal"],
++		"neden": karar["neden"],
++		"strategy": uygulanan_strateji,
+ 		"scores": karar["scores"],
+ 		"plan": plan,
+ 		"max_depth": PLANLAYICI.MAX_DERINLIK,
+diff --git a/godot/main.gd b/godot/main.gd
+index e7ef2b099433eb3f805061eb193764d58064b5f7..a6b53b9b68e5e416b7c53458e618a9f72373d645
+--- a/godot/main.gd
++++ b/godot/main.gd
+@@ -1477,6 +1477,10 @@
+ 
+ # Uyarlandı: YOK — glue: iç düşünce kodunu yalnız ekranda kısa Türkçe etikete çevirir
+ func _dusunce_gorunum_metni(kod: String) -> String:
++	if kod == "hayatta_kal:can_az":
++		return "Geri çekil: canım az"
++	if kod == "hayatta_kal:cok_kayip":
++		return "Geri çekil: çok kayıp"
+ 	return String(DUSUNCE_ETIKETLERI.get(kod, kod))
+ 
+ 
+@@ -1609,7 +1613,7 @@
+ 		var dovus_durumu: Dictionary = _durum(pid)
+ 		algilananlar.append({"id": pid, "visible": d.pos.distance_to(o.position) <= ALGI_MESAFESI, "position": o.position, "blocking": bool(dovus_durumu.get("blok_aktif", false)), "stamina": float(dovus_durumu.get("stamina", 100.0))})
+ 	var olum_yogunlugu := float(dalga_olen) / float(dalga_toplam) if dalga_toplam > 0 else 0.0
+-	var karar: Dictionary = ajan.karar_ver({"host": true, "now": _simdi(), "enemy_id": did, "enemy_pos": d.pos, "seed": did, "players": algilananlar, "komut_agirliklari": komutan_agirliklari, "can_orani": float(d.get("can", DUSMAN_CAN)) / float(DUSMAN_CAN), "olum_yogunlugu": olum_yogunlugu, "ritim_duzenli": _saldiri_ritmi_ozeti().begins_with("duzenli")})
++	var karar: Dictionary = ajan.karar_ver({"host": true, "now": _simdi(), "enemy_id": did, "enemy_pos": d.pos, "seed": did, "players": algilananlar, "komutan_strateji": komutan_strateji, "komut_agirliklari": komutan_agirliklari, "can_orani": float(d.get("can", DUSMAN_CAN)) / float(DUSMAN_CAN), "olum_yogunlugu": olum_yogunlugu, "ritim_duzenli": _saldiri_ritmi_ozeti().begins_with("duzenli")})
+ 	var uygulanan_plan: Array = karar.get("plan", [])
+ 	var hedef_id := int(karar.get("target_id", -1))
+ 	var kod := String(karar.get("dusunce_kodu", karar.get("goal", "")))
+@@ -1650,7 +1654,9 @@
+ 	var secilen := String(karar.get("goal", ""))
+ 	if secilen == "":
+ 		secilen = "YOK neden=%s" % String(karar.get("code", "AI_NO_PLAN"))
+-	print("UTILITY did=%d strateji=%s secilen=%s skorlar=%s" % [did, komutan_strateji, secilen, ",".join(parcalar)])
++	var uygulanan_strateji := String(karar.get("strategy", komutan_strateji))
++	var strateji_metni := "%s->%s" % [komutan_strateji, uygulanan_strateji] if uygulanan_strateji != komutan_strateji else uygulanan_strateji
++	print("UTILITY did=%d strateji=%s secilen=%s neden=%s skorlar=%s" % [did, strateji_metni, secilen, String(karar.get("neden", "")), ",".join(parcalar)])
+ 
+ 
+ # Uyarlandı: YOK — glue: hedef yok sonucunu yaratık başına saniyede en çok bir kez görünür kılar
+diff --git a/godot/tests/calistir.gd b/godot/tests/calistir.gd
+index b21510b71e6e4be93c378be08cf19a0dba7db547..352e2a1cf883f9f2cec1cf28878693113a029a4e
+--- a/godot/tests/calistir.gd
++++ b/godot/tests/calistir.gd
+@@ -42,7 +42,7 @@
+ 	var calistirilabilir := OS.get_executable_path()
+ 	var proje_yolu := ProjectSettings.globalize_path("res://")
+ 	var headless := DisplayServer.get_name() == "headless"
+-	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 22, "f220": 6}
++	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 22, "f220": 6, "f221": 6}
+ 	for suite in vaka_sayilari:
+ 		for vaka in vaka_sayilari[suite]:
+ 			var cikti: Array = []
+@@ -155,6 +155,8 @@
+ 			_f219_testleri()
+ 		"f220":
+ 			_f220_testleri()
++		"f221":
++			_f221_testleri()
+ 		_:
+ 			_basarisiz("suite_%s" % suite, "bilinmeyen suite")
+ 
+@@ -931,7 +933,7 @@
+ 		var ajan = _ai_nesne(AI_AJAN, v)
+ 		var sonuc = _cagir(ajan, "karar_ver", [{"host": true, "enemy_id": 31, "seed": 77, "players": [{"id": 1, "visible": true, "position": Vector3(0, 0, 3)}]}], v)
+ 		# F2.15: taban skor ölçeği yeniden dengelendi
+-		if sonuc != null: _esit_dogrula(v, sonuc, {"ok": true, "authority": "host", "target_id": 1, "goal": "yaklas", "dusunce_kodu": "yaklas", "scores": {"yaklas": 0.675, "tuket": 0.15, "hayatta_kal": 0.15, "ritmi_boz": 0.15, "takimi_ayir": 0.1}, "plan": ["hedefe_don", "yaklas"], "max_depth": 6})
++		if sonuc != null: _esit_dogrula(v, sonuc, {"ok": true, "authority": "host", "target_id": 1, "goal": "yaklas", "dusunce_kodu": "yaklas", "neden": "", "strategy": "BALANCED", "scores": {"yaklas": 0.675, "tuket": 0.15, "hayatta_kal": 0.15, "ritmi_boz": 0.15, "takimi_ayir": 0.1}, "plan": ["hedefe_don", "yaklas"], "max_depth": 6})
+ 
+ 	v = "AC_2_gorunmeyen_kesin_bilgi_sizmaz_ve_4sn_eski"
+ 	if _vaka_sec():
+
+apply patch
+patch: completed
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content godot/tests/calistir.gd -Tail 80' in C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+ succeeded in 302ms:
+		m.sunucu_dusman[219] = {"pos": baslangic, "tip": 0, "can": 50}
+		var sonuc: Dictionary = m.yaratik_zihni_adim(219, delta)
+		var pos: Vector3 = m.sunucu_dusman[219]["pos"]
+		var ajan = m.yaratik_ajanlari[219]
+		var algilanan_ids: Array = ajan._algi.taze_tum(m._simdi()).map(func(kayit: Dictionary) -> int: return int(kayit["player_id"]))
+		var gorunmez_visible_false: bool = baslangic.distance_to(m.oyuncular[2].position) > m.ALGI_MESAFESI
+		_esit_dogrula(v, [gorunmez_visible_false, algilanan_ids.has(2), sonuc.get("applied_plan", []).has("takimi_ayir"), bool(sonuc.get("agent_moved", false)), _f219_yakin(pos, beklenen_konum), _f219_yakin(pos, gorunmez_dahil_beklenen)], [true, false, true, true, true, false])
+		m.free()
+
+
+# UyarlandÄ±: YOK â€” glue: F2.20 saldÄ±rÄ± entegrasyonu iÃ§in tek oyunculu host sahnesi ve sabit yaratÄ±k kurar
+func _f220_kur() -> Variant:
+	var m = _dovus_sahne_kur()
+	m.creature_planner_enabled = false
+	m.dalga_durum = "AKTIF"
+	m.sunucu_dusman[220] = {"pos": Vector3(1.2, 0, 0), "tip": 0, "can": 50}
+	return m
+
+
+# UyarlandÄ±: YOK â€” glue: F2.20 host telegraf, menzil iptali, istemci otoritesi ve ajan menzil sÃ¶zleÅŸmesini sÄ±nar
+func _f220_testleri() -> void:
+	var v := "F220_1_2M_TELEGRAF_SONUNDA_HASAR"
+	if _vaka_sec():
+		var m = _f220_kur()
+		m._sunucu_adim(0.0)
+		m._sunucu_adim(0.51)
+		_esit_dogrula(v, [m.takim_can, m.sunucu_dusman.has(220)], [9, false])
+		m.free()
+
+	v = "F220_PLANNER_1_2M_DURUR_VE_TELEGRAF_SONUNDA_HASAR"
+	if _vaka_sec():
+		var m = _f220_kur()
+		m.creature_planner_enabled = true
+		m.sunucu_dusman[220].pos = Vector3(3, 0, 0)
+		for adim in 10:
+			m._sunucu_adim(0.1)
+		var durma_mesafesi: float = m.sunucu_dusman[220].pos.distance_to(m.oyuncular[1].position)
+		var darbe_oncesi_can: int = m.takim_can
+		var telegraf_basladi: bool = m.sunucu_dusman[220].has("saldiri_telegraf_kalan")
+		m._sunucu_adim(0.51)
+		_esit_dogrula(v, [is_equal_approx(durma_mesafesi, 1.2), darbe_oncesi_can, telegraf_basladi, m.takim_can, m.sunucu_dusman.has(220)], [true, 10, true, 9, false])
+		m.free()
+
+	v = "F220_TELEGRAF_BITMEDEN_HASAR_YOK"
+	if _vaka_sec():
+		var m = _f220_kur()
+		m._sunucu_adim(0.0)
+		m._yaratik_saldiri_adim(220, m.oyuncular[1], 0.49)
+		_esit_dogrula(v, [m.takim_can, m.sunucu_dusman.has(220), m.sunucu_dusman[220].has("saldiri_telegraf_kalan")], [10, true, true])
+		m.free()
+
+	v = "F220_TELEGRAFTA_MENZILDEN_CIKARSA_VURMAZ"
+	if _vaka_sec():
+		var m = _f220_kur()
+		m._sunucu_adim(0.0)
+		m.oyuncular[1].position = Vector3(5, 0, 0)
+		m._yaratik_saldiri_adim(220, m.oyuncular[1], 0.51)
+		_esit_dogrula(v, [m.takim_can, m.sunucu_dusman.has(220), m.sunucu_dusman[220].has("saldiri_telegraf_kalan")], [10, true, false])
+		m.free()
+
+	v = "F220_ISTEMCI_HASAR_UYGULAMAZ"
+	if _vaka_sec():
+		var m = _f220_kur()
+		var baslangic_cani: int = m.takim_can
+		m._sunucu_adim(0.0)
+		var istemci: ENetMultiplayerPeer = ENetMultiplayerPeer.new()
+		istemci.create_client("127.0.0.1", 65534)
+		m.multiplayer.multiplayer_peer = istemci
+		m._sunucu_adim(1.0)
+		_esit_dogrula(v, [m.takim_can, m.sunucu_dusman.has(220), m.sunucu_dusman[220].has("saldiri_telegraf_kalan")], [baslangic_cani, true, true])
+		m.multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+		istemci.close()
+		m.free()
+
+	v = "F220_SALDIRI_MENZILI_DURMA_MESAFESINDEN_BUYUK"
+	if _vaka_sec():
+		var main_kaynagi = load("res://main.gd")
+		var ajan_kaynagi = load("res://ai/yaratik_ajan.gd")
+		_esit_dogrula(v, float(main_kaynagi.YARATIK_SALDIRI_MENZILI) > float(ajan_kaynagi.DURMA_MESAFESI), true)
+
+
+apply patch
+patch: completed
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\godot\tests\calistir.gd
+diff --git a/godot/ai/utility_hedef_secici.gd b/godot/ai/utility_hedef_secici.gd
+index c4c824cfce4999d04c9148fae24ba9a697fccaec..1f8cfab20f775029da250f49e0fe72d26ef6a81d
+--- a/godot/ai/utility_hedef_secici.gd
++++ b/godot/ai/utility_hedef_secici.gd
+@@ -26,7 +26,10 @@
+ 	var olum_yogunlugu := clampf(float(durum.get("olum_yogunlugu", 0.0)), 0.0, 1.0)
+ 	var oyuncu_sayisi := int(durum.get("oyuncu_sayisi", 1))
+ 	var takim_mesafesi := float(durum.get("takim_mesafesi", INF))
+-	var hayatta_kal_tetikli := can_orani <= 0.35 or olum_yogunlugu >= 0.5
++	var hayatta_kal_tetikli := (can_orani <= 0.35 or olum_yogunlugu >= 0.5) and bool(durum.get("hayatta_kal_izinli", true))
++	var neden := ""
++	if hayatta_kal_tetikli:
++		neden = "can_az" if can_orani <= 0.35 else "cok_kayip"
+ 	var ayirma_tetikli := oyuncu_sayisi >= 2 and takim_mesafesi <= 5.0
+ 	var puanlar: Dictionary = {
+ 		"yaklas": (1.2 if blokluyor or gorus_disi_aci else 0.45) * _agirlik(agirliklar, "blind_angle"),
+@@ -42,7 +45,7 @@
+ 		if float(puanlar[hedef]) > en:
+ 			en = float(puanlar[hedef])
+ 			secilen = hedef
+-	return {"target_id": int(durum.get("target_id", -1)), "goal": secilen, "score": en, "scores": puanlar}
++	return {"target_id": int(durum.get("target_id", -1)), "goal": secilen, "score": en, "scores": puanlar, "neden": neden if secilen == "hayatta_kal" else ""}
+ 
+ 
+ # Uyarlandı: YOK — glue: profil adından ağırlık sözlüğü (varsayılan 1.0; üç profil)
+diff --git a/godot/ai/yaratik_ajan.gd b/godot/ai/yaratik_ajan.gd
+index daa9652277e24af214c5659faa980d5189b0fbc0..a664fbca53177edeeb28c515cbaf28c7f6b96a55
+--- a/godot/ai/yaratik_ajan.gd
++++ b/godot/ai/yaratik_ajan.gd
+@@ -12,6 +12,8 @@
+ const GUVENLI_MESAFE := 6.0
+ const VARSAYILAN_PLAN := ["gozle", "mesafe_koru"]
+ const VARSAYILAN_PROFIL := "KIR_ACISI"
++const GERI_CEKILME_AZAMI_SN := 4.0
++const GERI_CEKILME_SOGUMA_SN := 6.0
+ 
+ var _algi = ALGILAMA.new()
+ var _inanc = INANC.new()
+@@ -19,6 +21,8 @@
+ var _planlayici = PLANLAYICI.new()
+ var _bekleyen_plan: Dictionary = {}
+ var _uygulanan_plan: Dictionary = {}
++var _geri_cekilme_baslangici := -INF
++var _geri_cekilme_soguma_bitisi := -INF
+ 
+ 
+ # Uyarlandı: godot-goap/goap/agent.gd (MIT) — karar_ver: algı, hedef ve plan adımlarının host tarafında sırayla çalışması
+@@ -59,8 +63,19 @@
+ 	durum["olum_yogunlugu"] = float(girdi.get("olum_yogunlugu", 0.0))
+ 	durum["oyuncu_sayisi"] = taze.size()
+ 	durum["takim_mesafesi"] = _takim_mesafesi(taze)
++	var geri_cekilme_kosulu := float(durum["can_orani"]) <= 0.35 or float(durum["olum_yogunlugu"]) >= 0.5
++	if _geri_cekilme_baslangici > -INF and simdi - _geri_cekilme_baslangici >= GERI_CEKILME_AZAMI_SN:
++		_geri_cekilme_baslangici = -INF
++		_geri_cekilme_soguma_bitisi = simdi + GERI_CEKILME_SOGUMA_SN
++	var geri_cekilme_izinli := simdi >= _geri_cekilme_soguma_bitisi
++	if geri_cekilme_kosulu and geri_cekilme_izinli and _geri_cekilme_baslangici == -INF:
++		_geri_cekilme_baslangici = simdi
++	durum["hayatta_kal_izinli"] = geri_cekilme_izinli
+ 	# Uyarlandı: YOK — glue: komutan ağırlıkları (host'ta doğrulanmış tek paket) kişilik ağırlığıyla çarpılır
+-	var agirlik: Dictionary = _utility.komutan_carp(_utility.profil_agirliklari(String(girdi.get("profile", VARSAYILAN_PROFIL))), girdi.get("komut_agirliklari", {}))
++	var strateji := String(girdi.get("komutan_strateji", "BALANCED"))
++	var uygulanan_strateji := "BALANCED" if strateji == "SEPARATE" and taze.size() < 2 else strateji
++	var komut_agirliklari: Dictionary = {} if uygulanan_strateji != strateji else girdi.get("komut_agirliklari", {})
++	var agirlik: Dictionary = _utility.komutan_carp(_utility.profil_agirliklari(String(girdi.get("profile", VARSAYILAN_PROFIL))), komut_agirliklari)
+ 	var karar: Dictionary = _utility.hedef_sec(durum, agirlik)
+ 	var plan_sonuc: Dictionary = _planlayici.planla(durum, String(karar["goal"]), seed)
+ 	var plan: Array = plan_sonuc.get("plan", VARSAYILAN_PLAN.duplicate())
+@@ -69,7 +84,9 @@
+ 		"authority": "host",
+ 		"target_id": int(hedef["player_id"]),
+ 		"goal": karar["goal"],
+-		"dusunce_kodu": karar["goal"],
++		"dusunce_kodu": "%s:%s" % [karar["goal"], karar["neden"]] if karar["goal"] == "hayatta_kal" else karar["goal"],
++		"neden": karar["neden"],
++		"strategy": uygulanan_strateji,
+ 		"scores": karar["scores"],
+ 		"plan": plan,
+ 		"max_depth": PLANLAYICI.MAX_DERINLIK,
+diff --git a/godot/main.gd b/godot/main.gd
+index e7ef2b099433eb3f805061eb193764d58064b5f7..a6b53b9b68e5e416b7c53458e618a9f72373d645
+--- a/godot/main.gd
++++ b/godot/main.gd
+@@ -1477,6 +1477,10 @@
+ 
+ # Uyarlandı: YOK — glue: iç düşünce kodunu yalnız ekranda kısa Türkçe etikete çevirir
+ func _dusunce_gorunum_metni(kod: String) -> String:
++	if kod == "hayatta_kal:can_az":
++		return "Geri çekil: canım az"
++	if kod == "hayatta_kal:cok_kayip":
++		return "Geri çekil: çok kayıp"
+ 	return String(DUSUNCE_ETIKETLERI.get(kod, kod))
+ 
+ 
+@@ -1609,7 +1613,7 @@
+ 		var dovus_durumu: Dictionary = _durum(pid)
+ 		algilananlar.append({"id": pid, "visible": d.pos.distance_to(o.position) <= ALGI_MESAFESI, "position": o.position, "blocking": bool(dovus_durumu.get("blok_aktif", false)), "stamina": float(dovus_durumu.get("stamina", 100.0))})
+ 	var olum_yogunlugu := float(dalga_olen) / float(dalga_toplam) if dalga_toplam > 0 else 0.0
+-	var karar: Dictionary = ajan.karar_ver({"host": true, "now": _simdi(), "enemy_id": did, "enemy_pos": d.pos, "seed": did, "players": algilananlar, "komut_agirliklari": komutan_agirliklari, "can_orani": float(d.get("can", DUSMAN_CAN)) / float(DUSMAN_CAN), "olum_yogunlugu": olum_yogunlugu, "ritim_duzenli": _saldiri_ritmi_ozeti().begins_with("duzenli")})
++	var karar: Dictionary = ajan.karar_ver({"host": true, "now": _simdi(), "enemy_id": did, "enemy_pos": d.pos, "seed": did, "players": algilananlar, "komutan_strateji": komutan_strateji, "komut_agirliklari": komutan_agirliklari, "can_orani": float(d.get("can", DUSMAN_CAN)) / float(DUSMAN_CAN), "olum_yogunlugu": olum_yogunlugu, "ritim_duzenli": _saldiri_ritmi_ozeti().begins_with("duzenli")})
+ 	var uygulanan_plan: Array = karar.get("plan", [])
+ 	var hedef_id := int(karar.get("target_id", -1))
+ 	var kod := String(karar.get("dusunce_kodu", karar.get("goal", "")))
+@@ -1650,7 +1654,9 @@
+ 	var secilen := String(karar.get("goal", ""))
+ 	if secilen == "":
+ 		secilen = "YOK neden=%s" % String(karar.get("code", "AI_NO_PLAN"))
+-	print("UTILITY did=%d strateji=%s secilen=%s skorlar=%s" % [did, komutan_strateji, secilen, ",".join(parcalar)])
++	var uygulanan_strateji := String(karar.get("strategy", komutan_strateji))
++	var strateji_metni := "%s->%s" % [komutan_strateji, uygulanan_strateji] if uygulanan_strateji != komutan_strateji else uygulanan_strateji
++	print("UTILITY did=%d strateji=%s secilen=%s neden=%s skorlar=%s" % [did, strateji_metni, secilen, String(karar.get("neden", "")), ",".join(parcalar)])
+ 
+ 
+ # Uyarlandı: YOK — glue: hedef yok sonucunu yaratık başına saniyede en çok bir kez görünür kılar
+diff --git a/godot/tests/calistir.gd b/godot/tests/calistir.gd
+index b21510b71e6e4be93c378be08cf19a0dba7db547..02db25a7dc422af5b4d4707f00cd11eca74e7b7c
+--- a/godot/tests/calistir.gd
++++ b/godot/tests/calistir.gd
+@@ -42,7 +42,7 @@
+ 	var calistirilabilir := OS.get_executable_path()
+ 	var proje_yolu := ProjectSettings.globalize_path("res://")
+ 	var headless := DisplayServer.get_name() == "headless"
+-	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 22, "f220": 6}
++	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 22, "f220": 6, "f221": 6}
+ 	for suite in vaka_sayilari:
+ 		for vaka in vaka_sayilari[suite]:
+ 			var cikti: Array = []
+@@ -155,6 +155,8 @@
+ 			_f219_testleri()
+ 		"f220":
+ 			_f220_testleri()
++		"f221":
++			_f221_testleri()
+ 		_:
+ 			_basarisiz("suite_%s" % suite, "bilinmeyen suite")
+ 
+@@ -931,7 +933,7 @@
+ 		var ajan = _ai_nesne(AI_AJAN, v)
+ 		var sonuc = _cagir(ajan, "karar_ver", [{"host": true, "enemy_id": 31, "seed": 77, "players": [{"id": 1, "visible": true, "position": Vector3(0, 0, 3)}]}], v)
+ 		# F2.15: taban skor ölçeği yeniden dengelendi
+-		if sonuc != null: _esit_dogrula(v, sonuc, {"ok": true, "authority": "host", "target_id": 1, "goal": "yaklas", "dusunce_kodu": "yaklas", "scores": {"yaklas": 0.675, "tuket": 0.15, "hayatta_kal": 0.15, "ritmi_boz": 0.15, "takimi_ayir": 0.1}, "plan": ["hedefe_don", "yaklas"], "max_depth": 6})
++		if sonuc != null: _esit_dogrula(v, sonuc, {"ok": true, "authority": "host", "target_id": 1, "goal": "yaklas", "dusunce_kodu": "yaklas", "neden": "", "strategy": "BALANCED", "scores": {"yaklas": 0.675, "tuket": 0.15, "hayatta_kal": 0.15, "ritmi_boz": 0.15, "takimi_ayir": 0.1}, "plan": ["hedefe_don", "yaklas"], "max_depth": 6})
+ 
+ 	v = "AC_2_gorunmeyen_kesin_bilgi_sizmaz_ve_4sn_eski"
+ 	if _vaka_sec():
+@@ -2538,3 +2540,54 @@
+ 		var ajan_kaynagi = load("res://ai/yaratik_ajan.gd")
+ 		_esit_dogrula(v, float(main_kaynagi.YARATIK_SALDIRI_MENZILI) > float(ajan_kaynagi.DURMA_MESAFESI), true)
+ 
++
++# Uyarlandı: YOK — glue: F2.21 süreli geri çekilme, neden, strateji ve düşünce regresyonlarını sınar
++func _f221_testleri() -> void:
++	var oyuncu := [{"id": 1, "visible": true, "position": Vector3(0, 0, 3)}]
++	var ortak := {"host": true, "enemy_id": 221, "enemy_pos": Vector3.ZERO, "seed": 221, "players": oyuncu, "can_orani": 0.2}
++	var v := "F221_DORT_SANIYE_SONRA_YAKLAS"
++	if _vaka_sec():
++		var ajan = _ai_nesne(AI_AJAN, v)
++		ajan.karar_ver(ortak.merged({"now": 0.0}, true))
++		var sonuc: Dictionary = ajan.karar_ver(ortak.merged({"now": 4.0}, true))
++		_esit_dogrula(v, [sonuc.get("goal"), sonuc.get("dusunce_kodu")], ["yaklas", "yaklas"])
++
++	v = "F221_SOGUMADA_HAYATTA_KAL_SECILMEZ"
++	if _vaka_sec():
++		var ajan = _ai_nesne(AI_AJAN, v)
++		ajan.karar_ver(ortak.merged({"now": 0.0}, true))
++		ajan.karar_ver(ortak.merged({"now": 4.0}, true))
++		var sonuc: Dictionary = ajan.karar_ver(ortak.merged({"now": 7.0}, true))
++		_esit_dogrula(v, sonuc.get("goal") != "hayatta_kal", true)
++
++	v = "F221_SOGUMA_BITINCE_YENIDEN_TETIK"
++	if _vaka_sec():
++		var ajan = _ai_nesne(AI_AJAN, v)
++		ajan.karar_ver(ortak.merged({"now": 0.0}, true))
++		ajan.karar_ver(ortak.merged({"now": 4.0}, true))
++		var sonuc: Dictionary = ajan.karar_ver(ortak.merged({"now": 10.0}, true))
++		_esit_dogrula(v, sonuc.get("goal"), "hayatta_kal")
++
++	v = "F221_NEDEN_ALANI"
++	if _vaka_sec():
++		var can_ajan = _ai_nesne(AI_AJAN, v)
++		var kayip_ajan = _ai_nesne(AI_AJAN, v)
++		var can_sonuc: Dictionary = can_ajan.karar_ver(ortak.merged({"now": 0.0}, true))
++		var kayip_sonuc: Dictionary = kayip_ajan.karar_ver(ortak.merged({"now": 0.0, "can_orani": 1.0, "olum_yogunlugu": 0.5}, true))
++		_esit_dogrula(v, [can_sonuc.get("neden"), kayip_sonuc.get("neden")], ["can_az", "cok_kayip"])
++
++	v = "F221_TEK_OYUNCU_SEPARATE_BALANCED"
++	if _vaka_sec():
++		var agirlik := {"survive": 0.6, "blind_angle": 0.6, "exhaust": 0.6, "break_rhythm": 0.6, "separate": 2.0}
++		var tek = _ai_nesne(AI_AJAN, v)
++		var iki = _ai_nesne(AI_AJAN, v)
++		var tek_sonuc: Dictionary = tek.karar_ver({"host": true, "now": 0.0, "enemy_id": 1, "enemy_pos": Vector3.ZERO, "players": oyuncu, "komutan_strateji": "SEPARATE", "komut_agirliklari": agirlik})
++		var iki_sonuc: Dictionary = iki.karar_ver({"host": true, "now": 0.0, "enemy_id": 2, "enemy_pos": Vector3.ZERO, "players": oyuncu + [{"id": 2, "visible": true, "position": Vector3(2, 0, 3)}], "komutan_strateji": "SEPARATE", "komut_agirliklari": agirlik})
++		_esit_dogrula(v, [tek_sonuc.get("strategy"), iki_sonuc.get("strategy")], ["BALANCED", "SEPARATE"])
++
++	v = "F221_DUSUNCE_METNI_NEDEN"
++	if _vaka_sec():
++		var m = _dovus_sahne_kur()
++		_esit_dogrula(v, [m._dusunce_gorunum_metni("hayatta_kal:can_az"), m._dusunce_gorunum_metni("hayatta_kal:cok_kayip")], ["Geri çekil: canım az", "Geri çekil: çok kayıp"])
++		m.free()
++
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$files=@('"'godot/main.gd','godot/tests/calistir.gd'); foreach("'$f in $files){$b=[IO.File]::ReadAllBytes((Resolve-Path $f)); $lf=0;$crlf=0; for($i=0;$i -lt $b.Length;$i++){if($b[$i]-eq 10){$lf++;if($i-gt 0 -and $b[$i-1]-eq 13){$crlf++}}}; "$f LF=$lf CRLF=$crlf"}; Select-String -Path godot/tests/calistir.gd -Pattern '"'\"max_depth\": 6|sonuc, \\{\"ok\": true, \"authority\": \"host\"' | ForEach-Object { \""'$($_.LineNumber):$($_.Line)" }; git diff --check; git diff -- godot/ai/utility_hedef_secici.gd godot/ai/yaratik_ajan.gd godot/main.gd godot/tests/calistir.gd' in C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+ succeeded in 951ms:
+godot/main.gd LF=2394 CRLF=2394
+godot/tests/calistir.gd LF=2593 CRLF=2593
+936:		if sonuc != null: _esit_dogrula(v, sonuc, {"ok": true, "authority": "host", "target_id": 1, "goal": "yaklas", "dusunce_kodu": "yaklas", "neden": "", "strategy": "BALANCED", "scores": {"yaklas": 0.675, "tuket": 0.15, "hayatta_kal": 0.15, "ritmi_boz": 0.15, "takimi_ayir": 0.1}, "plan": ["hedefe_don", "yaklas"], "max_depth": 6})
+godot/main.gd:1480: trailing whitespace.
++	if kod == "hayatta_kal:can_az":
+godot/main.gd:1481: trailing whitespace.
++		return "Geri çekil: canım az"
+godot/main.gd:1482: trailing whitespace.
++	if kod == "hayatta_kal:cok_kayip":
+godot/main.gd:1483: trailing whitespace.
++		return "Geri çekil: çok kayıp"
+godot/main.gd:1616: trailing whitespace.
++	var karar: Dictionary = ajan.karar_ver({"host": true, "now": _simdi(), "enemy_id": did, "enemy_pos": d.pos, "seed": did, "players": algilananlar, "komutan_strateji": komutan_strateji, "komut_agirliklari": komutan_agirliklari, "can_orani": float(d.get("can", DUSMAN_CAN)) / float(DUSMAN_CAN), "olum_yogunlugu": olum_yogunlugu, "ritim_duzenli": _saldiri_ritmi_ozeti().begins_with("duzenli")})
+godot/main.gd:1657: trailing whitespace.
++	var uygulanan_strateji := String(karar.get("strategy", komutan_strateji))
+godot/main.gd:1658: trailing whitespace.
++	var strateji_metni := "%s->%s" % [komutan_strateji, uygulanan_strateji] if uygulanan_strateji != komutan_strateji else uygulanan_strateji
+godot/main.gd:1659: trailing whitespace.
++	print("UTILITY did=%d strateji=%s secilen=%s neden=%s skorlar=%s" % [did, strateji_metni, secilen, String(karar.get("neden", "")), ",".join(parcalar)])
+godot/tests/calistir.gd:45: trailing whitespace.
++	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 22, "f220": 6, "f221": 6}
+godot/tests/calistir.gd:158: trailing whitespace.
++		"f221":
+godot/tests/calistir.gd:159: trailing whitespace.
++			_f221_testleri()
+godot/tests/calistir.gd:936: trailing whitespace.
++		if sonuc != null: _esit_dogrula(v, sonuc, {"ok": true, "authority": "host", "target_id": 1, "goal": "yaklas", "dusunce_kodu": "yaklas", "neden": "", "strategy": "BALANCED", "scores": {"yaklas": 0.675, "tuket": 0.15, "hayatta_kal": 0.15, "ritmi_boz": 0.15, "takimi_ayir": 0.1}, "plan": ["hedefe_don", "yaklas"], "max_depth": 6})
+godot/tests/calistir.gd:2543: trailing whitespace.
++
+godot/tests/calistir.gd:2544: trailing whitespace.
++# Uyarlandı: YOK — glue: F2.21 süreli geri çekilme, neden, strateji ve düşünce regresyonlarını sınar
+godot/tests/calistir.gd:2545: trailing whitespace.
++func _f221_testleri() -> void:
+godot/tests/calistir.gd:2546: trailing whitespace.
++	var oyuncu := [{"id": 1, "visible": true, "position": Vector3(0, 0, 3)}]
+godot/tests/calistir.gd:2547: trailing whitespace.
++	var ortak := {"host": true, "enemy_id": 221, "enemy_pos": Vector3.ZERO, "seed": 221, "players": oyuncu, "can_orani": 0.2}
+godot/tests/calistir.gd:2548: trailing whitespace.
++	var v := "F221_DORT_SANIYE_SONRA_YAKLAS"
+godot/tests/calistir.gd:2549: trailing whitespace.
++	if _vaka_sec():
+godot/tests/calistir.gd:2550: trailing whitespace.
++		var ajan = _ai_nesne(AI_AJAN, v)
+godot/tests/calistir.gd:2551: trailing whitespace.
++		ajan.karar_ver(ortak.merged({"now": 0.0}, true))
+godot/tests/calistir.gd:2552: trailing whitespace.
++		var sonuc: Dictionary = ajan.karar_ver(ortak.merged({"now": 4.0}, true))
+godot/tests/calistir.gd:2553: trailing whitespace.
++		_esit_dogrula(v, [sonuc.get("goal"), sonuc.get("dusunce_kodu")], ["yaklas", "yaklas"])
+godot/tests/calistir.gd:2554: trailing whitespace.
++
+godot/tests/calistir.gd:2555: trailing whitespace.
++	v = "F221_SOGUMADA_HAYATTA_KAL_SECILMEZ"
+godot/tests/calistir.gd:2556: trailing whitespace.
++	if _vaka_sec():
+godot/tests/calistir.gd:2557: trailing whitespace.
++		var ajan = _ai_nesne(AI_AJAN, v)
+godot/tests/calistir.gd:2558: trailing whitespace.
++		ajan.karar_ver(ortak.merged({"now": 0.0}, true))
+godot/tests/calistir.gd:2559: trailing whitespace.
++		ajan.karar_ver(ortak.merged({"now": 4.0}, true))
+godot/tests/calistir.gd:2560: trailing whitespace.
++		var sonuc: Dictionary = ajan.karar_ver(ortak.merged({"now": 7.0}, true))
+godot/tests/calistir.gd:2561: trailing whitespace.
++		_esit_dogrula(v, sonuc.get("goal") != "hayatta_kal", true)
+godot/tests/calistir.gd:2562: trailing whitespace.
++
+godot/tests/calistir.gd:2563: trailing whitespace.
++	v = "F221_SOGUMA_BITINCE_YENIDEN_TETIK"
+godot/tests/calistir.gd:2564: trailing whitespace.
++	if _vaka_sec():
+godot/tests/calistir.gd:2565: trailing whitespace.
++		var ajan = _ai_nesne(AI_AJAN, v)
+godot/tests/calistir.gd:2566: trailing whitespace.
++		ajan.karar_ver(ortak.merged({"now": 0.0}, true))
+godot/tests/calistir.gd:2567: trailing whitespace.
++		ajan.karar_ver(ortak.merged({"now": 4.0}, true))
+godot/tests/calistir.gd:2568: trailing whitespace.
++		var sonuc: Dictionary = ajan.karar_ver(ortak.merged({"now": 10.0}, true))
+godot/tests/calistir.gd:2569: trailing whitespace.
++		_esit_dogrula(v, sonuc.get("goal"), "hayatta_kal")
+godot/tests/calistir.gd:2570: trailing whitespace.
++
+godot/tests/calistir.gd:2571: trailing whitespace.
++	v = "F221_NEDEN_ALANI"
+godot/tests/calistir.gd:2572: trailing whitespace.
++	if _vaka_sec():
+godot/tests/calistir.gd:2573: trailing whitespace.
++		var can_ajan = _ai_nesne(AI_AJAN, v)
+godot/tests/calistir.gd:2574: trailing whitespace.
++		var kayip_ajan = _ai_nesne(AI_AJAN, v)
+godot/tests/calistir.gd:2575: trailing whitespace.
++		var can_sonuc: Dictionary = can_ajan.karar_ver(ortak.merged({"now": 0.0}, true))
+godot/tests/calistir.gd:2576: trailing whitespace.
++		var kayip_sonuc: Dictionary = kayip_ajan.karar_ver(ortak.merged({"now": 0.0, "can_orani": 1.0, "olum_yogunlugu": 0.5}, true))
+godot/tests/calistir.gd:2577: trailing whitespace.
++		_esit_dogrula(v, [can_sonuc.get("neden"), kayip_sonuc.get("neden")], ["can_az", "cok_kayip"])
+godot/tests/calistir.gd:2578: trailing whitespace.
++
+godot/tests/calistir.gd:2579: trailing whitespace.
++	v = "F221_TEK_OYUNCU_SEPARATE_BALANCED"
+godot/tests/calistir.gd:2580: trailing whitespace.
++	if _vaka_sec():
+godot/tests/calistir.gd:2581: trailing whitespace.
++		var agirlik := {"survive": 0.6, "blind_angle": 0.6, "exhaust": 0.6, "break_rhythm": 0.6, "separate": 2.0}
+godot/tests/calistir.gd:2582: trailing whitespace.
++		var tek = _ai_nesne(AI_AJAN, v)
+godot/tests/calistir.gd:2583: trailing whitespace.
++		var iki = _ai_nesne(AI_AJAN, v)
+godot/tests/calistir.gd:2584: trailing whitespace.
++		var tek_sonuc: Dictionary = tek.karar_ver({"host": true, "now": 0.0, "enemy_id": 1, "enemy_pos": Vector3.ZERO, "players": oyuncu, "komutan_strateji": "SEPARATE", "komut_agirliklari": agirlik})
+godot/tests/calistir.gd:2585: trailing whitespace.
++		var iki_sonuc: Dictionary = iki.karar_ver({"host": true, "now": 0.0, "enemy_id": 2, "enemy_pos": Vector3.ZERO, "players": oyuncu + [{"id": 2, "visible": true, "position": Vector3(2, 0, 3)}], "komutan_strateji": "SEPARATE", "komut_agirliklari": agirlik})
+godot/tests/calistir.gd:2586: trailing whitespace.
++		_esit_dogrula(v, [tek_sonuc.get("strategy"), iki_sonuc.get("strategy")], ["BALANCED", "SEPARATE"])
+godot/tests/calistir.gd:2587: trailing whitespace.
++
+godot/tests/calistir.gd:2588: trailing whitespace.
++	v = "F221_DUSUNCE_METNI_NEDEN"
+godot/tests/calistir.gd:2589: trailing whitespace.
++	if _vaka_sec():
+godot/tests/calistir.gd:2590: trailing whitespace.
++		var m = _dovus_sahne_kur()
+godot/tests/calistir.gd:2591: trailing whitespace.
++		_esit_dogrula(v, [m._dusunce_gorunum_metni("hayatta_kal:can_az"), m._dusunce_gorunum_metni("hayatta_kal:cok_kayip")], ["Geri çekil: canım az", "Geri çekil: çok kayıp"])
+godot/tests/calistir.gd:2592: trailing whitespace.
++		m.free()
+godot/tests/calistir.gd:2593: trailing whitespace.
++
+diff --git a/godot/ai/utility_hedef_secici.gd b/godot/ai/utility_hedef_secici.gd
+index c4c824c..1f8cfab 100644
+--- a/godot/ai/utility_hedef_secici.gd
++++ b/godot/ai/utility_hedef_secici.gd
+@@ -26,7 +26,10 @@ func hedef_sec(durum: Dictionary, agirliklar: Dictionary) -> Dictionary:
+ 	var olum_yogunlugu := clampf(float(durum.get("olum_yogunlugu", 0.0)), 0.0, 1.0)
+ 	var oyuncu_sayisi := int(durum.get("oyuncu_sayisi", 1))
+ 	var takim_mesafesi := float(durum.get("takim_mesafesi", INF))
+-	var hayatta_kal_tetikli := can_orani <= 0.35 or olum_yogunlugu >= 0.5
++	var hayatta_kal_tetikli := (can_orani <= 0.35 or olum_yogunlugu >= 0.5) and bool(durum.get("hayatta_kal_izinli", true))
++	var neden := ""
++	if hayatta_kal_tetikli:
++		neden = "can_az" if can_orani <= 0.35 else "cok_kayip"
+ 	var ayirma_tetikli := oyuncu_sayisi >= 2 and takim_mesafesi <= 5.0
+ 	var puanlar: Dictionary = {
+ 		"yaklas": (1.2 if blokluyor or gorus_disi_aci else 0.45) * _agirlik(agirliklar, "blind_angle"),
+@@ -42,7 +45,7 @@ func hedef_sec(durum: Dictionary, agirliklar: Dictionary) -> Dictionary:
+ 		if float(puanlar[hedef]) > en:
+ 			en = float(puanlar[hedef])
+ 			secilen = hedef
+-	return {"target_id": int(durum.get("target_id", -1)), "goal": secilen, "score": en, "scores": puanlar}
++	return {"target_id": int(durum.get("target_id", -1)), "goal": secilen, "score": en, "scores": puanlar, "neden": neden if secilen == "hayatta_kal" else ""}
+ 
+ 
+ # Uyarlandı: YOK — glue: profil adından ağırlık sözlüğü (varsayılan 1.0; üç profil)
+diff --git a/godot/ai/yaratik_ajan.gd b/godot/ai/yaratik_ajan.gd
+index daa9652..a664fbc 100644
+--- a/godot/ai/yaratik_ajan.gd
++++ b/godot/ai/yaratik_ajan.gd
+@@ -12,6 +12,8 @@ const DURMA_MESAFESI := 1.2
+ const GUVENLI_MESAFE := 6.0
+ const VARSAYILAN_PLAN := ["gozle", "mesafe_koru"]
+ const VARSAYILAN_PROFIL := "KIR_ACISI"
++const GERI_CEKILME_AZAMI_SN := 4.0
++const GERI_CEKILME_SOGUMA_SN := 6.0
+ 
+ var _algi = ALGILAMA.new()
+ var _inanc = INANC.new()
+@@ -19,6 +21,8 @@ var _utility = UTILITY.new()
+ var _planlayici = PLANLAYICI.new()
+ var _bekleyen_plan: Dictionary = {}
+ var _uygulanan_plan: Dictionary = {}
++var _geri_cekilme_baslangici := -INF
++var _geri_cekilme_soguma_bitisi := -INF
+ 
+ 
+ # Uyarlandı: godot-goap/goap/agent.gd (MIT) — karar_ver: algı, hedef ve plan adımlarının host tarafında sırayla çalışması
+@@ -59,8 +63,19 @@ func karar_ver(girdi: Dictionary) -> Dictionary:
+ 	durum["olum_yogunlugu"] = float(girdi.get("olum_yogunlugu", 0.0))
+ 	durum["oyuncu_sayisi"] = taze.size()
+ 	durum["takim_mesafesi"] = _takim_mesafesi(taze)
++	var geri_cekilme_kosulu := float(durum["can_orani"]) <= 0.35 or float(durum["olum_yogunlugu"]) >= 0.5
++	if _geri_cekilme_baslangici > -INF and simdi - _geri_cekilme_baslangici >= GERI_CEKILME_AZAMI_SN:
++		_geri_cekilme_baslangici = -INF
++		_geri_cekilme_soguma_bitisi = simdi + GERI_CEKILME_SOGUMA_SN
++	var geri_cekilme_izinli := simdi >= _geri_cekilme_soguma_bitisi
++	if geri_cekilme_kosulu and geri_cekilme_izinli and _geri_cekilme_baslangici == -INF:
++		_geri_cekilme_baslangici = simdi
++	durum["hayatta_kal_izinli"] = geri_cekilme_izinli
+ 	# Uyarlandı: YOK — glue: komutan ağırlıkları (host'ta doğrulanmış tek paket) kişilik ağırlığıyla çarpılır
+-	var agirlik: Dictionary = _utility.komutan_carp(_utility.profil_agirliklari(String(girdi.get("profile", VARSAYILAN_PROFIL))), girdi.get("komut_agirliklari", {}))
++	var strateji := String(girdi.get("komutan_strateji", "BALANCED"))
++	var uygulanan_strateji := "BALANCED" if strateji == "SEPARATE" and taze.size() < 2 else strateji
++	var komut_agirliklari: Dictionary = {} if uygulanan_strateji != strateji else girdi.get("komut_agirliklari", {})
++	var agirlik: Dictionary = _utility.komutan_carp(_utility.profil_agirliklari(String(girdi.get("profile", VARSAYILAN_PROFIL))), komut_agirliklari)
+ 	var karar: Dictionary = _utility.hedef_sec(durum, agirlik)
+ 	var plan_sonuc: Dictionary = _planlayici.planla(durum, String(karar["goal"]), seed)
+ 	var plan: Array = plan_sonuc.get("plan", VARSAYILAN_PLAN.duplicate())
+@@ -69,7 +84,9 @@ func karar_ver(girdi: Dictionary) -> Dictionary:
+ 		"authority": "host",
+ 		"target_id": int(hedef["player_id"]),
+ 		"goal": karar["goal"],
+-		"dusunce_kodu": karar["goal"],
++		"dusunce_kodu": "%s:%s" % [karar["goal"], karar["neden"]] if karar["goal"] == "hayatta_kal" else karar["goal"],
++		"neden": karar["neden"],
++		"strategy": uygulanan_strateji,
+ 		"scores": karar["scores"],
+ 		"plan": plan,
+ 		"max_depth": PLANLAYICI.MAX_DERINLIK,
+diff --git a/godot/main.gd b/godot/main.gd
+index e7ef2b0..a6b53b9 100644
+--- a/godot/main.gd
++++ b/godot/main.gd
+@@ -1477,6 +1477,10 @@ func _dusunce_etiketi_hazirla(n: Node3D) -> Label3D:
+ 
+ # Uyarlandı: YOK — glue: iç düşünce kodunu yalnız ekranda kısa Türkçe etikete çevirir
+ func _dusunce_gorunum_metni(kod: String) -> String:
++	if kod == "hayatta_kal:can_az":
++		return "Geri çekil: canım az"
++	if kod == "hayatta_kal:cok_kayip":
++		return "Geri çekil: çok kayıp"
+ 	return String(DUSUNCE_ETIKETLERI.get(kod, kod))
+ 
+ 
+@@ -1609,7 +1613,7 @@ func yaratik_zihni_adim(did: int, dt: float) -> Dictionary:
+ 		var dovus_durumu: Dictionary = _durum(pid)
+ 		algilananlar.append({"id": pid, "visible": d.pos.distance_to(o.position) <= ALGI_MESAFESI, "position": o.position, "blocking": bool(dovus_durumu.get("blok_aktif", false)), "stamina": float(dovus_durumu.get("stamina", 100.0))})
+ 	var olum_yogunlugu := float(dalga_olen) / float(dalga_toplam) if dalga_toplam > 0 else 0.0
+-	var karar: Dictionary = ajan.karar_ver({"host": true, "now": _simdi(), "enemy_id": did, "enemy_pos": d.pos, "seed": did, "players": algilananlar, "komut_agirliklari": komutan_agirliklari, "can_orani": float(d.get("can", DUSMAN_CAN)) / float(DUSMAN_CAN), "olum_yogunlugu": olum_yogunlugu, "ritim_duzenli": _saldiri_ritmi_ozeti().begins_with("duzenli")})
++	var karar: Dictionary = ajan.karar_ver({"host": true, "now": _simdi(), "enemy_id": did, "enemy_pos": d.pos, "seed": did, "players": algilananlar, "komutan_strateji": komutan_strateji, "komut_agirliklari": komutan_agirliklari, "can_orani": float(d.get("can", DUSMAN_CAN)) / float(DUSMAN_CAN), "olum_yogunlugu": olum_yogunlugu, "ritim_duzenli": _saldiri_ritmi_ozeti().begins_with("duzenli")})
+ 	var uygulanan_plan: Array = karar.get("plan", [])
+ 	var hedef_id := int(karar.get("target_id", -1))
+ 	var kod := String(karar.get("dusunce_kodu", karar.get("goal", "")))
+@@ -1650,7 +1654,9 @@ func _utility_logla(did: int, karar: Dictionary) -> void:
+ 	var secilen := String(karar.get("goal", ""))
+ 	if secilen == "":
+ 		secilen = "YOK neden=%s" % String(karar.get("code", "AI_NO_PLAN"))
+-	print("UTILITY did=%d strateji=%s secilen=%s skorlar=%s" % [did, komutan_strateji, secilen, ",".join(parcalar)])
++	var uygulanan_strateji := String(karar.get("strategy", komutan_strateji))
++	var strateji_metni := "%s->%s" % [komutan_strateji, uygulanan_strateji] if uygulanan_strateji != komutan_strateji else uygulanan_strateji
++	print("UTILITY did=%d strateji=%s secilen=%s neden=%s skorlar=%s" % [did, strateji_metni, secilen, String(karar.get("neden", "")), ",".join(parcalar)])
+ 
+ 
+ # Uyarlandı: YOK — glue: hedef yok sonucunu yaratık başına saniyede en çok bir kez görünür kılar
+diff --git a/godot/tests/calistir.gd b/godot/tests/calistir.gd
+index b21510b..02db25a 100644
+--- a/godot/tests/calistir.gd
++++ b/godot/tests/calistir.gd
+@@ -42,7 +42,7 @@ func _ana_kosucu() -> void:
+ 	var calistirilabilir := OS.get_executable_path()
+ 	var proje_yolu := ProjectSettings.globalize_path("res://")
+ 	var headless := DisplayServer.get_name() == "headless"
+-	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 22, "f220": 6}
++	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 22, "f220": 6, "f221": 6}
+ 	for suite in vaka_sayilari:
+ 		for vaka in vaka_sayilari[suite]:
+ 			var cikti: Array = []
+@@ -155,6 +155,8 @@ func _alt_kosucu(suite: String) -> void:
+ 			_f219_testleri()
+ 		"f220":
+ 			_f220_testleri()
++		"f221":
++			_f221_testleri()
+ 		_:
+ 			_basarisiz("suite_%s" % suite, "bilinmeyen suite")
+ 
+@@ -931,7 +933,7 @@ func _yaratik_zihni_testleri() -> void:
+ 		var ajan = _ai_nesne(AI_AJAN, v)
+ 		var sonuc = _cagir(ajan, "karar_ver", [{"host": true, "enemy_id": 31, "seed": 77, "players": [{"id": 1, "visible": true, "position": Vector3(0, 0, 3)}]}], v)
+ 		# F2.15: taban skor ölçeği yeniden dengelendi
+-		if sonuc != null: _esit_dogrula(v, sonuc, {"ok": true, "authority": "host", "target_id": 1, "goal": "yaklas", "dusunce_kodu": "yaklas", "scores": {"yaklas": 0.675, "tuket": 0.15, "hayatta_kal": 0.15, "ritmi_boz": 0.15, "takimi_ayir": 0.1}, "plan": ["hedefe_don", "yaklas"], "max_depth": 6})
++		if sonuc != null: _esit_dogrula(v, sonuc, {"ok": true, "authority": "host", "target_id": 1, "goal": "yaklas", "dusunce_kodu": "yaklas", "neden": "", "strategy": "BALANCED", "scores": {"yaklas": 0.675, "tuket": 0.15, "hayatta_kal": 0.15, "ritmi_boz": 0.15, "takimi_ayir": 0.1}, "plan": ["hedefe_don", "yaklas"], "max_depth": 6})
+ 
+ 	v = "AC_2_gorunmeyen_kesin_bilgi_sizmaz_ve_4sn_eski"
+ 	if _vaka_sec():
+@@ -2538,3 +2540,54 @@ func _f220_testleri() -> void:
+ 		var ajan_kaynagi = load("res://ai/yaratik_ajan.gd")
+ 		_esit_dogrula(v, float(main_kaynagi.YARATIK_SALDIRI_MENZILI) > float(ajan_kaynagi.DURMA_MESAFESI), true)
+ 
++
++# Uyarlandı: YOK — glue: F2.21 süreli geri çekilme, neden, strateji ve düşünce regresyonlarını sınar
++func _f221_testleri() -> void:
++	var oyuncu := [{"id": 1, "visible": true, "position": Vector3(0, 0, 3)}]
++	var ortak := {"host": true, "enemy_id": 221, "enemy_pos": Vector3.ZERO, "seed": 221, "players": oyuncu, "can_orani": 0.2}
++	var v := "F221_DORT_SANIYE_SONRA_YAKLAS"
++	if _vaka_sec():
++		var ajan = _ai_nesne(AI_AJAN, v)
++		ajan.karar_ver(ortak.merged({"now": 0.0}, true))
++		var sonuc: Dictionary = ajan.karar_ver(ortak.merged({"now": 4.0}, true))
++		_esit_dogrula(v, [sonuc.get("goal"), sonuc.get("dusunce_kodu")], ["yaklas", "yaklas"])
++
++	v = "F221_SOGUMADA_HAYATTA_KAL_SECILMEZ"
++	if _vaka_sec():
++		var ajan = _ai_nesne(AI_AJAN, v)
++		ajan.karar_ver(ortak.merged({"now": 0.0}, true))
++		ajan.karar_ver(ortak.merged({"now": 4.0}, true))
++		var sonuc: Dictionary = ajan.karar_ver(ortak.merged({"now": 7.0}, true))
++		_esit_dogrula(v, sonuc.get("goal") != "hayatta_kal", true)
++
++	v = "F221_SOGUMA_BITINCE_YENIDEN_TETIK"
++	if _vaka_sec():
++		var ajan = _ai_nesne(AI_AJAN, v)
++		ajan.karar_ver(ortak.merged({"now": 0.0}, true))
++		ajan.karar_ver(ortak.merged({"now": 4.0}, true))
++		var sonuc: Dictionary = ajan.karar_ver(ortak.merged({"now": 10.0}, true))
++		_esit_dogrula(v, sonuc.get("goal"), "hayatta_kal")
++
++	v = "F221_NEDEN_ALANI"
++	if _vaka_sec():
++		var can_ajan = _ai_nesne(AI_AJAN, v)
++		var kayip_ajan = _ai_nesne(AI_AJAN, v)
++		var can_sonuc: Dictionary = can_ajan.karar_ver(ortak.merged({"now": 0.0}, true))
++		var kayip_sonuc: Dictionary = kayip_ajan.karar_ver(ortak.merged({"now": 0.0, "can_orani": 1.0, "olum_yogunlugu": 0.5}, true))
++		_esit_dogrula(v, [can_sonuc.get("neden"), kayip_sonuc.get("neden")], ["can_az", "cok_kayip"])
++
++	v = "F221_TEK_OYUNCU_SEPARATE_BALANCED"
++	if _vaka_sec():
++		var agirlik := {"survive": 0.6, "blind_angle": 0.6, "exhaust": 0.6, "break_rhythm": 0.6, "separate": 2.0}
++		var tek = _ai_nesne(AI_AJAN, v)
++		var iki = _ai_nesne(AI_AJAN, v)
++		var tek_sonuc: Dictionary = tek.karar_ver({"host": true, "now": 0.0, "enemy_id": 1, "enemy_pos": Vector3.ZERO, "players": oyuncu, "komutan_strateji": "SEPARATE", "komut_agirliklari": agirlik})
++		var iki_sonuc: Dictionary = iki.karar_ver({"host": true, "now": 0.0, "enemy_id": 2, "enemy_pos": Vector3.ZERO, "players": oyuncu + [{"id": 2, "visible": true, "position": Vector3(2, 0, 3)}], "komutan_strateji": "SEPARATE", "komut_agirliklari": agirlik})
++		_esit_dogrula(v, [tek_sonuc.get("strategy"), iki_sonuc.get("strategy")], ["BALANCED", "SEPARATE"])
++
++	v = "F221_DUSUNCE_METNI_NEDEN"
++	if _vaka_sec():
++		var m = _dovus_sahne_kur()
++		_esit_dogrula(v, [m._dusunce_gorunum_metni("hayatta_kal:can_az"), m._dusunce_gorunum_metni("hayatta_kal:cok_kayip")], ["Geri çekil: canım az", "Geri çekil: çok kayıp"])
++		m.free()
++
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Select-String -Path godot/tests/calistir.gd -Pattern '\"score\"|hedef_sec.*\\)' | Where-Object {"'$_.Line -match '"'_esit_dogrula|sonuc'} | ForEach-Object { \""'$($_.LineNumber):$($_.Line)" }' in C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+ succeeded in 304ms:
+1446:		_esit_dogrula(v, [u.hedef_sec(durum, _d(ayir.get("goal_weights"))).get("goal"), u.hedef_sec(durum, _d(kor_nokta.get("goal_weights"))).get("goal")], ["takimi_ayir", "yaklas"])
+1470:			_esit_dogrula(v, u.hedef_sec(durum, agirlik).get("goal"), senaryo[2])
+1483:		var sonuc = u.hedef_sec({"oyuncu_sayisi": 2, "takim_mesafesi": 3.0, "stamina_band": "orta"}, balanced)
+1490:		_esit_dogrula(v, u.hedef_sec(durum, agirlik), u.hedef_sec(durum, agirlik))
+
+apply patch
+patch: completed
+C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite\DURUM.md
+diff --git a/DURUM.md b/DURUM.md
+index 7a4749e932b3a2bda443a22e4543590ff3805500..fe3f04f37c7dc897451c28222fda0a44a68b3437
+--- a/DURUM.md
++++ b/DURUM.md
+@@ -11,6 +11,7 @@
+ ## 2. Görev panosu
+ | # | Durum | Görev | Sahip | Not |
+ |---|---|---|---|---|
++| F2.21 | ✅ | Geri çekilme süresi, soğuma, neden ve tek oyuncu stratejisi | Codex | 4 sn azami + 6 sn soğuma; can_az/cok_kayip düşüncesi; tek oyuncuda SEPARATE→BALANCED; f221 6 vaka |
+ | F2.19.2 | ✅ | Vaka 21 yinelenen görünürlük kontrolü | Codex | Yinelenen kontrol kaldırıldı, iddia aynı güçte. 283/0, web inceleme 1. tur ONAY |
+ | 2026-12-15 | Claude | Akış düzeltmeleri (kullanıcı onayı): önce teşhis kuralı, işe göre yazıcı (Codex/Haiku), inceleme son-tur diff + ≤3 tur + yalnız CİDDİ engeller, ortak özet `araclar/agac_ozeti.py`, Codex kota algılama (exit 4) | Kanca ve kota algılama denendi; commit + push |
+ | 2026-12-15 | Claude | G2 doğrulandı: 247/0, kapı GEÇTİ, son kareler alındı; 6. web incelemesi RED (kalite önerileri) kullanıcı kararıyla G2.1 açık iş; pre-commit kancasına `KULLANICI_KARARI:` istisnası eklendi | commit + push |
+@@ -76,6 +77,7 @@
+ ## 6. Günlük (en yeni üstte; her ajan 1 satır ekler)
+ | Tarih | Kim | Ne yaptı | Sonuç / sonraki |
+ |---|---|---|---|
++| 2026-12-15 | Codex | F2.21 yaratık başına 4 sn geri çekilme, 6 sn soğuma, nedenli karar/düşünce ve tek oyuncuda SEPARATE→BALANCED ekledi | f221 6 vaka; CRLF ve statik diff kontrol edildi, Godot çalıştırılmadı, commit yapılmadı |
+ | 2026-12-15 | Codex | F2.19.2 vaka 21'de yinelenen `gorunmez_3b_menzil_disinda` kontrolünü kaldırdı | Kalan menzil kontrolü ve tüm ayırt edici iddialar korundu; 1 vaka, Godot çalıştırılmadı, commit yapılmadı |
+ | 2026-12-15 | Codex | F2.19.2 vaka 14 beklentisine gerçek `applied_plan` değeri eklendi | Tam eşitlik korundu; 1 vaka, `main.gd` değişmedi; Godot çalıştırma erişim engeline takıldı |
+ | 2026-12-15 | Codex | F2.19.1 son RED turunda vaka 21'i gerçek uygulanan plan ve kesin hareket konumuyla sertleştirdi | Algının yalnız 3B menzil koşulu kullandığı raporlandı; f219 22 vaka, Godot çalıştırılmadı, commit yapılmadı |
+diff --git a/godot/ai/utility_hedef_secici.gd b/godot/ai/utility_hedef_secici.gd
+index c4c824cfce4999d04c9148fae24ba9a697fccaec..1f8cfab20f775029da250f49e0fe72d26ef6a81d
+--- a/godot/ai/utility_hedef_secici.gd
++++ b/godot/ai/utility_hedef_secici.gd
+@@ -26,7 +26,10 @@
+ 	var olum_yogunlugu := clampf(float(durum.get("olum_yogunlugu", 0.0)), 0.0, 1.0)
+ 	var oyuncu_sayisi := int(durum.get("oyuncu_sayisi", 1))
+ 	var takim_mesafesi := float(durum.get("takim_mesafesi", INF))
+-	var hayatta_kal_tetikli := can_orani <= 0.35 or olum_yogunlugu >= 0.5
++	var hayatta_kal_tetikli := (can_orani <= 0.35 or olum_yogunlugu >= 0.5) and bool(durum.get("hayatta_kal_izinli", true))
++	var neden := ""
++	if hayatta_kal_tetikli:
++		neden = "can_az" if can_orani <= 0.35 else "cok_kayip"
+ 	var ayirma_tetikli := oyuncu_sayisi >= 2 and takim_mesafesi <= 5.0
+ 	var puanlar: Dictionary = {
+ 		"yaklas": (1.2 if blokluyor or gorus_disi_aci else 0.45) * _agirlik(agirliklar, "blind_angle"),
+@@ -42,7 +45,7 @@
+ 		if float(puanlar[hedef]) > en:
+ 			en = float(puanlar[hedef])
+ 			secilen = hedef
+-	return {"target_id": int(durum.get("target_id", -1)), "goal": secilen, "score": en, "scores": puanlar}
++	return {"target_id": int(durum.get("target_id", -1)), "goal": secilen, "score": en, "scores": puanlar, "neden": neden if secilen == "hayatta_kal" else ""}
+ 
+ 
+ # Uyarlandı: YOK — glue: profil adından ağırlık sözlüğü (varsayılan 1.0; üç profil)
+diff --git a/godot/ai/yaratik_ajan.gd b/godot/ai/yaratik_ajan.gd
+index daa9652277e24af214c5659faa980d5189b0fbc0..a664fbca53177edeeb28c515cbaf28c7f6b96a55
+--- a/godot/ai/yaratik_ajan.gd
++++ b/godot/ai/yaratik_ajan.gd
+@@ -12,6 +12,8 @@
+ const GUVENLI_MESAFE := 6.0
+ const VARSAYILAN_PLAN := ["gozle", "mesafe_koru"]
+ const VARSAYILAN_PROFIL := "KIR_ACISI"
++const GERI_CEKILME_AZAMI_SN := 4.0
++const GERI_CEKILME_SOGUMA_SN := 6.0
+ 
+ var _algi = ALGILAMA.new()
+ var _inanc = INANC.new()
+@@ -19,6 +21,8 @@
+ var _planlayici = PLANLAYICI.new()
+ var _bekleyen_plan: Dictionary = {}
+ var _uygulanan_plan: Dictionary = {}
++var _geri_cekilme_baslangici := -INF
++var _geri_cekilme_soguma_bitisi := -INF
+ 
+ 
+ # Uyarlandı: godot-goap/goap/agent.gd (MIT) — karar_ver: algı, hedef ve plan adımlarının host tarafında sırayla çalışması
+@@ -59,8 +63,19 @@
+ 	durum["olum_yogunlugu"] = float(girdi.get("olum_yogunlugu", 0.0))
+ 	durum["oyuncu_sayisi"] = taze.size()
+ 	durum["takim_mesafesi"] = _takim_mesafesi(taze)
++	var geri_cekilme_kosulu := float(durum["can_orani"]) <= 0.35 or float(durum["olum_yogunlugu"]) >= 0.5
++	if _geri_cekilme_baslangici > -INF and simdi - _geri_cekilme_baslangici >= GERI_CEKILME_AZAMI_SN:
++		_geri_cekilme_baslangici = -INF
++		_geri_cekilme_soguma_bitisi = simdi + GERI_CEKILME_SOGUMA_SN
++	var geri_cekilme_izinli := simdi >= _geri_cekilme_soguma_bitisi
++	if geri_cekilme_kosulu and geri_cekilme_izinli and _geri_cekilme_baslangici == -INF:
++		_geri_cekilme_baslangici = simdi
++	durum["hayatta_kal_izinli"] = geri_cekilme_izinli
+ 	# Uyarlandı: YOK — glue: komutan ağırlıkları (host'ta doğrulanmış tek paket) kişilik ağırlığıyla çarpılır
+-	var agirlik: Dictionary = _utility.komutan_carp(_utility.profil_agirliklari(String(girdi.get("profile", VARSAYILAN_PROFIL))), girdi.get("komut_agirliklari", {}))
++	var strateji := String(girdi.get("komutan_strateji", "BALANCED"))
++	var uygulanan_strateji := "BALANCED" if strateji == "SEPARATE" and taze.size() < 2 else strateji
++	var komut_agirliklari: Dictionary = {} if uygulanan_strateji != strateji else girdi.get("komut_agirliklari", {})
++	var agirlik: Dictionary = _utility.komutan_carp(_utility.profil_agirliklari(String(girdi.get("profile", VARSAYILAN_PROFIL))), komut_agirliklari)
+ 	var karar: Dictionary = _utility.hedef_sec(durum, agirlik)
+ 	var plan_sonuc: Dictionary = _planlayici.planla(durum, String(karar["goal"]), seed)
+ 	var plan: Array = plan_sonuc.get("plan", VARSAYILAN_PLAN.duplicate())
+@@ -69,7 +84,9 @@
+ 		"authority": "host",
+ 		"target_id": int(hedef["player_id"]),
+ 		"goal": karar["goal"],
+-		"dusunce_kodu": karar["goal"],
++		"dusunce_kodu": "%s:%s" % [karar["goal"], karar["neden"]] if karar["goal"] == "hayatta_kal" else karar["goal"],
++		"neden": karar["neden"],
++		"strategy": uygulanan_strateji,
+ 		"scores": karar["scores"],
+ 		"plan": plan,
+ 		"max_depth": PLANLAYICI.MAX_DERINLIK,
+diff --git a/godot/main.gd b/godot/main.gd
+index e7ef2b099433eb3f805061eb193764d58064b5f7..a6b53b9b68e5e416b7c53458e618a9f72373d645
+--- a/godot/main.gd
++++ b/godot/main.gd
+@@ -1477,6 +1477,10 @@
+ 
+ # Uyarlandı: YOK — glue: iç düşünce kodunu yalnız ekranda kısa Türkçe etikete çevirir
+ func _dusunce_gorunum_metni(kod: String) -> String:
++	if kod == "hayatta_kal:can_az":
++		return "Geri çekil: canım az"
++	if kod == "hayatta_kal:cok_kayip":
++		return "Geri çekil: çok kayıp"
+ 	return String(DUSUNCE_ETIKETLERI.get(kod, kod))
+ 
+ 
+@@ -1609,7 +1613,7 @@
+ 		var dovus_durumu: Dictionary = _durum(pid)
+ 		algilananlar.append({"id": pid, "visible": d.pos.distance_to(o.position) <= ALGI_MESAFESI, "position": o.position, "blocking": bool(dovus_durumu.get("blok_aktif", false)), "stamina": float(dovus_durumu.get("stamina", 100.0))})
+ 	var olum_yogunlugu := float(dalga_olen) / float(dalga_toplam) if dalga_toplam > 0 else 0.0
+-	var karar: Dictionary = ajan.karar_ver({"host": true, "now": _simdi(), "enemy_id": did, "enemy_pos": d.pos, "seed": did, "players": algilananlar, "komut_agirliklari": komutan_agirliklari, "can_orani": float(d.get("can", DUSMAN_CAN)) / float(DUSMAN_CAN), "olum_yogunlugu": olum_yogunlugu, "ritim_duzenli": _saldiri_ritmi_ozeti().begins_with("duzenli")})
++	var karar: Dictionary = ajan.karar_ver({"host": true, "now": _simdi(), "enemy_id": did, "enemy_pos": d.pos, "seed": did, "players": algilananlar, "komutan_strateji": komutan_strateji, "komut_agirliklari": komutan_agirliklari, "can_orani": float(d.get("can", DUSMAN_CAN)) / float(DUSMAN_CAN), "olum_yogunlugu": olum_yogunlugu, "ritim_duzenli": _saldiri_ritmi_ozeti().begins_with("duzenli")})
+ 	var uygulanan_plan: Array = karar.get("plan", [])
+ 	var hedef_id := int(karar.get("target_id", -1))
+ 	var kod := String(karar.get("dusunce_kodu", karar.get("goal", "")))
+@@ -1650,7 +1654,9 @@
+ 	var secilen := String(karar.get("goal", ""))
+ 	if secilen == "":
+ 		secilen = "YOK neden=%s" % String(karar.get("code", "AI_NO_PLAN"))
+-	print("UTILITY did=%d strateji=%s secilen=%s skorlar=%s" % [did, komutan_strateji, secilen, ",".join(parcalar)])
++	var uygulanan_strateji := String(karar.get("strategy", komutan_strateji))
++	var strateji_metni := "%s->%s" % [komutan_strateji, uygulanan_strateji] if uygulanan_strateji != komutan_strateji else uygulanan_strateji
++	print("UTILITY did=%d strateji=%s secilen=%s neden=%s skorlar=%s" % [did, strateji_metni, secilen, String(karar.get("neden", "")), ",".join(parcalar)])
+ 
+ 
+ # Uyarlandı: YOK — glue: hedef yok sonucunu yaratık başına saniyede en çok bir kez görünür kılar
+diff --git a/godot/tests/calistir.gd b/godot/tests/calistir.gd
+index b21510b71e6e4be93c378be08cf19a0dba7db547..02db25a7dc422af5b4d4707f00cd11eca74e7b7c
+--- a/godot/tests/calistir.gd
++++ b/godot/tests/calistir.gd
+@@ -42,7 +42,7 @@
+ 	var calistirilabilir := OS.get_executable_path()
+ 	var proje_yolu := ProjectSettings.globalize_path("res://")
+ 	var headless := DisplayServer.get_name() == "headless"
+-	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 22, "f220": 6}
++	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 22, "f220": 6, "f221": 6}
+ 	for suite in vaka_sayilari:
+ 		for vaka in vaka_sayilari[suite]:
+ 			var cikti: Array = []
+@@ -155,6 +155,8 @@
+ 			_f219_testleri()
+ 		"f220":
+ 			_f220_testleri()
++		"f221":
++			_f221_testleri()
+ 		_:
+ 			_basarisiz("suite_%s" % suite, "bilinmeyen suite")
+ 
+@@ -931,7 +933,7 @@
+ 		var ajan = _ai_nesne(AI_AJAN, v)
+ 		var sonuc = _cagir(ajan, "karar_ver", [{"host": true, "enemy_id": 31, "seed": 77, "players": [{"id": 1, "visible": true, "position": Vector3(0, 0, 3)}]}], v)
+ 		# F2.15: taban skor ölçeği yeniden dengelendi
+-		if sonuc != null: _esit_dogrula(v, sonuc, {"ok": true, "authority": "host", "target_id": 1, "goal": "yaklas", "dusunce_kodu": "yaklas", "scores": {"yaklas": 0.675, "tuket": 0.15, "hayatta_kal": 0.15, "ritmi_boz": 0.15, "takimi_ayir": 0.1}, "plan": ["hedefe_don", "yaklas"], "max_depth": 6})
++		if sonuc != null: _esit_dogrula(v, sonuc, {"ok": true, "authority": "host", "target_id": 1, "goal": "yaklas", "dusunce_kodu": "yaklas", "neden": "", "strategy": "BALANCED", "scores": {"yaklas": 0.675, "tuket": 0.15, "hayatta_kal": 0.15, "ritmi_boz": 0.15, "takimi_ayir": 0.1}, "plan": ["hedefe_don", "yaklas"], "max_depth": 6})
+ 
+ 	v = "AC_2_gorunmeyen_kesin_bilgi_sizmaz_ve_4sn_eski"
+ 	if _vaka_sec():
+@@ -2538,3 +2540,54 @@
+ 		var ajan_kaynagi = load("res://ai/yaratik_ajan.gd")
+ 		_esit_dogrula(v, float(main_kaynagi.YARATIK_SALDIRI_MENZILI) > float(ajan_kaynagi.DURMA_MESAFESI), true)
+ 
++
++# Uyarlandı: YOK — glue: F2.21 süreli geri çekilme, neden, strateji ve düşünce regresyonlarını sınar
++func _f221_testleri() -> void:
++	var oyuncu := [{"id": 1, "visible": true, "position": Vector3(0, 0, 3)}]
++	var ortak := {"host": true, "enemy_id": 221, "enemy_pos": Vector3.ZERO, "seed": 221, "players": oyuncu, "can_orani": 0.2}
++	var v := "F221_DORT_SANIYE_SONRA_YAKLAS"
++	if _vaka_sec():
++		var ajan = _ai_nesne(AI_AJAN, v)
++		ajan.karar_ver(ortak.merged({"now": 0.0}, true))
++		var sonuc: Dictionary = ajan.karar_ver(ortak.merged({"now": 4.0}, true))
++		_esit_dogrula(v, [sonuc.get("goal"), sonuc.get("dusunce_kodu")], ["yaklas", "yaklas"])
++
++	v = "F221_SOGUMADA_HAYATTA_KAL_SECILMEZ"
++	if _vaka_sec():
++		var ajan = _ai_nesne(AI_AJAN, v)
++		ajan.karar_ver(ortak.merged({"now": 0.0}, true))
++		ajan.karar_ver(ortak.merged({"now": 4.0}, true))
++		var sonuc: Dictionary = ajan.karar_ver(ortak.merged({"now": 7.0}, true))
++		_esit_dogrula(v, sonuc.get("goal") != "hayatta_kal", true)
++
++	v = "F221_SOGUMA_BITINCE_YENIDEN_TETIK"
++	if _vaka_sec():
++		var ajan = _ai_nesne(AI_AJAN, v)
++		ajan.karar_ver(ortak.merged({"now": 0.0}, true))
++		ajan.karar_ver(ortak.merged({"now": 4.0}, true))
++		var sonuc: Dictionary = ajan.karar_ver(ortak.merged({"now": 10.0}, true))
++		_esit_dogrula(v, sonuc.get("goal"), "hayatta_kal")
++
++	v = "F221_NEDEN_ALANI"
++	if _vaka_sec():
++		var can_ajan = _ai_nesne(AI_AJAN, v)
++		var kayip_ajan = _ai_nesne(AI_AJAN, v)
++		var can_sonuc: Dictionary = can_ajan.karar_ver(ortak.merged({"now": 0.0}, true))
++		var kayip_sonuc: Dictionary = kayip_ajan.karar_ver(ortak.merged({"now": 0.0, "can_orani": 1.0, "olum_yogunlugu": 0.5}, true))
++		_esit_dogrula(v, [can_sonuc.get("neden"), kayip_sonuc.get("neden")], ["can_az", "cok_kayip"])
++
++	v = "F221_TEK_OYUNCU_SEPARATE_BALANCED"
++	if _vaka_sec():
++		var agirlik := {"survive": 0.6, "blind_angle": 0.6, "exhaust": 0.6, "break_rhythm": 0.6, "separate": 2.0}
++		var tek = _ai_nesne(AI_AJAN, v)
++		var iki = _ai_nesne(AI_AJAN, v)
++		var tek_sonuc: Dictionary = tek.karar_ver({"host": true, "now": 0.0, "enemy_id": 1, "enemy_pos": Vector3.ZERO, "players": oyuncu, "komutan_strateji": "SEPARATE", "komut_agirliklari": agirlik})
++		var iki_sonuc: Dictionary = iki.karar_ver({"host": true, "now": 0.0, "enemy_id": 2, "enemy_pos": Vector3.ZERO, "players": oyuncu + [{"id": 2, "visible": true, "position": Vector3(2, 0, 3)}], "komutan_strateji": "SEPARATE", "komut_agirliklari": agirlik})
++		_esit_dogrula(v, [tek_sonuc.get("strategy"), iki_sonuc.get("strategy")], ["BALANCED", "SEPARATE"])
++
++	v = "F221_DUSUNCE_METNI_NEDEN"
++	if _vaka_sec():
++		var m = _dovus_sahne_kur()
++		_esit_dogrula(v, [m._dusunce_gorunum_metni("hayatta_kal:can_az"), m._dusunce_gorunum_metni("hayatta_kal:cok_kayip")], ["Geri çekil: canım az", "Geri çekil: çok kayıp"])
++		m.free()
++
+
+exec
+"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'git status --short; git diff --numstat; $m=(Get-Content godot/main.gd).Count; "main.gd lines=$m"; $files=@('"'godot/main.gd','godot/tests/calistir.gd'); foreach("'$f in $files){$b=[IO.File]::ReadAllBytes((Resolve-Path $f)); $lf=0;$crlf=0; for($i=0;$i -lt $b.Length;$i++){if($b[$i]-eq 10){$lf++;if($i-gt 0 -and $b[$i-1]-eq 13){$crlf++}}}; "$f CRLF=$crlf/$lf"}' in C:\Users\kuyus\OneDrive\Belgeler\Masaüstü\fortnite
+ succeeded in 667ms:
+warning: unable to access 'C:\Users\kuyus/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\kuyus/.config/git/ignore': Permission denied
+ M DURUM.md
+ M godot/ai/utility_hedef_secici.gd
+ M godot/ai/yaratik_ajan.gd
+ M godot/main.gd
+ M godot/tests/calistir.gd
+?? araclar/__pycache__/agac_ozeti.cpython-312.pyc
+?? artifacts/gorsel-tur/codex-g2.out.err.txt
+?? artifacts/gorsel-tur/codex-g2b.out.err.txt
+?? artifacts/gorsel-tur/codex-g2c.out.err.txt
+?? artifacts/gorsel-tur/codex-g2d.out.err.txt
+?? artifacts/gorsel-tur/codex-g2e.out.err.txt
+?? artifacts/gorsel-tur/codex-g2f.out.err.txt
+?? artifacts/gorsel-tur/codex-g2g.out.err.txt
+?? artifacts/gorsel-tur/codex-g2h.out.err.txt
+?? artifacts/gorsel-tur/codex-g2i.out.err.txt
+?? artifacts/gorsel-tur/codex-g2j.out.err.txt
+?? artifacts/gorsel-tur/codex-g2k.out.err.txt
+?? artifacts/gorsel-tur/codex-g2l.out.err.txt
+?? artifacts/gorsel-tur/codex-g2m.out.err.txt
+?? artifacts/gorsel-tur/codex-g2n.out.err.txt
+?? artifacts/gorsel-tur/codex-g2o.out.err.txt
+?? artifacts/gorsel-tur/codex-g2p.out.err.txt
+?? artifacts/gorsel-tur/codex-g2q.out.err.txt
+?? artifacts/gorsel-tur/codex-g2r.out.err.txt
+?? artifacts/gorsel-tur/codex-g2s.out.err.txt
+?? artifacts/yaratik-hasar/kanit/oyun_host.log
+?? artifacts/yaratik-karar/
+?? artifacts/yaratik-zihni/codex/f211.err.txt
+?? artifacts/yaratik-zihni/codex/f212.err.txt
+?? artifacts/yaratik-zihni/codex/f213.err.txt
+?? artifacts/yaratik-zihni/codex/f213b.err.txt
+?? artifacts/yaratik-zihni/codex/f214.err.txt
+?? artifacts/yaratik-zihni/codex/f214b.err.txt
+?? artifacts/yaratik-zihni/codex/f215.err.txt
+?? artifacts/yaratik-zihni/codex/f215b.err.txt
+?? artifacts/yaratik-zihni/codex/f215c.err.txt
+?? artifacts/yaratik-zihni/codex/f215d.err.txt
+?? artifacts/yaratik-zihni/codex/f216b.err.txt
+?? artifacts/yaratik-zihni/codex/f217.out.err.txt
+?? artifacts/yaratik-zihni/codex/f217b.out.err.txt
+?? artifacts/yaratik-zihni/codex/f217c.out.err.txt
+?? artifacts/yaratik-zihni/codex/f26a.out.err.txt
+?? artifacts/yaratik-zihni/codex/f26b.out.err.txt
+?? artifacts/yaratik-zihni/codex/f26c.out.err.txt
+?? artifacts/yaratik-zihni/codex/f28.err.txt
+?? artifacts/yaratik-zihni/codex/f28b.err.txt
+?? artifacts/yaratik-zihni/kanit/f28_host_150.png
+?? artifacts/yaratik-zihni/kanit/f28_host_180.png
+?? artifacts/yaratik-zihni/kanit/host_140.png
+?? artifacts/yaratik-zihni/kanit/istemci_140.png
+2	0	DURUM.md
+5	2	godot/ai/utility_hedef_secici.gd
+19	2	godot/ai/yaratik_ajan.gd
+8	2	godot/main.gd
+55	2	godot/tests/calistir.gd
+main.gd lines=2394
+godot/main.gd CRLF=2394/2394
+godot/tests/calistir.gd CRLF=2593/2593
+
+codex
+- `utility_hedef_secici.gd`: neden alanı eklendi — 6 vaka
+- `yaratik_ajan.gd`: 4 sn geri çekilme, 6 sn soğuma, SEPARATE→BALANCED — 6 vaka
+- `main.gd`: nedenli düşünce ve UTILITY logu — 6 vaka
+- `tests/calistir.gd`: yeni `f221` suite’i — 6 vaka
+- `DURUM.md`: F2.21 pano ve günlük güncellendi — Godot çalıştırılmadı
+tokens used
+66.629
+- `utility_hedef_secici.gd`: neden alanı eklendi — 6 vaka
+- `yaratik_ajan.gd`: 4 sn geri çekilme, 6 sn soğuma, SEPARATE→BALANCED — 6 vaka
+- `main.gd`: nedenli düşünce ve UTILITY logu — 6 vaka
+- `tests/calistir.gd`: yeni `f221` suite’i — 6 vaka
+- `DURUM.md`: F2.21 pano ve günlük güncellendi — Godot çalıştırılmadı

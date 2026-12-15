@@ -1,0 +1,1 @@
+- `godot/tests/calistir.gd`, `DURUM.md`: Rakip skor strateji ağırlığıyla yükseltildi; CRLF korundu; f221 10 vaka (Godot çalıştırılamadı).

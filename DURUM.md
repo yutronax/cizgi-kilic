@@ -11,7 +11,7 @@
 ## 2. Görev panosu
 | # | Durum | Görev | Sahip | Not |
 |---|---|---|---|---|
-| F2.21 | ✅ | Geri çekilme süresi, soğuma, neden ve tek oyuncu stratejisi | Codex | Soğumada koşul kalksa da hayatta_kal yarış dışı ve yaklas zorunlu; strateji ağırlıklı yüksek rakip skor başlangıcı doğrulandı; f221 10 vaka |
+| F2.21 | ✅ | Yaratıklar "Geri çekil"de takılıyordu | Codex | Kök neden: hayatta_kal tetiği (can ≤0.35 / ölüm yoğunluğu ≥0.5) süresiz; tek oyuncuda SEPARATE uygulanıyordu. Geri çekilme ≤4 sn + 6 sn soğuma (soğumada -INF, zorunlu yaklas), neden alanı, tek oyuncuda BALANCED, düşünce "Geri çekil: canım az". 293/0; inceleme 3 tur (RED, RED, ONAY). Canlı: geri çekil %65 → %11, hata 0, EVREN kare: neden yazısı görünüyor (`kanit/f221_geri_cekil.png`) |
 | F2.19.2 | ✅ | Vaka 21 yinelenen görünürlük kontrolü | Codex | Yinelenen kontrol kaldırıldı, iddia aynı güçte. 283/0, web inceleme 1. tur ONAY |
 | 2026-12-15 | Claude | Akış düzeltmeleri (kullanıcı onayı): önce teşhis kuralı, işe göre yazıcı (Codex/Haiku), inceleme son-tur diff + ≤3 tur + yalnız CİDDİ engeller, ortak özet `araclar/agac_ozeti.py`, Codex kota algılama (exit 4) | Kanca ve kota algılama denendi; commit + push |
 | 2026-12-15 | Claude | G2 doğrulandı: 247/0, kapı GEÇTİ, son kareler alındı; 6. web incelemesi RED (kalite önerileri) kullanıcı kararıyla G2.1 açık iş; pre-commit kancasına `KULLANICI_KARARI:` istisnası eklendi | commit + push |
@@ -91,6 +91,7 @@ Durum simgeleri: ⬜ yapılmadı · 🟡 sürüyor · ✅ bitti · ⏸ ertelendi
 | 2026-12-15 | Claude | F2.20 canlı 2 oyuncu koşusu: host/istemci hata 0, yaratık darbesi HASAR_OK ×10, takım canı %81'e düştü; EVREN kare TAMAM (`artifacts/yaratik-hasar/kanit/`). Not: --write-movie göreli yolda Godot çöküyor, mutlak yol ver | commit + push |
 | 2026-12-15 | Claude | F2.20 doğrulandı: 278/0, inceleme 2 turda ONAY | commit + push |
 | 2026-12-15 | Claude | A2.1 doğrulandı (278/0, inceleme ONAY). Antigravity CLI (agy 1.5.31) kuruldu, başsız duman testi geçti; `araclar/agy_calistir.sh` eklendi, yazıcı sırası Codex → agy → Haiku | commit + push |
+| 2026-12-15 | Claude | F2.21 doğrulandı: 293/0, inceleme ONAY, canlı tek oyuncu 60 sn hata 0, geri çekil %11 (önce %65) | commit + push |
 | 2026-12-15 | Codex | F2.20 2. tur web RED bulguları için yalnız test suite'i sertleştirildi: planner açıkken 3 m'den gerçek hareketle 1,2 m'de durup telegraf sonunda hasar, `_sunucu_adim` ile telegraf ilerletme ve hostta kuyruklanan saldırının istemcide ilerlememesi eklendi | F2.20 6 vaka; `main.gd` değişmedi, CRLF/statik kapsam kontrol edildi, Godot çalıştırılmadı, commit yapılmadı; Claude doğrulayacak |
 | 2026-12-15 | Codex | F2.20 yaratık saldırısı: ajan durma mesafesinden türetilen menzil, host-only telegraf, menzil dışı iptal ve darbe anında yaratık silme eklendi | 5 F2.20 regresyon vakası eklendi; CRLF/statik kapsam kontrol edildi, Godot çalıştırılmadı, commit yapılmadı; Claude doğrulayacak |
 | 2026-12-15 | Claude | A2 doğrulandı: 272/0, kapı GEÇTİ, 2 oyuncu koşusu hata 0, EVREN kare kontrolü TAMAM; inceleme 2. turda ONAY; ORTA bulgular A2.1 | commit + push |

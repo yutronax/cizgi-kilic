@@ -1,0 +1,4 @@
+- `utility_hedef_secici.gd`: Soğumada zorunlu `yaklas`; 9 vaka.
+- `yaratik_ajan.gd`: Durum temizliği ve başlangıç+10 sn bitiş; 9 vaka.
+- `calistir.gd`: F2.21 kontrolleri güçlendirildi; 9 vaka.
+- `DURUM.md`: Görev panosu ve günlük güncellendi; Godot çalıştırılmadı.

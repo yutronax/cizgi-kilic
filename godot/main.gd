@@ -1477,6 +1477,10 @@ func _dusunce_etiketi_hazirla(n: Node3D) -> Label3D:
 
 # Uyarlandı: YOK — glue: iç düşünce kodunu yalnız ekranda kısa Türkçe etikete çevirir
 func _dusunce_gorunum_metni(kod: String) -> String:
+	if kod == "hayatta_kal:can_az":
+		return "Geri çekil: canım az"
+	if kod == "hayatta_kal:cok_kayip":
+		return "Geri çekil: çok kayıp"
 	return String(DUSUNCE_ETIKETLERI.get(kod, kod))
 
 
@@ -1609,7 +1613,7 @@ func yaratik_zihni_adim(did: int, dt: float) -> Dictionary:
 		var dovus_durumu: Dictionary = _durum(pid)
 		algilananlar.append({"id": pid, "visible": d.pos.distance_to(o.position) <= ALGI_MESAFESI, "position": o.position, "blocking": bool(dovus_durumu.get("blok_aktif", false)), "stamina": float(dovus_durumu.get("stamina", 100.0))})
 	var olum_yogunlugu := float(dalga_olen) / float(dalga_toplam) if dalga_toplam > 0 else 0.0
-	var karar: Dictionary = ajan.karar_ver({"host": true, "now": _simdi(), "enemy_id": did, "enemy_pos": d.pos, "seed": did, "players": algilananlar, "komut_agirliklari": komutan_agirliklari, "can_orani": float(d.get("can", DUSMAN_CAN)) / float(DUSMAN_CAN), "olum_yogunlugu": olum_yogunlugu, "ritim_duzenli": _saldiri_ritmi_ozeti().begins_with("duzenli")})
+	var karar: Dictionary = ajan.karar_ver({"host": true, "now": _simdi(), "enemy_id": did, "enemy_pos": d.pos, "seed": did, "players": algilananlar, "komutan_strateji": komutan_strateji, "komut_agirliklari": komutan_agirliklari, "can_orani": float(d.get("can", DUSMAN_CAN)) / float(DUSMAN_CAN), "olum_yogunlugu": olum_yogunlugu, "ritim_duzenli": _saldiri_ritmi_ozeti().begins_with("duzenli")})
 	var uygulanan_plan: Array = karar.get("plan", [])
 	var hedef_id := int(karar.get("target_id", -1))
 	var kod := String(karar.get("dusunce_kodu", karar.get("goal", "")))
@@ -1650,7 +1654,9 @@ func _utility_logla(did: int, karar: Dictionary) -> void:
 	var secilen := String(karar.get("goal", ""))
 	if secilen == "":
 		secilen = "YOK neden=%s" % String(karar.get("code", "AI_NO_PLAN"))
-	print("UTILITY did=%d strateji=%s secilen=%s skorlar=%s" % [did, komutan_strateji, secilen, ",".join(parcalar)])
+	var uygulanan_strateji := String(karar.get("strategy", komutan_strateji))
+	var strateji_metni := "%s->%s" % [komutan_strateji, uygulanan_strateji] if uygulanan_strateji != komutan_strateji else uygulanan_strateji
+	print("UTILITY did=%d strateji=%s secilen=%s neden=%s skorlar=%s" % [did, strateji_metni, secilen, String(karar.get("neden", "")), ",".join(parcalar)])
 
 
 # Uyarlandı: YOK — glue: hedef yok sonucunu yaratık başına saniyede en çok bir kez görünür kılar

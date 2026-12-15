@@ -42,7 +42,7 @@ func _ana_kosucu() -> void:
 	var calistirilabilir := OS.get_executable_path()
 	var proje_yolu := ProjectSettings.globalize_path("res://")
 	var headless := DisplayServer.get_name() == "headless"
-	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 22, "f220": 6}
+	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 22, "f220": 6, "f221": 10}
 	for suite in vaka_sayilari:
 		for vaka in vaka_sayilari[suite]:
 			var cikti: Array = []
@@ -155,6 +155,8 @@ func _alt_kosucu(suite: String) -> void:
 			_f219_testleri()
 		"f220":
 			_f220_testleri()
+		"f221":
+			_f221_testleri()
 		_:
 			_basarisiz("suite_%s" % suite, "bilinmeyen suite")
 
@@ -931,7 +933,7 @@ func _yaratik_zihni_testleri() -> void:
 		var ajan = _ai_nesne(AI_AJAN, v)
 		var sonuc = _cagir(ajan, "karar_ver", [{"host": true, "enemy_id": 31, "seed": 77, "players": [{"id": 1, "visible": true, "position": Vector3(0, 0, 3)}]}], v)
 		# F2.15: taban skor ölçeği yeniden dengelendi
-		if sonuc != null: _esit_dogrula(v, sonuc, {"ok": true, "authority": "host", "target_id": 1, "goal": "yaklas", "dusunce_kodu": "yaklas", "scores": {"yaklas": 0.675, "tuket": 0.15, "hayatta_kal": 0.15, "ritmi_boz": 0.15, "takimi_ayir": 0.1}, "plan": ["hedefe_don", "yaklas"], "max_depth": 6})
+		if sonuc != null: _esit_dogrula(v, sonuc, {"ok": true, "authority": "host", "target_id": 1, "goal": "yaklas", "dusunce_kodu": "yaklas", "neden": "", "strategy": "BALANCED", "scores": {"yaklas": 0.675, "tuket": 0.15, "hayatta_kal": 0.15, "ritmi_boz": 0.15, "takimi_ayir": 0.1}, "plan": ["hedefe_don", "yaklas"], "max_depth": 6})
 
 	v = "AC_2_gorunmeyen_kesin_bilgi_sizmaz_ve_4sn_eski"
 	if _vaka_sec():
@@ -2537,4 +2539,90 @@ func _f220_testleri() -> void:
 		var main_kaynagi = load("res://main.gd")
 		var ajan_kaynagi = load("res://ai/yaratik_ajan.gd")
 		_esit_dogrula(v, float(main_kaynagi.YARATIK_SALDIRI_MENZILI) > float(ajan_kaynagi.DURMA_MESAFESI), true)
+
+
+# Uyarlandı: YOK — glue: F2.21 süreli geri çekilme, neden, strateji ve düşünce regresyonlarını sınar
+func _f221_testleri() -> void:
+	var oyuncu := [{"id": 1, "visible": true, "position": Vector3(0, 0, 3)}]
+	var ortak := {"host": true, "enemy_id": 221, "enemy_pos": Vector3.ZERO, "seed": 221, "players": oyuncu, "can_orani": 0.2}
+	var v := "F221_DORT_SANIYE_SONRA_YAKLAS"
+	if _vaka_sec():
+		var ajan = _ai_nesne(AI_AJAN, v)
+		var baslangic: Dictionary = ajan.karar_ver(ortak.merged({"now": 0.0}, true))
+		var sonuc: Dictionary = ajan.karar_ver(ortak.merged({"now": 4.0}, true))
+		_esit_dogrula(v, [baslangic.get("goal"), sonuc.get("goal"), sonuc.get("dusunce_kodu")], ["hayatta_kal", "yaklas", "yaklas"])
+
+	v = "F221_SOGUMADA_HAYATTA_KAL_SECILMEZ"
+	if _vaka_sec():
+		var ajan = _ai_nesne(AI_AJAN, v)
+		ajan.karar_ver(ortak.merged({"now": 0.0}, true))
+		ajan.karar_ver(ortak.merged({"now": 4.0}, true))
+		var sonuc: Dictionary = ajan.karar_ver(ortak.merged({"now": 7.0}, true))
+		_esit_dogrula(v, [sonuc.get("goal"), sonuc.get("scores", {}).get("hayatta_kal")], ["yaklas", -INF])
+
+	v = "F221_SOGUMADA_KOSUL_YOKKEN_HAYATTA_KAL_SECILMEZ"
+	if _vaka_sec():
+		var ajan = _ai_nesne(AI_AJAN, v)
+		ajan.karar_ver(ortak.merged({"now": 0.0}, true))
+		ajan.karar_ver(ortak.merged({"now": 4.0}, true))
+		var sonuc: Dictionary = ajan.karar_ver(ortak.merged({"now": 7.0, "can_orani": 1.0, "olum_yogunlugu": 0.0}, true))
+		_esit_dogrula(v, [sonuc.get("goal"), sonuc.get("scores", {}).get("hayatta_kal")], ["yaklas", -INF])
+
+	v = "F221_SOGUMA_BITINCE_YENIDEN_TETIK"
+	if _vaka_sec():
+		var ajan = _ai_nesne(AI_AJAN, v)
+		ajan.karar_ver(ortak.merged({"now": 0.0}, true))
+		ajan.karar_ver(ortak.merged({"now": 4.0}, true))
+		var sonuc: Dictionary = ajan.karar_ver(ortak.merged({"now": 10.0}, true))
+		_esit_dogrula(v, sonuc.get("goal"), "hayatta_kal")
+
+	v = "F221_NEDEN_ALANI"
+	if _vaka_sec():
+		var can_ajan = _ai_nesne(AI_AJAN, v)
+		var kayip_ajan = _ai_nesne(AI_AJAN, v)
+		var can_sonuc: Dictionary = can_ajan.karar_ver(ortak.merged({"now": 0.0}, true))
+		var kayip_sonuc: Dictionary = kayip_ajan.karar_ver(ortak.merged({"now": 0.0, "can_orani": 1.0, "olum_yogunlugu": 0.5}, true))
+		_esit_dogrula(v, [can_sonuc.get("neden"), kayip_sonuc.get("neden")], ["can_az", "cok_kayip"])
+
+	v = "F221_TEK_OYUNCU_SEPARATE_BALANCED"
+	if _vaka_sec():
+		var agirlik := {"survive": 0.6, "blind_angle": 0.6, "exhaust": 0.6, "break_rhythm": 0.6, "separate": 2.0}
+		var tek = _ai_nesne(AI_AJAN, v)
+		var iki = _ai_nesne(AI_AJAN, v)
+		var tek_sonuc: Dictionary = tek.karar_ver({"host": true, "now": 0.0, "enemy_id": 1, "enemy_pos": Vector3.ZERO, "players": oyuncu, "komutan_strateji": "SEPARATE", "komut_agirliklari": agirlik})
+		var iki_sonuc: Dictionary = iki.karar_ver({"host": true, "now": 0.0, "enemy_id": 2, "enemy_pos": Vector3.ZERO, "players": oyuncu + [{"id": 2, "visible": true, "position": Vector3(2, 0, 3)}], "komutan_strateji": "SEPARATE", "komut_agirliklari": agirlik})
+		var tek_skorlar: Dictionary = tek_sonuc.get("scores", {})
+		_esit_dogrula(v, [tek_sonuc.get("strategy"), tek_skorlar.get("yaklas"), tek_skorlar.get("hayatta_kal"), tek_skorlar.get("takimi_ayir"), iki_sonuc.get("strategy")], ["BALANCED", 0.675, 0.15, 0.1, "SEPARATE"])
+
+	v = "F221_KOSUL_KALKINCA_AKTIF_DURUM_TEMIZLENIR"
+	if _vaka_sec():
+		var ajan = _ai_nesne(AI_AJAN, v)
+		ajan.karar_ver(ortak.merged({"now": 0.0}, true))
+		ajan.karar_ver(ortak.merged({"now": 2.0, "can_orani": 1.0}, true))
+		var yeniden: Dictionary = ajan.karar_ver(ortak.merged({"now": 5.0}, true))
+		_esit_dogrula(v, yeniden.get("goal"), "hayatta_kal")
+
+	v = "F221_GEC_FARK_EDILEN_ASIMDA_SOGUMA_SABIT_BITER"
+	if _vaka_sec():
+		var ajan = _ai_nesne(AI_AJAN, v)
+		ajan.karar_ver(ortak.merged({"now": 0.0}, true))
+		ajan.karar_ver(ortak.merged({"now": 8.0}, true))
+		var sonuc: Dictionary = ajan.karar_ver(ortak.merged({"now": 10.0}, true))
+		_esit_dogrula(v, sonuc.get("goal"), "hayatta_kal")
+
+	v = "F221_SOGUMADA_YUKSEK_RAKIP_SKORA_RAGMEN_YAKLAS"
+	if _vaka_sec():
+		var ajan = _ai_nesne(AI_AJAN, v)
+		var yuksek_rakip := ortak.merged({"now": 0.0, "ritim_duzenli": true, "komut_agirliklari": {"survive": 3.0, "break_rhythm": 2.0}}, true)
+		var baslangic: Dictionary = ajan.karar_ver(yuksek_rakip)
+		var sonuc: Dictionary = ajan.karar_ver(yuksek_rakip.merged({"now": 4.0}, true))
+		var baslangic_skorlari: Dictionary = baslangic.get("scores", {})
+		var rakip_yaklastan_yuksek := float(baslangic_skorlari.get("ritmi_boz", -INF)) > float(baslangic_skorlari.get("yaklas", INF))
+		_esit_dogrula(v, [baslangic.get("goal"), rakip_yaklastan_yuksek, sonuc.get("goal"), sonuc.get("scores", {}).get("hayatta_kal")], ["hayatta_kal", true, "yaklas", -INF])
+
+	v = "F221_DUSUNCE_METNI_NEDEN"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		_esit_dogrula(v, [m._dusunce_gorunum_metni("hayatta_kal:can_az"), m._dusunce_gorunum_metni("hayatta_kal:cok_kayip")], ["Geri çekil: canım az", "Geri çekil: çok kayıp"])
+		m.free()
 

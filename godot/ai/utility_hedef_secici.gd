@@ -26,15 +26,22 @@ func hedef_sec(durum: Dictionary, agirliklar: Dictionary) -> Dictionary:
 	var olum_yogunlugu := clampf(float(durum.get("olum_yogunlugu", 0.0)), 0.0, 1.0)
 	var oyuncu_sayisi := int(durum.get("oyuncu_sayisi", 1))
 	var takim_mesafesi := float(durum.get("takim_mesafesi", INF))
-	var hayatta_kal_tetikli := can_orani <= 0.35 or olum_yogunlugu >= 0.5
+	var hayatta_kal_izinli := bool(durum.get("hayatta_kal_izinli", true))
+	var hayatta_kal_tetikli := (can_orani <= 0.35 or olum_yogunlugu >= 0.5) and hayatta_kal_izinli
+	var zorunlu_yaklas := bool(durum.get("geri_cekilme_zorunlu_yaklas", false))
+	var neden := ""
+	if hayatta_kal_tetikli:
+		neden = "can_az" if can_orani <= 0.35 else "cok_kayip"
 	var ayirma_tetikli := oyuncu_sayisi >= 2 and takim_mesafesi <= 5.0
 	var puanlar: Dictionary = {
 		"yaklas": (1.2 if blokluyor or gorus_disi_aci else 0.45) * _agirlik(agirliklar, "blind_angle"),
 		"tuket": (1.15 if stamina_bandi == "yuksek" else 0.15) * _agirlik(agirliklar, "exhaust"),
-		"hayatta_kal": (1.2 if hayatta_kal_tetikli else 0.15) * _agirlik(agirliklar, "survive"),
+		"hayatta_kal": -INF if zorunlu_yaklas or not hayatta_kal_izinli else (1.2 if hayatta_kal_tetikli else 0.15) * _agirlik(agirliklar, "survive"),
 		"ritmi_boz": (1.15 if ritim_duzenli else 0.15) * _agirlik(agirliklar, "break_rhythm"),
 		"takimi_ayir": (1.25 if ayirma_tetikli else 0.1) * _agirlik(agirliklar, "separate"),
 	}
+	if zorunlu_yaklas:
+		return {"target_id": int(durum.get("target_id", -1)), "goal": "yaklas", "score": puanlar["yaklas"], "scores": puanlar, "neden": ""}
 	var secilen := ""
 	var en: float = -INF
 	# Uyarlandı: YOK — glue: sabit sıra ile yalnız katı ">" karşılaştırması; eşitlikte alfabetik ilk kazanır (deterministik)
@@ -42,7 +49,7 @@ func hedef_sec(durum: Dictionary, agirliklar: Dictionary) -> Dictionary:
 		if float(puanlar[hedef]) > en:
 			en = float(puanlar[hedef])
 			secilen = hedef
-	return {"target_id": int(durum.get("target_id", -1)), "goal": secilen, "score": en, "scores": puanlar}
+	return {"target_id": int(durum.get("target_id", -1)), "goal": secilen, "score": en, "scores": puanlar, "neden": neden if secilen == "hayatta_kal" else ""}
 
 
 # Uyarlandı: YOK — glue: profil adından ağırlık sözlüğü (varsayılan 1.0; üç profil)

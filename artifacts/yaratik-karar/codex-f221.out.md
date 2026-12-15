@@ -1,0 +1,5 @@
+- `utility_hedef_secici.gd`: neden alanı eklendi — 6 vaka
+- `yaratik_ajan.gd`: 4 sn geri çekilme, 6 sn soğuma, SEPARATE→BALANCED — 6 vaka
+- `main.gd`: nedenli düşünce ve UTILITY logu — 6 vaka
+- `tests/calistir.gd`: yeni `f221` suite’i — 6 vaka
+- `DURUM.md`: F2.21 pano ve günlük güncellendi — Godot çalıştırılmadı

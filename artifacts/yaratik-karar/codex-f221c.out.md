@@ -1,0 +1,3 @@
+- `godot/ai/utility_hedef_secici.gd`: Soğumada `hayatta_kal` koşulsuz `-INF`; 10 vaka.
+- `godot/tests/calistir.gd`: Koşulsuz soğuma ve yüksek rakip skor kontrolleri eklendi; 10 vaka.
+- `DURUM.md`: Görev panosu/günlük güncellendi; Godot çalıştırılmadı.

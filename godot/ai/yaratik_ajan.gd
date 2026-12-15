@@ -12,6 +12,8 @@ const DURMA_MESAFESI := 1.2
 const GUVENLI_MESAFE := 6.0
 const VARSAYILAN_PLAN := ["gozle", "mesafe_koru"]
 const VARSAYILAN_PROFIL := "KIR_ACISI"
+const GERI_CEKILME_AZAMI_SN := 4.0
+const GERI_CEKILME_SOGUMA_SN := 6.0
 
 var _algi = ALGILAMA.new()
 var _inanc = INANC.new()
@@ -19,6 +21,8 @@ var _utility = UTILITY.new()
 var _planlayici = PLANLAYICI.new()
 var _bekleyen_plan: Dictionary = {}
 var _uygulanan_plan: Dictionary = {}
+var _geri_cekilme_baslangici := -INF
+var _geri_cekilme_soguma_bitisi := -INF
 
 
 # Uyarlandı: godot-goap/goap/agent.gd (MIT) — karar_ver: algı, hedef ve plan adımlarının host tarafında sırayla çalışması
@@ -59,8 +63,22 @@ func karar_ver(girdi: Dictionary) -> Dictionary:
 	durum["olum_yogunlugu"] = float(girdi.get("olum_yogunlugu", 0.0))
 	durum["oyuncu_sayisi"] = taze.size()
 	durum["takim_mesafesi"] = _takim_mesafesi(taze)
+	var geri_cekilme_kosulu := float(durum["can_orani"]) <= 0.35 or float(durum["olum_yogunlugu"]) >= 0.5
+	if not geri_cekilme_kosulu:
+		_geri_cekilme_baslangici = -INF
+	elif _geri_cekilme_baslangici > -INF and simdi - _geri_cekilme_baslangici >= GERI_CEKILME_AZAMI_SN:
+		_geri_cekilme_soguma_bitisi = _geri_cekilme_baslangici + GERI_CEKILME_AZAMI_SN + GERI_CEKILME_SOGUMA_SN
+		_geri_cekilme_baslangici = -INF
+	var geri_cekilme_izinli := simdi >= _geri_cekilme_soguma_bitisi
+	if geri_cekilme_kosulu and geri_cekilme_izinli and _geri_cekilme_baslangici == -INF:
+		_geri_cekilme_baslangici = simdi
+	durum["hayatta_kal_izinli"] = geri_cekilme_izinli
+	durum["geri_cekilme_zorunlu_yaklas"] = geri_cekilme_kosulu and not geri_cekilme_izinli
 	# Uyarlandı: YOK — glue: komutan ağırlıkları (host'ta doğrulanmış tek paket) kişilik ağırlığıyla çarpılır
-	var agirlik: Dictionary = _utility.komutan_carp(_utility.profil_agirliklari(String(girdi.get("profile", VARSAYILAN_PROFIL))), girdi.get("komut_agirliklari", {}))
+	var strateji := String(girdi.get("komutan_strateji", "BALANCED"))
+	var uygulanan_strateji := "BALANCED" if strateji == "SEPARATE" and taze.size() < 2 else strateji
+	var komut_agirliklari: Dictionary = {} if uygulanan_strateji != strateji else girdi.get("komut_agirliklari", {})
+	var agirlik: Dictionary = _utility.komutan_carp(_utility.profil_agirliklari(String(girdi.get("profile", VARSAYILAN_PROFIL))), komut_agirliklari)
 	var karar: Dictionary = _utility.hedef_sec(durum, agirlik)
 	var plan_sonuc: Dictionary = _planlayici.planla(durum, String(karar["goal"]), seed)
 	var plan: Array = plan_sonuc.get("plan", VARSAYILAN_PLAN.duplicate())
@@ -69,7 +87,9 @@ func karar_ver(girdi: Dictionary) -> Dictionary:
 		"authority": "host",
 		"target_id": int(hedef["player_id"]),
 		"goal": karar["goal"],
-		"dusunce_kodu": karar["goal"],
+		"dusunce_kodu": "%s:%s" % [karar["goal"], karar["neden"]] if karar["goal"] == "hayatta_kal" else karar["goal"],
+		"neden": karar["neden"],
+		"strategy": uygulanan_strateji,
 		"scores": karar["scores"],
 		"plan": plan,
 		"max_depth": PLANLAYICI.MAX_DERINLIK,
