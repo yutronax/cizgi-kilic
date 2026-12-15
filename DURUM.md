@@ -41,7 +41,7 @@
 | F2.20 | ✅ | Yaratıklar oyuncuya hasar veremiyor | Codex | Kök neden: hasar < 0.7 m ama yaratık 1.2 m'de duruyor; saldiri_planini_kuyrukla çağrılmıyordu. Menzil DURMA_MESAFESI + 0.15, host-only telegraf, menzil dışı iptal, darbe anında silme. 278/0; web inceleme 1. tur RED (planner açık yol testsiz) → 2. tur ONAY |
 | F2.20.1 | ✅ | F2.20 test sertleştirme | Codex | Planner vakası darbe öncesi can + telegraf başlangıcını, istemci vakası kuyruklanmış saldırının hasarsızlığını doğruluyor. 278/0, web inceleme 1. tur ONAY |
 | A2 | ✅ | Oyuncu konumları istemcilere gidiyor (co-op senkron) | Codex | durum() paketi tüm oyuncuların id/konum/yönünü taşıyor; yalnız istemci uygular, hedef saklanıp _process'te 15/sn yumuşatılır, kendi id atlanır. 272/0, kapı GEÇTİ, 2 oyuncu koşusu hata 0, EVREN kare: 2 oyuncu görünür. Web inceleme 1. tur RED (host uygulaması + kesikli yumuşatma) → 2. tur ONAY |
-| A2.1 | ⬜ | A2 test sertleştirme | | ChatGPT ORTA: host otoritesi testine uzak oyuncu (id 2) ekle; ilk 5 vaka eski _oyuncu_durum_uygula yerine yeni hedef/uygula yoluna bağlansın |
+| A2.1 | ✅ | A2 test sertleştirme | Codex | Host otoritesi vakasına uzak oyuncu (id 2) eklendi; ilk 5 vaka yeni hedef/yumuşatma yoluna bağlandı. 278/0, web inceleme 1. tur ONAY |
 | A1 | ✅ BİTTİ | DeepWiki bu repoyu dizine ekledi | Kullanıcı | Test: hiper stamina + EVREN anahtarı soruları grep ile doğrulandı. Push sonrası otomatik yeniden dizinleme belirsiz. |
 
 Durum simgeleri: ⬜ yapılmadı · 🟡 sürüyor · ✅ bitti · ⏸ ertelendi · ❌ iptal
@@ -73,6 +73,7 @@ Durum simgeleri: ⬜ yapılmadı · 🟡 sürüyor · ✅ bitti · ⏸ ertelendi
 ## 6. Günlük (en yeni üstte; her ajan 1 satır ekler)
 | Tarih | Kim | Ne yaptı | Sonuç / sonraki |
 |---|---|---|---|
+| 2026-12-15 | Codex | A2.1 yalnız a2 test suite'i sertleştirildi: host paketinde id 1 + id 2 otorite koruması ve ilk 5 vakada yeni hedef kaydı/karelik uygulama yolu doğrulandı | A2 vaka sayısı 8; beklentiler korunup güçlendirildi, oyun koduna dokunulmadı, Godot çalıştırılmadı, commit yapılmadı |
 | 2026-12-15 | Codex | F2.20.1 yalnız f220 test suite'i sertleştirildi: planner darbe öncesi can/telegraf ve istemcide başlangıç canının korunması açıkça doğrulandı | f220 6 vaka; oyun koduna dokunulmadı, Godot çalıştırılmadı, commit yapılmadı |
 | 2026-12-15 | Claude | F2.20 canlı 2 oyuncu koşusu: host/istemci hata 0, yaratık darbesi HASAR_OK ×10, takım canı %81'e düştü; EVREN kare TAMAM (`artifacts/yaratik-hasar/kanit/`). Not: --write-movie göreli yolda Godot çöküyor, mutlak yol ver | commit + push |
 | 2026-12-15 | Claude | F2.20 doğrulandı: 278/0, inceleme 2 turda ONAY | commit + push |

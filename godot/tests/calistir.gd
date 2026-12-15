@@ -1604,7 +1604,8 @@ func _a2_testleri() -> void:
 	if _vaka_sec():
 		var m = _dovus_sahne_kur()
 		m.oyuncular[1].position = Vector3(2, 0, 2)
-		m._oyuncu_durum_uygula(PackedInt32Array([1]), PackedVector3Array([Vector3(9, 0, 9)]), PackedFloat32Array([1.5]), 1, 1.0 / 60.0)
+		m._oyuncu_hedeflerini_kaydet(PackedInt32Array([1]), PackedVector3Array([Vector3(9, 0, 9)]), PackedFloat32Array([1.5]), 1)
+		m._oyuncu_hedeflerini_uygula(1.0 / 60.0)
 		_esit_dogrula(v, [m.oyuncular[1].position, m.oyuncular[1].rotation.y], [Vector3(2, 0, 2), 0.0])
 		m.free()
 
@@ -1613,7 +1614,8 @@ func _a2_testleri() -> void:
 		var m = _dovus_sahne_kur()
 		m._oyuncu_ekle(2)
 		m.oyuncular[2].position = Vector3.ZERO
-		m._oyuncu_durum_uygula(PackedInt32Array([2]), PackedVector3Array([Vector3(4, 0, 0)]), PackedFloat32Array([0.75]), 1, 1.0 / 30.0)
+		m._oyuncu_hedeflerini_kaydet(PackedInt32Array([2]), PackedVector3Array([Vector3(4, 0, 0)]), PackedFloat32Array([0.75]), 1)
+		m._oyuncu_hedeflerini_uygula(1.0 / 30.0)
 		_esit_dogrula(v, [m.oyuncular[2].position, m.oyuncular[2].rotation.y], [Vector3(2, 0, 0), 0.75])
 		m.free()
 
@@ -1627,16 +1629,21 @@ func _a2_testleri() -> void:
 	v = "A2_BILINMEYEN_ID_DUGUM_EKLER_COKMEZ"
 	if _vaka_sec():
 		var m = _dovus_sahne_kur()
-		m._oyuncu_durum_uygula(PackedInt32Array([7]), PackedVector3Array([Vector3(6, 0, 0)]), PackedFloat32Array([-1.0]), 1, 1.0)
+		m._oyuncu_hedeflerini_kaydet(PackedInt32Array([7]), PackedVector3Array([Vector3(6, 0, 0)]), PackedFloat32Array([-1.0]), 1)
+		m._oyuncu_hedeflerini_uygula(1.0)
 		_esit_dogrula(v, [m.oyuncular.has(7), m.oyuncular[7].position, m.oyuncular[7].rotation.y], [true, Vector3(6, 0, 0), -1.0])
 		m.free()
 
 	v = "A2_HOST_DURUM_OYUNCU_PAKETINI_UYGULAMAZ"
 	if _vaka_sec():
 		var m = _dovus_sahne_kur()
+		m._oyuncu_ekle(2)
 		m.oyuncular[1].position = Vector3(2, 0, 2)
-		m.durum(PackedInt32Array(), PackedVector3Array(), PackedByteArray(), 10, 0, 0, {}, "BALANCED", PackedInt32Array([1]), PackedVector3Array([Vector3(9, 0, 9)]), PackedFloat32Array([1.5]))
-		_esit_dogrula(v, [m.oyuncular[1].position, m.oyuncu_hedefleri.is_empty()], [Vector3(2, 0, 2), true])
+		m.oyuncular[1].rotation.y = 0.25
+		m.oyuncular[2].position = Vector3(4, 0, 4)
+		m.oyuncular[2].rotation.y = -0.5
+		m.durum(PackedInt32Array(), PackedVector3Array(), PackedByteArray(), 10, 0, 0, {}, "BALANCED", PackedInt32Array([1, 2]), PackedVector3Array([Vector3(9, 0, 9), Vector3(8, 0, 8)]), PackedFloat32Array([1.5, 1.25]))
+		_esit_dogrula(v, [m.oyuncular[1].position, m.oyuncular[1].rotation.y, m.oyuncular[2].position, m.oyuncular[2].rotation.y, m.oyuncu_hedefleri.is_empty()], [Vector3(2, 0, 2), 0.25, Vector3(4, 0, 4), -0.5, true])
 		m.free()
 
 	v = "A2_ISTEMCI_DURUM_HEDEF_KAYDEDER_PROCESS_YAKLASTIRIR"
