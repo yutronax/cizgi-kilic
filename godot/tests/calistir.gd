@@ -42,7 +42,7 @@ func _ana_kosucu() -> void:
 	var calistirilabilir := OS.get_executable_path()
 	var proje_yolu := ProjectSettings.globalize_path("res://")
 	var headless := DisplayServer.get_name() == "headless"
-	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 22, "f220": 6, "f221": 10, "f222": 7, "f223": 8, "f224": 6}
+	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 22, "f220": 6, "f221": 10, "f222": 7, "f223": 8, "f224": 6, "f225": 7}
 	for suite in vaka_sayilari:
 		for vaka in vaka_sayilari[suite]:
 			var cikti: Array = []
@@ -163,6 +163,8 @@ func _alt_kosucu(suite: String) -> void:
 			_f223_testleri()
 		"f224":
 			_f224_testleri()
+		"f225":
+			_f225_testleri()
 		_:
 			_basarisiz("suite_%s" % suite, "bilinmeyen suite")
 
@@ -939,7 +941,7 @@ func _yaratik_zihni_testleri() -> void:
 		var ajan = _ai_nesne(AI_AJAN, v)
 		var sonuc = _cagir(ajan, "karar_ver", [{"host": true, "enemy_id": 31, "seed": 77, "players": [{"id": 1, "visible": true, "position": Vector3(0, 0, 3)}]}], v)
 		# F2.15: taban skor ölçeği yeniden dengelendi
-		if sonuc != null: _esit_dogrula(v, sonuc, {"ok": true, "authority": "host", "target_id": 1, "goal": "yaklas", "dusunce_kodu": "yaklas", "neden": "", "strategy": "BALANCED", "scores": {"yaklas": 0.675, "tuket": 0.15, "hayatta_kal": 0.15, "ritmi_boz": 0.15, "takimi_ayir": 0.1}, "plan": ["hedefe_don", "yaklas"], "max_depth": 6, "gorus_icinde": true, "gorus_aci": 0.0})
+		if sonuc != null: _esit_dogrula(v, sonuc, {"ok": true, "authority": "host", "target_id": 1, "goal": "yaklas", "dusunce_kodu": "yaklas", "neden": "", "strategy": "BALANCED", "scores": {"yaklas": 0.675, "koru": 0.0, "tuket": 0.15, "hayatta_kal": 0.15, "ritmi_boz": 0.15, "takimi_ayir": 0.1}, "plan": ["hedefe_don", "yaklas"], "max_depth": 6, "gorus_icinde": true, "gorus_aci": 0.0})
 
 	v = "AC_2_gorunmeyen_kesin_bilgi_sizmaz_ve_4sn_eski"
 	if _vaka_sec():
@@ -2922,3 +2924,60 @@ func _f224_testleri() -> void:
 		m.free()
 
 
+func _f225_testleri() -> void:
+	var utility_betik := load("res://ai/utility_hedef_secici.gd")
+	var ajan_betik := load("res://ai/yaratik_ajan.gd")
+	var dost := {"id": 2, "pos": Vector3(4, 0, 0), "tehdit_pos": Vector3(8, 0, 0)}
+	var v := "F225_YARALI_YOKSA_KORU_SECILMEZ"
+	if _vaka_sec():
+		var u = utility_betik.new()
+		var sonuc = u.hedef_sec({"target_id": 1, "can_orani": 1.0, "yarali_dost": {}}, {})
+		_esit_dogrula(v, [sonuc["goal"] != "koru", float(sonuc["scores"]["koru"])], [true, 0.0])
+
+	v = "F225_YARALI_MENZILDE_KORU_SECILIR"
+	if _vaka_sec():
+		var u = utility_betik.new()
+		var sonuc = u.hedef_sec({"target_id": 1, "can_orani": 1.0, "yarali_dost": dost}, {})
+		var ajan = ajan_betik.new()
+		var hareket: Vector3 = ajan.hareket_hesapla(Vector3.ZERO, Vector3(8, 0, 0), 100.0, 1.0, ["koru"], [], INF, dost)
+		_esit_dogrula(v, [sonuc["goal"], hareket.is_equal_approx(Vector3(5.5, 0, 0))], ["koru", true])
+
+	v = "F225_KORUYUCU_1_6_HIZLA_HAREKET"
+	if _vaka_sec():
+		var ajan = ajan_betik.new()
+		var uzak_dost := {"id": 2, "pos": Vector3(10, 0, 0), "tehdit_pos": Vector3(20, 0, 0)}
+		var hareket: Vector3 = ajan.hareket_hesapla(Vector3.ZERO, Vector3(20, 0, 0), 1.0, 1.0, ["koru"], [], INF, uzak_dost)
+		_esit_dogrula(v, hareket.is_equal_approx(Vector3(1.6, 0, 0)), true)
+
+	v = "F225_EN_COK_IKI_KORUYUCU"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m.sunucu_dusman = {
+			1: {"pos": Vector3(0, 0, 0), "can": 10.0},
+			2: {"pos": Vector3(1, 0, 0), "can": 50.0, "koruma_hedefi": 1},
+			3: {"pos": Vector3(0, 0, 1), "can": 50.0, "koruma_hedefi": 1},
+			4: {"pos": Vector3(2, 0, 0), "can": 50.0},
+		}
+		var dolu: Dictionary = m._yarali_dost_bul(4, Vector3(2, 0, 0))
+		m.sunucu_dusman[3].erase("koruma_hedefi")
+		var bir: Dictionary = m._yarali_dost_bul(4, Vector3(2, 0, 0))
+		m.free()
+		_esit_dogrula(v, [dolu.is_empty(), bir.get("id", -1)], [true, 1])
+
+	v = "F225_KENDISI_YARALIYSA_KORU_SECILMEZ"
+	if _vaka_sec():
+		var u = utility_betik.new()
+		var sonuc = u.hedef_sec({"target_id": 1, "can_orani": 0.2, "yarali_dost": dost}, {})
+		_esit_dogrula(v, [sonuc["goal"] != "koru", float(sonuc["scores"]["koru"])], [true, 0.0])
+
+	v = "F225_SOGUMADA_ZORUNLU_YAKLAS_KORU_YOK"
+	if _vaka_sec():
+		var u = utility_betik.new()
+		var sonuc = u.hedef_sec({"target_id": 1, "can_orani": 1.0, "yarali_dost": dost, "geri_cekilme_zorunlu_yaklas": true}, {})
+		_esit_dogrula(v, [sonuc["goal"], float(sonuc["scores"]["koru"])], ["yaklas", 0.0])
+
+	v = "F225_ISTEMCIDE_KARAR_HESAPLANMAZ"
+	if _vaka_sec():
+		var ajan = ajan_betik.new()
+		var sonuc = ajan.karar_ver({"host": false, "yarali_dost": dost, "rpc_state": {"dusunce_kodu": "koru"}})
+		_esit_dogrula(v, [sonuc.get("authority"), sonuc.has("goal"), sonuc.get("dusunce_kodu")], ["replica", false, "koru"])

@@ -14,6 +14,8 @@ const VARSAYILAN_PLAN := ["gozle", "mesafe_koru"]
 const VARSAYILAN_PROFIL := "KIR_ACISI"
 const GERI_CEKILME_AZAMI_SN := 4.0
 const GERI_CEKILME_SOGUMA_SN := 6.0
+const KORU_HIZ_CARPANI := 1.6
+const KORU_MESAFESI := 1.5
 
 var _algi = ALGILAMA.new()
 var _inanc = INANC.new()
@@ -86,6 +88,8 @@ func karar_ver(girdi: Dictionary) -> Dictionary:
 		_geri_cekilme_baslangici = simdi
 	durum["hayatta_kal_izinli"] = geri_cekilme_izinli
 	durum["geri_cekilme_zorunlu_yaklas"] = geri_cekilme_kosulu and not geri_cekilme_izinli
+	var yarali_dost: Dictionary = girdi.get("yarali_dost", {})
+	durum["yarali_dost"] = yarali_dost
 	# Uyarlandı: YOK — glue: komutan ağırlıkları (host'ta doğrulanmış tek paket) kişilik ağırlığıyla çarpılır
 	var strateji := String(girdi.get("komutan_strateji", "BALANCED"))
 	var uygulanan_strateji := "BALANCED" if strateji == "SEPARATE" and taze.size() < 2 else strateji
@@ -172,13 +176,20 @@ func saldiri_planini_kuyrukla(_simdi: float, animasyon_suruyor: bool, plan: Dict
 
 
 # Uyarlandı: godot-goap/goap/actions/find_cover.gd (MIT) — perform/get_cost deseni: plan kararı harekete çevrilir; öncelik mesafe_koru > takimi_ayir > yaklas/tuket_hamle/ritmi_boz, gozle ve boş plan hareketsiz; yeniden yazıldı (F2.19)
-func hareket_hesapla(konum: Vector3, hedef: Vector3, hiz: float, dt: float, plan: Array, diger_oyuncular: Array = [], arena_yaricap: float = INF) -> Vector3:
+func hareket_hesapla(konum: Vector3, hedef: Vector3, hiz: float, dt: float, plan: Array, diger_oyuncular: Array = [], arena_yaricap: float = INF, yarali_dost: Dictionary = {}) -> Vector3:
 	var adim: float = hiz * dt
 	var hedef_xz: Vector3 = Vector3(hedef.x, konum.y, hedef.z)
 	var fark: Vector3 = hedef_xz - konum
 	var mesafe: float = fark.length()
 	var sonuc: Vector3 = konum
-	if plan.has("mesafe_koru"):
+	if plan.has("koru") and not yarali_dost.is_empty():
+		var dost_pos: Vector3 = yarali_dost.get("pos", konum)
+		var tehdit_pos: Vector3 = yarali_dost.get("tehdit_pos", hedef)
+		var fark_tehdit: Vector3 = Vector3(tehdit_pos.x - dost_pos.x, 0.0, tehdit_pos.z - dost_pos.z)
+		var yon: Vector3 = fark_tehdit.normalized() if fark_tehdit.length() > 0.0001 else Vector3(1, 0, 0)
+		var ara_nokta: Vector3 = Vector3(dost_pos.x, konum.y, dost_pos.z) + yon * KORU_MESAFESI
+		sonuc = konum.move_toward(ara_nokta, adim * KORU_HIZ_CARPANI)
+	elif plan.has("mesafe_koru"):
 		# F2.19 2. tur: mesafe >= GUVENLI_MESAFE ise yerinde durur; diger dallara gecilmez (salinim onlenir)
 		if mesafe < GUVENLI_MESAFE:
 			var geri: Vector3 = -fark

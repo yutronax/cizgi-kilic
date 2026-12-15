@@ -6,7 +6,8 @@ const PROFILLER := {
 	"NEFES_VERGICISI": {"exhaust": 1.5},
 	"KILIC_YANKISI": {"break_rhythm": 1.5},
 }
-const HEDEF_SIRASI := ["hayatta_kal", "ritmi_boz", "takimi_ayir", "tuket", "yaklas"]
+const HEDEF_SIRASI := ["koru", "hayatta_kal", "ritmi_boz", "takimi_ayir", "tuket", "yaklas"]
+const KORU_TABAN := 1.5
 const GORUS_DISI_YAKLAS_CARPAN := 1.4
 const GORUS_ICINDE_HAYATTA_KAL_EK := 0.3
 const GORUS_ICINDE_CAN_ESIK := 0.5
@@ -17,6 +18,7 @@ const GOAL_WEIGHT_TO_GOAL := {
 	"exhaust": "tuket",
 	"break_rhythm": "ritmi_boz",
 	"separate": "takimi_ayir",
+	"protect": "koru",
 }
 
 
@@ -36,11 +38,14 @@ func hedef_sec(durum: Dictionary, agirliklar: Dictionary) -> Dictionary:
 	var hayatta_kal_izinli := bool(durum.get("hayatta_kal_izinli", true))
 	var hayatta_kal_tetikli := (can_orani <= 0.35 or olum_yogunlugu >= 0.5) and hayatta_kal_izinli
 	var zorunlu_yaklas := bool(durum.get("geri_cekilme_zorunlu_yaklas", false))
+	var yarali_dost: Dictionary = durum.get("yarali_dost", {})
+	var koru_tetikli: bool = not yarali_dost.is_empty() and can_orani > 0.35 and not zorunlu_yaklas
 	var neden := ""
 	if hayatta_kal_tetikli:
 		neden = "can_az" if can_orani <= 0.35 else "cok_kayip"
 	var ayirma_tetikli := oyuncu_sayisi >= 2 and takim_mesafesi <= 5.0
 	var puanlar: Dictionary = {
+		"koru": (KORU_TABAN * _agirlik(agirliklar, "protect")) if koru_tetikli else 0.0,
 		"yaklas": (1.2 if blokluyor or gorus_disi else 0.45) * _agirlik(agirliklar, "blind_angle"),
 		"tuket": (1.15 if stamina_bandi == "yuksek" else 0.15) * _agirlik(agirliklar, "exhaust"),
 		"hayatta_kal": -INF if zorunlu_yaklas or not hayatta_kal_izinli else (1.2 if hayatta_kal_tetikli else 0.15) * _agirlik(agirliklar, "survive"),

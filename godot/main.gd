@@ -51,6 +51,9 @@ const HIPER_MALIYET := 20.0           # hiper stamina maliyeti (ATDD AC-2)
 const HIPER_ESIK := 50.0              # hiper için gereken minimum stamina (ATDD AC-2: > 50)
 const DUSMAN_CAN := 50                # düşman canı (normal 25 + iki vuruş; hiper 40)
 const YARATIK_YENILENME_HIZI := float(DUSMAN_CAN) * 0.08
+const KORUYUCU_AZAMI := 2               # bir yaralı dostu en çok bu kadar yaratık korur
+const KORUMA_MENZILI := 8.0             # yaralı dost bu mesafe içindeyse koruma adayıdır (m)
+const YARALI_ESIK := 0.35               # can oranı bu değerin altındaysa yaralı sayılır
 const NORMAL_MENZIL := 2.2            # normal/hiper menzil (ATDD)
 const NORMAL_ACI := 100.0             # normal/hiper yay toplam açısı (ATDD)
 const DOVUS := preload("res://dovus.gd")
@@ -76,7 +79,7 @@ const YARATIK_SALDIRI_BEKLEME_SN := 1.2
 const YARATIK_GERI_SEKME_M := 0.6
 const DUSUNCE_ETIKETLERI := {
 	"yaklas": "Yaklaş", "takimi_ayir": "Ayır", "tuket": "Yor",
-	"ritmi_boz": "Ritmi boz", "hayatta_kal": "Geri çekil", "gozle": "Gözle",
+	"ritmi_boz": "Ritmi boz", "hayatta_kal": "Geri çekil", "gozle": "Gözle", "koru": "Koru!",
 }
 const RENKLER_ESKI := [Color(0.3, 0.6, 1), Color(1, 0.4, 0.3), Color(0.4, 0.9, 0.4), Color(0.9, 0.5, 1)]
 const RENKLER := [Color(0.43, 0.62, 0.82), Color(0.82, 0.51, 0.45), Color(0.54, 0.78, 0.54), Color(0.76, 0.57, 0.80)]
@@ -1645,6 +1648,7 @@ func yaratik_zihni_adim(did: int, dt: float) -> Dictionary:
 	if not yaratik_ajanlari.has(did):
 		yaratik_ajanlari[did] = YARATIK_AJAN.new()
 	var ajan = yaratik_ajanlari[did]
+	var yarali_dost: Dictionary = _yarali_dost_bul(did, d.pos)
 	var algilananlar: Array = []
 	for pid in oyuncular:
 		var o: Node3D = oyuncular[pid]
@@ -1652,8 +1656,11 @@ func yaratik_zihni_adim(did: int, dt: float) -> Dictionary:
 		var gorus: Dictionary = _yaratik_gorus_bilgisi(o, d.pos)
 		algilananlar.append({"id": pid, "visible": d.pos.distance_to(o.position) <= ALGI_MESAFESI, "position": o.position, "blocking": bool(dovus_durumu.get("blok_aktif", false)), "stamina": float(dovus_durumu.get("stamina", 100.0)), "gorus_icinde": bool(gorus["gorus_icinde"]), "gorus_aci": float(gorus["gorus_aci"])})
 	var olum_yogunlugu := float(dalga_olen) / float(dalga_toplam) if dalga_toplam > 0 else 0.0
-	var karar: Dictionary = ajan.karar_ver({"host": true, "now": _simdi(), "enemy_id": did, "enemy_pos": d.pos, "seed": did, "players": algilananlar, "komutan_strateji": komutan_strateji, "komut_agirliklari": komutan_agirliklari, "can_orani": float(d.get("can", DUSMAN_CAN)) / float(DUSMAN_CAN), "olum_yogunlugu": olum_yogunlugu, "ritim_duzenli": _saldiri_ritmi_ozeti().begins_with("duzenli")})
+	var karar: Dictionary = ajan.karar_ver({"host": true, "now": _simdi(), "enemy_id": did, "enemy_pos": d.pos, "seed": did, "players": algilananlar, "komutan_strateji": komutan_strateji, "komut_agirliklari": komutan_agirliklari, "can_orani": float(d.get("can", DUSMAN_CAN)) / float(DUSMAN_CAN), "olum_yogunlugu": olum_yogunlugu, "ritim_duzenli": _saldiri_ritmi_ozeti().begins_with("duzenli"), "yarali_dost": yarali_dost})
 	var uygulanan_plan: Array = karar.get("plan", [])
+	var koruyor: bool = uygulanan_plan.has("koru") and not yarali_dost.is_empty()
+	d["koruma_hedefi"] = int(yarali_dost.get("id", -1)) if koruyor else -1
+	var koru_dost: Dictionary = yarali_dost if koruyor else {}
 	var hedef_id := int(karar.get("target_id", -1))
 	var kod := String(karar.get("dusunce_kodu", karar.get("goal", "")))
 	if kod != "" and kod != String(d.get("dusunce_kodu", "")):
@@ -1669,7 +1676,7 @@ func yaratik_zihni_adim(did: int, dt: float) -> Dictionary:
 		for a in algilananlar:
 			if bool(a["visible"]) and int(a["id"]) != hedef_id:
 				diger_konumlar.append(a["position"])
-		d.pos = ajan.hareket_hesapla(d.pos, oyuncular[hedef_id].position, hiz, dt, uygulanan_plan, diger_konumlar, ARENA_APOTEM - 0.8)
+		d.pos = ajan.hareket_hesapla(d.pos, oyuncular[hedef_id].position, hiz, dt, uygulanan_plan, diger_konumlar, ARENA_APOTEM - 0.8, koru_dost)
 		hareket = d.pos.distance_to(eski) > 0.0001
 	if uygulanan_plan.has("mesafe_koru") or String(karar.get("goal", "")) == "hayatta_kal":
 		d["can"] = minf(float(DUSMAN_CAN), float(d.get("can", DUSMAN_CAN)) + YARATIK_YENILENME_HIZI * dt)
@@ -1680,6 +1687,54 @@ func yaratik_zihni_adim(did: int, dt: float) -> Dictionary:
 		d.pos = d.pos.move_toward(arama_hedefi, arama_hizi * dt)
 		hareket = d.pos.distance_to(arama_eski) > 0.0001
 	return {"authority": "host", "perceived_player_id": hedef_id, "agent_moved": hareket, "applied_plan": uygulanan_plan.duplicate()}
+
+
+# Uyarlandı: YOK — glue: host'ta en yakın yaralı dostu (can ≤ YARALI_ESIK, KORUMA_MENZILI içinde) ve ona en yakın oyuncuyu bulur; KORUYUCU_AZAMI doluysa aday değildir
+func _yarali_dost_bul(did: int, konum: Vector3) -> Dictionary:
+	var secilen_id := -1
+	var secilen_mesafe := INF
+	for k: Variant in sunucu_dusman.keys():
+		var dost_id: int = int(k)
+		if dost_id == did:
+			continue
+		var dost: Dictionary = sunucu_dusman[dost_id]
+		if float(dost.get("can", DUSMAN_CAN)) / float(DUSMAN_CAN) > YARALI_ESIK:
+			continue
+		var mesafe: float = konum.distance_to(dost["pos"])
+		if mesafe > KORUMA_MENZILI or mesafe >= secilen_mesafe:
+			continue
+		if _koruyucu_sayisi(dost_id, did) >= KORUYUCU_AZAMI:
+			continue
+		secilen_id = dost_id
+		secilen_mesafe = mesafe
+	if secilen_id == -1:
+		return {}
+	var yarali_pos: Vector3 = sunucu_dusman[secilen_id]["pos"]
+	var tehdit_id := -1
+	var tehdit_mesafe := INF
+	var tehdit_pos := Vector3.ZERO
+	for pid: Variant in oyuncular.keys():
+		var o: Node3D = oyuncular[pid]
+		var md: float = yarali_pos.distance_to(o.position)
+		if md < tehdit_mesafe:
+			tehdit_mesafe = md
+			tehdit_pos = o.position
+			tehdit_id = int(pid)
+	if tehdit_id == -1:
+		return {}
+	return {"id": secilen_id, "pos": yarali_pos, "tehdit_pos": tehdit_pos}
+
+
+# Uyarlandı: YOK — glue: yaralı dostu koruyan (koruma_hedefi) diğer yaratık sayısı; kendisi sayılmaz
+func _koruyucu_sayisi(yarali_id: int, haric_id: int) -> int:
+	var sayi := 0
+	for k: Variant in sunucu_dusman.keys():
+		if int(k) == haric_id:
+			continue
+		var kayit: Dictionary = sunucu_dusman[k]
+		if int(kayit.get("koruma_hedefi", -1)) == yarali_id:
+			sayi += 1
+	return sayi
 
 
 var son_utility_log: String = ""

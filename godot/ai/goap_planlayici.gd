@@ -10,6 +10,7 @@ const EYLEMLER := {
 	"tuket_hamle": {"onkosul": ["hedef_menzilde"], "etki": ["hedef_yoruldu"], "maliyet": 3},
 	"ritmi_boz": {"onkosul": ["hedef_menzilde"], "etki": ["ritim_bozuldu"], "maliyet": 3},
 	"takimi_ayir": {"onkosul": ["hedef_var"], "etki": ["takim_ayrildi"], "maliyet": 2},
+	"koru": {"onkosul": ["hedef_var"], "etki": ["dost_korundu"], "maliyet": 1},
 }
 const HEDEFLER := {
 	"yaklas": "hedef_menzilde",
@@ -17,6 +18,7 @@ const HEDEFLER := {
 	"hayatta_kal": "guvenli_mesafe",
 	"ritmi_boz": "ritim_bozuldu",
 	"takimi_ayir": "takim_ayrildi",
+	"koru": "dost_korundu",
 }
 const MAKS_MALIYET := 1000000
 

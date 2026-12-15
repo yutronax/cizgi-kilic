@@ -14,3 +14,6 @@
 ## 2026-12-15 22:18 inceleme 4cf73baccc11
 [ORTA] tests/calistir.gd:2910 — F224_IKI_OYUNCU_SECILEN_HEDEF_GORUS: sırtı dönük oyuncu 2 zaten daha yakın; eski _en_yakin_oyuncu hatasını ayırt etmiyor — seçilen UZAK hedefin sırtı dönük olduğu vaka ekle.
 [KÜÇÜK] DURUM.md — F2.24 günlük satırları birleştirmesi diff'te yok.
+
+## 2026-12-15 22:35 inceleme 588a19850646
+[KÜÇÜK] tests/calistir.gd:2970 — F225_KENDISI_YARALIYSA_KORU_SECILMEZ yalnız goal != "koru" kontrol ediyor; geri çekilmeyi (goal == "hayatta_kal") da doğrula.
