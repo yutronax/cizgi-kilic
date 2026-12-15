@@ -163,7 +163,7 @@ def kaydet(a):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     alt = p.add_subparsers(dest="komut", required=True)
-    h = alt.add_parser("hazirla"); h.add_argument("--gorev", required=True); h.add_argument("--site", default="gemini", choices=["gemini", "chatgpt"]); h.add_argument("--istem", required=True); h.add_argument("--tam", action="store_true", help="son tur yerine tüm diff"); h.add_argument("--zorla", action="store_true", help="aynı ağacı yeniden incele")
+    h = alt.add_parser("hazirla"); h.add_argument("--gorev", required=True); h.add_argument("--site", default="gemini", choices=["gemini", "chatgpt", "aistudio"]); h.add_argument("--istem", required=True); h.add_argument("--tam", action="store_true", help="son tur yerine tüm diff"); h.add_argument("--zorla", action="store_true", help="aynı ağacı yeniden incele")
     k = alt.add_parser("kaydet"); k.add_argument("--gorev", required=True); k.add_argument("--site", required=True); k.add_argument("--cevap", required=True)
     a = p.parse_args()
     hazirla(a) if a.komut == "hazirla" else kaydet(a)

@@ -77,7 +77,7 @@ if __name__ == "__main__":
     for ad in ("deepwiki", "hazirla"):
         s = alt.add_parser(ad); s.add_argument("--gorev", required=True); s.add_argument("--ad", required=True); s.add_argument("--soru", required=True)
         if ad == "hazirla":
-            s.add_argument("--grep", nargs="*"); s.add_argument("--site", default="gemini", choices=["gemini", "chatgpt"])
+            s.add_argument("--grep", nargs="*"); s.add_argument("--site", default="gemini", choices=["gemini", "chatgpt", "aistudio"])
     k = alt.add_parser("kaydet"); k.add_argument("--gorev", required=True); k.add_argument("--ad", required=True); k.add_argument("--site", required=True); k.add_argument("--cevap", required=True)
     a = p.parse_args()
     {"deepwiki": deepwiki, "hazirla": hazirla, "kaydet": lambda a: yaz(a.gorev, a.ad, a.site, open(a.cevap, encoding="utf-8").read())}[a.k](a)
