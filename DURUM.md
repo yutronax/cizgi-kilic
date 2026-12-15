@@ -39,7 +39,7 @@
 | G2.2 | ✅ | Dış çizgi ekran kenarı | Haiku | Bir uç ekran dışındaysa geçerli yönde 2 komşuyla tek taraflı eğim telafili algılama; 2. komşu da dışarıdaysa tek komşu + 2x eşik. 247/0, kapı GEÇTİ, web inceleme 1. tur ONAY (SORUN YOK); kare `kanit/g22_cel.png` (kenardaki direklerde çizgi var) |
 | F2.19 | ✅ | Yaratık kararları harekete yansıyor | Haiku | Kök neden (Claude): hareket_hesapla yalnız plan "yaklas" içerirse hareket ettiriyordu → "Geri çekil" donuyordu (kullanıcı canlıda fark etti). Artık mesafe_koru 6 m geri çekilir/durur, takimi_ayir algılanan iki oyuncunun ortasına girer, arena sınırı. 264/0, kapı GEÇTİ; web inceleme 1. tur RED (salınım + 6 m aşımı, CİDDİ) → 2. tur ONAY |
 | F2.20 | ✅ | Yaratıklar oyuncuya hasar veremiyor | Codex | Kök neden: hasar < 0.7 m ama yaratık 1.2 m'de duruyor; saldiri_planini_kuyrukla çağrılmıyordu. Menzil DURMA_MESAFESI + 0.15, host-only telegraf, menzil dışı iptal, darbe anında silme. 278/0; web inceleme 1. tur RED (planner açık yol testsiz) → 2. tur ONAY |
-| F2.20.1 | ⬜ | F2.20 test sertleştirme | | ChatGPT ORTA: planner vakasında 1,2 m'de can hâlâ 10 ve telegraf başladı mı doğrula; ilk tur ORTA: istemci vakası kuyruklanmış saldırıyı da sınasın |
+| F2.20.1 | ✅ | F2.20 test sertleştirme | Codex | Planner vakası darbe öncesi can + telegraf başlangıcını, istemci vakası kuyruklanmış saldırının hasarsızlığını doğruluyor. 278/0, web inceleme 1. tur ONAY |
 | A2 | ✅ | Oyuncu konumları istemcilere gidiyor (co-op senkron) | Codex | durum() paketi tüm oyuncuların id/konum/yönünü taşıyor; yalnız istemci uygular, hedef saklanıp _process'te 15/sn yumuşatılır, kendi id atlanır. 272/0, kapı GEÇTİ, 2 oyuncu koşusu hata 0, EVREN kare: 2 oyuncu görünür. Web inceleme 1. tur RED (host uygulaması + kesikli yumuşatma) → 2. tur ONAY |
 | A2.1 | ⬜ | A2 test sertleştirme | | ChatGPT ORTA: host otoritesi testine uzak oyuncu (id 2) ekle; ilk 5 vaka eski _oyuncu_durum_uygula yerine yeni hedef/uygula yoluna bağlansın |
 | A1 | ✅ BİTTİ | DeepWiki bu repoyu dizine ekledi | Kullanıcı | Test: hiper stamina + EVREN anahtarı soruları grep ile doğrulandı. Push sonrası otomatik yeniden dizinleme belirsiz. |
@@ -73,6 +73,7 @@ Durum simgeleri: ⬜ yapılmadı · 🟡 sürüyor · ✅ bitti · ⏸ ertelendi
 ## 6. Günlük (en yeni üstte; her ajan 1 satır ekler)
 | Tarih | Kim | Ne yaptı | Sonuç / sonraki |
 |---|---|---|---|
+| 2026-12-15 | Codex | F2.20.1 yalnız f220 test suite'i sertleştirildi: planner darbe öncesi can/telegraf ve istemcide başlangıç canının korunması açıkça doğrulandı | f220 6 vaka; oyun koduna dokunulmadı, Godot çalıştırılmadı, commit yapılmadı |
 | 2026-12-15 | Claude | F2.20 canlı 2 oyuncu koşusu: host/istemci hata 0, yaratık darbesi HASAR_OK ×10, takım canı %81'e düştü; EVREN kare TAMAM (`artifacts/yaratik-hasar/kanit/`). Not: --write-movie göreli yolda Godot çöküyor, mutlak yol ver | commit + push |
 | 2026-12-15 | Claude | F2.20 doğrulandı: 278/0, inceleme 2 turda ONAY | commit + push |
 | 2026-12-15 | Codex | F2.20 2. tur web RED bulguları için yalnız test suite'i sertleştirildi: planner açıkken 3 m'den gerçek hareketle 1,2 m'de durup telegraf sonunda hasar, `_sunucu_adim` ile telegraf ilerletme ve hostta kuyruklanan saldırının istemcide ilerlememesi eklendi | F2.20 6 vaka; `main.gd` değişmedi, CRLF/statik kapsam kontrol edildi, Godot çalıştırılmadı, commit yapılmadı; Claude doğrulayacak |

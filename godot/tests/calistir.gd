@@ -2431,8 +2431,10 @@ func _f220_testleri() -> void:
 		for adim in 10:
 			m._sunucu_adim(0.1)
 		var durma_mesafesi: float = m.sunucu_dusman[220].pos.distance_to(m.oyuncular[1].position)
+		var darbe_oncesi_can: int = m.takim_can
+		var telegraf_basladi: bool = m.sunucu_dusman[220].has("saldiri_telegraf_kalan")
 		m._sunucu_adim(0.51)
-		_esit_dogrula(v, [is_equal_approx(durma_mesafesi, 1.2), m.takim_can, m.sunucu_dusman.has(220)], [true, 9, false])
+		_esit_dogrula(v, [is_equal_approx(durma_mesafesi, 1.2), darbe_oncesi_can, telegraf_basladi, m.takim_can, m.sunucu_dusman.has(220)], [true, 10, true, 9, false])
 		m.free()
 
 	v = "F220_TELEGRAF_BITMEDEN_HASAR_YOK"
@@ -2455,12 +2457,13 @@ func _f220_testleri() -> void:
 	v = "F220_ISTEMCI_HASAR_UYGULAMAZ"
 	if _vaka_sec():
 		var m = _f220_kur()
+		var baslangic_cani: int = m.takim_can
 		m._sunucu_adim(0.0)
 		var istemci: ENetMultiplayerPeer = ENetMultiplayerPeer.new()
 		istemci.create_client("127.0.0.1", 65534)
 		m.multiplayer.multiplayer_peer = istemci
 		m._sunucu_adim(1.0)
-		_esit_dogrula(v, [m.takim_can, m.sunucu_dusman.has(220), m.sunucu_dusman[220].has("saldiri_telegraf_kalan")], [10, true, true])
+		_esit_dogrula(v, [m.takim_can, m.sunucu_dusman.has(220), m.sunucu_dusman[220].has("saldiri_telegraf_kalan")], [baslangic_cani, true, true])
 		m.multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 		istemci.close()
 		m.free()
