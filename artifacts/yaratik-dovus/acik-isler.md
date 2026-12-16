@@ -33,5 +33,4 @@
 [KÜÇÜK] tests/calistir.gd:3132 — Aynı hücrede yüzeylerin yeniden kurulmadığı doğrulanmıyor.
 
 ## 2026-12-16 22:40 inceleme e029b9175d3c
-[ORTA] godot/main.gd:1775 — Yaratık sayısı geçerli aday açı sayısını aştığında aynı slot birden fazla yaratığa atanıyor — Dinamik aday çözünürlüğü veya farklı yarıçaplı kuşatma halkaları kullan.
-[ORTA] godot/main.gd:1813 — Her yaratığın hareket adımında bütün yaratıkların hedef grupları ve 72 aday açı yeniden hesaplanıyor — Slot dağıtımını host güncellemesi başına bir kez hesapla.
+ÇÖZÜLDÜ 2026-12-17 Codex — Arena köşesinde taşma için benzersiz çok halkalı slotlar ve host adımı başına tek slot önbelleği eklendi.

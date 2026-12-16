@@ -86,6 +86,7 @@ const YARATIK_DURMA_ESIK_SN := 0.15
 const YARATIK_TIP_TON_ORANI := 0.22
 const YARATIK_DONUS_HIZI := 10.0
 const KUSATMA_ADAY_SAYISI := 72
+const KUSATMA_HALKA_ARALIGI := 0.75
 const DUSUNCE_ETIKETLERI := {
 	"yaklas": "Yaklaş", "takimi_ayir": "Ayır", "tuket": "Yor",
 	"ritmi_boz": "Ritmi boz", "hayatta_kal": "Geri çekil", "gozle": "Gözle", "koru": "Koru!",
@@ -1264,6 +1265,7 @@ func _sunucu_adim(dt: float) -> void:
 	gecen_sure += dt
 	dogma_sayac -= dt
 	_dalga_adim(dt)
+	_kusatma_slot_onbellegini_yenile()
 	for did in sunucu_dusman.keys():
 		var d: Dictionary = sunucu_dusman[did]
 		var hedef := _en_yakin_oyuncu(d.pos)
@@ -1766,17 +1768,33 @@ func _kusatma_slotlari(hedef_id: int) -> Dictionary:
 			yaratiklar.append(did)
 	yaratiklar.sort()
 	var adaylar: Array[Dictionary] = []
-	for i in KUSATMA_ADAY_SAYISI:
-		var aci: float = TAU * float(i) / float(KUSATMA_ADAY_SAYISI)
-		var nokta: Vector3 = hedef.position + Vector3(cos(aci), 0.0, sin(aci)) * YARATIK_AJAN.DURMA_MESAFESI
-		if _arena_kenarina_mesafe(Vector2(nokta.x, nokta.z)) >= 0.0:
-			adaylar.append({"aci": aci, "pos": nokta})
+	var halka: int = 0
+	while adaylar.size() < yaratiklar.size():
+		var yaricap: float = YARATIK_AJAN.DURMA_MESAFESI + float(halka) * KUSATMA_HALKA_ARALIGI
+		for i in KUSATMA_ADAY_SAYISI:
+			var aci: float = TAU * float(i) / float(KUSATMA_ADAY_SAYISI)
+			var nokta: Vector3 = hedef.position + Vector3(cos(aci), 0.0, sin(aci)) * yaricap
+			if _arena_kenarina_mesafe(Vector2(nokta.x, nokta.z)) >= 0.0:
+				adaylar.append({"aci": aci, "pos": nokta, "halka": halka})
+		halka += 1
+		if halka >= KUSATMA_ADAY_SAYISI:
+			break
 	if adaylar.is_empty():
 		return sonuc
 	for i in yaratiklar.size():
 		var aday_indeksi: int = int(floor(float(i) * float(adaylar.size()) / float(yaratiklar.size())))
 		sonuc[yaratiklar[i]] = adaylar[mini(aday_indeksi, adaylar.size() - 1)]
 	return sonuc
+
+
+var kusatma_slot_onbellegi: Dictionary = {}
+
+
+# Uyarlandı: YOK — glue: kuşatma dağıtımını host adımında hedef başına bir kez hesaplar
+func _kusatma_slot_onbellegini_yenile() -> void:
+	kusatma_slot_onbellegi.clear()
+	for pid: Variant in oyuncular.keys():
+		kusatma_slot_onbellegi[int(pid)] = _kusatma_slotlari(int(pid))
 
 
 # Uyarlandı: YOK — glue: host tarafında tek yaratığın algı→karar→hareket adımı; yalnız ajan sonucunu uygular
@@ -1811,7 +1829,7 @@ func yaratik_zihni_adim(did: int, dt: float) -> Dictionary:
 		var eski: Vector3 = d.pos
 		var hiz: float = 3.2 if d.tip == 1 else 1.8
 		var hareket_hedefi: Vector3 = oyuncular[hedef_id].position
-		var slotlar: Dictionary = _kusatma_slotlari(hedef_id)
+		var slotlar: Dictionary = kusatma_slot_onbellegi.get(hedef_id, {})
 		var kusatma_hedefi: Vector3 = Vector3(INF, INF, INF)
 		if slotlar.has(did) and (uygulanan_plan.has("yaklas") or uygulanan_plan.has("tuket_hamle") or uygulanan_plan.has("ritmi_boz")):
 			var slot: Dictionary = slotlar[did]

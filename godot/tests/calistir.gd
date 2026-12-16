@@ -3221,6 +3221,35 @@ func _f228_testleri() -> void:
 		var sonuc: Vector3 = ajan.hareket_hesapla(Vector3(2.9, 0, 0), Vector3.ZERO, 4.0, 1.0, ["yaklas"], [], 3.0, {}, Vector3(9, 0, 0))
 		_esit_dogrula(v, sonuc, Vector3(3, 0, 0))
 
+	v = "F2281_KOSE_COK_HALKA_BENZERSIZ"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m._oyuncu_ekle(1)
+		m.oyuncular[1].position = Vector3(7.7, 0, 7.7)
+		for did in range(80):
+			m.sunucu_dusman[did] = {"pos": Vector3.ZERO, "tip": 0, "can": float(m.DUSMAN_CAN), "hedef_id": 1}
+		var slotlar: Dictionary = m._kusatma_slotlari(1)
+		var konumlar: Dictionary = {}
+		var en_buyuk_halka: int = 0
+		for slot_degeri: Variant in slotlar.values():
+			var slot: Dictionary = slot_degeri
+			var pos: Vector3 = slot["pos"]
+			konumlar[pos] = true
+			en_buyuk_halka = maxi(en_buyuk_halka, int(slot["halka"]))
+		_esit_dogrula(v, [slotlar.size(), konumlar.size(), en_buyuk_halka > 0], [80, 80, true])
+		m.free()
+
+	v = "F2281_HOST_ADIMI_SLOT_ONBELLEGI"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m._oyuncu_ekle(1)
+		m.sunucu_dusman[1] = {"pos": Vector3(3, 0, 0), "tip": 0, "can": float(m.DUSMAN_CAN), "hedef_id": 1}
+		m.sunucu_dusman[2] = {"pos": Vector3(-3, 0, 0), "tip": 0, "can": float(m.DUSMAN_CAN), "hedef_id": 1}
+		m._kusatma_slot_onbellegini_yenile()
+		var slotlar: Dictionary = m.kusatma_slot_onbellegi.get(1, {})
+		_esit_dogrula(v, [m.kusatma_slot_onbellegi.size(), slotlar.size()], [1, 2])
+		m.free()
+
 
 func _f227_testleri() -> void:
 	var m = _dovus_sahne_kur()
