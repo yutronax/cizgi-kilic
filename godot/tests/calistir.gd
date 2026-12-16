@@ -42,7 +42,7 @@ func _ana_kosucu() -> void:
 	var calistirilabilir := OS.get_executable_path()
 	var proje_yolu := ProjectSettings.globalize_path("res://")
 	var headless := DisplayServer.get_name() == "headless"
-	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 22, "f220": 6, "f221": 10, "f222": 7, "f223": 8, "f224": 7, "f225": 7, "f226": 13, "f227": 10, "t1": 9}
+	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 22, "f220": 6, "f221": 10, "f222": 7, "f223": 8, "f224": 7, "f225": 7, "f226": 13, "f227": 11, "t1": 14}
 	for suite in vaka_sayilari:
 		for vaka in vaka_sayilari[suite]:
 			var cikti: Array = []
@@ -399,7 +399,7 @@ func _main_testleri(kaynak: Variant) -> void:
 		oyuncu.position = Vector3(10.5, 0.0, 0.0)
 		var gosterge: MeshInstance3D = m._gorus_konisi(oyuncu)
 		var sinirda: bool = true
-		var im: ImmediateMesh = gosterge.mesh as ImmediateMesh
+		var im: ArrayMesh = gosterge.mesh as ArrayMesh
 		for yuzey in im.get_surface_count():
 			var noktalar: PackedVector3Array = im.surface_get_arrays(yuzey)[Mesh.ARRAY_VERTEX]
 			for dunya in noktalar:
@@ -2952,6 +2952,76 @@ func _t1_testleri() -> void:
 	if _vaka_sec():
 		m.durum(PackedInt32Array([4]), PackedVector3Array([Vector3.ZERO]), PackedByteArray([0]), 10, 0, 1, {})
 		_esit_dogrula(v, [m.anim.has(4), m.oyuncular.has(4)], [false, false])
+	v = "T1_HAREKETTE_DIK_KALIR"
+	if _vaka_sec():
+		m.durum(PackedInt32Array([7]), PackedVector3Array([Vector3.ZERO]), PackedByteArray([0]), 10, 0, 1, {})
+		var d: Node3D = m.dusmanlar[7]
+		d.rotation = Vector3(0.35, 0.7, -0.25)
+		d.position = Vector3(1, 0, 0)
+		m._yaratik_animasyon_guncelle(7, 0.5)
+		var oynatici: AnimationPlayer = d.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		var ilk_zaman: float = oynatici.current_animation_position
+		oynatici.advance(0.1)
+		var ilerledi: bool = oynatici.current_animation_position > ilk_zaman
+		_esit_dogrula(v, [d.global_basis.y.normalized().dot(Vector3.UP) > 0.999, String(oynatici.current_animation), ilerledi], [true, "yuru", true])
+	v = "T1_YURU_SOL_UST_BACAK_POZU_DEGISIR"
+	if _vaka_sec():
+		m.durum(PackedInt32Array([8]), PackedVector3Array([Vector3.ZERO]), PackedByteArray([0]), 10, 0, 1, {})
+		var d: Node3D = m.dusmanlar[8]
+		var oynatici: AnimationPlayer = d.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		var iskelet: Skeleton3D = d.find_child("Skeleton3D", true, false) as Skeleton3D
+		var bacak: int = _t1_bacak_bul(iskelet)
+		for kare in 30:
+			d.position.x += 0.03
+			m._process(1.0 / 60.0)
+			if kare == 9:
+				d.set_meta("t1_bacak_once", iskelet.get_bone_pose_rotation(bacak))
+		var once: Quaternion = d.get_meta("t1_bacak_once")
+		var sonra: Quaternion = iskelet.get_bone_pose_rotation(bacak)
+		var aci: float = once.angle_to(sonra)
+		_esit_dogrula(v, [bacak >= 0, String(oynatici.current_animation), aci > 0.05], [true, "yuru", true])
+	v = "T1_IDLE_SOL_UST_BACAK_POZU_DEGISIR"
+	if _vaka_sec():
+		m.durum(PackedInt32Array([9]), PackedVector3Array([Vector3.ZERO]), PackedByteArray([0]), 10, 0, 1, {})
+		var d: Node3D = m.dusmanlar[9]
+		var oynatici: AnimationPlayer = d.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		var iskelet: Skeleton3D = d.find_child("Skeleton3D", true, false) as Skeleton3D
+		var bacak: int = _t1_bacak_bul(iskelet)
+		m._yaratik_animasyon_guncelle(9, 0.16)
+		var once: Quaternion = iskelet.get_bone_pose_rotation(bacak)
+		for kare in 30:
+			m._process(1.0 / 60.0)
+		var sonra: Quaternion = iskelet.get_bone_pose_rotation(bacak)
+		var aci: float = once.angle_to(sonra)
+		_esit_dogrula(v, [bacak >= 0, String(oynatici.current_animation), aci > 0.005], [true, "idle", true])
+	v = "T1_HAREKET_YONUNE_BAKAR"
+	if _vaka_sec():
+		m._oyuncu_ekle(1)
+		m.oyuncular[1].position = Vector3.ZERO
+		m.durum(PackedInt32Array([10]), PackedVector3Array([Vector3(0, 0, 3)]), PackedByteArray([0]), 10, 0, 1, {})
+		var d: Node3D = m.dusmanlar[10]
+		d.position = Vector3(0, 0, 2)
+		m._yaratik_animasyon_guncelle(10, 0.5)
+		var yaklas_hiz: Vector3 = Vector3(0, 0, -1)
+		var yaklas_ileri: Vector3 = d.global_basis.z.normalized()
+		d.position = Vector3(0, 0, 3)
+		m.dusman_anim_durumu[10]["onceki_konum"] = Vector3(0, 0, 2)
+		m._yaratik_animasyon_guncelle(10, 0.5)
+		var kacis_hiz: Vector3 = Vector3(0, 0, 1)
+		var kacis_ileri: Vector3 = d.global_basis.z.normalized()
+		_esit_dogrula(v, [rad_to_deg(yaklas_ileri.angle_to(yaklas_hiz)) < 30.0, rad_to_deg(kacis_ileri.angle_to(kacis_hiz)) < 30.0], [true, true])
+	v = "T1_DURURKEN_OYUNCUYA_BAKAR"
+	if _vaka_sec():
+		if not m.oyuncular.has(1):
+			m._oyuncu_ekle(1)
+		m.oyuncular[1].position = Vector3.ZERO
+		m.durum(PackedInt32Array([11]), PackedVector3Array([Vector3(3, 0, 0)]), PackedByteArray([0]), 10, 0, 1, {})
+		var d: Node3D = m.dusmanlar[11]
+		d.rotation.y = PI
+		m._yaratik_animasyon_guncelle(11, 0.5)
+		var hedef_yonu: Vector3 = (m.oyuncular[1].position - d.position).normalized()
+		var ileri: Vector3 = d.global_basis.z.normalized()
+		_esit_dogrula(v, rad_to_deg(ileri.angle_to(hedef_yonu)) < 30.0, true)
 	m.free()
 
 
@@ -3058,16 +3128,24 @@ func _f227_testleri() -> void:
 		var oyuncu: Node3D = Node3D.new()
 		m.add_child(oyuncu)
 		var gosterge: MeshInstance3D = m._gorus_konisi(oyuncu)
-		var im: ImmediateMesh = gosterge.mesh as ImmediateMesh
-		_esit_dogrula(v, [m._gorus_gosterge_kare_sayisi(Vector3.ZERO), im.get_surface_count()], [81, 81])
+		var im: ArrayMesh = gosterge.mesh as ArrayMesh
+		var diziler: Array = im.surface_get_arrays(0)
+		_esit_dogrula(v, [m._gorus_gosterge_kare_sayisi(Vector3.ZERO), im.get_surface_count(), (diziler[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()], [81, 1, 486])
 		gosterge.free()
 
-	v = "F227_BUYUK_BLOK_BOSLUGU"
+	v = "F227_CIZGISIZ_TEK_YUZEY"
 	if _vaka_sec():
 		var sabitler: Dictionary = m.get_script().get_script_constant_map()
-		var kucuk_bosluk: float = float(sabitler["GORUS_KUCUK_ARALIK_M"])
-		var buyuk_bosluk: float = float(sabitler["GORUS_BUYUK_ARALIK_M"])
-		_esit_dogrula(v, buyuk_bosluk > kucuk_bosluk, true)
+		var oyuncu: Node3D = Node3D.new()
+		m.add_child(oyuncu)
+		var gosterge: MeshInstance3D = m._gorus_konisi(oyuncu)
+		var im: ArrayMesh = gosterge.mesh as ArrayMesh
+		var noktalar: PackedVector3Array = im.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var tam_sinirlar: bool = true
+		for nokta in noktalar:
+			tam_sinirlar = tam_sinirlar and is_equal_approx(nokta.x, roundf(nokta.x)) and is_equal_approx(nokta.z, roundf(nokta.z))
+		_esit_dogrula(v, [sabitler.has("GORUS_KUCUK_ARALIK_M"), sabitler.has("GORUS_BUYUK_ARALIK_M"), im.get_surface_count(), tam_sinirlar], [false, false, 1, true])
+		gosterge.free()
 
 	v = "F227_ARENA_KOSE_ICINDE"
 	if _vaka_sec():
@@ -3109,11 +3187,22 @@ func _f227_testleri() -> void:
 		m.add_child(oyuncu)
 		var gosterge: MeshInstance3D = m._gorus_konisi(oyuncu)
 		var ilk: Vector2i = Vector2i(gosterge.get_meta("gorus_buyuk_hucre"))
-		m._gorus_meshini_yaz(gosterge.mesh as ImmediateMesh, oyuncu, gosterge)
+		m._gorus_meshini_yaz(gosterge.mesh as ArrayMesh, oyuncu, gosterge)
 		var ayni: Vector2i = Vector2i(gosterge.get_meta("gorus_buyuk_hucre"))
 		oyuncu.position = Vector3(3.1, 0, 0)
-		m._gorus_meshini_yaz(gosterge.mesh as ImmediateMesh, oyuncu, gosterge)
+		m._gorus_meshini_yaz(gosterge.mesh as ArrayMesh, oyuncu, gosterge)
 		_esit_dogrula(v, [ilk, ayni, Vector2i(gosterge.get_meta("gorus_buyuk_hucre"))], [Vector2i.ZERO, Vector2i.ZERO, Vector2i(1, 0)])
+		gosterge.free()
+
+	v = "F227_ARENA_KIRPMA_TEK_YUZEY"
+	if _vaka_sec():
+		var oyuncu: Node3D = Node3D.new()
+		oyuncu.position = Vector3(9.1, 0, 0)
+		m.add_child(oyuncu)
+		var gosterge: MeshInstance3D = m._gorus_konisi(oyuncu)
+		var im: ArrayMesh = gosterge.mesh as ArrayMesh
+		var noktalar: PackedVector3Array = im.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		_esit_dogrula(v, [im.get_surface_count(), noktalar.size(), noktalar.size() < 486], [1, m._gorus_gosterge_kare_sayisi(oyuncu.position) * 6, true])
 		gosterge.free()
 	m.free()
 
@@ -3244,13 +3333,11 @@ func _f226_testleri() -> void:
 		var oyuncu: Node3D = Node3D.new()
 		m.add_child(oyuncu)
 		var gosterge: MeshInstance3D = m._gorus_konisi(oyuncu)
-		var noktalar: PackedVector3Array = (gosterge.mesh as ImmediateMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var noktalar: PackedVector3Array = (gosterge.mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 		var min_x: float = INF
 		var max_x: float = -INF
 		var min_z: float = INF
 		var max_z: float = -INF
-		var on_x: float = 0.0
-		var arka_x: float = 0.0
 		var toplam_alan: float = 0.0
 		for nokta_indeksi in range(0, noktalar.size(), 3):
 			var a: Vector3 = noktalar[nokta_indeksi]
@@ -3262,11 +3349,7 @@ func _f226_testleri() -> void:
 			max_x = maxf(max_x, nokta.x)
 			min_z = minf(min_z, nokta.z)
 			max_z = maxf(max_z, nokta.z)
-			if is_equal_approx(nokta.z, -3.0):
-				on_x = maxf(on_x, absf(nokta.x))
-			if is_equal_approx(nokta.z, 3.0):
-				arka_x = maxf(arka_x, absf(nokta.x))
-		_esit_dogrula(v, [min_x, max_x, min_z, max_z, on_x, arka_x, is_equal_approx(toplam_alan, 19.0)], [-2.0, 2.0, -3.0, 3.0, 2.0, 1.0, true])
+		_esit_dogrula(v, [min_x, max_x, min_z, max_z, is_equal_approx(toplam_alan, 81.0)], [-3.0, 6.0, -3.0, 6.0, true])
 		gosterge.free()
 		m.remove_child(oyuncu)
 		oyuncu.free()
@@ -3330,3 +3413,11 @@ func _f225_testleri() -> void:
 		var ajan = ajan_betik.new()
 		var sonuc = ajan.karar_ver({"host": false, "yarali_dost": dost, "rpc_state": {"dusunce_kodu": "koru"}})
 		_esit_dogrula(v, [sonuc.get("authority"), sonuc.has("goal"), sonuc.get("dusunce_kodu")], ["replica", false, "koru"])
+
+
+func _t1_bacak_bul(iskelet: Skeleton3D) -> int:
+	for ad in ["mixamorig:LeftUpLeg", "LeftUpLeg", "mixamorig_LeftUpLeg"]:
+		var index: int = iskelet.find_bone(ad)
+		if index >= 0:
+			return index
+	return -1

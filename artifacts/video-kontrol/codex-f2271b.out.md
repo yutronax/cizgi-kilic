@@ -1,0 +1,4 @@
+- `godot/main.gd` — ArrayMesh tip uyuşmazlığı düzeltildi.
+- `godot/tests/calistir.gd` — `yuru` seçimi ve zaman ilerlemesi testi eklendi; 356 vaka.
+- `DURUM.md` — görev panosu ve günlük güncellendi.
+- Test koşusu: Godot yürütülebilirine sandbox erişimi engellendi; FAIL 0 doğrulanamadı.

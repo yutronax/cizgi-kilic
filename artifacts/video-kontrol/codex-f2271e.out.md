@@ -1,0 +1,5 @@
+- Kök neden: AnimationPlayer oyun `_process` döngüsünde ilerletilmiyordu; manuel `advance(dt)` eklendi.
+- `godot/main.gd`: Animasyon callback’i manuel moda alındı — T1 12 vaka.
+- `godot/tests/tani_anim.gd`: 60 kare `TANI DONGU` teşhisi eklendi — 1 akış.
+- `DURUM.md`: Görev panosu ve günlük güncellendi — 0 vaka.
+- Test çalıştırılamadı: Godot yürütülebilirine sandbox erişimi engellendi.

@@ -1,0 +1,4 @@
+- `godot/main.gd` — Tek çizgisiz SurfaceTool yüzeyi; Mixamo Hips X/Z dönüşleri kök nedendi, ölüm dışında dikey kilit.
+- `godot/tests/calistir.gd` — Arena kırpma, çizgisizlik ve hareket hâlinde diklik testleri; F227 11 + T1 10 vaka.
+- `DURUM.md` — Görev panosu ve günlük güncellendi.
+- Test çalıştırılamadı: Godot yürütülebilirine sandbox erişimi engellendi.

@@ -34,8 +34,6 @@ const GORUS_YAN_BLOK := 2
 const GORUS_BLOK_M := 1.0
 const GORUS_BUYUK_BLOK_M := 3.0
 const GORUS_KUCUK_BLOK_M := 1.0
-const GORUS_KUCUK_ARALIK_M := 0.05  # kucuk kareler arasi toplam bosluk (F2.27)
-const GORUS_BUYUK_ARALIK_M := 0.15  # 3 m blok sinirlarindaki toplam bosluk (F2.27)
 const YAKIN_HIS := 1.5                # arkadan yaklaşanı bu mesafede hissedersin
 
 # Kamera: oyuncunun arkasından ve yukarısından takip eder (~45°)
@@ -92,6 +90,7 @@ const YARATIK_MODEL_BOY_OLCEGI := 1.8
 const YARATIK_ANIM_BLEND := 0.15
 const YARATIK_DURMA_ESIK_SN := 0.15
 const YARATIK_TIP_TON_ORANI := 0.22
+const YARATIK_DONUS_HIZI := 10.0
 const DUSUNCE_ETIKETLERI := {
 	"yaklas": "Yaklaş", "takimi_ayir": "Ayır", "tuket": "Yor",
 	"ritmi_boz": "Ritmi boz", "hayatta_kal": "Geri çekil", "gozle": "Gözle", "koru": "Koru!",
@@ -781,7 +780,7 @@ func _boya(n: Node, renk: Color) -> void:
 
 
 func _gorus_konisi(oyuncu: Node3D) -> MeshInstance3D:
-	var im := ImmediateMesh.new()
+	var im := ArrayMesh.new()
 	var mi := MeshInstance3D.new()
 	mi.name = "GorusKonisi"
 	mi.mesh = im
@@ -793,35 +792,34 @@ func _gorus_konisi(oyuncu: Node3D) -> MeshInstance3D:
 	return mi
 
 
-func _gorus_meshini_yaz(im: ImmediateMesh, oyuncu: Node3D, gosterge: MeshInstance3D = null) -> void:
+func _gorus_meshini_yaz(im: ArrayMesh, oyuncu: Node3D, gosterge: MeshInstance3D = null) -> void:
 	var buyuk_hucre: Vector2i = _gorus_buyuk_hucresi(oyuncu.position)
 	if gosterge != null and gosterge.has_meta("gorus_buyuk_hucre") and Vector2i(gosterge.get_meta("gorus_buyuk_hucre")) == buyuk_hucre:
 		return
 	if gosterge != null:
 		gosterge.set_meta("gorus_buyuk_hucre", buyuk_hucre)
 	im.clear_surfaces()
+	var yuzey: SurfaceTool = SurfaceTool.new()
+	yuzey.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var baslangic_x: int = (buyuk_hucre.x - 1) * 3
 	var baslangic_z: int = (buyuk_hucre.y - 1) * 3
 	for x in range(baslangic_x, baslangic_x + 9):
 		for z in range(baslangic_z, baslangic_z + 9):
 			if not _gorus_kucuk_hucre_arenada(x, z):
 				continue
-			var kalin_sinir: bool = x % 3 == 0 or z % 3 == 0 or (x + 1) % 3 == 0 or (z + 1) % 3 == 0
-			var bosluk: float = GORUS_BUYUK_ARALIK_M * 0.5 if kalin_sinir else GORUS_KUCUK_ARALIK_M * 0.5
-			var min_dunya: Vector3 = Vector3(float(x) + bosluk, 0.0, float(z) + bosluk)
-			var max_dunya: Vector3 = Vector3(float(x + 1) - bosluk, 0.0, float(z + 1) - bosluk)
+			var min_dunya: Vector3 = Vector3(float(x), 0.0, float(z))
+			var max_dunya: Vector3 = Vector3(float(x + 1), 0.0, float(z + 1))
 			var a: Vector3 = min_dunya
 			var b: Vector3 = Vector3(max_dunya.x, 0.0, min_dunya.z)
 			var c: Vector3 = max_dunya
 			var d: Vector3 = Vector3(min_dunya.x, 0.0, max_dunya.z)
-			im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
-			im.surface_add_vertex(a)
-			im.surface_add_vertex(b)
-			im.surface_add_vertex(c)
-			im.surface_add_vertex(a)
-			im.surface_add_vertex(c)
-			im.surface_add_vertex(d)
-			im.surface_end()
+			yuzey.add_vertex(a)
+			yuzey.add_vertex(b)
+			yuzey.add_vertex(c)
+			yuzey.add_vertex(a)
+			yuzey.add_vertex(c)
+			yuzey.add_vertex(d)
+	yuzey.commit(im)
 
 
 func _gorus_dikdortgeni_yaz(im: ImmediateMesh, oyuncu: Node3D, min_x: float, max_x: float, min_z: float, max_z: float) -> void:
@@ -1254,8 +1252,8 @@ func _demo_kose_adim(ben: Node3D, dt: float) -> void:
 ## Yalnız kendi görüş konindeki (veya çok yakındaki) düşmanları gösterir.
 func _gorus_uygula(ben: Node3D) -> void:
 	var koni := ben.get_node_or_null("GorusKonisi") as MeshInstance3D
-	if koni != null and koni.mesh is ImmediateMesh:
-		_gorus_meshini_yaz(koni.mesh as ImmediateMesh, ben, koni)
+	if koni != null and koni.mesh is ArrayMesh:
+		_gorus_meshini_yaz(koni.mesh as ArrayMesh, ben, koni)
 	for n in dusmanlar.values():
 		n.visible = gorus_bolgesinde(ben.position, ben.rotation.y, n.position)
 
@@ -2362,6 +2360,7 @@ func durum(ids: PackedInt32Array, konumlar: PackedVector3Array, tipler: PackedBy
 		kayit["hedef"] = oran
 		dusman_can_gorunum[did] = kayit
 		dusmanlar[did].position = konumlar[i]
+		_yaratik_dik_tut(did)
 		if i < animasyonlar.size() and animasyonlar[i] == 1:
 			_yaratik_animasyon_oynat(did, "saldir", false, 1.0)
 		if yaratik_sahne == null or yaratik_sahne.resource_path != YARATIK_MODEL_YOLU:
@@ -2395,6 +2394,9 @@ func _yaratik_oyuncu_ornekle(tip: int) -> Node3D:
 		if not meshler.is_empty():
 			meshler[0].name = "Govde"
 		_asset_cel_uygula(n, Color.ORANGE if tip == 1 else Color.RED)
+		var oynatici: AnimationPlayer = n.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		if oynatici != null:
+			oynatici.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 		var ton: Color = _soluklastir(Color.ORANGE if tip == 1 else Color.RED)
 		for mesh_dugumu in meshler:
 			var mesh: MeshInstance3D = mesh_dugumu as MeshInstance3D
@@ -2440,12 +2442,16 @@ func _yaratik_animasyon_guncelle(did: int, dt: float) -> void:
 	var oynatici: AnimationPlayer = dusmanlar[did].find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if oynatici == null:
 		return
+	_yaratik_dik_tut(did)
 	if bool(kayit.get("tek_sefer", false)) and oynatici.is_playing():
 		return
 	kayit["tek_sefer"] = false
 	var onceki: Vector3 = kayit["onceki_konum"]
-	var hiz: float = dusmanlar[did].position.distance_to(onceki) / dt
+	var hareket_yonu: Vector3 = dusmanlar[did].position - onceki
+	hareket_yonu.y = 0.0
+	var hiz: float = hareket_yonu.length() / dt
 	kayit["onceki_konum"] = dusmanlar[did].position
+	_yaratik_yonunu_guncelle(did, hareket_yonu, dt)
 	if hiz > 0.05:
 		kayit["durma_suresi"] = 0.0
 		_yaratik_animasyon_oynat(did, "yuru", true, clampf(hiz / 1.8, 0.6, 1.8))
@@ -2454,6 +2460,35 @@ func _yaratik_animasyon_guncelle(did: int, dt: float) -> void:
 		kayit["durma_suresi"] = durma_suresi
 		if durma_suresi >= YARATIK_DURMA_ESIK_SN:
 			_yaratik_animasyon_oynat(did, "idle", true, 1.0)
+	oynatici.advance(dt)
+	_yaratik_dik_tut(did)
+
+
+func _yaratik_yonunu_guncelle(did: int, hareket_yonu: Vector3, dt: float) -> void:
+	if not dusmanlar.has(did):
+		return
+	var n: Node3D = dusmanlar[did]
+	var yon: Vector3 = hareket_yonu
+	if yon.length_squared() <= 0.0025:
+		var hedef: Node3D = _en_yakin_oyuncu(n.position)
+		if hedef == null:
+			return
+		yon = hedef.position - n.position
+	yon.y = 0.0
+	if yon.length_squared() <= 0.000001:
+		return
+	var hedef_yaw: float = atan2(yon.x, yon.z)
+	n.rotation.y = rotate_toward(n.rotation.y, hedef_yaw, YARATIK_DONUS_HIZI * dt)
+
+
+func _yaratik_dik_tut(did: int) -> void:
+	if not dusmanlar.has(did):
+		return
+	var n: Node3D = dusmanlar[did]
+	var oynatici: AnimationPlayer = n.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if oynatici != null and oynatici.current_animation == "olum":
+		return
+	n.rotation = Vector3(0.0, n.rotation.y, 0.0)
 
 
 # Uyarlandı: YOK — glue: yaratık can oranını cel malzeme parlaklık ve doygunluğuna yumuşakça uygular

@@ -1,0 +1,45 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+Movie Maker mode enabled, recording movie in 1280×720 @ 30 FPS...
+CEL_MALZEME dugum=arena/Arena/Direk kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/Direk_001 kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/Direk_002 kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/Direk_003 kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/Direk_004 kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/Direk_005 kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/Direk_006 kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/Direk_007 kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani_001 kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani_002 kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani_003 kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani_004 kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani_005 kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani_006 kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani_007 kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/IcKenarHalkasi kaynak=yuzey albedo=(0.9063, 0.7014, 0.4366, 1.0) doku=yok yuzey=0 sonuc_renk=(0.8432, 0.71, 0.5379, 1.0)
+CEL_MALZEME dugum=arena/Arena/Zemin kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.3909, 0.3654, 0.4087, 1.0)
+CEL_MALZEME dugum=arena/Arena/ZeminCevre kaynak=yuzey albedo=(0.3656, 0.3959, 0.5064, 1.0) doku=yok yuzey=0 sonuc_renk=(0.3909, 0.3654, 0.4087, 1.0)
+ERROR: Couldn't create an ENet host.
+   at: _create (modules/enet/enet_connection.cpp:319)
+   GDScript backtrace (most recent call first):
+       [0] _kur (res://main.gd:623)
+NETWORK_HOST_FAILED port=7777 code=20
+CEL_MALZEME dugum=oyuncu/Oyuncu/Govde kaynak=fallback albedo=(0.43, 0.62, 0.82, 1.0) doku=yok yuzey=-1 sonuc_renk=(0.43, 0.62, 0.82, 1.0)
+CEL_MALZEME dugum=oyuncu/Oyuncu/Omuz_L/OmuzTop_L kaynak=fallback albedo=(0.43, 0.62, 0.82, 1.0) doku=yok yuzey=-1 sonuc_renk=(0.43, 0.62, 0.82, 1.0)
+CEL_MALZEME dugum=oyuncu/Oyuncu/Omuz_L/UstKol_L kaynak=fallback albedo=(0.43, 0.62, 0.82, 1.0) doku=yok yuzey=-1 sonuc_renk=(0.43, 0.62, 0.82, 1.0)
+CEL_MALZEME dugum=oyuncu/Oyuncu/Omuz_R/OmuzTop_R kaynak=fallback albedo=(0.43, 0.62, 0.82, 1.0) doku=yok yuzey=-1 sonuc_renk=(0.43, 0.62, 0.82, 1.0)
+CEL_MALZEME dugum=oyuncu/Oyuncu/Omuz_R/UstKol_R kaynak=fallback albedo=(0.43, 0.62, 0.82, 1.0) doku=yok yuzey=-1 sonuc_renk=(0.43, 0.62, 0.82, 1.0)
+VISUAL_EVENT_APPLIED event=1 source=authority
+VISUAL_EVENT_APPLIED event=2 source=authority
+VISUAL_EVENT_APPLIED event=3 source=authority
+VISUAL_EVENT_APPLIED event=4 source=authority
+VISUAL_EVENT_APPLIED event=5 source=authority
+--------------------------------------------------------------------------------
+Done recording movie at path: C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/artifacts/video-kontrol/once/kareler/k.png
+600 frames at 30 FPS (movie length: 00:00:20:00), recorded in 00:00:13 (153% of real-time speed).
+CPU render time: 0.29 seconds (average: 0.48 ms/frame)
+GPU render time: 0.68 seconds (average: 1.14 ms/frame)
+Encoding time: 3.57 seconds (average: 5.96 ms/frame)
+--------------------------------------------------------------------------------

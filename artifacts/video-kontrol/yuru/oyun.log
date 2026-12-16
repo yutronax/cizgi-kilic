@@ -1,0 +1,447 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+Movie Maker mode enabled, recording movie in 1280×720 @ 30 FPS...
+CEL_MALZEME dugum=arena/Arena/Direk kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/Direk_001 kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/Direk_002 kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/Direk_003 kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/Direk_004 kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/Direk_005 kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/Direk_006 kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/Direk_007 kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani_001 kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani_002 kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani_003 kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani_004 kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani_005 kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani_006 kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani_007 kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/IcKenarHalkasi kaynak=yuzey albedo=(0.9063, 0.7014, 0.4366, 1.0) doku=yok yuzey=0 sonuc_renk=(0.8432, 0.71, 0.5379, 1.0)
+CEL_MALZEME dugum=arena/Arena/Zemin kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.3909, 0.3654, 0.4087, 1.0)
+CEL_MALZEME dugum=arena/Arena/ZeminCevre kaynak=yuzey albedo=(0.3656, 0.3959, 0.5064, 1.0) doku=yok yuzey=0 sonuc_renk=(0.3909, 0.3654, 0.4087, 1.0)
+CEL_MALZEME dugum=oyuncu/Oyuncu/Govde kaynak=fallback albedo=(0.43, 0.62, 0.82, 1.0) doku=yok yuzey=-1 sonuc_renk=(0.43, 0.62, 0.82, 1.0)
+CEL_MALZEME dugum=oyuncu/Oyuncu/Omuz_L/OmuzTop_L kaynak=fallback albedo=(0.43, 0.62, 0.82, 1.0) doku=yok yuzey=-1 sonuc_renk=(0.43, 0.62, 0.82, 1.0)
+CEL_MALZEME dugum=oyuncu/Oyuncu/Omuz_L/UstKol_L kaynak=fallback albedo=(0.43, 0.62, 0.82, 1.0) doku=yok yuzey=-1 sonuc_renk=(0.43, 0.62, 0.82, 1.0)
+CEL_MALZEME dugum=oyuncu/Oyuncu/Omuz_R/OmuzTop_R kaynak=fallback albedo=(0.43, 0.62, 0.82, 1.0) doku=yok yuzey=-1 sonuc_renk=(0.43, 0.62, 0.82, 1.0)
+CEL_MALZEME dugum=oyuncu/Oyuncu/Omuz_R/UstKol_R kaynak=fallback albedo=(0.43, 0.62, 0.82, 1.0) doku=yok yuzey=-1 sonuc_renk=(0.43, 0.62, 0.82, 1.0)
+KOMUTAN_ISINMA_BASLADI ok=true code=KOMUTAN_ISINMA_BASLADI
+DALGA_BASLADI wave=1 yaratik=6
+KOMUTAN_CAGRI wave=1 model=qwen3:4b saglayici=ollama
+DUSUNCE did=0 kod=yaklas:arkadan
+UTILITY did=0 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=150.7 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+KOMUTAN_ISINMA sonuc=ok
+DUSUNCE did=0 kod=yaklas
+SALDIRI_OK tip=normal hit_count=0 stamina=100
+DUSUNCE did=1 kod=yaklas:arkadan
+UTILITY did=1 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=39.7 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+UTILITY did=0 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=164.3 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.675
+SALDIRI_OK tip=hiper hit_count=0 stamina=80
+HASAR_OK peer_id=1 bloklandi=false neden=koni_disi
+DUSUNCE did=2 kod=yaklas:arkadan
+UTILITY did=2 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=39.7 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+UTILITY did=1 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=20.3 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+BLOK_OK aktif=true peer_id=1
+UTILITY did=0 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=171.8 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.675
+HASAR_OK peer_id=1 bloklandi=false neden=koni_disi
+BLOK_OK aktif=false peer_id=1
+UTILITY did=2 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=39.4 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+DUSUNCE did=3 kod=yaklas:arkadan
+UTILITY did=3 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=61.0 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+UTILITY did=1 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=20.3 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+UTILITY did=0 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=171.8 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.675
+DUSUNCE did=1 kod=yaklas
+SALDIRI_OK tip=normal hit_count=0 stamina=100
+HASAR_OK peer_id=1 bloklandi=false neden=koni_disi
+DUSUNCE did=3 kod=yaklas
+UTILITY did=2 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=39.4 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+UTILITY did=3 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=59.7 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.675
+DUSUNCE did=4 kod=yaklas:arkadan
+UTILITY did=4 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=76.9 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+UTILITY did=1 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=20.3 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.675
+UTILITY did=0 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=171.8 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.675
+SALDIRI_OK tip=hiper hit_count=1 stamina=80
+VISUAL_EVENT_APPLIED event=1 source=authority
+DUSUNCE did=0 kod=koru
+DUSUNCE did=1 kod=hayatta_kal:can_az
+DUSUNCE did=3 kod=koru
+EVREN_STRATEGY_APPLIED strategy=SEPARATE wave=1 agirlik_kaynagi=tablo
+KOMUTAN_SAGLAYICI ad=ollama sonuc=ok sure=4.4
+KOMUTAN_CEVAP_GELDI wave=1 dalga=1
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=5 kod=yaklas:arkadan
+UTILITY did=5 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=131.9 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+UTILITY did=2 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=39.4 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.675
+UTILITY did=3 strateji=BALANCED secilen=koru neden= gorus=ic aci=20.3 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.675
+UTILITY did=4 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=75.5 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+BLOK_OK aktif=true peer_id=1
+UTILITY did=1 strateji=BALANCED secilen=hayatta_kal neden=can_az gorus=ic aci=20.3 skorlar=hayatta_kal:1.500,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:0.675
+DUSUNCE did=1 kod=yaklas:arkadan
+UTILITY did=0 strateji=BALANCED secilen=koru neden= gorus=ic aci=20.3 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.675
+DUSUNCE did=1 kod=hayatta_kal:can_az
+DUSUNCE did=1 kod=yaklas:arkadan
+DUSUNCE did=1 kod=hayatta_kal:can_az
+DUSUNCE did=1 kod=yaklas:arkadan
+DUSUNCE did=1 kod=hayatta_kal:can_az
+DUSUNCE did=1 kod=yaklas:arkadan
+DUSUNCE did=1 kod=hayatta_kal:can_az
+DUSUNCE did=1 kod=yaklas:arkadan
+DUSUNCE did=1 kod=hayatta_kal:can_az
+DUSUNCE did=1 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=1 kod=hayatta_kal:can_az
+DUSUNCE did=1 kod=yaklas:arkadan
+DUSUNCE did=1 kod=hayatta_kal:can_az
+DUSUNCE did=1 kod=yaklas:arkadan
+DUSUNCE did=1 kod=hayatta_kal:can_az
+DUSUNCE did=1 kod=yaklas:arkadan
+DUSUNCE did=1 kod=hayatta_kal:can_az
+DUSUNCE did=1 kod=yaklas:arkadan
+DUSUNCE did=1 kod=hayatta_kal:can_az
+DUSUNCE did=1 kod=yaklas:arkadan
+DUSUNCE did=1 kod=hayatta_kal:can_az
+DUSUNCE did=1 kod=yaklas:arkadan
+DUSUNCE did=1 kod=hayatta_kal:can_az
+DUSUNCE did=1 kod=yaklas:arkadan
+DUSUNCE did=1 kod=hayatta_kal:can_az
+DUSUNCE did=1 kod=yaklas:arkadan
+DUSUNCE did=1 kod=hayatta_kal:can_az
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=0 kod=yaklas
+DUSUNCE did=1 kod=yaklas:arkadan
+BLOK_OK aktif=false peer_id=1
+DUSUNCE did=1 kod=yaklas
+UTILITY did=5 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=131.2 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+UTILITY did=2 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=39.4 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.675
+DUSUNCE did=5 kod=yaklas
+HASAR_OK peer_id=1 bloklandi=false neden=koni_disi
+UTILITY did=3 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=20.3 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.675
+UTILITY did=4 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=75.5 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.675
+UTILITY did=1 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=20.3 skorlar=hayatta_kal:0.450,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:0.675
+UTILITY did=0 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=20.3 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.675
+HASAR_OK peer_id=1 bloklandi=false neden=koni_disi
+HASAR_OK peer_id=1 bloklandi=false neden=koni_disi
+SALDIRI_OK tip=normal hit_count=4 stamina=100
+VISUAL_EVENT_APPLIED event=2 source=authority
+VISUAL_EVENT_APPLIED event=3 source=authority
+VISUAL_EVENT_APPLIED event=4 source=authority
+VISUAL_EVENT_APPLIED event=5 source=authority
+VISUAL_EVENT_APPLIED event=6 source=authority
+HASAR_OK peer_id=1 bloklandi=false neden=koni_disi
+UTILITY did=5 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=131.2 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.675
+UTILITY did=2 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=39.4 skorlar=hayatta_kal:0.450,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:0.675
+HASAR_OK peer_id=1 bloklandi=false neden=koni_disi
+UTILITY did=3 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=20.3 skorlar=hayatta_kal:0.450,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:0.675
+UTILITY did=4 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=75.5 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.675
+SALDIRI_OK tip=hiper hit_count=3 stamina=80
+VISUAL_EVENT_APPLIED event=7 source=authority
+VISUAL_EVENT_APPLIED event=8 source=authority
+VISUAL_EVENT_APPLIED event=9 source=authority
+VISUAL_EVENT_APPLIED event=10 source=authority
+VISUAL_EVENT_APPLIED event=11 source=authority
+FX_BUDGET_DROP type=death_piece active=6 limit=6
+VISUAL_EVENT_APPLIED event=12 source=authority
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+BLOK_OK aktif=true peer_id=1
+UTILITY did=5 strateji=BALANCED secilen=hayatta_kal neden=cok_kayip gorus=ic aci=131.2 skorlar=hayatta_kal:1.200,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.675
+UTILITY did=4 strateji=BALANCED secilen=hayatta_kal neden=cok_kayip gorus=ic aci=75.5 skorlar=hayatta_kal:1.200,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.675
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+BLOK_OK aktif=false peer_id=1
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+UTILITY did=5 strateji=BALANCED secilen=hayatta_kal neden=cok_kayip gorus=ic aci=131.2 skorlar=hayatta_kal:1.200,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.675
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+UTILITY did=4 strateji=BALANCED secilen=hayatta_kal neden=cok_kayip gorus=ic aci=75.5 skorlar=hayatta_kal:1.200,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.675
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+SALDIRI_OK tip=normal hit_count=0 stamina=100
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+SALDIRI_OK tip=hiper hit_count=0 stamina=80
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+UTILITY did=5 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=131.2 skorlar=hayatta_kal:1.200,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+UTILITY did=4 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=75.5 skorlar=hayatta_kal:1.200,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+SALDIRI_OK tip=normal hit_count=0 stamina=80
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+BLOK_OK aktif=true peer_id=1
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+UTILITY did=5 strateji=BALANCED secilen=hayatta_kal neden=cok_kayip gorus=ic aci=87.2 skorlar=hayatta_kal:1.200,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.675
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=hayatta_kal:cok_kayip
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas:arkadan
+DUSUNCE did=5 kod=hayatta_kal:cok_kayip
+DUSUNCE did=4 kod=yaklas
+UTILITY did=4 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=31.5 skorlar=hayatta_kal:-inf,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.675
+DUSUNCE did=5 kod=yaklas:arkadan
+DUSUNCE did=5 kod=yaklas
+BLOK_OK aktif=false peer_id=1
+UTILITY did=5 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=65.6 skorlar=hayatta_kal:-inf,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.675
+--------------------------------------------------------------------------------
+Done recording movie at path: C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/artifacts/video-kontrol/yuru/kareler/k.png
+600 frames at 30 FPS (movie length: 00:00:20:00), recorded in 00:00:15 (133% of real-time speed).
+CPU render time: 0.33 seconds (average: 0.55 ms/frame)
+GPU render time: 1.47 seconds (average: 2.45 ms/frame)
+Encoding time: 3.36 seconds (average: 5.60 ms/frame)
+--------------------------------------------------------------------------------

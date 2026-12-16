@@ -1,0 +1,3 @@
+- `godot/main.gd` — Hareket/hedef yönüne 10 rad/sn yumuşak dönüş eklendi — 2 yeni vaka.
+- `godot/tests/calistir.gd` — Animasyon ölçümü gerçek akışa uyarlandı — T1 toplam 14 vaka.
+- `DURUM.md` — Görev panosu ve günlük güncellendi — Godot sandbox erişimi engelledi.

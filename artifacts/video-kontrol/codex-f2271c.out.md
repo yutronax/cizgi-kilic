@@ -1,0 +1,4 @@
+- Kök neden: [main.gd](C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/godot/main.gd) — Hips kemiğini ezen diklik kilidi kaldırıldı; 0 vaka.
+- [calistir.gd](C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/godot/tests/calistir.gd) — yürüme/idle LeftUpLeg poz kanıtları eklendi; T1 12 vaka.
+- [DURUM.md](C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/DURUM.md) — görev panosu ve günlük güncellendi; 0 vaka.
+- Godot tam suite çalıştırılamadı: sandbox yürütülebilir erişimini engelledi; 0 çalıştırılan vaka.

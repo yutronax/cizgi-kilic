@@ -1,0 +1,20 @@
+TANI DOGRUDAN model=res://assets/yaratik_samuray.glb
+TANI SKELETON yol=Armature/Skeleton3D kemik_sayisi=53 ilk8=["mixamorig_Hips", "mixamorig_LeftUpLeg", "mixamorig_LeftLeg", "mixamorig_LeftFoot", "mixamorig_LeftToeBase", "mixamorig_LeftToe_End", "mixamorig_RightUpLeg", "mixamorig_RightLeg"]
+TANI ANIMATION_PLAYER yol=AnimationPlayer root_node=.. active=true playback_process_mode=1 animasyonlar=["darbe", "idle", "olum", "saldir", "yuru"]
+TANI ANIMATION_TREE var=false yollar=[]
+TANI IZ_KOK animation_player=/root/yaratik_samuray/AnimationPlayer root_cozuldu=true
+TANI IZ no=0 path=Armature/Skeleton3D:mixamorig_Hips tip=1 dugum=true kemik_adi=mixamorig_Hips kemik=0
+TANI IZ no=1 path=Armature/Skeleton3D:mixamorig_Hips tip=2 dugum=true kemik_adi=mixamorig_Hips kemik=0
+TANI IZ no=2 path=Armature/Skeleton3D:mixamorig_LeftUpLeg tip=2 dugum=true kemik_adi=mixamorig_LeftUpLeg kemik=1
+TANI IZ no=3 path=Armature/Skeleton3D:mixamorig_LeftLeg tip=2 dugum=true kemik_adi=mixamorig_LeftLeg kemik=2
+TANI IZ no=4 path=Armature/Skeleton3D:mixamorig_LeftFoot tip=2 dugum=true kemik_adi=mixamorig_LeftFoot kemik=3
+TANI IZ no=5 path=Armature/Skeleton3D:mixamorig_LeftToeBase tip=2 dugum=true kemik_adi=mixamorig_LeftToeBase kemik=4
+TANI IZ no=6 path=Armature/Skeleton3D:mixamorig_RightUpLeg tip=2 dugum=true kemik_adi=mixamorig_RightUpLeg kemik=6
+TANI IZ no=7 path=Armature/Skeleton3D:mixamorig_RightLeg tip=1 dugum=true kemik_adi=mixamorig_RightLeg kemik=7
+TANI POZ etiket=DOGRUDAN animasyon=yuru kemik=mixamorig_LeftUpLeg index=1 once=(0.998759, -0.0, 0.0, -0.049812) on_kare=(0.9305, -0.242833, -0.09692, -0.256531) advance_05=(0.934754, -0.060146, -0.125881, -0.326758) aci_once_son=0.635950
+TANI OYUN model_nasil_ekleniyor=_yaratik_oyuncu_ornekle instantiate=true duplicate=false kaynak=res://assets/yaratik_samuray.glb
+TANI SKELETON yol=Armature/Skeleton3D kemik_sayisi=53 ilk8=["mixamorig_Hips", "mixamorig_LeftUpLeg", "mixamorig_LeftLeg", "mixamorig_LeftFoot", "mixamorig_LeftToeBase", "mixamorig_LeftToe_End", "mixamorig_RightUpLeg", "mixamorig_RightLeg"]
+TANI ANIMATION_PLAYER yol=AnimationPlayer root_node=.. active=true playback_process_mode=1 animasyonlar=["darbe", "idle", "olum", "saldir", "yuru"]
+TANI ANIMATION_TREE var=false yollar=[]
+TANI OYUN oynatilan_animation_player=AnimationPlayer baska_oynatici_sayisi=1
+TANI POZ etiket=OYUN animasyon=yuru kemik=mixamorig_LeftUpLeg index=1 once=(0.998759, -0.0, 0.0, -0.049812) on_kare=(0.933906, -0.232602, -0.096439, -0.2538) advance_05=(0.929055, -0.047597, -0.130372, -0.34292) aci_once_son=0.666504

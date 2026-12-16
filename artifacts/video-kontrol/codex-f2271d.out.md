@@ -1,0 +1,3 @@
+- [godot/tests/tani_anim.gd](C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/godot/tests/tani_anim.gd): Animasyon teşhis betiği eklendi; 0 test.
+- [DURUM.md](C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/DURUM.md): Görev panosu ve günlük güncellendi; 0 test.
+- Godot çalıştırılmadı; oyun kodu değiştirilmedi.
