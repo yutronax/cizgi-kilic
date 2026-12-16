@@ -1,0 +1,4 @@
+- `godot/main.gd` — Dünyaya sabit 9×9 m ızgara; arena hücre merkezi ölçütü; 81 kare.
+- `godot/tests/calistir.gd` — F227: 8 vaka; F226: 13 vaka güncellendi.
+- `DURUM.md` — F2.27 🟡 ve günlük kaydı eklendi.
+- Godot çalıştırılmadı; commit yapılmadı.

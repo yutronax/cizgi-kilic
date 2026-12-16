@@ -26,3 +26,8 @@
 
 ## 2026-12-16 00:11 inceleme e31c98060d75
 [ORTA] main.gd:809 — İçeride kontrolü toleranslı, kesişim hesabı toleranssız; interpolasyon oranı [0,1] dışına çıkabilir — iki hesapta aynı sınır.
+
+## 2026-12-16 03:43 inceleme de7b40828546
+[ORTA] main.gd:859 — Yeni fonksiyonlarda (_gorus_buyuk_hucresi, _gorus_kucuk_hucre_arenada, _gorus_gosterge_kare_sayisi) "# Uyarlandı: YOK — glue" notu eksik.
+[KÜÇÜK] main.gd:805 — Her kare ayrı surface_begin/end → 81 çizim çağrısı; tek yüzeyde topla.
+[KÜÇÜK] tests/calistir.gd:3132 — Aynı hücrede yüzeylerin yeniden kurulmadığı doğrulanmıyor.

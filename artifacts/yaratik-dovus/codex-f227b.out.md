@@ -1,0 +1,3 @@
+- `godot/main.gd`: Arena kontrolü dört köşe ölçütüne geçti — 1 davranış vakası.
+- `godot/tests/calistir.gd`: F224/F227 senaryoları güncellendi — 15 vaka.
+- `DURUM.md`: Pano/günlük güncellendi — Godot erişim engeli nedeniyle çalıştırılamadı.

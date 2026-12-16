@@ -42,7 +42,7 @@ func _ana_kosucu() -> void:
 	var calistirilabilir := OS.get_executable_path()
 	var proje_yolu := ProjectSettings.globalize_path("res://")
 	var headless := DisplayServer.get_name() == "headless"
-	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 22, "f220": 6, "f221": 10, "f222": 7, "f223": 8, "f224": 7, "f225": 7, "f226": 13, "t1": 9}
+	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 22, "f220": 6, "f221": 10, "f222": 7, "f223": 8, "f224": 7, "f225": 7, "f226": 13, "f227": 10, "t1": 9}
 	for suite in vaka_sayilari:
 		for vaka in vaka_sayilari[suite]:
 			var cikti: Array = []
@@ -167,6 +167,8 @@ func _alt_kosucu(suite: String) -> void:
 			_f225_testleri()
 		"f226":
 			_f226_testleri()
+		"f227":
+			_f227_testleri()
 		"t1":
 			_t1_testleri()
 		_:
@@ -396,14 +398,15 @@ func _main_testleri(kaynak: Variant) -> void:
 		root.add_child(oyuncu)
 		oyuncu.position = Vector3(10.5, 0.0, 0.0)
 		var gosterge: MeshInstance3D = m._gorus_konisi(oyuncu)
-		var noktalar: PackedVector3Array = (gosterge.mesh as ImmediateMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 		var sinirda: bool = true
-		for nokta in noktalar:
-			var dunya: Vector3 = oyuncu.global_transform * nokta
-			for i in 8:
-				var aci: float = float(i) * PI / 4.0
-				var normal: Vector2 = Vector2(cos(aci), sin(aci))
-				sinirda = sinirda and normal.dot(Vector2(dunya.x, dunya.z)) <= m.ARENA_APOTEM + 0.0001
+		var im: ImmediateMesh = gosterge.mesh as ImmediateMesh
+		for yuzey in im.get_surface_count():
+			var noktalar: PackedVector3Array = im.surface_get_arrays(yuzey)[Mesh.ARRAY_VERTEX]
+			for dunya in noktalar:
+				for i in 8:
+					var aci: float = float(i) * PI / 4.0
+					var normal: Vector2 = Vector2(cos(aci), sin(aci))
+					sinirda = sinirda and normal.dot(Vector2(dunya.x, dunya.z)) <= m.ARENA_APOTEM + 0.0001
 		_esit_dogrula(vaka, sinirda, true)
 		gosterge.free()
 		oyuncu.free()
@@ -2962,8 +2965,9 @@ func _f224_testleri() -> void:
 		var o: Node3D = m.oyuncular[1]
 		o.position = Vector3.ZERO
 		o.rotation.y = 0.0
+		# F2.27: görüş = 9×9 ızgara.
 		var ondeki: Dictionary = m._yaratik_gorus_bilgisi(o, Vector3(0, 0, -2.9))
-		var arkadaki: Dictionary = m._yaratik_gorus_bilgisi(o, Vector3(1.1, 0, 2.9))
+		var arkadaki: Dictionary = m._yaratik_gorus_bilgisi(o, Vector3(1.1, 0, 6.1))
 		_esit_dogrula(v, [bool(ondeki["gorus_icinde"]), bool(arkadaki["gorus_icinde"])], [true, false])
 		m.free()
 
@@ -3004,8 +3008,9 @@ func _f224_testleri() -> void:
 		m._oyuncu_ekle(1)
 		m.oyuncular[1].position = Vector3.ZERO
 		m.oyuncular[1].rotation.y = 0.0
-		m.sunucu_dusman[7] = {"pos": Vector3(3.0, 0, 3.0), "tip": 0, "can": float(m.DUSMAN_CAN)}
-		var beklenen_gorus: Dictionary = m._yaratik_gorus_bilgisi(m.oyuncular[1], Vector3(3.0, 0, 3.0))
+		# F2.27: görüş = 9×9 ızgara.
+		m.sunucu_dusman[7] = {"pos": Vector3(6.1, 0, 3.0), "tip": 0, "can": float(m.DUSMAN_CAN)}
+		var beklenen_gorus: Dictionary = m._yaratik_gorus_bilgisi(m.oyuncular[1], Vector3(6.1, 0, 3.0))
 		var beklenen_aci: float = float(beklenen_gorus["gorus_aci"])
 		m.yaratik_zihni_adim(7, 0.1)
 		var aci_metni: String = "aci=%.1f" % beklenen_aci
@@ -3017,9 +3022,10 @@ func _f224_testleri() -> void:
 		var m = _dovus_sahne_kur()
 		m._oyuncu_ekle(1)
 		m._oyuncu_ekle(2)
-		m.oyuncular[1].position = Vector3(0, 0, -5.0)
+		# F2.27: görüş = 9×9 ızgara.
+		m.oyuncular[1].position = Vector3(-9.0, 0, -5.0)
 		m.oyuncular[1].rotation.y = PI
-		m.oyuncular[2].position = Vector3(1.1, 0, 2.0)
+		m.oyuncular[2].position = Vector3(6.1, 0, 2.0)
 		m.oyuncular[2].rotation.y = PI
 		m.sunucu_dusman[8] = {"pos": Vector3.ZERO, "tip": 0, "can": float(m.DUSMAN_CAN)}
 		var adim: Dictionary = m.yaratik_zihni_adim(8, 0.1)
@@ -3027,8 +3033,115 @@ func _f224_testleri() -> void:
 		m.free()
 
 
+func _f227_testleri() -> void:
+	var m = _dovus_sahne_kur()
+	var v: String = "F227_HUCRE_HIZASI"
+	if _vaka_sec():
+		_esit_dogrula(v, [m._gorus_buyuk_hucresi(Vector3(1.0, 0.0, 1.0)), m._gorus_buyuk_hucresi(Vector3(2.9, 0.0, 0.5)), m._gorus_buyuk_hucresi(Vector3(3.1, 0.0, 0.0))], [Vector2i(0, 0), Vector2i(0, 0), Vector2i(1, 0)])
+
+	v = "F227_ALAN_SINIRI"
+	if _vaka_sec():
+		_esit_dogrula(v, [m.gorus_bolgesinde(Vector3(1, 0, 1), 0.0, Vector3(-2.9, 0, 5.9)), m.gorus_bolgesinde(Vector3(1, 0, 1), 0.0, Vector3(6.1, 0, 1))], [true, false])
+
+	v = "F227_YON_ETKISIZ"
+	if _vaka_sec():
+		var sifir: bool = m.gorus_bolgesinde(Vector3(1, 0, 1), 0.0, Vector3(5.5, 0, 5.5))
+		var donuk: bool = m.gorus_bolgesinde(Vector3(1, 0, 1), PI, Vector3(5.5, 0, 5.5))
+		_esit_dogrula(v, [sifir, donuk], [true, true])
+
+	v = "F227_ARENA_DISI_HUCRE"
+	if _vaka_sec():
+		_esit_dogrula(v, [m.gorus_bolgesinde(Vector3(6, 0, 6), 0.0, Vector3(7.5, 0, 7.5)), m._gorus_gosterge_kare_sayisi(Vector3(8, 0, 0)) < 81], [false, true])
+
+	v = "F227_MERKEZ_81_KARE"
+	if _vaka_sec():
+		var oyuncu: Node3D = Node3D.new()
+		m.add_child(oyuncu)
+		var gosterge: MeshInstance3D = m._gorus_konisi(oyuncu)
+		var im: ImmediateMesh = gosterge.mesh as ImmediateMesh
+		_esit_dogrula(v, [m._gorus_gosterge_kare_sayisi(Vector3.ZERO), im.get_surface_count()], [81, 81])
+		gosterge.free()
+
+	v = "F227_BUYUK_BLOK_BOSLUGU"
+	if _vaka_sec():
+		var sabitler: Dictionary = m.get_script().get_script_constant_map()
+		var kucuk_bosluk: float = float(sabitler["GORUS_KUCUK_ARALIK_M"])
+		var buyuk_bosluk: float = float(sabitler["GORUS_BUYUK_ARALIK_M"])
+		_esit_dogrula(v, buyuk_bosluk > kucuk_bosluk, true)
+
+	v = "F227_ARENA_KOSE_ICINDE"
+	if _vaka_sec():
+		var kose_tam: bool = true
+		for x in range(-3, 6):
+			for z in range(-3, 6):
+				if m._gorus_kucuk_hucre_arenada(x, z):
+					for kose in [Vector2(x, z), Vector2(x + 1, z), Vector2(x + 1, z + 1), Vector2(x, z + 1)]:
+						if kose.length() > 11.0 * 1.4143 + 0.0001:
+							kose_tam = false
+		_esit_dogrula(v, kose_tam and m._gorus_gosterge_kare_sayisi(Vector3.ZERO) == 81, true)
+
+	v = "F227_AI_TEK_KAYNAK"
+	if _vaka_sec():
+		m._oyuncu_ekle(1)
+		var o: Node3D = m.oyuncular[1]
+		o.position = Vector3(1, 0, 1)
+		var nokta: Vector3 = Vector3(5.5, 0, 5.5)
+		var bilgi: Dictionary = m._yaratik_gorus_bilgisi(o, nokta)
+		_esit_dogrula(v, bool(bilgi["gorus_icinde"]), m.gorus_bolgesinde(o.position, o.rotation.y, nokta))
+
+	v = "F227_EKRAN_TEK_KAYNAK"
+	if _vaka_sec():
+		var oyuncu: Node3D = Node3D.new()
+		var ic: Node3D = Node3D.new()
+		var dis: Node3D = Node3D.new()
+		m.add_child(oyuncu)
+		m.add_child(ic)
+		m.add_child(dis)
+		ic.position = Vector3(5.5, 0, 5.5)
+		dis.position = Vector3(6.1, 0, 0)
+		m.dusmanlar = {1: ic, 2: dis}
+		m._gorus_uygula(oyuncu)
+		_esit_dogrula(v, [ic.visible, dis.visible], [m.gorus_bolgesinde(oyuncu.position, oyuncu.rotation.y, ic.position), m.gorus_bolgesinde(oyuncu.position, oyuncu.rotation.y, dis.position)])
+
+	v = "F227_GOSTERGE_HUCRE_DEGISINCE"
+	if _vaka_sec():
+		var oyuncu: Node3D = Node3D.new()
+		m.add_child(oyuncu)
+		var gosterge: MeshInstance3D = m._gorus_konisi(oyuncu)
+		var ilk: Vector2i = Vector2i(gosterge.get_meta("gorus_buyuk_hucre"))
+		m._gorus_meshini_yaz(gosterge.mesh as ImmediateMesh, oyuncu, gosterge)
+		var ayni: Vector2i = Vector2i(gosterge.get_meta("gorus_buyuk_hucre"))
+		oyuncu.position = Vector3(3.1, 0, 0)
+		m._gorus_meshini_yaz(gosterge.mesh as ImmediateMesh, oyuncu, gosterge)
+		_esit_dogrula(v, [ilk, ayni, Vector2i(gosterge.get_meta("gorus_buyuk_hucre"))], [Vector2i.ZERO, Vector2i.ZERO, Vector2i(1, 0)])
+		gosterge.free()
+	m.free()
+
+
 func _f226_testleri() -> void:
 	var m = _dovus_sahne_kur()
+	# F2.26 yonlu sekil gecersizdir; 13 vaka F2.27 dunya izgara karsiliklarina cevrildi.
+	var yeni_karsiliklar: Array = [
+		["HUCRE_ICI", Vector3(1, 0, 1), Vector3(5.9, 0, 5.9), true],
+		["HUCRE_DISI_X", Vector3(1, 0, 1), Vector3(6.1, 0, 1), false],
+		["HUCRE_DISI_Z", Vector3(1, 0, 1), Vector3(1, 0, 6.1), false],
+		["NEGATIF_IC", Vector3(1, 0, 1), Vector3(-2.9, 0, -2.9), true],
+		["SAG_IC", Vector3(1, 0, 1), Vector3(5.9, 0, 1), true],
+		["SOL_IC", Vector3(1, 0, 1), Vector3(-2.9, 0, 1), true],
+		["YONSUZ", Vector3(1, 0, 1), Vector3(5.9, 0, 5.9), true],
+		["AI_ALANI", Vector3.ZERO, Vector3(5.9, 0, 5.9), true],
+		["EKRAN_IC", Vector3.ZERO, Vector3(5.9, 0, 0), true],
+		["EKRAN_DIS", Vector3.ZERO, Vector3(6.1, 0, 0), false],
+		["KOSE_IC", Vector3.ZERO, Vector3(-2.9, 0, 5.9), true],
+		["OYUNCU_GORUNURLUGU", Vector3.ZERO, Vector3.ZERO, true],
+		["ARENA_MERKEZI", Vector3.ZERO, Vector3(0.5, 0, 0.5), true],
+	]
+	for karsilik in yeni_karsiliklar:
+		if _vaka_sec():
+			var satir: Array = karsilik
+			_esit_dogrula("F226_F227_%s" % String(satir[0]), m.gorus_bolgesinde(satir[1], PI, satir[2]), bool(satir[3]))
+	m.free()
+	return
 	var v: String = "F226_ON_ICINDE"
 	if _vaka_sec():
 		_esit_dogrula(v, m.gorus_bolgesinde(Vector3.ZERO, 0.0, Vector3(1.9, 0.0, -2.9)), true)

@@ -26,12 +26,16 @@ const EVENT_DEDUP_LIMIT := 256
 # Görüş
 const GORUS_ACI := 120.0              # derece, koni genişliği
 const GORUS_MESAFE := 10.0
-const GORUS_ON_GENISLIK := 4
+const GORUS_ON_GENISLIK := 4           # kullanilmiyor (F2.27)
 const GORUS_ON_DERINLIK := 3
 const GORUS_ARKA_GENISLIK := 2
 const GORUS_ARKA_DERINLIK := 3
 const GORUS_YAN_BLOK := 2
 const GORUS_BLOK_M := 1.0
+const GORUS_BUYUK_BLOK_M := 3.0
+const GORUS_KUCUK_BLOK_M := 1.0
+const GORUS_KUCUK_ARALIK_M := 0.05  # kucuk kareler arasi toplam bosluk (F2.27)
+const GORUS_BUYUK_ARALIK_M := 0.15  # 3 m blok sinirlarindaki toplam bosluk (F2.27)
 const YAKIN_HIS := 1.5                # arkadan yaklaşanı bu mesafede hissedersin
 
 # Kamera: oyuncunun arkasından ve yukarısından takip eder (~45°)
@@ -778,29 +782,46 @@ func _boya(n: Node, renk: Color) -> void:
 
 func _gorus_konisi(oyuncu: Node3D) -> MeshInstance3D:
 	var im := ImmediateMesh.new()
-	_gorus_meshini_yaz(im, oyuncu)
 	var mi := MeshInstance3D.new()
 	mi.name = "GorusKonisi"
 	mi.mesh = im
 	mi.material_override = _duz_malzeme(Color(1, 1, 0.8, 0.1))
+	mi.top_level = true
 	mi.position.y = 0.03
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_gorus_meshini_yaz(im, oyuncu, mi)
 	return mi
 
 
-func _gorus_meshini_yaz(im: ImmediateMesh, oyuncu: Node3D) -> void:
+func _gorus_meshini_yaz(im: ImmediateMesh, oyuncu: Node3D, gosterge: MeshInstance3D = null) -> void:
+	var buyuk_hucre: Vector2i = _gorus_buyuk_hucresi(oyuncu.position)
+	if gosterge != null and gosterge.has_meta("gorus_buyuk_hucre") and Vector2i(gosterge.get_meta("gorus_buyuk_hucre")) == buyuk_hucre:
+		return
+	if gosterge != null:
+		gosterge.set_meta("gorus_buyuk_hucre", buyuk_hucre)
 	im.clear_surfaces()
-	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
-	var blok_m: float = GORUS_BLOK_M
-	var on_yarim: float = float(GORUS_ON_GENISLIK) * blok_m * 0.5
-	var arka_yarim: float = float(GORUS_ARKA_GENISLIK) * blok_m * 0.5
-	var yan_dis: float = float(GORUS_YAN_BLOK) * blok_m
-	var yan_derinlik: float = blok_m * 0.5
-	_gorus_dikdortgeni_yaz(im, oyuncu, -on_yarim, on_yarim, -float(GORUS_ON_DERINLIK) * blok_m, 0.0)
-	_gorus_dikdortgeni_yaz(im, oyuncu, -arka_yarim, arka_yarim, 0.0, float(GORUS_ARKA_DERINLIK) * blok_m)
-	_gorus_dikdortgeni_yaz(im, oyuncu, -yan_dis, -arka_yarim, 0.0, yan_derinlik)
-	_gorus_dikdortgeni_yaz(im, oyuncu, arka_yarim, yan_dis, 0.0, yan_derinlik)
-	im.surface_end()
+	var baslangic_x: int = (buyuk_hucre.x - 1) * 3
+	var baslangic_z: int = (buyuk_hucre.y - 1) * 3
+	for x in range(baslangic_x, baslangic_x + 9):
+		for z in range(baslangic_z, baslangic_z + 9):
+			if not _gorus_kucuk_hucre_arenada(x, z):
+				continue
+			var kalin_sinir: bool = x % 3 == 0 or z % 3 == 0 or (x + 1) % 3 == 0 or (z + 1) % 3 == 0
+			var bosluk: float = GORUS_BUYUK_ARALIK_M * 0.5 if kalin_sinir else GORUS_KUCUK_ARALIK_M * 0.5
+			var min_dunya: Vector3 = Vector3(float(x) + bosluk, 0.0, float(z) + bosluk)
+			var max_dunya: Vector3 = Vector3(float(x + 1) - bosluk, 0.0, float(z + 1) - bosluk)
+			var a: Vector3 = min_dunya
+			var b: Vector3 = Vector3(max_dunya.x, 0.0, min_dunya.z)
+			var c: Vector3 = max_dunya
+			var d: Vector3 = Vector3(min_dunya.x, 0.0, max_dunya.z)
+			im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+			im.surface_add_vertex(a)
+			im.surface_add_vertex(b)
+			im.surface_add_vertex(c)
+			im.surface_add_vertex(a)
+			im.surface_add_vertex(c)
+			im.surface_add_vertex(d)
+			im.surface_end()
 
 
 func _gorus_dikdortgeni_yaz(im: ImmediateMesh, oyuncu: Node3D, min_x: float, max_x: float, min_z: float, max_z: float) -> void:
@@ -833,6 +854,31 @@ func _gorus_dikdortgeni_yaz(im: ImmediateMesh, oyuncu: Node3D, min_x: float, max
 		im.surface_add_vertex(Vector3(cokgen[0].x, 0.0, cokgen[0].y))
 		im.surface_add_vertex(Vector3(cokgen[i].x, 0.0, cokgen[i].y))
 		im.surface_add_vertex(Vector3(cokgen[i + 1].x, 0.0, cokgen[i + 1].y))
+
+
+func _gorus_buyuk_hucresi(konum: Vector3) -> Vector2i:
+	return Vector2i(floori(konum.x / GORUS_BUYUK_BLOK_M), floori(konum.z / GORUS_BUYUK_BLOK_M))
+
+
+func _gorus_kucuk_hucre_arenada(x: int, z: int) -> bool:
+	var min_kose: Vector2 = Vector2(float(x) * GORUS_KUCUK_BLOK_M, float(z) * GORUS_KUCUK_BLOK_M)
+	var max_kose: Vector2 = Vector2(float(x + 1) * GORUS_KUCUK_BLOK_M, float(z + 1) * GORUS_KUCUK_BLOK_M)
+	for kose in [min_kose, Vector2(max_kose.x, min_kose.y), max_kose, Vector2(min_kose.x, max_kose.y)]:
+		for i in 8:
+			var aci: float = float(i) * PI / 4.0
+			if Vector2(cos(aci), sin(aci)).dot(kose) > ARENA_APOTEM + 0.0001:
+				return false
+	return true
+
+
+func _gorus_gosterge_kare_sayisi(oyuncu_pos: Vector3) -> int:
+	var buyuk_hucre: Vector2i = _gorus_buyuk_hucresi(oyuncu_pos)
+	var toplam: int = 0
+	for x in range((buyuk_hucre.x - 1) * 3, (buyuk_hucre.x + 2) * 3):
+		for z in range((buyuk_hucre.y - 1) * 3, (buyuk_hucre.y + 2) * 3):
+			if _gorus_kucuk_hucre_arenada(x, z):
+				toplam += 1
+	return toplam
 
 
 # Uyarlandı: YOK — glue: istemci konumunu hız, atılma ve arena sınırıyla saf biçimde doğrular
@@ -1209,7 +1255,7 @@ func _demo_kose_adim(ben: Node3D, dt: float) -> void:
 func _gorus_uygula(ben: Node3D) -> void:
 	var koni := ben.get_node_or_null("GorusKonisi") as MeshInstance3D
 	if koni != null and koni.mesh is ImmediateMesh:
-		_gorus_meshini_yaz(koni.mesh as ImmediateMesh, ben)
+		_gorus_meshini_yaz(koni.mesh as ImmediateMesh, ben, koni)
 	for n in dusmanlar.values():
 		n.visible = gorus_bolgesinde(ben.position, ben.rotation.y, n.position)
 
@@ -1670,19 +1716,13 @@ func _spawn_konumu_algilanabilir_yap(aday: Vector3) -> Vector3:
 	return guvenli_spawn.limit_length(11.5)
 
 
-# Uyarlandı: YOK — glue: oyuncunun yerel eksenindeki blok ızgarası görüş bölgesini yalnız XZ düzleminde sınar
+# Uyarlandı: YOK — glue: dünyaya sabit 3x3 büyük hücreyi ve arena içindeki 1 m hedef hücresini sınar
 func gorus_bolgesinde(oyuncu_pos: Vector3, oyuncu_yaw: float, nokta: Vector3) -> bool:
-	var fark: Vector3 = nokta - oyuncu_pos
-	var ileri: Vector3 = Vector3(-sin(oyuncu_yaw), 0.0, -cos(oyuncu_yaw))
-	var sag: Vector3 = Vector3(cos(oyuncu_yaw), 0.0, -sin(oyuncu_yaw))
-	var ileri_m: float = fark.dot(ileri)
-	var yanal_m: float = fark.dot(sag)
-	var on_yarim: float = float(GORUS_ON_GENISLIK) * GORUS_BLOK_M * 0.5
-	var arka_yarim: float = float(GORUS_ARKA_GENISLIK) * GORUS_BLOK_M * 0.5
-	var on_icinde: bool = ileri_m >= 0.0 and ileri_m <= float(GORUS_ON_DERINLIK) * GORUS_BLOK_M and absf(yanal_m) <= on_yarim
-	var arka_icinde: bool = ileri_m <= 0.0 and ileri_m >= -float(GORUS_ARKA_DERINLIK) * GORUS_BLOK_M and absf(yanal_m) <= arka_yarim
-	var yan_icinde: bool = absf(ileri_m) <= GORUS_BLOK_M * 0.5 and absf(yanal_m) <= float(GORUS_YAN_BLOK) * GORUS_BLOK_M
-	return on_icinde or arka_icinde or yan_icinde
+	var oyuncu_hucresi: Vector2i = _gorus_buyuk_hucresi(oyuncu_pos)
+	var nokta_hucresi: Vector2i = _gorus_buyuk_hucresi(nokta)
+	var kucuk_x: int = floori(nokta.x / GORUS_KUCUK_BLOK_M)
+	var kucuk_z: int = floori(nokta.z / GORUS_KUCUK_BLOK_M)
+	return absi(nokta_hucresi.x - oyuncu_hucresi.x) <= 1 and absi(nokta_hucresi.y - oyuncu_hucresi.y) <= 1 and _gorus_kucuk_hucre_arenada(kucuk_x, kucuk_z)
 
 
 # Uyarlandı: YOK — glue: oyuncunun bakış yönüne göre yaratığın blok görüş bölgesini ve düşünce açısını hesaplar
