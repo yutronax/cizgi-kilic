@@ -22,7 +22,7 @@
 | F2.27 | ✅ | Görüş: dünyaya sabit 9×9 m ızgara | Codex + Haiku (Codex/agy kotası) | Kullanıcı kararı: 3×3 büyük blok (3 m) × 3×3 küçük kare (1 m); oyuncunun 3 m hücresi merkez, hücre değişince kayar; yön etkisiz; yalnız tamamen arena içindeki kareler alana dahil ve çizilir; büyük blok aralığı 0.15 m, küçük 0.05 m. AI ve ekran aynı fonksiyon. 354/0 (3 koşu kararlı); Gemini ONAY (AI Studio gönderemedi). Canlı hata 0 |
 | F2.27.1 | Çizgisiz görüş yüzeyi; Mixamo animasyonları rest-poz düzeltmeli aktarım (blender/mixamo_aktar.py), oyun döngüsünde ilerletme, hareket yönüne bakma | Codex+Haiku+Claude | ✅ 2026-12-16 |
 | F2.28 | Kuşatma: yaratıklar oyuncunun etrafına açılara yayılsın (aynı yerde toplanmasın, köşeye sıkışma istismarı bitsin); arkadan yaklaşmaya ekstra puan | Codex | ⬜ |
-| F2.29 | Saldırı animasyonu (kullanıcı ekleyecek): hasar vuruş anında (saldir 1.47 sn, kare 45/140), yaratık o an ≤1.5 m ise verilir | Codex | ⏸ animasyon bekleniyor |
+| F2.29 | Saldırı animasyonu: vuruş anı 1.47 sn, ≤1.5 m ise tek hasar; animasyon boyunca yerinde; yalnız host; ölünce iptal; geri sekme kaldırıldı | Codex+Haiku | ✅ 2026-12-16 |
 | F2.26.1 | ⬜ | Gösterge test/tolerans | | ChatGPT: yan bant x/z sınırlarını ayrıca doğrula (CİDDİ, yalnız test); main.gd ~809 kırpmada içeride/kesişim aynı tolerans (ORTA) |
 | T1 | ✅ | Tripo yaratık modeli oyunda (kemikli + animasyonlu) | Claude + Codex | Gemini konsept → Tripo H2.5 + auto-rig (Mixamo iskeleti) → Mixamo zombi animasyonları (idle/yuru/saldir/darbe/olum) Blender'da birleştirildi → godot/assets/yaratik_samuray.glb; yaratıklar bunu 1.8 m kullanıyor, duruma göre animasyon, cel+can parametreleri, glb yoksa eski yol. 342/0; AI Studio ONAY. Canlı hata 0, kare: yürüyen/düşen yaratıklar. Atıf ATIFLAR.md |
 | T1.1 | ✅ | Yaratık görünüm/animasyon iyileştirme | Codex | Tip tonu dokuya %22 karışım (doku görünür), yuru→idle 0.15 sn eşik, tek malzeme (surface override); F2.22 testleri görünen malzemeyi okuyor. 344/0; Gemini ONAY. Kare: dokulu yaratıklar + mürekkep çizgisi |
@@ -65,6 +65,8 @@
 Durum simgeleri: ⬜ yapılmadı · 🟡 sürüyor · ✅ bitti · ⏸ ertelendi · ❌ iptal
 
 | F2.27.1 | Çizgisiz görüş yüzeyi; Mixamo animasyonları rest-poz düzeltmeli aktarım (blender/mixamo_aktar.py), oyun döngüsünde ilerletme, hareket yönüne bakma | Codex+Haiku+Claude | ✅ 2026-12-16 |
+| F2.30 | Dairesel görüş: yarıçap 4,5 m, merkez oyuncuyla kayar (kare ızgara yerine); yaratık kararı + ekran aynı kural, arena kırpması | Codex | ⬜ F2.29 sonrası |
+| F2.29.1 | dovus_v2 zamanlama testleri yükte dalgalanıyor; test sayım alt sürecinin çıkış kodu ve sıfır vaka kontrolü yok | — | ⬜ |
 
 ## 3. Kim ne yapar (iş bölümü)
 - **Claude**: yönetir. ATDD, görev paketi, doğrulama. **Kod dosyası OKUMAZ.** Kontrol: test çıktısı, `git diff --stat`, log, oyun ekran karesi.
@@ -93,6 +95,8 @@ Durum simgeleri: ⬜ yapılmadı · 🟡 sürüyor · ✅ bitti · ⏸ ertelendi
 - Ayrıntılı ve test edilmiş komutlar: `HANDOFF.md` "Komutlar".
 
 ## 6. Günlük (en yeni üstte; her ajan 1 satır ekler)
+| 2026-12-16 | Haiku | calistir.gd vaka sayımı: vaka_sayilari sabit sözlüğü kaldırıldı; her suite `--test-count` ile tek kosuda sayılır (vaka_indeksi). t1 ilk vakanın `yaratik_sahne` değişikliği sonraki vakalara sızıyordu, izole edildi. f220 6→8, f222 7→8, main 19→20 | calistir.gd FAIL 0 / PASS 361; commit yok |
+| 2026-12-16 | Haiku | F2.29 vuruş hasarı: saldırı 'saldir' animasyonunun 1.47 sn'sinde menzil ≤1.5 m ise tek hasar; eski telgraf yolu kaldırıldı, F2.20/F2.23 testleri yeni kurala uyarlandı | calistir.gd FAIL 0 / PASS 357; commit yok |
 | 2026-12-16 | Codex | F2.27.1 6. tur: yaratık +Z ileri ekseniyle hareket yönüne, dururken en yakın oyuncuya 10 rad/sn yumuşak döndü; yürü/idle kemik testi `TANI DONGU` akışına taşındı | T1 14 vaka tanımlı; Godot yürütülebilirine sandbox erişimi engellendi, commit yok |
 | 2026-12-16 | Codex | Genel `yz-paket/`: ayar katmanı, paket-içi araç çağrıları, ayarlı kancalar, proje şablonları, kurucu ve kullanım belgesi eklendi | Python derleme geçti; kurucu geçici HOME/repo kurulumunu yaptı; `agac_ozeti.py` çıktısı mevcut araçla birebir `7f9e6c264524`; commit yok |
 | 2026-12-16 | Haiku | t1_vaka_10/11 testi: bacak kemik adi (mixamorig_LeftUpLeg) bulucu _t1_bacak_bul eklendi, olcum tani ile ayni | calistir.gd FAIL 0 / PASS 360. Oyun kodu degismedi |

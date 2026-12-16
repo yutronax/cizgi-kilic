@@ -17,6 +17,10 @@ func _calistir() -> void:
 	else:
 		secili_vaka = _vaka_arg()
 		await _alt_kosucu(suite)
+		if _sayim_arg():
+			print("VAKA_SAYISI %d" % vaka_indeksi)
+			quit(0)
+			return
 		if secili_vaka >= 0 and basari_sayisi == 0 and hata_sayisi == 0:
 			_basarisiz("vaka_%d" % secili_vaka, "secilen vaka calistirilmadi")
 	print("PASS %d / FAIL %d" % [basari_sayisi, hata_sayisi])
@@ -28,6 +32,10 @@ func _suite_arg() -> String:
 		if arg.begins_with("--test-suite="):
 			return arg.trim_prefix("--test-suite=")
 	return ""
+
+
+func _sayim_arg() -> bool:
+	return "--test-count" in OS.get_cmdline_user_args()
 
 
 func _vaka_arg() -> int:
@@ -42,9 +50,13 @@ func _ana_kosucu() -> void:
 	var calistirilabilir := OS.get_executable_path()
 	var proje_yolu := ProjectSettings.globalize_path("res://")
 	var headless := DisplayServer.get_name() == "headless"
-	var vaka_sayilari: Dictionary = {"kamera": 15, "fx": 10, "varlik": 4, "main": 19, "cikis": 1, "dovus": 46, "dovus_sahne": 5, "dovus_v2": 13, "yeni_kamera": 7, "yaratik_zihni": 15, "evren": 25, "dalga": 10, "f27": 7, "f28": 13, "f210": 16, "f212": 3, "f214": 6, "f215": 8, "f216": 2, "g1": 9, "a2": 8, "g2": 13, "f219": 22, "f220": 6, "f221": 10, "f222": 7, "f223": 8, "f224": 7, "f225": 7, "f226": 13, "f227": 11, "t1": 14}
-	for suite in vaka_sayilari:
-		for vaka in vaka_sayilari[suite]:
+	var suiteler := PackedStringArray(["kamera", "fx", "varlik", "main", "cikis", "dovus", "dovus_sahne", "dovus_v2", "yeni_kamera", "yaratik_zihni", "evren", "dalga", "f27", "f28", "f210", "f212", "f214", "f215", "f216", "g1", "a2", "g2", "f219", "f220", "f221", "f222", "f223", "f224", "f225", "f226", "f227", "t1"])
+	for suite in suiteler:
+		var vaka_sayisi: int = _vaka_sayisi_bul(calistirilabilir, proje_yolu, headless, suite)
+		if vaka_sayisi < 0:
+			_basarisiz("%s_sayim" % suite, "vaka sayisi okunamadi (suite sayim kosusu cokti)")
+			continue
+		for vaka in vaka_sayisi:
 			var cikti: Array = []
 			var argumanlar := PackedStringArray(["--quit-after", "300", "--path", proje_yolu, "-s", "res://tests/calistir.gd", "--", "--test-suite=%s" % suite, "--test-case=%d" % vaka])
 			if headless:
@@ -63,6 +75,25 @@ func _ana_kosucu() -> void:
 				_basarisiz("%s_vaka_%d" % [suite, vaka], neden)
 			else:
 				basari_sayisi += 1
+func _vaka_sayisi_bul(calistirilabilir: String, proje_yolu: String, headless: bool, suite: String) -> int:
+	var cikti: Array = []
+	var argumanlar := PackedStringArray(["--quit-after", "300", "--path", proje_yolu, "-s", "res://tests/calistir.gd", "--", "--test-suite=%s" % suite, "--test-count"])
+	if headless:
+		argumanlar.insert(0, "--headless")
+	OS.execute(calistirilabilir, argumanlar, cikti, true)
+	var metin := ""
+	for parca in cikti:
+		metin += str(parca)
+	# Motor hatasi suite'i yarida keser; o durumda sayim guvenilmez, -1 don.
+	if _motor_hatasi_var(metin):
+		return -1
+	for satir in metin.split("\n"):
+		var temiz := satir.strip_edges()
+		if temiz.begins_with("VAKA_SAYISI "):
+			var sayi_metni: String = temiz.trim_prefix("VAKA_SAYISI ")
+			if sayi_metni.is_valid_int():
+				return sayi_metni.to_int()
+	return -1
 
 
 func _child_cikti_yaz(metin: String) -> PackedStringArray:
@@ -2509,101 +2540,136 @@ func _f220_kur() -> Variant:
 	return m
 
 
-# Uyarlandı: YOK — glue: F2.20 host telegraf, menzil iptali, istemci otoritesi ve ajan menzil sözleşmesini sınar
-func _f220_testleri() -> void:
-	var v := "F220_1_2M_TELEGRAF_SONUNDA_HASAR"
+func _f229_saldiriyi_baslat(m: Node) -> void:
+	m._yaratik_saldiri_adim(220, m.oyuncular[1], 0.0)
+
+
+func _f229_f220_testleri() -> void:
+	var v := "F229_VURUS_ANINDAN_ONCE_HASAR_YOK"
 	if _vaka_sec():
 		var m = _f220_kur()
-		m._sunucu_adim(0.0)
-		m._sunucu_adim(0.51)
-		_esit_dogrula(v, [m.takim_can, m.sunucu_dusman.has(220), m.sunucu_dusman[220].has("saldiri_bekleme_kalan")], [9, true, true])
+		_f229_saldiriyi_baslat(m)
+		m._yaratik_saldiri_adim(220, m.oyuncular[1], 1.469)
+		_esit_dogrula(v, [m.takim_can, m.sunucu_dusman[220].has("saldiri_animasyon_gecen")], [10, true])
 		m.free()
 
-	v = "F220_PLANNER_1_2M_DURUR_VE_TELEGRAF_SONUNDA_HASAR"
+	v = "F229_147_SN_YAKINSA_TEK_VURUS"
+	if _vaka_sec():
+		var m = _f220_kur()
+		_f229_saldiriyi_baslat(m)
+		m._yaratik_saldiri_adim(220, m.oyuncular[1], 1.47)
+		m._yaratik_saldiri_adim(220, m.oyuncular[1], 0.5)
+		_esit_dogrula(v, [m.takim_can, bool(m.sunucu_dusman[220].get("saldiri_vurus_isledi", false))], [9, true])
+		m.free()
+
+	v = "F229_147_SN_UZAKSA_HASAR_YOK"
+	if _vaka_sec():
+		var m = _f220_kur()
+		_f229_saldiriyi_baslat(m)
+		m.oyuncular[1].position = Vector3(3, 0, 0)
+		m._yaratik_saldiri_adim(220, m.oyuncular[1], 1.47)
+		_esit_dogrula(v, [m.takim_can, bool(m.sunucu_dusman[220].get("saldiri_vurus_isledi", false))], [10, true])
+		m.free()
+
+	v = "F229_ANIMASYON_BOYUNCA_YERINDE"
 	if _vaka_sec():
 		var m = _f220_kur()
 		m.creature_planner_enabled = true
-		m.sunucu_dusman[220].pos = Vector3(3, 0, 0)
-		for adim in 10:
+		_f229_saldiriyi_baslat(m)
+		var onceki: Vector3 = m.sunucu_dusman[220].pos
+		var sure: float = float(m.sunucu_dusman[220]["saldiri_animasyon_suresi"])
+		m.oyuncular[1].position = Vector3(3, 0, 0)
+		var kalan: float = sure - 0.01
+		while kalan > 0.0:
+			var adim: float = minf(0.1, kalan)
+			m._sunucu_adim(adim)
+			kalan -= adim
+		_esit_dogrula(v, [m.sunucu_dusman[220].pos, m.sunucu_dusman[220].has("saldiri_animasyon_gecen"), sure > m.YARATIK_VURUS_ANI_SN], [onceki, true, true])
+		m.free()
+
+	v = "F229_PLANNER_DURMA_MESAFESINDE_SALDIRIR"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m.creature_planner_enabled = true
+		m.dalga_durum = "AKTIF"
+		m.sunucu_dusman[221] = {"pos": Vector3(3.0, 0, 0), "tip": 0, "can": 50}
+		var baslatti: bool = false
+		var mesafe: float = -1.0
+		for _adim in 100:
 			m._sunucu_adim(0.1)
-		var durma_mesafesi: float = m.sunucu_dusman[220].pos.distance_to(m.oyuncular[1].position)
-		var darbe_oncesi_can: int = m.takim_can
-		var telegraf_basladi: bool = m.sunucu_dusman[220].has("saldiri_telegraf_kalan")
-		m._sunucu_adim(0.51)
-		_esit_dogrula(v, [is_equal_approx(durma_mesafesi, 1.2), darbe_oncesi_can, telegraf_basladi, m.takim_can, m.sunucu_dusman.has(220), m.sunucu_dusman[220].has("saldiri_bekleme_kalan")], [true, 10, true, 9, true, true])
+			if not m.sunucu_dusman.has(221):
+				break
+			if m.sunucu_dusman[221].has("saldiri_animasyon_gecen"):
+				baslatti = true
+				mesafe = m.sunucu_dusman[221].pos.distance_to(m.oyuncular[1].position)
+				break
+		_esit_dogrula(v, [baslatti, mesafe > 0.0 and mesafe <= m.YARATIK_SALDIRI_MENZILI], [true, true])
 		m.free()
 
-	v = "F220_TELEGRAF_BITMEDEN_HASAR_YOK"
+	v = "F229_CALLBACK_MANUEL_TEK_ILERLEME"
 	if _vaka_sec():
 		var m = _f220_kur()
-		m._sunucu_adim(0.0)
-		m._yaratik_saldiri_adim(220, m.oyuncular[1], 0.49)
-		_esit_dogrula(v, [m.takim_can, m.sunucu_dusman.has(220), m.sunucu_dusman[220].has("saldiri_telegraf_kalan")], [10, true, true])
+		m.durum(PackedInt32Array([220]), PackedVector3Array([Vector3(1.2, 0, 0)]), PackedByteArray([0]), 10, 0, 1, {}, "BALANCED", PackedInt32Array(), PackedVector3Array(), PackedFloat32Array(), PackedFloat32Array(), PackedByteArray([1]))
+		var d: Node3D = m.dusmanlar[220]
+		var oynatici: AnimationPlayer = d.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		var manuel: bool = oynatici != null and oynatici.callback_mode_process == AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+		m._yaratik_animasyon_guncelle(220, 1.0)
+		var pozisyon: float = oynatici.current_animation_position
+		_esit_dogrula(v, [manuel, String(oynatici.current_animation), absf(pozisyon - 1.0) <= 0.1], [true, "saldir", true])
 		m.free()
 
-	v = "F220_TELEGRAFTA_MENZILDEN_CIKARSA_VURMAZ"
+	v = "F229_ISTEMCI_HASAR_UYGULAMAZ"
 	if _vaka_sec():
 		var m = _f220_kur()
-		m._sunucu_adim(0.0)
-		m.oyuncular[1].position = Vector3(5, 0, 0)
-		m._yaratik_saldiri_adim(220, m.oyuncular[1], 0.51)
-		_esit_dogrula(v, [m.takim_can, m.sunucu_dusman.has(220), m.sunucu_dusman[220].has("saldiri_telegraf_kalan")], [10, true, false])
-		m.free()
-
-	v = "F220_ISTEMCI_HASAR_UYGULAMAZ"
-	if _vaka_sec():
-		var m = _f220_kur()
-		var baslangic_cani: int = m.takim_can
-		m._sunucu_adim(0.0)
+		_f229_saldiriyi_baslat(m)
 		var istemci: ENetMultiplayerPeer = ENetMultiplayerPeer.new()
 		istemci.create_client("127.0.0.1", 65534)
 		m.multiplayer.multiplayer_peer = istemci
-		m._sunucu_adim(1.0)
-		_esit_dogrula(v, [m.takim_can, m.sunucu_dusman.has(220), m.sunucu_dusman[220].has("saldiri_telegraf_kalan")], [baslangic_cani, true, true])
+		m._sunucu_adim(1.47)
+		_esit_dogrula(v, [m.takim_can, m.sunucu_dusman[220].has("saldiri_animasyon_gecen")], [10, true])
 		m.multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 		istemci.close()
 		m.free()
 
-	v = "F220_SALDIRI_MENZILI_DURMA_MESAFESINDEN_BUYUK"
+
+func _f229_f223_testleri() -> void:
+	var v := "F229_DARBE_ALINCA_VURUS_IPTAL"
+	if _vaka_sec():
+		var m = _f220_kur()
+		m.sunucu_dusman[220].pos = Vector3(0, 0, -1.2)
+		_f229_saldiriyi_baslat(m)
+		m._dovus_vuruslari_uygula(1, "normal")
+		var iptal_sonrasi_saldiri_var: bool = m.sunucu_dusman.has(220) and m.sunucu_dusman[220].has("saldiri_animasyon_gecen")
+		m._yaratik_saldiri_adim(220, m.oyuncular[1], 1.47)
+		_esit_dogrula(v, [m.takim_can, iptal_sonrasi_saldiri_var], [10, false])
+		m.free()
+
+	v = "F229_OLUNCE_VURUS_IPTAL"
+	if _vaka_sec():
+		var m = _f220_kur()
+		m.sunucu_dusman[220].pos = Vector3(0, 0, -1.2)
+		m.sunucu_dusman[220].can = 25
+		_f229_saldiriyi_baslat(m)
+		m._dovus_vuruslari_uygula(1, "normal")
+		m._sunucu_adim(1.5)
+		_esit_dogrula(v, [m.sunucu_dusman.has(220), m.takim_can], [false, 10])
+		m.free()
+
+
+# Uyarlandı: YOK — glue: F2.20 menzil sözleşmesi; telegraf senaryoları F2.29 animasyon-vuruş testlerine taşındı
+func _f220_testleri() -> void:
+	_f229_f220_testleri()
+	var v := "F220_SALDIRI_MENZILI_DURMA_MESAFESINDEN_BUYUK"
 	if _vaka_sec():
 		var main_kaynagi = load("res://main.gd")
 		var ajan_kaynagi = load("res://ai/yaratik_ajan.gd")
 		_esit_dogrula(v, float(main_kaynagi.YARATIK_SALDIRI_MENZILI) > float(ajan_kaynagi.DURMA_MESAFESI), true)
 
 
-# Uyarlandı: YOK — glue: F2.23 yaşayan yaratık, bekleme, tekrar darbe, ölüm, otorite ve geri sekme regresyonlarını sınar
+# Uyarlandı: F2.23 bekleme ve ölüm regresyonları animasyon-vuruş kuralına göre yeniden yazıldı
 func _f223_testleri() -> void:
-	var v := "F223_DARBE_SONRASI_YARATIK_KALIR"
-	if _vaka_sec():
-		var m = _f220_kur()
-		m._sunucu_adim(0.0)
-		m._yaratik_saldiri_adim(220, m.oyuncular[1], 0.51)
-		_esit_dogrula(v, [m.takim_can, m.sunucu_dusman.has(220), m.sunucu_dusman[220].has("saldiri_bekleme_kalan")], [9, true, true])
-		m.free()
-
-	v = "F223_BEKLEME_BITMEDEN_IKINCI_DARBE_YOK"
-	if _vaka_sec():
-		var m = _f220_kur()
-		m._sunucu_adim(0.0)
-		m._yaratik_saldiri_adim(220, m.oyuncular[1], 0.51)
-		m.sunucu_dusman[220].pos = Vector3(1.2, 0, 0)
-		m._yaratik_saldiri_adim(220, m.oyuncular[1], 1.19)
-		_esit_dogrula(v, [m.takim_can, m.sunucu_dusman[220].has("saldiri_telegraf_kalan"), m.sunucu_dusman[220].has("saldiri_bekleme_kalan")], [9, false, true])
-		m.free()
-
-	v = "F223_BEKLEME_SONRASI_IKINCI_DARBE"
-	if _vaka_sec():
-		var m = _f220_kur()
-		m._sunucu_adim(0.0)
-		m._yaratik_saldiri_adim(220, m.oyuncular[1], 0.51)
-		m.sunucu_dusman[220].pos = Vector3(1.2, 0, 0)
-		m._yaratik_saldiri_adim(220, m.oyuncular[1], 1.2)
-		var ikinci_telegraf: bool = m.sunucu_dusman[220].has("saldiri_telegraf_kalan")
-		m._yaratik_saldiri_adim(220, m.oyuncular[1], 0.51)
-		_esit_dogrula(v, [ikinci_telegraf, m.takim_can, m.sunucu_dusman.has(220)], [true, 8, true])
-		m.free()
-
-	v = "F223_CAN_SIFIRDA_DUSMAN_OLDUR"
+	_f229_f223_testleri()
+	var v := "F223_CAN_SIFIRDA_DUSMAN_OLDUR"
 	if _vaka_sec():
 		var m = _f220_kur()
 		m.sunucu_dusman[220].pos = Vector3(0, 0, -1.5)
@@ -2612,55 +2678,30 @@ func _f223_testleri() -> void:
 		_esit_dogrula(v, [m.sunucu_dusman.has(220), m.skor, m.dalga_olen], [false, 1, 1])
 		m.free()
 
-	v = "F223_ISTEMCI_DARBE_UYGULAMAZ"
+	v = "F223_VURUS_SONRASI_BEKLEME_VE_YENIDEN_SALDIRI"
 	if _vaka_sec():
 		var m = _f220_kur()
-		m._sunucu_adim(0.0)
-		var istemci: ENetMultiplayerPeer = ENetMultiplayerPeer.new()
-		istemci.create_client("127.0.0.1", 65534)
-		m.multiplayer.multiplayer_peer = istemci
-		m._sunucu_adim(2.0)
-		_esit_dogrula(v, [m.takim_can, m.sunucu_dusman.has(220), m.sunucu_dusman[220].has("saldiri_telegraf_kalan")], [10, true, true])
-		m.multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
-		istemci.close()
+		_f229_saldiriyi_baslat(m)
+		var sure: float = float(m.sunucu_dusman[220]["saldiri_animasyon_suresi"])
+		m._yaratik_saldiri_adim(220, m.oyuncular[1], sure)
+		var animasyon_bitti: bool = not m.sunucu_dusman[220].has("saldiri_animasyon_gecen") and m.sunucu_dusman[220].has("saldiri_bekleme_kalan")
+		m._yaratik_saldiri_adim(220, m.oyuncular[1], 0.5)
+		var bekleme_sirasinda_saldiri_yok: bool = not m.sunucu_dusman[220].has("saldiri_animasyon_gecen")
+		m._yaratik_saldiri_adim(220, m.oyuncular[1], 0.8)
+		_esit_dogrula(v, [m.takim_can, animasyon_bitti, bekleme_sirasinda_saldiri_yok, m.sunucu_dusman[220].has("saldiri_animasyon_gecen")], [9, true, true, true])
 		m.free()
 
-	v = "F223_GERI_SEKME_ALTI_ON_METRE"
+	v = "F223_IKINCI_VURUS_YENI_ANIMASYONDA_TEK_SEFER"
 	if _vaka_sec():
 		var m = _f220_kur()
-		var onceki: Vector3 = m.sunucu_dusman[220].pos
-		m._sunucu_adim(0.0)
-		m._yaratik_saldiri_adim(220, m.oyuncular[1], 0.51)
-		var yeni: Vector3 = m.sunucu_dusman[220].pos
-		var hedeften_uzaklasti: bool = yeni.distance_to(m.oyuncular[1].position) > onceki.distance_to(m.oyuncular[1].position)
-		_esit_dogrula(v, [is_equal_approx(yeni.distance_to(onceki), float(m.YARATIK_GERI_SEKME_M)), hedeften_uzaklasti], [true, true])
-		m.free()
-
-	v = "F223_CAKISIK_KONUMDA_GERI_SEKME_ALTI_ON_METRE"
-	if _vaka_sec():
-		var m = _f220_kur()
-		m.sunucu_dusman[220].pos = m.oyuncular[1].position
-		var onceki: Vector3 = m.sunucu_dusman[220].pos
-		m._sunucu_adim(0.0)
-		m._sunucu_adim(0.51)
-		var yeni: Vector3 = m.sunucu_dusman[220].pos
-		_esit_dogrula(v, [is_equal_approx(yeni.distance_to(onceki), float(m.YARATIK_GERI_SEKME_M)), yeni != onceki], [true, true])
-		m.free()
-
-	v = "F223_SUNUCU_ADIM_IKI_DARBE_DONGUSU"
-	if _vaka_sec():
-		var m = _f220_kur()
-		m.sunucu_dusman[220].pos = m.oyuncular[1].position
-		m._sunucu_adim(0.0)
-		m._sunucu_adim(0.51)
-		var ilk_darbe_sonrasi_can: int = m.takim_can
-		var sekme_sonrasi_mesafe: float = m.sunucu_dusman[220].pos.distance_to(m.oyuncular[1].position)
-		for adim in 13:
-			m._sunucu_adim(0.1)
-		var yeniden_yaklasma_mesafesi: float = m.sunucu_dusman[220].pos.distance_to(m.oyuncular[1].position)
-		var ikinci_telegraf: bool = m.sunucu_dusman[220].has("saldiri_telegraf_kalan")
-		m._sunucu_adim(0.51)
-		_esit_dogrula(v, [ilk_darbe_sonrasi_can, is_equal_approx(sekme_sonrasi_mesafe, float(m.YARATIK_GERI_SEKME_M)), yeniden_yaklasma_mesafesi < sekme_sonrasi_mesafe, ikinci_telegraf, m.takim_can], [9, true, true, true, 8])
+		_f229_saldiriyi_baslat(m)
+		var sure: float = float(m.sunucu_dusman[220]["saldiri_animasyon_suresi"])
+		m._yaratik_saldiri_adim(220, m.oyuncular[1], sure)
+		m._yaratik_saldiri_adim(220, m.oyuncular[1], 1.3)
+		m._yaratik_saldiri_adim(220, m.oyuncular[1], 0.2)
+		m._yaratik_saldiri_adim(220, m.oyuncular[1], 1.47)
+		m._yaratik_saldiri_adim(220, m.oyuncular[1], 0.1)
+		_esit_dogrula(v, [m.takim_can, m.sunucu_dusman[220].has("saldiri_animasyon_gecen")], [8, true])
 		m.free()
 
 
@@ -2886,10 +2927,14 @@ func _t1_testleri() -> void:
 	var v := ""
 	v = "T1_GLB_YOKSA_OYUNCU_GERI_DONUSU"
 	if _vaka_sec():
-		m.yaratik_sahne = m.oyuncu_sahne
-		var n: Node3D = m._yaratik_oyuncu_ornekle(0)
+		# Ayri sahne: yaratik_sahne degisikligi sonraki vakalara sizmasin (tum suite tek sureçte kosunca)
+		var yedek = _dovus_sahne_kur()
+		yedek._varliklari_yukle()
+		yedek.yaratik_sahne = yedek.oyuncu_sahne
+		var n: Node3D = yedek._yaratik_oyuncu_ornekle(0)
 		_esit_dogrula(v, [n.find_child("Govde*", true, false) != null, n.find_child("AnimationPlayer", true, false) == null], [true, true])
 		n.free()
+		yedek.free()
 	v = "T1_GLB_BES_ANIMASYON"
 	if _vaka_sec():
 		var n: Node3D = m._yaratik_oyuncu_ornekle(0)

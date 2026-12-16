@@ -1,0 +1,4 @@
+[CİDDİ] tests:54 — f229 paketi ana koşucunun suite listesinde yok. (Not: F229 vakaları _f229_f220_testleri ile f220 grubunda koşuyor; yanlış alarm şüphesi.)
+[ORTA] tests:82 — sayım alt sürecinin çıkış kodu kontrol edilmiyor; sıfır vaka sessizce geçebilir.
+ENGEL: VAR
+KARAR: RED

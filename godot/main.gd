@@ -84,6 +84,8 @@ const DUSUNCE_KATMAN_YUKSEKLIGI := 0.35
 const YARATIK_SALDIRI_MENZIL_PAYI := 0.15
 const YARATIK_SALDIRI_MENZILI := YARATIK_AJAN.DURMA_MESAFESI + YARATIK_SALDIRI_MENZIL_PAYI
 const YARATIK_SALDIRI_BEKLEME_SN := 1.2
+const YARATIK_VURUS_ANI_SN := 1.47
+const YARATIK_VURUS_MENZIL_M := 1.5
 const YARATIK_GERI_SEKME_M := 0.6
 const YARATIK_MODEL_YOLU := "res://assets/yaratik_samuray.glb"
 const YARATIK_MODEL_BOY_OLCEGI := 1.8
@@ -103,6 +105,7 @@ var katana_sahne: PackedScene
 var arena_sahne: PackedScene
 var dusman_sahneleri: Array[PackedScene] = []
 var yaratik_sahne: PackedScene
+var yaratik_saldiri_animasyon_suresi := -1.0
 
 var oyuncular := {}            # peer_id -> Node3D
 var oyuncu_hedefleri: Dictionary = {} # peer_id -> {konum, yon}; yalnız istemci yumuşatması
@@ -1271,6 +1274,9 @@ func _sunucu_adim(dt: float) -> void:
 		var hedef := _en_yakin_oyuncu(d.pos)
 		if hedef == null:
 			continue
+		if d.has("saldiri_animasyon_gecen"):
+			_yaratik_saldiri_adim(did, hedef, dt)
+			continue
 		if creature_planner_enabled:
 			yaratik_zihni_adim(did, dt)
 		else:
@@ -1308,11 +1314,11 @@ func _sunucu_adim(dt: float) -> void:
 	var animasyonlar := PackedByteArray()
 	for did in sunucu_dusman:
 		canlar.append(clampf(float(sunucu_dusman[did].get("can", DUSMAN_CAN)) / float(DUSMAN_CAN), 0.0, 1.0))
-		animasyonlar.append(1 if sunucu_dusman[did].has("saldiri_telegraf_kalan") else 0)
+		animasyonlar.append(1 if sunucu_dusman[did].has("saldiri_animasyon_gecen") else 0)
 	durum.rpc(ids, konumlar, tipler, takim_can, skor, dalga_no, dusunce_durumu, komutan_strateji, oyuncu_paketi.ids, oyuncu_paketi.konumlar, oyuncu_paketi.yonler, canlar, animasyonlar)
 
 
-# Uyarlandı: YOK — glue: host yaratık saldırısını menzil, tek telegraf kuyruğu ve darbe anında hedef doğrulamasıyla yürütür
+# Uyarlandı: YOK — glue: host yaratık saldırısını animasyon süresi ve tek vuruş anıyla yürütür
 func _yaratik_saldiri_adim(did: int, hedef: Node3D, dt: float) -> void:
 	if not sunucu_dusman.has(did):
 		return
@@ -1323,27 +1329,21 @@ func _yaratik_saldiri_adim(did: int, hedef: Node3D, dt: float) -> void:
 			d["saldiri_bekleme_kalan"] = bekleme_kalan
 			return
 		d.erase("saldiri_bekleme_kalan")
-	if d.has("saldiri_telegraf_kalan"):
+	if d.has("saldiri_animasyon_gecen"):
 		var hedef_id: int = int(d.get("saldiri_hedef_id", -1))
-		if not oyuncular.has(hedef_id) or d.pos.distance_to((oyuncular[hedef_id] as Node3D).position) > YARATIK_SALDIRI_MENZILI:
-			d.erase("saldiri_telegraf_kalan")
-			d.erase("saldiri_hedef_id")
-			return
-		var kalan: float = float(d["saldiri_telegraf_kalan"]) - dt
-		if kalan > 0.0:
-			d["saldiri_telegraf_kalan"] = kalan
-			return
-		var darbe_konumu: Vector3 = d.pos
-		var geri_yon: Vector3 = darbe_konumu - (oyuncular[hedef_id] as Node3D).position
-		geri_yon.y = 0.0
-		if geri_yon.length_squared() <= 0.0001:
-			var geri_aci := deg_to_rad(float(posmod(did * 137, 360)))
-			geri_yon = Vector3(cos(geri_aci), 0.0, sin(geri_aci))
-		d.pos += geri_yon.normalized() * YARATIK_GERI_SEKME_M
-		d.erase("saldiri_telegraf_kalan")
-		d.erase("saldiri_hedef_id")
-		d["saldiri_bekleme_kalan"] = YARATIK_SALDIRI_BEKLEME_SN
-		_darbe_uygula(hedef_id, darbe_konumu)
+		var onceki_gecen: float = float(d["saldiri_animasyon_gecen"])
+		var yeni_gecen: float = onceki_gecen + dt
+		d["saldiri_animasyon_gecen"] = yeni_gecen
+		if not bool(d.get("saldiri_vurus_isledi", false)) and onceki_gecen < YARATIK_VURUS_ANI_SN and yeni_gecen >= YARATIK_VURUS_ANI_SN:
+			d["saldiri_vurus_isledi"] = true
+			if oyuncular.has(hedef_id):
+				var oyuncu_konumu: Vector3 = (oyuncular[hedef_id] as Node3D).position
+				var yatay_fark: Vector2 = Vector2(d.pos.x - oyuncu_konumu.x, d.pos.z - oyuncu_konumu.z)
+				if yatay_fark.length() <= YARATIK_VURUS_MENZIL_M:
+					_darbe_uygula(hedef_id, d.pos)
+		if yeni_gecen >= float(d.get("saldiri_animasyon_suresi", 0.0)):
+			_saldiri_durumunu_temizle(d)
+			d["saldiri_bekleme_kalan"] = YARATIK_SALDIRI_BEKLEME_SN
 		return
 	if d.pos.distance_to(hedef.position) > YARATIK_SALDIRI_MENZILI:
 		return
@@ -1351,8 +1351,32 @@ func _yaratik_saldiri_adim(did: int, hedef: Node3D, dt: float) -> void:
 	if not yaratik_ajanlari.has(did):
 		yaratik_ajanlari[did] = YARATIK_AJAN.new()
 	var sonuc: Dictionary = yaratik_ajanlari[did].saldiri_planini_kuyrukla(_simdi(), false, {"action": "saldir", "target_id": hedef_id})
-	d["saldiri_telegraf_kalan"] = float(sonuc.get("telegraph_seconds", 0.0))
+	if str(sonuc.get("status", "")) == "rejected":
+		return
+	d["saldiri_animasyon_gecen"] = 0.0
+	d["saldiri_animasyon_suresi"] = _yaratik_saldiri_suresini_oku()
+	d["saldiri_vurus_isledi"] = false
 	d["saldiri_hedef_id"] = hedef_id
+
+
+func _saldiri_durumunu_temizle(d: Dictionary) -> void:
+	d.erase("saldiri_animasyon_gecen")
+	d.erase("saldiri_animasyon_suresi")
+	d.erase("saldiri_vurus_isledi")
+	d.erase("saldiri_hedef_id")
+
+
+func _yaratik_saldiri_suresini_oku() -> float:
+	if yaratik_saldiri_animasyon_suresi > 0.0:
+		return yaratik_saldiri_animasyon_suresi
+	var kaynak: Resource = load(YARATIK_MODEL_YOLU)
+	if kaynak is PackedScene:
+		var ornek: Node = (kaynak as PackedScene).instantiate()
+		var oynatici: AnimationPlayer = ornek.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		if oynatici != null and oynatici.has_animation("saldir"):
+			yaratik_saldiri_animasyon_suresi = oynatici.get_animation("saldir").length
+		ornek.free()
+	return maxf(yaratik_saldiri_animasyon_suresi, YARATIK_VURUS_ANI_SN)
 
 
 # Uyarlandı: YOK — glue: host'un kabul edilmiş oyuncu düğümlerini durum yayını için paralel dizilere döker
@@ -2125,6 +2149,7 @@ func _dovus_vuruslari_uygula(gonderen: int, tip: String) -> void:
 	var aci := atan2(ileri.z, ileri.x)
 	for did in vurulan:
 		var dusman: Dictionary = sunucu_dusman[did]
+		_saldiri_durumunu_temizle(dusman)
 		dusman.can = int(dusman.get("can", DUSMAN_CAN)) - int(sonuc.hasar)
 		if dusman.can <= 0:
 			_dusman_olduur(did, aci)
@@ -2444,6 +2469,8 @@ func _yaratik_animasyon_guncelle(did: int, dt: float) -> void:
 		return
 	_yaratik_dik_tut(did)
 	if bool(kayit.get("tek_sefer", false)) and oynatici.is_playing():
+		_yaratik_yonunu_guncelle(did, Vector3.ZERO, dt)
+		oynatici.advance(dt)
 		return
 	kayit["tek_sefer"] = false
 	var onceki: Vector3 = kayit["onceki_konum"]
