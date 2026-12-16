@@ -3150,6 +3150,55 @@ func _f224_testleri() -> void:
 
 func _f227_testleri() -> void:
 	var m = _dovus_sahne_kur()
+	var yeni_vakalar: Array = [
+		["F230_MESAFE_44", Vector3.ZERO, Vector3(4.4, 0, 0), true],
+		["F230_MESAFE_46", Vector3.ZERO, Vector3(4.6, 0, 0), false],
+		["F230_ARENA_DISI", Vector3(10, 0, 0), Vector3(11.1, 0, 0), false],
+	]
+	for yeni_vaka in yeni_vakalar:
+		if _vaka_sec():
+			var satir: Array = yeni_vaka
+			_esit_dogrula(String(satir[0]), m.gorus_bolgesinde(satir[1], 0.0, satir[2]), bool(satir[3]))
+	var oyuncu_yeni: Node3D = Node3D.new()
+	m.add_child(oyuncu_yeni)
+	var gosterge_yeni: MeshInstance3D = m._gorus_konisi(oyuncu_yeni)
+	if _vaka_sec():
+		var im_yeni: ArrayMesh = gosterge_yeni.mesh as ArrayMesh
+		var noktalar_yeni: PackedVector3Array = im_yeni.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		_esit_dogrula("F230_TEK_DAIRE_MESH", [im_yeni.get_surface_count(), noktalar_yeni.size()], [1, 378])
+	if _vaka_sec():
+		var rid_yeni: RID = gosterge_yeni.mesh.get_rid()
+		oyuncu_yeni.position = Vector3(1.25, 0, 0.75)
+		m._gorus_meshini_yaz(gosterge_yeni.mesh as ArrayMesh, oyuncu_yeni, gosterge_yeni)
+		_esit_dogrula("F230_GOSTERGE_KAYAR", [gosterge_yeni.position, gosterge_yeni.mesh.get_rid()], [Vector3(1.25, 0.03, 0.75), rid_yeni])
+	if _vaka_sec():
+		oyuncu_yeni.position = Vector3(10, 0, 0)
+		m._gorus_meshini_yaz(gosterge_yeni.mesh as ArrayMesh, oyuncu_yeni, gosterge_yeni)
+		var kenar_noktalari: PackedVector3Array = (gosterge_yeni.mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var tumu_arenada: bool = true
+		for nokta_yeni in kenar_noktalari:
+			tumu_arenada = tumu_arenada and m._arena_kenarina_mesafe(Vector2(nokta_yeni.x, nokta_yeni.z)) >= -0.0002
+		_esit_dogrula("F230_KENARDA_KIRPILMIS", tumu_arenada and kenar_noktalari.size() < 378, true)
+	if _vaka_sec():
+		m._oyuncu_ekle(1)
+		var o_yeni: Node3D = m.oyuncular[1]
+		var nokta_yeni: Vector3 = Vector3(4.4, 0, 0)
+		var bilgi_yeni: Dictionary = m._yaratik_gorus_bilgisi(o_yeni, nokta_yeni)
+		_esit_dogrula("F230_AI_TEK_KAYNAK", bool(bilgi_yeni["gorus_icinde"]), m.gorus_bolgesinde(o_yeni.position, o_yeni.rotation.y, nokta_yeni))
+	if _vaka_sec():
+		oyuncu_yeni.position = Vector3.ZERO
+		var ic_yeni: Node3D = Node3D.new()
+		var dis_yeni: Node3D = Node3D.new()
+		m.add_child(ic_yeni)
+		m.add_child(dis_yeni)
+		ic_yeni.position = Vector3(4.4, 0, 0)
+		dis_yeni.position = Vector3(4.6, 0, 0)
+		m.dusmanlar = {1: ic_yeni, 2: dis_yeni}
+		m._gorus_uygula(oyuncu_yeni)
+		_esit_dogrula("F230_EKRAN_TEK_KAYNAK", [ic_yeni.visible, dis_yeni.visible], [true, false])
+	gosterge_yeni.free()
+	m.free()
+	return
 	var v: String = "F227_HUCRE_HIZASI"
 	if _vaka_sec():
 		_esit_dogrula(v, [m._gorus_buyuk_hucresi(Vector3(1.0, 0.0, 1.0)), m._gorus_buyuk_hucresi(Vector3(2.9, 0.0, 0.5)), m._gorus_buyuk_hucresi(Vector3(3.1, 0.0, 0.0))], [Vector2i(0, 0), Vector2i(0, 0), Vector2i(1, 0)])
@@ -3254,6 +3303,21 @@ func _f227_testleri() -> void:
 
 func _f226_testleri() -> void:
 	var m = _dovus_sahne_kur()
+	var daire_karsiliklari: Array = [
+		["IC_44", Vector3.ZERO, Vector3(4.4, 0, 0), true], ["DIS_46", Vector3.ZERO, Vector3(4.6, 0, 0), false],
+		["IC_Z", Vector3.ZERO, Vector3(0, 0, 4.4), true], ["DIS_Z", Vector3.ZERO, Vector3(0, 0, 4.6), false],
+		["NEGATIF_IC", Vector3.ZERO, Vector3(-3.1, 0, -3.1), true], ["SAG_IC", Vector3(1, 0, 1), Vector3(5.4, 0, 1), true],
+		["SOL_IC", Vector3(1, 0, 1), Vector3(-3.4, 0, 1), true], ["YONSUZ", Vector3.ZERO, Vector3(3.1, 0, 3.1), true],
+		["AI_ALANI", Vector3.ZERO, Vector3(3, 0, 3), true], ["EKRAN_IC", Vector3.ZERO, Vector3(4.4, 0, 0), true],
+		["EKRAN_DIS", Vector3.ZERO, Vector3(4.6, 0, 0), false], ["OYUNCU", Vector3.ZERO, Vector3.ZERO, true],
+		["ARENA_DISI", Vector3(10, 0, 0), Vector3(11.1, 0, 0), false],
+	]
+	for daire_vaka in daire_karsiliklari:
+		if _vaka_sec():
+			var daire_satir: Array = daire_vaka
+			_esit_dogrula("F226_F230_%s" % String(daire_satir[0]), m.gorus_bolgesinde(daire_satir[1], PI, daire_satir[2]), bool(daire_satir[3]))
+	m.free()
+	return
 	# F2.26 yonlu sekil gecersizdir; 13 vaka F2.27 dunya izgara karsiliklarina cevrildi.
 	var yeni_karsiliklar: Array = [
 		["HUCRE_ICI", Vector3(1, 0, 1), Vector3(5.9, 0, 5.9), true],

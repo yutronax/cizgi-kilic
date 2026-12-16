@@ -9,3 +9,14 @@
 
 ## 2026-12-16 16:24 inceleme 53db66232d73
 [ORTA] tests:82 — sayım alt sürecinin çıkış kodu kontrol edilmiyor; sıfır vaka sessizce geçebilir.
+
+## 2026-12-16 19:58 inceleme db2f6393c79e
+[ORTA] godot/main.gd:868 — Kırpma sınıflandırması 0.0001 toleranslı, kesişim hesabı toleranssız; kesişim segment dışına taşabilir — Her iki hesapta aynı sınırı kullan.
+[KÜÇÜK] godot/tests/calistir.gd:3197,3319 — Eski testler return sonrasında erişilemez durumda bırakılmış — Geçersiz test bloklarını tamamen kaldır.
+
+## 2026-12-16 20:11 inceleme db2f6393c79e
+[ORTA] godot/main.gd:868 — Kırpma ve kesişim hesaplarındaki tolerans uyumsuzluğu giderilmemiş — Aynı sınırı kullan.
+[KÜÇÜK] godot/tests/calistir.gd:3197,3319 — Erişilemeyen eski test blokları kaldırılmamış — Ölü kodları sil.
+
+## 2026-12-16 20:56 inceleme c755cc50a7bd
+[KÜÇÜK] godot/tests/calistir.gd:3198,3320 — Önceki incelemede belirtilen erişilemeyen eski test blokları hâlâ duruyor — return sonrasındaki geçersiz test kodlarını kaldır.

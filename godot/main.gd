@@ -24,16 +24,8 @@ const MENZIL := 2.0                   # çizgi oyuncudan en fazla bu kadar uzağ
 const EVENT_DEDUP_LIMIT := 256
 
 # Görüş
-const GORUS_ACI := 120.0              # derece, koni genişliği
-const GORUS_MESAFE := 10.0
-const GORUS_ON_GENISLIK := 4           # kullanilmiyor (F2.27)
-const GORUS_ON_DERINLIK := 3
-const GORUS_ARKA_GENISLIK := 2
-const GORUS_ARKA_DERINLIK := 3
-const GORUS_YAN_BLOK := 2
-const GORUS_BLOK_M := 1.0
-const GORUS_BUYUK_BLOK_M := 3.0
-const GORUS_KUCUK_BLOK_M := 1.0
+const GORUS_YARICAP_M := 4.5
+const GORUS_DILIM_SAYISI := 128
 const YAKIN_HIS := 1.5                # arkadan yaklaşanı bu mesafede hissedersin
 
 # Kamera: oyuncunun arkasından ve yukarısından takip eder (~45°)
@@ -796,32 +788,27 @@ func _gorus_konisi(oyuncu: Node3D) -> MeshInstance3D:
 
 
 func _gorus_meshini_yaz(im: ArrayMesh, oyuncu: Node3D, gosterge: MeshInstance3D = null) -> void:
-	var buyuk_hucre: Vector2i = _gorus_buyuk_hucresi(oyuncu.position)
-	if gosterge != null and gosterge.has_meta("gorus_buyuk_hucre") and Vector2i(gosterge.get_meta("gorus_buyuk_hucre")) == buyuk_hucre:
-		return
+	var merkez: Vector2 = Vector2(oyuncu.position.x, oyuncu.position.z)
+	var kenarda: bool = _arena_kenarina_mesafe(merkez) < GORUS_YARICAP_M
 	if gosterge != null:
-		gosterge.set_meta("gorus_buyuk_hucre", buyuk_hucre)
+		gosterge.position = Vector3(0.0, 0.03, 0.0) if kenarda else Vector3(merkez.x, 0.03, merkez.y)
+		if not kenarda and gosterge.has_meta("gorus_kenarda") and not bool(gosterge.get_meta("gorus_kenarda")):
+			return
+		gosterge.set_meta("gorus_kenarda", kenarda)
 	im.clear_surfaces()
 	var yuzey: SurfaceTool = SurfaceTool.new()
 	yuzey.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var baslangic_x: int = (buyuk_hucre.x - 1) * 3
-	var baslangic_z: int = (buyuk_hucre.y - 1) * 3
-	for x in range(baslangic_x, baslangic_x + 9):
-		for z in range(baslangic_z, baslangic_z + 9):
-			if not _gorus_kucuk_hucre_arenada(x, z):
-				continue
-			var min_dunya: Vector3 = Vector3(float(x), 0.0, float(z))
-			var max_dunya: Vector3 = Vector3(float(x + 1), 0.0, float(z + 1))
-			var a: Vector3 = min_dunya
-			var b: Vector3 = Vector3(max_dunya.x, 0.0, min_dunya.z)
-			var c: Vector3 = max_dunya
-			var d: Vector3 = Vector3(min_dunya.x, 0.0, max_dunya.z)
-			yuzey.add_vertex(a)
-			yuzey.add_vertex(b)
-			yuzey.add_vertex(c)
-			yuzey.add_vertex(a)
-			yuzey.add_vertex(c)
-			yuzey.add_vertex(d)
+	var cokgen: PackedVector2Array = PackedVector2Array()
+	for i in GORUS_DILIM_SAYISI:
+		var aci: float = TAU * float(i) / float(GORUS_DILIM_SAYISI)
+		var nokta: Vector2 = Vector2(cos(aci), sin(aci)) * GORUS_YARICAP_M
+		cokgen.append(nokta + merkez if kenarda else nokta)
+	if kenarda:
+		cokgen = _gorus_cokgenini_arenaya_kirp(cokgen)
+	for i in range(1, cokgen.size() - 1):
+		yuzey.add_vertex(Vector3(cokgen[0].x, 0.0, cokgen[0].y))
+		yuzey.add_vertex(Vector3(cokgen[i].x, 0.0, cokgen[i].y))
+		yuzey.add_vertex(Vector3(cokgen[i + 1].x, 0.0, cokgen[i + 1].y))
 	yuzey.commit(im)
 
 
@@ -832,6 +819,7 @@ func _gorus_dikdortgeni_yaz(im: ImmediateMesh, oyuncu: Node3D, min_x: float, max
 	for i in 8:
 		var aci: float = float(i) * PI / 4.0
 		var normal: Vector2 = Vector2(cos(aci), sin(aci))
+		var sinir: float = ARENA_APOTEM - 0.001  # float32 yuvarlamasi arena sinirini asmasin diye iceri alindi
 		var kirpilmis: PackedVector2Array = PackedVector2Array()
 		if cokgen.is_empty():
 			break
@@ -842,13 +830,13 @@ func _gorus_dikdortgeni_yaz(im: ImmediateMesh, oyuncu: Node3D, min_x: float, max
 			var b_dunya3: Vector3 = oyuncu.global_transform * Vector3(b_yerel.x, 0.0, b_yerel.y)
 			var a_dunya: Vector2 = Vector2(a_dunya3.x, a_dunya3.z)
 			var b_dunya: Vector2 = Vector2(b_dunya3.x, b_dunya3.z)
-			var a_ic: bool = normal.dot(a_dunya) <= ARENA_APOTEM + 0.0001
-			var b_ic: bool = normal.dot(b_dunya) <= ARENA_APOTEM + 0.0001
+			var a_ic: bool = normal.dot(a_dunya) <= sinir
+			var b_ic: bool = normal.dot(b_dunya) <= sinir
 			if a_ic:
 				kirpilmis.append(a_yerel)
 			if a_ic != b_ic:
 				var payda: float = normal.dot(b_dunya - a_dunya)
-				var oran: float = (ARENA_APOTEM - normal.dot(a_dunya)) / payda
+				var oran: float = (sinir - normal.dot(a_dunya)) / payda
 				kirpilmis.append(a_yerel.lerp(b_yerel, oran))
 		cokgen = kirpilmis
 	for i in range(1, cokgen.size() - 1):
@@ -857,29 +845,35 @@ func _gorus_dikdortgeni_yaz(im: ImmediateMesh, oyuncu: Node3D, min_x: float, max
 		im.surface_add_vertex(Vector3(cokgen[i + 1].x, 0.0, cokgen[i + 1].y))
 
 
-func _gorus_buyuk_hucresi(konum: Vector3) -> Vector2i:
-	return Vector2i(floori(konum.x / GORUS_BUYUK_BLOK_M), floori(konum.z / GORUS_BUYUK_BLOK_M))
+func _arena_kenarina_mesafe(nokta: Vector2) -> float:
+	var en_yakin: float = INF
+	for i in 8:
+		var aci: float = float(i) * PI / 4.0
+		en_yakin = minf(en_yakin, ARENA_APOTEM - Vector2(cos(aci), sin(aci)).dot(nokta))
+	return en_yakin
 
 
-func _gorus_kucuk_hucre_arenada(x: int, z: int) -> bool:
-	var min_kose: Vector2 = Vector2(float(x) * GORUS_KUCUK_BLOK_M, float(z) * GORUS_KUCUK_BLOK_M)
-	var max_kose: Vector2 = Vector2(float(x + 1) * GORUS_KUCUK_BLOK_M, float(z + 1) * GORUS_KUCUK_BLOK_M)
-	for kose in [min_kose, Vector2(max_kose.x, min_kose.y), max_kose, Vector2(min_kose.x, max_kose.y)]:
-		for i in 8:
-			var aci: float = float(i) * PI / 4.0
-			if Vector2(cos(aci), sin(aci)).dot(kose) > ARENA_APOTEM + 0.0001:
-				return false
-	return true
-
-
-func _gorus_gosterge_kare_sayisi(oyuncu_pos: Vector3) -> int:
-	var buyuk_hucre: Vector2i = _gorus_buyuk_hucresi(oyuncu_pos)
-	var toplam: int = 0
-	for x in range((buyuk_hucre.x - 1) * 3, (buyuk_hucre.x + 2) * 3):
-		for z in range((buyuk_hucre.y - 1) * 3, (buyuk_hucre.y + 2) * 3):
-			if _gorus_kucuk_hucre_arenada(x, z):
-				toplam += 1
-	return toplam
+func _gorus_cokgenini_arenaya_kirp(cokgen: PackedVector2Array) -> PackedVector2Array:
+	for i in 8:
+		var aci: float = float(i) * PI / 4.0
+		var normal: Vector2 = Vector2(cos(aci), sin(aci))
+		var sinir: float = ARENA_APOTEM - 0.001  # float32 yuvarlamasi arena sinirini asmasin diye iceri alindi
+		var kirpilmis: PackedVector2Array = PackedVector2Array()
+		for j in cokgen.size():
+			var a: Vector2 = cokgen[j]
+			var b: Vector2 = cokgen[(j + 1) % cokgen.size()]
+			var a_ic: bool = normal.dot(a) <= sinir
+			var b_ic: bool = normal.dot(b) <= sinir
+			if a_ic:
+				kirpilmis.append(a)
+			if a_ic != b_ic:
+				var payda: float = normal.dot(b - a)
+				var oran: float = (sinir - normal.dot(a)) / payda
+				kirpilmis.append(a.lerp(b, oran))
+		cokgen = kirpilmis
+		if cokgen.is_empty():
+			break
+	return cokgen
 
 
 # Uyarlandı: YOK — glue: istemci konumunu hız, atılma ve arena sınırıyla saf biçimde doğrular
@@ -1738,13 +1732,10 @@ func _spawn_konumu_algilanabilir_yap(aday: Vector3) -> Vector3:
 	return guvenli_spawn.limit_length(11.5)
 
 
-# Uyarlandı: YOK — glue: dünyaya sabit 3x3 büyük hücreyi ve arena içindeki 1 m hedef hücresini sınar
+# Uyarlandı: YOK — glue: oyuncu merkezli dairesel görüşü ve arena sınırını sınar
 func gorus_bolgesinde(oyuncu_pos: Vector3, oyuncu_yaw: float, nokta: Vector3) -> bool:
-	var oyuncu_hucresi: Vector2i = _gorus_buyuk_hucresi(oyuncu_pos)
-	var nokta_hucresi: Vector2i = _gorus_buyuk_hucresi(nokta)
-	var kucuk_x: int = floori(nokta.x / GORUS_KUCUK_BLOK_M)
-	var kucuk_z: int = floori(nokta.z / GORUS_KUCUK_BLOK_M)
-	return absi(nokta_hucresi.x - oyuncu_hucresi.x) <= 1 and absi(nokta_hucresi.y - oyuncu_hucresi.y) <= 1 and _gorus_kucuk_hucre_arenada(kucuk_x, kucuk_z)
+	var fark: Vector2 = Vector2(nokta.x - oyuncu_pos.x, nokta.z - oyuncu_pos.z)
+	return fark.length() <= GORUS_YARICAP_M and _arena_kenarina_mesafe(Vector2(nokta.x, nokta.z)) >= -0.0001
 
 
 # Uyarlandı: YOK — glue: oyuncunun bakış yönüne göre yaratığın blok görüş bölgesini ve düşünce açısını hesaplar
