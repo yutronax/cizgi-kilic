@@ -1,0 +1,4 @@
+- `uzanti/ortak.js`: Dayanıklı yoklama, yeniden deneme, yeni sohbet ve çift gönderim koruması — 6 vaka.
+- `uzanti/background.js`: 15 sn kilit ve güvenli kilit bırakma — 3 vaka.
+- `tests/test_uzanti.py`: 6 regresyon vakası eklendi — 11 vaka.
+- `DURUM.md`: W3d görev panosu ve günlük güncellendi — toplam 19/19 geçti.

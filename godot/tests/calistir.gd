@@ -50,7 +50,7 @@ func _ana_kosucu() -> void:
 	var calistirilabilir := OS.get_executable_path()
 	var proje_yolu := ProjectSettings.globalize_path("res://")
 	var headless := DisplayServer.get_name() == "headless"
-	var suiteler := PackedStringArray(["kamera", "fx", "varlik", "main", "cikis", "dovus", "dovus_sahne", "dovus_v2", "yeni_kamera", "yaratik_zihni", "evren", "dalga", "f27", "f28", "f210", "f212", "f214", "f215", "f216", "g1", "a2", "g2", "f219", "f220", "f221", "f222", "f223", "f224", "f225", "f226", "f227", "t1"])
+	var suiteler := PackedStringArray(["kamera", "fx", "varlik", "main", "cikis", "dovus", "dovus_sahne", "dovus_v2", "yeni_kamera", "yaratik_zihni", "evren", "dalga", "f27", "f28", "f210", "f212", "f214", "f215", "f216", "g1", "a2", "g2", "f219", "f220", "f221", "f222", "f223", "f224", "f225", "f226", "f227", "f228", "t1"])
 	for suite in suiteler:
 		var vaka_sayisi: int = _vaka_sayisi_bul(calistirilabilir, proje_yolu, headless, suite)
 		if vaka_sayisi < 0:
@@ -200,6 +200,8 @@ func _alt_kosucu(suite: String) -> void:
 			_f226_testleri()
 		"f227":
 			_f227_testleri()
+		"f228":
+			_f228_testleri()
 		"t1":
 			_t1_testleri()
 		_:
@@ -3114,7 +3116,7 @@ func _f224_testleri() -> void:
 		var karar: Dictionary = ajan.karar_ver({"host": true, "now": 1.0, "enemy_id": 1, "enemy_pos": Vector3(0, 0, 4.0), "seed": 1, "players": [{"id": 1, "visible": true, "position": Vector3.ZERO, "gorus_icinde": false, "gorus_aci": 180.0}], "can_orani": 1.0})
 		m._utility_logla(1, karar)
 		var log_ok: bool = m.son_utility_log.contains("gorus=dis") and m.son_utility_log.contains("aci=180.0")
-		_esit_dogrula(v, [String(karar["dusunce_kodu"]), m._dusunce_gorunum_metni(String(karar["dusunce_kodu"])), bool(karar["gorus_icinde"]), is_equal_approx(float(karar["gorus_aci"]), 180.0), log_ok], ["yaklas:arkadan", "Arkadan yaklaş", false, true, true])
+		_esit_dogrula(v, [String(karar["dusunce_kodu"]), m._dusunce_gorunum_metni(String(karar["dusunce_kodu"])), bool(karar["gorus_icinde"]), is_equal_approx(float(karar["gorus_aci"]), 180.0), log_ok], ["yaklas:arkadan", "Arkadan", false, true, true])
 		m.free()
 
 	v = "F224_GORUS_DISI_ACI_KARAR_VERE_ULASIR"
@@ -3146,6 +3148,78 @@ func _f224_testleri() -> void:
 		var adim: Dictionary = m.yaratik_zihni_adim(8, 0.1)
 		_esit_dogrula(v, [int(adim["perceived_player_id"]), String(m.sunucu_dusman[8].get("dusunce_kodu", "")), m.son_utility_log.contains("gorus=dis")], [2, "yaklas:arkadan", true])
 		m.free()
+
+
+func _f228_testleri() -> void:
+	var utility_betik = load("res://ai/utility_hedef_secici.gd")
+	var v := "F228_DORT_YARATIK_DORT_ACI"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m._oyuncu_ekle(1)
+		m.oyuncular[1].position = Vector3.ZERO
+		for did in range(4):
+			m.sunucu_dusman[did] = {"pos": Vector3(5.0 + float(did), 0, 0), "tip": 0, "can": float(m.DUSMAN_CAN), "hedef_id": 1}
+		var slotlar: Dictionary = m._kusatma_slotlari(1)
+		var acilar: Array[float] = []
+		for did in range(4):
+			acilar.append(float((slotlar[did] as Dictionary)["aci"]))
+		var en_kucuk: float = 360.0
+		for i in acilar.size():
+			for j in range(i + 1, acilar.size()):
+				var fark: float = absf(rad_to_deg(angle_difference(acilar[i], acilar[j])))
+				en_kucuk = minf(en_kucuk, fark)
+		_esit_dogrula(v, [slotlar.size(), en_kucuk >= 60.0], [4, true])
+		m.free()
+
+	v = "F228_KOSE_SLOT_HER_ZAMAN_ARENADA"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m._oyuncu_ekle(1)
+		m.oyuncular[1].position = Vector3(7.7, 0, 7.7)
+		for did in range(4):
+			m.sunucu_dusman[did] = {"pos": Vector3(5.0 + float(did) * 0.1, 0, 5.0), "tip": 0, "can": float(m.DUSMAN_CAN), "hedef_id": 1}
+		var slotlar: Dictionary = m._kusatma_slotlari(1)
+		var hepsi_iceride: bool = slotlar.size() == 4
+		for slot_degeri: Variant in slotlar.values():
+			var slot: Dictionary = slot_degeri
+			var pos: Vector3 = slot["pos"]
+			hepsi_iceride = hepsi_iceride and m._arena_kenarina_mesafe(Vector2(pos.x, pos.z)) >= 0.0
+		_esit_dogrula(v, hepsi_iceride, true)
+		m.free()
+
+	v = "F228_ARKA_PUAN_ONDEN_YUKSEK"
+	if _vaka_sec():
+		var u = utility_betik.new()
+		var on: Dictionary = u.hedef_sec({"target_id": 1, "gorus_icinde": true, "arkadan": false, "can_orani": 1.0}, {})
+		var arka: Dictionary = u.hedef_sec({"target_id": 1, "gorus_icinde": true, "arkadan": true, "can_orani": 1.0}, {})
+		_esit_dogrula(v, float(arka["scores"]["yaklas"]) > float(on["scores"]["yaklas"]), true)
+
+	v = "F228_SLOT_GERCEK_HEDEFE_GORE_DAGITILIR"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m._oyuncu_ekle(1)
+		m._oyuncu_ekle(2)
+		m.oyuncular[1].position = Vector3(-4, 0, 0)
+		m.oyuncular[2].position = Vector3(4, 0, 0)
+		m.sunucu_dusman[10] = {"pos": Vector3(-3, 0, 0), "tip": 0, "can": float(m.DUSMAN_CAN), "hedef_id": 2}
+		m.sunucu_dusman[11] = {"pos": Vector3(3, 0, 0), "tip": 0, "can": float(m.DUSMAN_CAN), "hedef_id": 1}
+		var slotlar_1: Dictionary = m._kusatma_slotlari(1)
+		var slotlar_2: Dictionary = m._kusatma_slotlari(2)
+		_esit_dogrula(v, [slotlar_1.has(10), slotlar_1.has(11), slotlar_2.has(10), slotlar_2.has(11)], [false, true, true, false])
+		m.free()
+
+	v = "F228_MESAFE_KORU_SLOTU_GECERSIZ_KILAR"
+	if _vaka_sec():
+		var ajan = load("res://ai/yaratik_ajan.gd").new()
+		var konum: Vector3 = Vector3(1, 0, 0)
+		var sonuc: Vector3 = ajan.hareket_hesapla(konum, Vector3.ZERO, 2.0, 0.5, ["yaklas", "mesafe_koru"], [], 3.0, {}, Vector3(2, 0, 0))
+		_esit_dogrula(v, [sonuc.x > konum.x, sonuc.length() <= 3.0], [true, true])
+
+	v = "F228_SLOT_HAREKETI_ARENA_SINIRINDA_KIRPILIR"
+	if _vaka_sec():
+		var ajan = load("res://ai/yaratik_ajan.gd").new()
+		var sonuc: Vector3 = ajan.hareket_hesapla(Vector3(2.9, 0, 0), Vector3.ZERO, 4.0, 1.0, ["yaklas"], [], 3.0, {}, Vector3(9, 0, 0))
+		_esit_dogrula(v, sonuc, Vector3(3, 0, 0))
 
 
 func _f227_testleri() -> void:

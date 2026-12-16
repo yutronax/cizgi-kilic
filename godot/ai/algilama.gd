@@ -25,6 +25,8 @@ func guncelle(girdi: Dictionary) -> Dictionary:
 			kayit["gorus_icinde"] = bool(girdi["gorus_icinde"])
 		if girdi.has("gorus_aci"):
 			kayit["gorus_aci"] = float(girdi["gorus_aci"])
+		if girdi.has("arkadan"):
+			kayit["arkadan"] = bool(girdi["arkadan"])
 		_bilgi[pid] = kayit
 	return taze_bilgi(pid, simdi)
 
@@ -40,6 +42,8 @@ func taze_bilgi(pid: int, simdi: float) -> Dictionary:
 		sonuc["gorus_icinde"] = bool(kayit["gorus_icinde"])
 	if kayit.has("gorus_aci"):
 		sonuc["gorus_aci"] = float(kayit["gorus_aci"])
+	if kayit.has("arkadan"):
+		sonuc["arkadan"] = bool(kayit["arkadan"])
 	return sonuc
 
 

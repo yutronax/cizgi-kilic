@@ -1,0 +1,4 @@
+- `sor.py`: Hatalarda yalnız stderr ve çıkış kodu 2; 13 test.
+- `sunucu.py`: Hatalar `<id>.hata.txt` dosyasına yazılıyor; 13 test.
+- `tests/test_sor.py`, `test_sunucu.py`: 3 hata davranışı vakası eklendi; 13/13 geçti.
+- `DURUM.md`: W3c görev panosu ve günlük kaydı güncellendi; 13 test.

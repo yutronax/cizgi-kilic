@@ -1,0 +1,3 @@
+- `araclar/web_inceleme.py` — `calistir` komutu, doğrulama/kayıt/3 satır çıktı eklendi — 2 test.
+- `araclar/web_inceleme_calistir.js` — Edge + Playwright otomasyonu ve 10 dk zaman aşımı eklendi — 1 test.
+- `DURUM.md` — W1 görev panosu ve günlük kaydı güncellendi — 0 test.

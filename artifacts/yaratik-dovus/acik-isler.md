@@ -31,3 +31,7 @@
 [ORTA] main.gd:859 — Yeni fonksiyonlarda (_gorus_buyuk_hucresi, _gorus_kucuk_hucre_arenada, _gorus_gosterge_kare_sayisi) "# Uyarlandı: YOK — glue" notu eksik.
 [KÜÇÜK] main.gd:805 — Her kare ayrı surface_begin/end → 81 çizim çağrısı; tek yüzeyde topla.
 [KÜÇÜK] tests/calistir.gd:3132 — Aynı hücrede yüzeylerin yeniden kurulmadığı doğrulanmıyor.
+
+## 2026-12-16 22:40 inceleme e029b9175d3c
+[ORTA] godot/main.gd:1775 — Yaratık sayısı geçerli aday açı sayısını aştığında aynı slot birden fazla yaratığa atanıyor — Dinamik aday çözünürlüğü veya farklı yarıçaplı kuşatma halkaları kullan.
+[ORTA] godot/main.gd:1813 — Her yaratığın hareket adımında bütün yaratıkların hedef grupları ve 72 aday açı yeniden hesaplanıyor — Slot dağıtımını host güncellemesi başına bir kez hesapla.

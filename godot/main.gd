@@ -85,6 +85,7 @@ const YARATIK_ANIM_BLEND := 0.15
 const YARATIK_DURMA_ESIK_SN := 0.15
 const YARATIK_TIP_TON_ORANI := 0.22
 const YARATIK_DONUS_HIZI := 10.0
+const KUSATMA_ADAY_SAYISI := 72
 const DUSUNCE_ETIKETLERI := {
 	"yaklas": "Yaklaş", "takimi_ayir": "Ayır", "tuket": "Yor",
 	"ritmi_boz": "Ritmi boz", "hayatta_kal": "Geri çekil", "gozle": "Gözle", "koru": "Koru!",
@@ -1611,7 +1612,9 @@ func _dusunce_gorunum_metni(kod: String) -> String:
 	if kod == "hayatta_kal:cok_kayip":
 		return "Geri çekil: çok kayıp"
 	if kod == "yaklas:arkadan":
-		return "Arkadan yaklaş"
+		return "Arkadan"
+	if kod == "kusat":
+		return "Kuşat"
 	return String(DUSUNCE_ETIKETLERI.get(kod, kod))
 
 
@@ -1744,11 +1747,36 @@ func _yaratik_gorus_bilgisi(o: Node3D, yaratik_pos: Vector3) -> Dictionary:
 	fark.y = 0.0
 	var mesafe := fark.length()
 	if mesafe <= 0.0001:
-		return {"gorus_icinde": true, "gorus_aci": 0.0}
+		return {"gorus_icinde": true, "gorus_aci": 0.0, "arkadan": false}
 	var ileri := _ileri(o)
 	var aci := rad_to_deg(ileri.angle_to(fark / mesafe))
 	var gorus_icinde: bool = gorus_bolgesinde(o.position, o.rotation.y, yaratik_pos)
-	return {"gorus_icinde": gorus_icinde, "gorus_aci": aci}
+	return {"gorus_icinde": gorus_icinde, "gorus_aci": aci, "arkadan": ileri.dot(fark / mesafe) < 0.0}
+
+
+func _kusatma_slotlari(hedef_id: int) -> Dictionary:
+	var sonuc: Dictionary = {}
+	if not oyuncular.has(hedef_id):
+		return sonuc
+	var hedef: Node3D = oyuncular[hedef_id]
+	var yaratiklar: Array[int] = []
+	for anahtar: Variant in sunucu_dusman.keys():
+		var did: int = int(anahtar)
+		if int(sunucu_dusman[did].get("hedef_id", -1)) == hedef_id:
+			yaratiklar.append(did)
+	yaratiklar.sort()
+	var adaylar: Array[Dictionary] = []
+	for i in KUSATMA_ADAY_SAYISI:
+		var aci: float = TAU * float(i) / float(KUSATMA_ADAY_SAYISI)
+		var nokta: Vector3 = hedef.position + Vector3(cos(aci), 0.0, sin(aci)) * YARATIK_AJAN.DURMA_MESAFESI
+		if _arena_kenarina_mesafe(Vector2(nokta.x, nokta.z)) >= 0.0:
+			adaylar.append({"aci": aci, "pos": nokta})
+	if adaylar.is_empty():
+		return sonuc
+	for i in yaratiklar.size():
+		var aday_indeksi: int = int(floor(float(i) * float(adaylar.size()) / float(yaratiklar.size())))
+		sonuc[yaratiklar[i]] = adaylar[mini(aday_indeksi, adaylar.size() - 1)]
+	return sonuc
 
 
 # Uyarlandı: YOK — glue: host tarafında tek yaratığın algı→karar→hareket adımı; yalnız ajan sonucunu uygular
@@ -1763,35 +1791,47 @@ func yaratik_zihni_adim(did: int, dt: float) -> Dictionary:
 		var o: Node3D = oyuncular[pid]
 		var dovus_durumu: Dictionary = _durum(pid)
 		var gorus: Dictionary = _yaratik_gorus_bilgisi(o, d.pos)
-		algilananlar.append({"id": pid, "visible": d.pos.distance_to(o.position) <= ALGI_MESAFESI, "position": o.position, "blocking": bool(dovus_durumu.get("blok_aktif", false)), "stamina": float(dovus_durumu.get("stamina", 100.0)), "gorus_icinde": bool(gorus["gorus_icinde"]), "gorus_aci": float(gorus["gorus_aci"])})
-	var olum_yogunlugu := float(dalga_olen) / float(dalga_toplam) if dalga_toplam > 0 else 0.0
+		algilananlar.append({"id": pid, "visible": d.pos.distance_to(o.position) <= ALGI_MESAFESI, "position": o.position, "blocking": bool(dovus_durumu.get("blok_aktif", false)), "stamina": float(dovus_durumu.get("stamina", 100.0)), "gorus_icinde": bool(gorus["gorus_icinde"]), "gorus_aci": float(gorus["gorus_aci"]), "arkadan": bool(gorus["arkadan"])})
+	var olum_yogunlugu: float = float(dalga_olen) / float(dalga_toplam) if dalga_toplam > 0 else 0.0
 	var karar: Dictionary = ajan.karar_ver({"host": true, "now": _simdi(), "enemy_id": did, "enemy_pos": d.pos, "seed": did, "players": algilananlar, "komutan_strateji": komutan_strateji, "komut_agirliklari": komutan_agirliklari, "can_orani": float(d.get("can", DUSMAN_CAN)) / float(DUSMAN_CAN), "olum_yogunlugu": olum_yogunlugu, "ritim_duzenli": _saldiri_ritmi_ozeti().begins_with("duzenli"), "yarali_dost": yarali_dost})
 	var uygulanan_plan: Array = karar.get("plan", [])
 	var koruyor: bool = uygulanan_plan.has("koru") and not yarali_dost.is_empty()
 	d["koruma_hedefi"] = int(yarali_dost.get("id", -1)) if koruyor else -1
 	var koru_dost: Dictionary = yarali_dost if koruyor else {}
-	var hedef_id := int(karar.get("target_id", -1))
-	var kod := String(karar.get("dusunce_kodu", karar.get("goal", "")))
+	var hedef_id: int = int(karar.get("target_id", -1))
+	d["hedef_id"] = hedef_id
+	var kod: String = String(karar.get("dusunce_kodu", karar.get("goal", "")))
 	if kod != "" and kod != String(d.get("dusunce_kodu", "")):
 		d["dusunce_kodu"] = kod
 		_dusunce_yayinla(did, kod)
 	_utility_logla(did, karar)
 	_ai_target_unavailable_logla(did, karar)
-	var hareket := false
+	var hareket: bool = false
 	if hedef_id >= 0 and oyuncular.has(hedef_id):
 		var eski: Vector3 = d.pos
-		var hiz := 3.2 if d.tip == 1 else 1.8
+		var hiz: float = 3.2 if d.tip == 1 else 1.8
+		var hareket_hedefi: Vector3 = oyuncular[hedef_id].position
+		var slotlar: Dictionary = _kusatma_slotlari(hedef_id)
+		var kusatma_hedefi: Vector3 = Vector3(INF, INF, INF)
+		if slotlar.has(did) and (uygulanan_plan.has("yaklas") or uygulanan_plan.has("tuket_hamle") or uygulanan_plan.has("ritmi_boz")):
+			var slot: Dictionary = slotlar[did]
+			kusatma_hedefi = slot["pos"]
+			if d.pos.distance_to(kusatma_hedefi) > 0.1:
+				var slot_kodu: String = "yaklas:arkadan" if bool(_yaratik_gorus_bilgisi(oyuncular[hedef_id], d.pos)["arkadan"]) else "kusat"
+				if slot_kodu != String(d.get("dusunce_kodu", "")):
+					d["dusunce_kodu"] = slot_kodu
+					_dusunce_yayinla(did, slot_kodu)
 		var diger_konumlar: Array = []
 		for a in algilananlar:
 			if bool(a["visible"]) and int(a["id"]) != hedef_id:
 				diger_konumlar.append(a["position"])
-		d.pos = ajan.hareket_hesapla(d.pos, oyuncular[hedef_id].position, hiz, dt, uygulanan_plan, diger_konumlar, ARENA_APOTEM - 0.8, koru_dost)
+		d.pos = ajan.hareket_hesapla(d.pos, hareket_hedefi, hiz, dt, uygulanan_plan, diger_konumlar, ARENA_APOTEM - 0.8, koru_dost, kusatma_hedefi)
 		hareket = d.pos.distance_to(eski) > 0.0001
 	if uygulanan_plan.has("mesafe_koru") or String(karar.get("goal", "")) == "hayatta_kal":
 		d["can"] = minf(float(DUSMAN_CAN), float(d.get("can", DUSMAN_CAN)) + YARATIK_YENILENME_HIZI * dt)
 	if String(karar.get("code", "")) == "AI_TARGET_UNAVAILABLE":
 		var arama_eski: Vector3 = d.pos
-		var arama_hizi := (3.2 if d.tip == 1 else 1.8) * 0.5
+		var arama_hizi: float = (3.2 if d.tip == 1 else 1.8) * 0.5
 		var arama_hedefi: Vector3 = karar.get("search_position", Vector3.ZERO)
 		d.pos = d.pos.move_toward(arama_hedefi, arama_hizi * dt)
 		hareket = d.pos.distance_to(arama_eski) > 0.0001

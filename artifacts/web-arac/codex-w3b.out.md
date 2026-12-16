@@ -1,0 +1,4 @@
+- `aistudio.js`, `ortak.js`: execCommand → fare olayları → Ctrl+Enter → debugger zinciri; 5 uzantı vakası.
+- `background.js`, `manifest.json`: AI Studio’ya sınırlı debugger gönderimi ve güvenli detach; 5 uzantı vakası.
+- `KURULUM.md`: port 8766 ve Edge hata ayıklama uyarısı; 10/10 test.
+- `test_uzanti.py`, `DURUM.md`: regresyon testleri ve görev kaydı; toplam 10/10 test.

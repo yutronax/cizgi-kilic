@@ -1,0 +1,5 @@
+- `sor.py`, `sunucu.py`: Çoklu `--ek`, base64/MIME ve 5 MB sınırı; 11 vaka.
+- `uzanti/*.js`: Dört sitede dosya yükleme, bekleme ve metne dönüş; 16 vaka.
+- `web_inceleme.py`: 15k+ paketleri `.txt` ek olarak gönderme; 27 vaka geçti.
+- `tests/*.py`: Ek yükleme ve hata senaryoları güncellendi; toplam 27/27.
+- `DURUM.md`: W3e görev panosu ve günlük kaydı eklendi; 27 vaka.

@@ -1,0 +1,3 @@
+- `ortak.js`: Kalıcı üç aşamalı durum makinesi, yenilemede izleme ve 180 sn zaman aşımı eklendi — 33 test.
+- `test_uzanti.py`: Durum, yeniden yükleme ve cevap bitiş vakaları güncellendi — 33/33 geçti.
+- `DURUM.md`: W3g görev panosu ve günlük kaydı eklendi — 33 test.

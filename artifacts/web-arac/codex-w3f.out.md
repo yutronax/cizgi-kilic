@@ -1,0 +1,4 @@
+- `ortak.js` — 30 sn ek bekleme, zaman aşımı gönderimi ve debug adımları; 31 test
+- `aistudio.js` — doğru `Run` düğmesi ve ek sonrası gönderim; 31 test
+- `test_uzanti.py` — 5 yeni regresyon vakası; toplam 31/31 geçti
+- `DURUM.md` — W3f görev panosu ve günlük kaydı; 31 test

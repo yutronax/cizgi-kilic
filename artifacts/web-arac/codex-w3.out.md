@@ -1,0 +1,5 @@
+- `araclar/yz-kopru/`: sunucu, CLI, dört site uyarlayıcılı Edge uzantısı ve kurulum rehberi eklendi — test 5/5.
+- `araclar/web_inceleme.py`: köprü varsayılan, eski yol `--playwright` oldu — test 5/5.
+- `DURUM.md`: W3 görev panosu ve günlük kaydı güncellendi — test 5/5.
+- Kurulum: `edge://extensions` → Geliştirici modu → Paketlenmemiş yükle → `araclar/yz-kopru/uzanti`; ardından [KURULUM.md](C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/araclar/yz-kopru/KURULUM.md) adımlarını uygulayın.
+- `~/.claude/skills/ai-araclari/web_sor.py`: çalışma alanı dışı yazma kısıtı nedeniyle değiştirilemedi.

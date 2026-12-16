@@ -1,6 +1,9 @@
 """Codex (ya da başka yazıcı) diff'ini bir WEB modeline incelettirir — Claude tek başına onaylamasın.
 
-Kullanım (iki adım):
+Kullanım (tek komut):
+  python -I araclar/web_inceleme.py calistir --gorev artifacts/<gorev> --site <site> --istem <istem.md>
+
+Geriye dönük kullanım (iki adım):
   1) python -I araclar/web_inceleme.py hazirla --gorev artifacts/<gorev> [--site gemini|chatgpt] [--istem <codex-istem.md>]
      -> .playwright-mcp/istek.js üretir (web_sor.py ile). Claude: browser_run_code_unsafe filename=.playwright-mcp/istek.js
   2) python -I araclar/web_inceleme.py kaydet --gorev artifacts/<gorev> --site <site> --cevap <cevap.txt>
@@ -8,12 +11,14 @@ Kullanım (iki adım):
 
 Diff, git'e eklenmiş (staged) + eklenmemiş godot/ değişiklikleridir. Uzunsa (>12000 karakter) dosya başına kırpılır.
 """
-import argparse, hashlib, os, subprocess, sys, datetime
+import argparse, hashlib, json, os, re, subprocess, sys, datetime
 sys.stdout.reconfigure(encoding="utf-8", errors="replace"); sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB_SOR = os.path.join(os.path.expanduser("~"), ".claude", "skills", "ai-araclari", "web_sor.py")
 SINIR = 30000
+CALISTIRICI = os.path.join(KOK, "araclar", "web_inceleme_calistir.js")
+KOPRU_SOR = os.path.join(KOK, "araclar", "yz-kopru", "sor.py")
 
 
 def git(*a):
@@ -113,7 +118,7 @@ def hazirla(a):
         "test beklentisinin gevşetilmesi, GDScript parse/tip hatası (özellikle `var x := <tipsiz>`), ağ/host otoritesi hatası, güvenlik.\n"
         "Biçim: her bulgu için `- [CİDDİ|ORTA|KÜÇÜK] dosya:satır — sorun — öneri`. Sorun yoksa tek satır: `SORUN YOK`.\n"
         "CİDDİ = oyun/test bozuk, veri kaybı, güvenlik, görevle açık çelişki. ORTA/KÜÇÜK = iyileştirme. Yalnız CİDDİ varsa RED ver.\n"
-        "En sona tek satır karar: `KARAR: ONAY` ya da `KARAR: RED`.\n\n"
+        "En sona iki ayrı satır yaz: CİDDİ bulgu varsa `ENGEL: VAR` ve `KARAR: RED`; yoksa `ENGEL: YOK` ve `KARAR: ONAY`.\n\n"
         f"=== GÖREV ===\n{istem_ozeti}\n\n"
     )
     # İlk tur (bu iş için kayıtlı inceleme yok) her zaman tam diff; sonraki turlar yalnız son tur farkı
@@ -125,13 +130,15 @@ def hazirla(a):
     yol = os.path.join(KOK, ".playwright-mcp", "inceleme_istem.md")
     os.makedirs(os.path.dirname(yol), exist_ok=True)
     open(yol, "w", encoding="utf-8").write(metin)
-    r = subprocess.run([sys.executable, "-I", WEB_SOR, a.site, "-f", yol, "--proje", KOK, "--sure", "300"],
-                       capture_output=True, text=True, encoding="utf-8", errors="replace")
-    sys.stderr.write(r.stderr)
-    print(r.stdout.strip())
+    if getattr(a, "playwright", True):
+        r = subprocess.run([sys.executable, "-I", WEB_SOR, a.site, "-f", yol, "--proje", KOK, "--sure", "300", "--istek-dosyasi"],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+        sys.stderr.write(r.stderr)
+        print(r.stdout.strip())
     _goz_al(a.gorev)
     print(f"TUR={tur_sayisi(a.gorev) + 1}/{TUR_SINIRI}  KAPSAM={'son tur' if son is not None else 'tam'}")
-    print(f"AGAC={oz}  karakter={len(metin)}  -> browser_run_code_unsafe filename=.playwright-mcp/istek.js")
+    arac = "browser_run_code_unsafe filename=.playwright-mcp/istek.js" if getattr(a, "playwright", True) else "YZ Köprü"
+    print(f"AGAC={oz}  karakter={len(metin)}  -> {arac}")
 
 
 def kaydet(a):
@@ -160,10 +167,133 @@ def kaydet(a):
         print("-> TUR SINIRI doldu: döngüyü sürdürme, kullanıcıya sor (KULLANICI_KARARI).")
 
 
+def _satirlar(metin, etiket, degerler):
+    """ENGEL/KARAR satırlarını markdown süsüyle (**, `, _) ve madde işaretiyle birlikte de tanır."""
+    desen = re.compile(rf"^\W*{etiket}\s*:\s*({'|'.join(degerler)})\b", re.IGNORECASE)
+    sonuc = []
+    for satir in metin.splitlines():
+        eslesme = desen.match(re.sub(r"[*_`]", "", satir).strip())
+        if eslesme:
+            sonuc.append(eslesme.group(1).upper())
+    return sonuc
+
+
+def _ham_kaydet(a, cevap):
+    klasor = os.path.join(KOK, a.gorev)
+    os.makedirs(klasor, exist_ok=True)
+    sayilar = [int(m.group(1)) for ad in os.listdir(klasor) if (m := re.fullmatch(r"inceleme-ham-(\d+)\.txt", ad))]
+    yol = os.path.join(klasor, f"inceleme-ham-{max(sayilar, default=0) + 1}.txt")
+    with open(yol, "w", encoding="utf-8") as f:
+        f.write(cevap + "\n")
+    return yol
+
+
+def calistir(a):
+    class Sessiz:
+        def write(self, _):
+            return 0
+        def flush(self):
+            pass
+
+    asil_stdout = sys.stdout
+    try:
+        sys.stdout = Sessiz()
+        hazirla(a)
+    finally:
+        sys.stdout = asil_stdout
+    istem_yolu = os.path.join(KOK, ".playwright-mcp", "inceleme_istem.md")
+    sohbet_dosyasi = os.path.join(KOK, a.gorev, f".web-sohbet-{a.site}.txt")
+    onceki_sohbet = ""
+    if os.path.exists(sohbet_dosyasi):
+        onceki_sohbet = open(sohbet_dosyasi, encoding="utf-8").read().strip()
+    if a.playwright:
+        try:
+            r = subprocess.run(
+                ["node", CALISTIRICI, a.site, istem_yolu, "600", onceki_sohbet],
+                cwd=KOK, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=610,
+            )
+        except subprocess.TimeoutExpired:
+            sys.exit("HATA: web incelemesi 10 dakika içinde tamamlanmadı")
+        if r.returncode != 0:
+            sys.exit((r.stderr.strip() or "HATA: web incelemesi çalıştırılamadı") + f"\nÇIKIŞ_KODU={r.returncode}")
+        try:
+            sonuc = json.loads(r.stdout)
+        except json.JSONDecodeError:
+            sys.exit("HATA: tarayıcı çalıştırıcısı geçerli JSON döndürmedi")
+    else:
+        gecici_cevap = os.path.join(KOK, a.gorev, ".kopru-cevap.txt")
+        istem_metni = open(istem_yolu, encoding="utf-8").read()
+        kopru_komutu = [sys.executable, "-I", KOPRU_SOR, a.site]
+        if len(istem_metni) > 15000:
+            paket_yolu = os.path.join(KOK, ".playwright-mcp", "inceleme_paket.txt")
+            open(paket_yolu, "w", encoding="utf-8").write(istem_metni)
+            kisa_istem = (
+                "Ekteki kod inceleme paketini incele. Bulguları istenen biçimde yaz. "
+                "En sonda ayrı satırlarda ENGEL: VAR|YOK ve KARAR: RED|ONAY bulunmalı."
+            )
+            kopru_komutu += ["-m", kisa_istem, "--ek", paket_yolu]
+        else:
+            kopru_komutu += ["-f", istem_yolu]
+        kopru_komutu += ["-o", gecici_cevap, "--sure", "600"]
+        try:
+            r = subprocess.run(
+                kopru_komutu,
+                cwd=KOK, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=610,
+            )
+        except subprocess.TimeoutExpired:
+            sys.exit("HATA: web incelemesi 10 dakika içinde tamamlanmadı")
+        if r.returncode != 0:
+            sys.exit((r.stderr.strip() or "HATA: YZ Köprü çalıştırılamadı") + f"\nÇIKIŞ_KODU={r.returncode}")
+        if not os.path.isfile(gecici_cevap):
+            sys.exit("HATA: YZ Köprü cevap dosyası üretmedi")
+        sonuc = {"cevap": open(gecici_cevap, encoding="utf-8").read(), "url": ""}
+        os.unlink(gecici_cevap)
+    sohbet_url = str(sonuc.get("url", "") or "").split("#")[0]
+    if sohbet_url and not re.fullmatch(r"https?://[^/]+/?", sohbet_url):
+        os.makedirs(os.path.join(KOK, a.gorev), exist_ok=True)
+        open(sohbet_dosyasi, "w", encoding="utf-8").write(sohbet_url + "\n")
+    cevap = str(sonuc.get("cevap", "")).strip()
+    if not cevap:
+        iz = f" | iz={sonuc['iz']}" if sonuc.get("iz") else ""
+        sekme = f" | sekme={sonuc['sekme']}" if sonuc.get("sekme") else ""
+        tani = f" | tani={sonuc['tani']} onceki={sonuc.get('oncekiSayi')}" if sonuc.get("tani") else ""
+        sys.exit("HATA: web modeli cevap vermedi: " + str(sonuc.get("hata", "bilinmeyen hata")) + iz + sekme + tani)
+    # Tarayıcı metni çoğu zaman satır sonlarını kaybeder ("...öneri.[ORTA] ...", "...yeniden hesapla.ENGEL: VAR"); satır başına al.
+    cevap = re.sub(r"\s*(\[(?:CİDDİ|CIDDI|ORTA|KÜÇÜK|KUCUK)\])", r"\n\1", cevap)
+    cevap = re.sub(r"\s*((?:ENGEL|KARAR)\s*:)", r"\n\1", cevap)
+    os.makedirs(os.path.join(KOK, a.gorev), exist_ok=True)
+    kararlar = _satirlar(cevap, "KARAR", ("ONAY", "RED"))
+    engeller = _satirlar(cevap, "ENGEL", ("VAR", "YOK"))
+    if not kararlar or not engeller:
+        ham = _ham_kaydet(a, cevap)
+        sys.exit("HATA: cevap zorunlu ENGEL: VAR|YOK ve KARAR: ONAY|RED satırlarını içermiyor; ham cevap: " + ham)
+    # Kaydetme aşaması düz "KARAR: X" aramasını kullanır; markdown'a bakmadan kanonik satırları sona ekle
+    cevap = cevap + f"\n\nENGEL: {engeller[-1]}\nKARAR: {kararlar[-1]}"
+    sayilar = []
+    for ad in os.listdir(os.path.join(KOK, a.gorev)):
+        eslesme = re.fullmatch(r"inceleme-cevap-(\d+)\.txt", ad)
+        if eslesme:
+            sayilar.append(int(eslesme.group(1)))
+    cevap_yolu = os.path.join(KOK, a.gorev, f"inceleme-cevap-{max(sayilar, default=0) + 1}.txt")
+    with open(cevap_yolu, "w", encoding="utf-8") as f:
+        f.write(cevap + "\n")
+    a.cevap = cevap_yolu
+    try:
+        sys.stdout = Sessiz()
+        kaydet(a)
+    finally:
+        sys.stdout = asil_stdout
+    print(f"CEVAP={cevap_yolu}")
+    print(f"ENGEL: {engeller[-1]}")
+    print(f"KARAR: {kararlar[-1]}")
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     alt = p.add_subparsers(dest="komut", required=True)
-    h = alt.add_parser("hazirla"); h.add_argument("--gorev", required=True); h.add_argument("--site", default="gemini", choices=["gemini", "chatgpt", "aistudio"]); h.add_argument("--istem", required=True); h.add_argument("--tam", action="store_true", help="son tur yerine tüm diff"); h.add_argument("--zorla", action="store_true", help="aynı ağacı yeniden incele")
+    siteler = ["gemini", "chatgpt", "aistudio", "deepseek"]
+    h = alt.add_parser("hazirla"); h.add_argument("--gorev", required=True); h.add_argument("--site", default="gemini", choices=siteler); h.add_argument("--istem", required=True); h.add_argument("--tam", action="store_true", help="son tur yerine tüm diff"); h.add_argument("--zorla", action="store_true", help="aynı ağacı yeniden incele")
     k = alt.add_parser("kaydet"); k.add_argument("--gorev", required=True); k.add_argument("--site", required=True); k.add_argument("--cevap", required=True)
+    c = alt.add_parser("calistir"); c.add_argument("--gorev", required=True); c.add_argument("--site", required=True, choices=siteler); c.add_argument("--istem", required=True); c.add_argument("--tam", action="store_true", help="son tur yerine tüm diff"); c.add_argument("--zorla", action="store_true", help="aynı ağacı yeniden incele"); c.add_argument("--playwright", action="store_true", help="YZ Köprü yerine eski Playwright yolunu kullan")
     a = p.parse_args()
-    hazirla(a) if a.komut == "hazirla" else kaydet(a)
+    {"hazirla": hazirla, "kaydet": kaydet, "calistir": calistir}[a.komut](a)

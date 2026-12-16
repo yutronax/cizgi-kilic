@@ -9,6 +9,7 @@ const PROFILLER := {
 const HEDEF_SIRASI := ["koru", "hayatta_kal", "ritmi_boz", "takimi_ayir", "tuket", "yaklas"]
 const KORU_TABAN := 1.5
 const GORUS_DISI_YAKLAS_CARPAN := 1.4
+const ARKADAN_YAKLAS_EK := 0.2
 const GORUS_ICINDE_HAYATTA_KAL_EK := 0.3
 const GORUS_ICINDE_CAN_ESIK := 0.5
 const GORUS_ICINDE_RITIM_EK := 0.15
@@ -30,6 +31,7 @@ func hedef_sec(durum: Dictionary, agirliklar: Dictionary) -> Dictionary:
 	var gorus_icinde: bool = bool(durum.get("gorus_icinde", true))
 	var gorus_disi_aci: float = float(durum.get("gorus_disi_aci", 0.0))
 	var gorus_disi: bool = (not gorus_icinde) if gorus_icinde_var else (gorus_disi_aci > 0.0)
+	var arkadan: bool = bool(durum.get("arkadan", false))
 	var ritim_duzenli := bool(durum.get("ritim_duzenli", false))
 	var can_orani := clampf(float(durum.get("can_orani", 1.0)), 0.0, 1.0)
 	var olum_yogunlugu := clampf(float(durum.get("olum_yogunlugu", 0.0)), 0.0, 1.0)
@@ -61,7 +63,11 @@ func hedef_sec(durum: Dictionary, agirliklar: Dictionary) -> Dictionary:
 		else:
 			puanlar["ritmi_boz"] = float(puanlar["ritmi_boz"]) + GORUS_ICINDE_RITIM_EK
 	if zorunlu_yaklas:
+		if arkadan:
+			puanlar["yaklas"] = float(puanlar["yaklas"]) + ARKADAN_YAKLAS_EK
 		return {"target_id": int(durum.get("target_id", -1)), "goal": "yaklas", "score": puanlar["yaklas"], "scores": puanlar, "neden": ""}
+	if arkadan:
+		puanlar["yaklas"] = float(puanlar["yaklas"]) + ARKADAN_YAKLAS_EK
 	var secilen := ""
 	var en: float = -INF
 	# Uyarlandı: YOK — glue: sabit sıra ile yalnız katı ">" karşılaştırması; eşitlikte alfabetik ilk kazanır (deterministik)

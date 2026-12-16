@@ -52,6 +52,8 @@ func karar_ver(girdi: Dictionary) -> Dictionary:
 			algi_girdi["gorus_icinde"] = bool(p["gorus_icinde"])
 		if p.has("gorus_aci"):
 			algi_girdi["gorus_aci"] = float(p["gorus_aci"])
+		if p.has("arkadan"):
+			algi_girdi["arkadan"] = bool(p["arkadan"])
 		var algi_sonucu: Dictionary = _algi.guncelle(algi_girdi)
 		if not bool(algi_sonucu.get("ok", false)):
 			return {"ok": false, "code": "AI_INVALID_PERCEPTION", "target_id": -1, "goal": "", "dusunce_kodu": "gozle", "scores": {}, "plan": VARSAYILAN_PLAN.duplicate(), "search_position": Vector3.ZERO}
@@ -72,6 +74,7 @@ func karar_ver(girdi: Dictionary) -> Dictionary:
 	if gorus_var:
 		durum["gorus_icinde"] = gorus_icinde
 	durum["gorus_aci"] = gorus_aci
+	durum["arkadan"] = bool(hedef.get("arkadan", girdi.get("arkadan", gorus_aci > 90.0)))
 	durum["ritim_duzenli"] = bool(girdi.get("ritim_duzenli", false))
 	durum["can_orani"] = float(girdi.get("can_orani", 1.0))
 	durum["olum_yogunlugu"] = float(girdi.get("olum_yogunlugu", 0.0))
@@ -99,7 +102,7 @@ func karar_ver(girdi: Dictionary) -> Dictionary:
 	var plan_sonuc: Dictionary = _planlayici.planla(durum, String(karar["goal"]), seed)
 	var plan: Array = plan_sonuc.get("plan", VARSAYILAN_PLAN.duplicate())
 	var dusunce_kodu := "%s:%s" % [karar["goal"], karar["neden"]] if karar["goal"] == "hayatta_kal" else String(karar["goal"])
-	if String(karar["goal"]) == "yaklas" and durum.has("gorus_icinde") and not bool(durum.get("gorus_icinde", true)):
+	if String(karar["goal"]) == "yaklas" and bool(durum.get("arkadan", false)):
 		dusunce_kodu = "yaklas:arkadan"
 	return {
 		"ok": true,
@@ -176,7 +179,7 @@ func saldiri_planini_kuyrukla(_simdi: float, animasyon_suruyor: bool, plan: Dict
 
 
 # Uyarlandı: godot-goap/goap/actions/find_cover.gd (MIT) — perform/get_cost deseni: plan kararı harekete çevrilir; öncelik mesafe_koru > takimi_ayir > yaklas/tuket_hamle/ritmi_boz, gozle ve boş plan hareketsiz; yeniden yazıldı (F2.19)
-func hareket_hesapla(konum: Vector3, hedef: Vector3, hiz: float, dt: float, plan: Array, diger_oyuncular: Array = [], arena_yaricap: float = INF, yarali_dost: Dictionary = {}) -> Vector3:
+func hareket_hesapla(konum: Vector3, hedef: Vector3, hiz: float, dt: float, plan: Array, diger_oyuncular: Array = [], arena_yaricap: float = INF, yarali_dost: Dictionary = {}, kusatma_hedefi: Vector3 = Vector3(INF, INF, INF)) -> Vector3:
 	var adim: float = hiz * dt
 	var hedef_xz: Vector3 = Vector3(hedef.x, konum.y, hedef.z)
 	var fark: Vector3 = hedef_xz - konum
@@ -203,7 +206,9 @@ func hareket_hesapla(konum: Vector3, hedef: Vector3, hiz: float, dt: float, plan
 		orta.y = konum.y
 		sonuc = konum.move_toward(orta, adim)
 	elif plan.has("takimi_ayir") or plan.has("yaklas") or plan.has("tuket_hamle") or plan.has("ritmi_boz"):
-		if mesafe > DURMA_MESAFESI:
+		if kusatma_hedefi.is_finite():
+			sonuc = konum.move_toward(kusatma_hedefi, adim)
+		elif mesafe > DURMA_MESAFESI:
 			sonuc = konum + fark.normalized() * minf(adim, mesafe - DURMA_MESAFESI)
 	return _arena_kirp(sonuc, arena_yaricap)
 
