@@ -50,7 +50,7 @@ func _ana_kosucu() -> void:
 	var calistirilabilir := OS.get_executable_path()
 	var proje_yolu := ProjectSettings.globalize_path("res://")
 	var headless := DisplayServer.get_name() == "headless"
-	var suiteler := PackedStringArray(["kamera", "fx", "varlik", "main", "cikis", "dovus", "dovus_sahne", "dovus_v2", "yeni_kamera", "yaratik_zihni", "evren", "dalga", "f27", "f28", "f210", "f212", "f214", "f215", "f216", "g1", "a2", "g2", "f219", "f220", "f221", "f222", "f223", "f224", "f225", "f226", "f227", "f228", "t1"])
+	var suiteler := PackedStringArray(["kamera", "fx", "varlik", "main", "cikis", "dovus", "dovus_sahne", "dovus_v2", "yeni_kamera", "yaratik_zihni", "evren", "dalga", "f27", "f28", "f210", "f212", "f214", "f215", "f216", "g1", "a2", "g2", "f219", "f220", "f221", "f222", "f223", "f224", "f225", "f226", "f227", "f228", "t1", "o3"])
 	for suite in suiteler:
 		var vaka_sayisi: int = _vaka_sayisi_bul(calistirilabilir, proje_yolu, headless, suite)
 		if vaka_sayisi < 0:
@@ -204,6 +204,8 @@ func _alt_kosucu(suite: String) -> void:
 			_f228_testleri()
 		"t1":
 			_t1_testleri()
+		"o3":
+			_o3_testleri()
 		_:
 			_basarisiz("suite_%s" % suite, "bilinmeyen suite")
 
@@ -673,7 +675,7 @@ func _dovus_testleri() -> void:
 		["sozlesme_17_atomik","atomik_uygula",[{"konum":Vector3.ZERO,"stamina":80.0,"hedefler":{3:100},"son_saldiri_zamani":1.0},{"konum":Vector3.FORWARD,"stamina":60.0,"hedefler":{3:60},"son_saldiri_zamani":2.0},true,7],{"durum":"SALDIRI_RED","reason":"atomik_dogrulama","konum":Vector3.ZERO,"stamina":80.0,"hedefler":{3:100},"son_saldiri_zamani":1.0,"log":"SALDIRI_RED reason=atomik_dogrulama peer_id=7"}],
 		["sozlesme_18_sonucsuz","islem_sonucu",[false,false,"","normal",7],{"durum":"SALDIRI_RED","reason":"sonucsuz_islem","log":"SALDIRI_RED reason=sonucsuz_islem peer_id=7 tip=normal"}],
 		["sozlesme_19_bagimsiz","hiperleri_coz",[[7,8],0.4],[{"durum":"SALDIRI_OK","tip":"hiper","peer_id":7},{"durum":"SALDIRI_OK","tip":"hiper","peer_id":8}]],
-		["sozlesme_20_yayin","oyuncu_durum_yuku",[7,{"blok_aktif":false,"stamina":80.0,"son_saldiri_turu":"normal","son_saldiri_zamani":10.0}],{"peer_id":7,"blok_aktif":false,"stamina":80.0,"son_saldiri_turu":"normal","son_saldiri_zamani":10.0}],
+		["sozlesme_20_yayin","oyuncu_durum_yuku",[7,{"blok_aktif":false,"stamina":80.0,"son_saldiri_turu":"normal","son_saldiri_zamani":10.0}],{"peer_id":7,"blok_aktif":false,"stamina":80.0,"son_saldiri_turu":"normal","son_saldiri_zamani":10.0,"kosuyor":false,"comeliyor":false}],
 	]
 	var sinirlar := [["tik_250_ic","tik_ayir",[1.0,1.25,51.0,true],{"tur":"hiper","normal_iptal":true}],["tik_250_dis","tik_ayir",[1.0,1.251,51.0,true],{"tur":"iki_normal","normal_iptal":false}],["stamina_50","tik_ayir",[1.0,1.2,50.0,true],{"tur":"normal","normal_iptal":false}],["stamina_51","tik_ayir",[1.0,1.2,51.0,true],{"tur":"hiper","normal_iptal":true}],["clamp_0","stamina_harca",[25.0,25.0],{"basarili":true,"stamina":0.0}],["clamp_100","stamina_guncelle",[99.0,0.0,2.0,1.0,false],100.0],["regen_075","stamina_guncelle",[50.0,1.0,1.75,0.5,false],60.0],["normal_055","siklik_gecerli",["normal",9.45,10.0],true],["normal_055_ic","siklik_gecerli",["normal",9.451,10.0],false],["hiper_035","siklik_gecerli",["hiper",9.65,10.0],true],["hiper_035_ic","siklik_gecerli",["hiper",9.651,10.0],false],["blok_120_ic","blok_acisi_gecerli",[Vector3.FORWARD,Vector3(-0.8660254,0,-0.5)],true],["blok_120_dis","blok_acisi_gecerli",[Vector3.FORWARD,Vector3(-0.87,0,-0.49)],false],["normal_100_ic","yay_acisi_gecerli",[Vector3.FORWARD,Vector3(-0.766,0,-0.643),100.0],true],["normal_100_dis","yay_acisi_gecerli",[Vector3.FORWARD,Vector3(-0.77,0,-0.63),100.0],false],["hiper_4m","hiper_hedef_konum",[Vector3.ZERO,Vector3.FORWARD,4.0,0.35,7],{"durum":"HIPER_HAREKET_OK","konum":Vector3(0,0,-4),"sure":0.35}],["hiper_4m_ustu","hiper_hedef_konum",[Vector3.ZERO,Vector3.FORWARD,4.001,0.35,7],{"durum":"SALDIRI_RED","reason":"hiper_mesafe_siniri","log":"SALDIRI_RED reason=hiper_mesafe_siniri peer_id=7"}]]
 	vakalar.append_array(sinirlar)
@@ -2932,7 +2934,7 @@ func _t1_testleri() -> void:
 		# Ayri sahne: yaratik_sahne degisikligi sonraki vakalara sizmasin (tum suite tek sureçte kosunca)
 		var yedek = _dovus_sahne_kur()
 		yedek._varliklari_yukle()
-		yedek.yaratik_sahne = yedek.oyuncu_sahne
+		yedek.yaratik_sahne = yedek._fallback_oyuncu()
 		var n: Node3D = yedek._yaratik_oyuncu_ornekle(0)
 		_esit_dogrula(v, [n.find_child("Govde*", true, false) != null, n.find_child("AnimationPlayer", true, false) == null], [true, true])
 		n.free()
@@ -3633,3 +3635,68 @@ func _t1_bacak_bul(iskelet: Skeleton3D) -> int:
 		if index >= 0:
 			return index
 	return -1
+
+
+func _o3_testleri() -> void:
+	var m = _dovus_sahne_kur()
+	m._varliklari_yukle()
+	var v := "O3_YENI_MODEL_VE_ISKELET_YUKLENIR"
+	if _vaka_sec():
+		m._oyuncu_ekle(1)
+		var o: Node3D = m.oyuncular[1]
+		var ap: AnimationPlayer = o.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		var iskelet: Skeleton3D = o.find_child("Skeleton3D", true, false) as Skeleton3D
+		var bag: BoneAttachment3D = o.find_child("KilicBaglantisi", true, false) as BoneAttachment3D
+		_esit_dogrula(v, [m.oyuncu_sahne.resource_path, ap != null, iskelet != null, bag != null, ap.callback_mode_process if ap != null else -1], [m.OYUNCU_MODEL_YOLU, true, true, true, AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL])
+
+	v = "O3_YURU_KOS_VE_KEMIK_POZU"
+	if _vaka_sec():
+		if not m.oyuncular.has(1):
+			m._oyuncu_ekle(1)
+		var o: Node3D = m.oyuncular[1]
+		var ap: AnimationPlayer = o.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		var iskelet: Skeleton3D = o.find_child("Skeleton3D", true, false) as Skeleton3D
+		var bacak: int = _t1_bacak_bul(iskelet)
+		m.anim[1]["onceki"] = o.position
+		o.position += Vector3(0.0, 0.0, -0.2)
+		m._animasyon(1, 0.1)
+		var yuru: String = ap.current_animation
+		var once: Quaternion = iskelet.get_bone_pose_rotation(bacak)
+		for _kare in 10:
+			o.position += Vector3(0.0, 0.0, -0.2)
+			m._animasyon(1, 0.1)
+		var sonra: Quaternion = iskelet.get_bone_pose_rotation(bacak)
+		m._durum(1)["kosuyor"] = true
+		o.position += Vector3(0.0, 0.0, -0.4)
+		m._animasyon(1, 0.1)
+		_esit_dogrula(v, [yuru, String(ap.current_animation), bacak >= 0, once.angle_to(sonra) > 0.01], ["yuru", "kos", true, true])
+
+	v = "O3_SALDIRIDA_SALDIR1"
+	if _vaka_sec():
+		if not m.oyuncular.has(1):
+			m._oyuncu_ekle(1)
+		m._durum(1)["son_saldiri_turu"] = "normal"
+		m._durum(1)["son_saldiri_zamani"] = m._simdi()
+		m._animasyon(1, 0.016)
+		var ap: AnimationPlayer = m.oyuncular[1].find_child("AnimationPlayer", true, false) as AnimationPlayer
+		_esit_dogrula(v, String(ap.current_animation), "saldir1")
+
+	v = "O3_ESKI_BES_ALANLI_YUK_GERIYE_UYUMLU"
+	if _vaka_sec():
+		m._durum(1)["kosuyor"] = true
+		m._durum(1)["comeliyor"] = true
+		var eski_yuk: Dictionary = {"peer_id": 1, "blok_aktif": false, "stamina": 80.0, "son_saldiri_turu": null, "son_saldiri_zamani": null}
+		m.dovus_durumu_al(eski_yuk)
+		_esit_dogrula(v, [m._durum(1).get("kosuyor"), m._durum(1).get("comeliyor")], [false, false])
+
+	v = "O3_OLUM_DONGUSUZ_SON_KARE"
+	if _vaka_sec():
+		if not m.oyuncular.has(1):
+			m._oyuncu_ekle(1)
+		m.takim_can = 0
+		m._animasyon(1, 0.016)
+		var ap: AnimationPlayer = m.oyuncular[1].find_child("AnimationPlayer", true, false) as AnimationPlayer
+		var klip: Animation = ap.get_animation("olum")
+		m._animasyon(1, klip.length + 0.1)
+		_esit_dogrula(v, [String(ap.assigned_animation), klip.loop_mode, ap.current_animation_position >= klip.length - 0.02], ["olum", Animation.LOOP_NONE, true])
+	m.free()

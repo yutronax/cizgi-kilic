@@ -49,6 +49,24 @@ class SorTesti(unittest.TestCase):
             self.assertEqual(stdout.getvalue(), "")
             self.assertFalse(hedef.exists())
 
+    def test_zaman_asimi_dolu_metin_cevap_sayilir_kod_0(self):
+        with tempfile.TemporaryDirectory() as gecici:
+            hedef = Path(gecici) / "cevap.md"
+            (hedef.parent / "sabit.hata.txt").write_text("[ORTA] x — y\nENGEL: YOK\nKARAR: ONAY\n", encoding="utf-8")
+            stderr = io.StringIO()
+            stdout = io.StringIO()
+            kimlik = type("Kimlik", (), {"hex": "sabit"})()
+            with patch.object(SOR.uuid, "uuid4", return_value=kimlik), \
+                 patch.object(SOR, "sunucu_hazirla", return_value="anahtar"), \
+                 patch.object(SOR, "istek"), \
+                 patch.object(sys, "argv", ["sor.py", "chatgpt", "-m", "soru", "-o", str(hedef)]), \
+                 contextlib.redirect_stderr(stderr), contextlib.redirect_stdout(stdout):
+                kod = SOR.main()
+            self.assertEqual(kod, 0)
+            self.assertIn("ENGEL: YOK", hedef.read_text(encoding="utf-8"))
+            self.assertIn("UYARI", stderr.getvalue())
+            self.assertEqual(stdout.getvalue().strip(), f"CEVAP={hedef}")
+
 
 if __name__ == "__main__":
     unittest.main()

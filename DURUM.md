@@ -11,6 +11,9 @@
 ## 2. Görev panosu
 | # | Durum | Görev | Sahip | Not |
 |---|---|---|---|---|
+| O1 | ✅ | Oyuncu samurayı Sketchfab CC0 modelini Mixamo'ya hazırla | Codex | Blender 5.3 betiği: iskelet/skin temizleme, tek mesh, ~15K üçgen, 1024 px doku, 1,8 m yerleşim, gömülü dokulu FBX ve ön PNG. Claude çalıştıracak. |
+| O3 | ✅ | Oyuncuyu yeni iskeletli modele geçir | Codex | oyuncu_samuray.glb, MANUAL AnimationPlayer, durum animasyonları, cel/takım tonu ve sağ el BoneAttachment3D; 4 regresyon vakası. Tam koşu 370/0 geçti. |
+| O3.1 | ✅ | O3 web incelemesi RED düzeltmeleri | Codex | Koşu/çömelme alanları istemcilerin aynı animasyonu oynatması için kasıtlı protokol uzantısı; eski 5 alanlı yükte eksik alanlar false kabul edilir. O3 toplam 5 regresyon vakası; tam koşu 371/0 geçti. |
 | YZ1 | ✅ | Yapay zekâ akışını projeden bağımsız `yz-paket/` paketine çevir | Codex | Ortak JSON ayarı, araçlar, kancalar, şablonlar ve güvenli kurucu eklendi; mevcut `godot/` ve `araclar/` değişmedi. Kurulum geçici HOME/repo ile doğrulandı; ağaç özeti mevcut araçla birebir. |
 | F2.21 | ✅ | Yaratıklar "Geri çekil"de takılıyordu | Codex | Kök neden: hayatta_kal tetiği (can ≤0.35 / ölüm yoğunluğu ≥0.5) süresiz; tek oyuncuda SEPARATE uygulanıyordu. Geri çekilme ≤4 sn + 6 sn soğuma (soğumada -INF, zorunlu yaklas), neden alanı, tek oyuncuda BALANCED, düşünce "Geri çekil: canım az". 293/0; inceleme 3 tur (RED, RED, ONAY). Canlı: geri çekil %65 → %11, hata 0, EVREN kare: neden yazısı görünüyor (`kanit/f221_geri_cekil.png`) |
 | F2.23 | ✅ | Yaratık temasta yok olmuyor, tekrar vuruyor | Codex | Darbe anında silme kaldırıldı; 1,2 sn bekleme + yeniden telegraf; 0,6 m geri sekme (çakışık konumda deterministik yön); ölüm yalnız can 0. 301/0 (3 koşu kararlı); inceleme RED → ONAY. Canlı: yaratık darbesi 31 (önce 10), 4 dalga, hata 0. Not: takım daha çabuk ölebilir (denge) |
@@ -108,6 +111,12 @@ Durum simgeleri: ⬜ yapılmadı · 🟡 sürüyor · ✅ bitti · ⏸ ertelendi
 - Ayrıntılı ve test edilmiş komutlar: `HANDOFF.md` "Komutlar".
 
 ## 6. Günlük (en yeni üstte; her ajan 1 satır ekler)
+| 2026-12-17 | Codex | O3 düzeltme turu 4: incelemedeki doğrulama kaydı tutarsızlığı giderildi; O3 ve O3.1 panosu mevcut başarılı tam koşu kayıtlarıyla güncellendi | Kod/test değişmedi; O3 370/0, O3.1 371/0 |
+| 2026-12-17 | Codex | O3.1: oyuncu durum yüküne koşu/çömelme eklenmesinin kasıtlı animasyon sözleşmesi olduğu belgelendi; eski 5 alanlı istemci yükü eksik alanları false okuyacak şekilde geriye uyumlu yapıldı | 1 geriye uyum vakası eklendi; Godot çalıştırıcısı sandbox tarafından reddedildi, son bilinen tam koşu 370/0 |
+| 2026-12-17 | Codex | O3 düzeltme turu girdisi denetlendi; komuttaki inceleme alanı boş ve oyuncu-model artifact'lerinde inceleme cevabı yok, bu nedenle bulgu uydurulmadan O3.1 açık bırakıldı | Kod/test değişmedi; mevcut son kayıt 370/0 |
+| 2026-12-17 | Haiku (Claude alt ajan) | O3 sayım çökmesi: oyuncu_samuray.glb import edilmemişti (.import yoktu, headless'ta yüklenemiyordu); main.gd `_oyuncu_animasyon_sec` durum "son_saldiri_zamani"=null değerinde float(null) çağırıyordu; O3 testinde önceki konum eşitlenmiyordu, olum kontrolü current_animation yerine assigned_animation | Test tam koşu PASS 370 / FAIL 0; T1 test fallback sahnesine çevrildi (oyuncu GLB artık yüklü). Commit yok |
+| 2026-12-17 | Codex | O3: oyuncu yeni Mixamo GLB'ye, MANUAL animasyon ilerletmeye, durum tabanlı kliplere, cel/takım tonuna ve sağ el kılıç bağlantısına geçirildi; ağ durumuna koşu/çömelme eklendi | 4 regresyon vakası eklendi; Godot çalıştırılabilirine sandbox erişimi reddedildi, Claude doğrulayacak |
+| 2026-12-17 | Codex | O1: Sketchfab samurayını Mixamo için iskeletsiz FBX'e hazırlayan Blender 5.3 betiği ve CC0 atfı eklendi | Statik Python derleme kontrolü; gerçek Blender koşusu Claude'da |
 | 2026-12-17 | Codex | F2.28.1: kuşatma slotları host adımında önbelleğe alındı; arena köşesi taşması benzersiz çok halkalı dağıtımla giderildi; 2 regresyon vakası eklendi | YZ köprü unittest 33/0; Godot erişim ve pytest modülü ortam engeli; inceleme/git `.git` yazma izni engeli |
 | 2026-12-17 | Codex | F2.28 + W3 RED turu: Gemini'nin 3 sn bitiş şartı uyarlayıcıda açıkça tanımlandı; Godot bulgusu kod kusuru değil, inceleme paketinde mevcut staged diff'in sunulmamasından kaynaklanan usul alarmıydı | W3 33/33 geçti; Godot çalıştırıcısı Windows bağlantı hatasıyla açılamadı; F2.28.1 açık kaldı |
 | 2026-12-16 | Codex | W3g: YZ köprü iş akışı kalıcı üç aşamalı durum makinesine bağlandı; sayfa yenilemesinde cevap izleme, 3 sn kararlılık ve 180 sn zaman aşımı eklendi | 33/33 test geçti |

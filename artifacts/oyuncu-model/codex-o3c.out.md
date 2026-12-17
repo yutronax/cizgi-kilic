@@ -1,0 +1,4 @@
+- `godot/dovus.gd` — Kasıtlı durum yükü sözleşmesi belgelendi — 0 vaka.
+- `godot/main.gd` — Eski 5 alanlı yük için eksik bayraklar `false` — 0 vaka.
+- `godot/tests/calistir.gd` — Geriye uyumluluk testi eklendi — 1 vaka.
+- `DURUM.md` — O3.1 kapatıldı, karar/günlük düzeltildi — Godot erişim engeli; son tam koşu 370/0.

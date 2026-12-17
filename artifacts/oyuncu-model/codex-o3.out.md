@@ -1,0 +1,4 @@
+- `godot/main.gd` — yeni samuray modeli, durum animasyonları, MANUAL ilerletme, cel ve kılıç bağlantısı; 4 vaka.
+- `godot/dovus.gd` — koşu/çömelme ağ senkronu; 1 mevcut vaka güncellendi.
+- `godot/tests/calistir.gd` — O3 model, yürü/koş, saldırı ve ölüm testleri; 4 vaka.
+- `DURUM.md` — O3 görev panosu/günlük güncellendi; Godot erişim engeli nedeniyle çalıştırılamadı.

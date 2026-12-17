@@ -1,0 +1,3 @@
+- `blender/oyuncu_hazirla.py` — Mixamo hazırlama, FBX ve PNG üretimi; 1 statik test geçti.
+- `ATIFLAR.md` — Sketchfab CC0 samuray atfı eklendi; 0 test.
+- `DURUM.md` — O1 görev panosu ve günlük güncellendi; 0 test.

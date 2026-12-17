@@ -1,0 +1,2 @@
+- `DURUM.md` — O3.1 açık işine eksik inceleme girdisi kaydedildi; test: mevcut 370/0.
+- İnceleme yolu/içeriği boş olduğundan kod düzeltmesi yapılamadı.

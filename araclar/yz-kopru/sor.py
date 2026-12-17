@@ -90,6 +90,14 @@ def main():
     while time.monotonic() < son:
         if hata_hedefi.is_file():
             mesaj = hata_hedefi.read_text(encoding="utf-8").strip()
+            if mesaj and not mesaj.startswith("HATA:"):
+                # Uzantı durumu 'tamam' değil (ör. zaman-asimi) ama metin dolu: sunucu metni hata dosyasına yazmıştır.
+                # Gerçek hata değil, cevap olarak kabul et ve uyar.
+                hedef.parent.mkdir(parents=True, exist_ok=True)
+                hedef.write_text(mesaj + "\n", encoding="utf-8")
+                print("UYARI: uzanti durumu tamam degil; dolu metin cevap olarak kaydedildi", file=sys.stderr)
+                print(f"CEVAP={hedef}")
+                return 0
             if mesaj.startswith("HATA:"):
                 mesaj = mesaj[5:].strip()
             print(f"HATA: {mesaj}", file=sys.stderr)

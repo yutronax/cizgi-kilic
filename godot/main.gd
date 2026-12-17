@@ -80,6 +80,9 @@ const YARATIK_VURUS_ANI_SN := 1.47
 const YARATIK_VURUS_MENZIL_M := 1.5
 const YARATIK_GERI_SEKME_M := 0.6
 const YARATIK_MODEL_YOLU := "res://assets/yaratik_samuray.glb"
+const OYUNCU_MODEL_YOLU := "res://assets/oyuncu_samuray.glb"
+const OYUNCU_ANIM_BLEND := 0.15
+const OYUNCU_SALDIRI_GOSTERIM_SN := 0.9
 const YARATIK_MODEL_BOY_OLCEGI := 1.8
 const YARATIK_ANIM_BLEND := 0.15
 const YARATIK_DURMA_ESIK_SN := 0.15
@@ -292,7 +295,7 @@ func _ready() -> void:
 
 func _varliklari_yukle() -> void:
 	var sonuclar: Array = []
-	oyuncu_sahne = _guvenli_sahne("res://assets/oyuncu.glb", "CapsuleMesh", _fallback_oyuncu())
+	oyuncu_sahne = _guvenli_sahne(OYUNCU_MODEL_YOLU, "CapsuleMesh", _fallback_oyuncu())
 	sonuclar.append(oyuncu_sahne.resource_path != "")
 	yaratik_sahne = _yaratik_sahnesini_yukle()
 	katana_sahne = _guvenli_sahne("res://assets/katana.glb", "BoxMesh", _fallback_katana())
@@ -727,20 +730,22 @@ func _oyuncu_ekle(id: int) -> void:
 	if oyuncular.has(id):
 		return
 	var o: Node3D = oyuncu_sahne.instantiate()
-	var bul := func(ad: String) -> Node3D: return o.find_child(ad, true, false)
-	var el: Node3D = bul.call("El_R")
-	var k: Node3D = katana_sahne.instantiate()
-	k.rotation_degrees.x = -90          # bıçak ön kol doğrultusunda uzansın
-	el.add_child(k)
 	var oyuncu_renkleri: Array = _oyuncu_renkleri()
-	_boya(o, oyuncu_renkleri[oyuncular.size() % oyuncu_renkleri.size()])
+	var takim_rengi: Color = oyuncu_renkleri[oyuncular.size() % oyuncu_renkleri.size()]
+	var oynatici: AnimationPlayer = o.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	var iskelet: Skeleton3D = o.find_child("Skeleton3D", true, false) as Skeleton3D
+	if oynatici != null:
+		oynatici.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+		_asset_cel_uygula(o, takim_rengi)
+	else:
+		_boya(o, takim_rengi)
+	_oyuncu_kilic_bagla(o, iskelet)
 	o.position = Vector3(randf_range(-2, 2), 0, randf_range(-2, 2))
 	add_child(o)
 	oyuncular[id] = o
 	anim[id] = {
-		"omuz_r": bul.call("Omuz_R"), "dirsek_r": bul.call("Dirsek_R"),
-		"omuz_l": bul.call("Omuz_L"), "kalca_r": bul.call("Kalca_R"), "kalca_l": bul.call("Kalca_L"),
-		"onceki": o.position, "faz": 0.0, "kesim": PackedVector3Array(), "kesim_t": -1.0, "kesim_sure": 0.0,
+		"oynatici": oynatici, "onceki": o.position, "faz": 0.0, "kesim": PackedVector3Array(),
+		"kesim_t": -1.0, "kesim_sure": 0.0, "aktif": "", "tek_sefer": false,
 	}
 	if multiplayer.multiplayer_peer and id == multiplayer.get_unique_id():
 		o.add_child(_gorus_konisi(o))
@@ -979,16 +984,84 @@ func konum(p: Vector3, yon: float) -> void:
 
 # ---------------- Eklemler: yürüme, kol IK, kılıç takibi ----------------
 
+func _oyuncu_kilic_bagla(o: Node3D, iskelet: Skeleton3D) -> void:
+	if iskelet == null or katana_sahne == null:
+		return
+	var kemik: int = iskelet.find_bone("mixamorig_RightHand")
+	if kemik < 0:
+		kemik = iskelet.find_bone("mixamorig:RightHand")
+	if kemik < 0:
+		return
+	var bag: BoneAttachment3D = BoneAttachment3D.new()
+	bag.name = "KilicBaglantisi"
+	bag.bone_name = iskelet.get_bone_name(kemik)
+	iskelet.add_child(bag)
+	var k: Node3D = katana_sahne.instantiate()
+	k.rotation_degrees.x = -90.0
+	bag.add_child(k)
+
+
+func _oyuncu_animasyon_oynat(id: int, ad: String, dongu: bool, hiz: float = 1.0) -> void:
+	if not anim.has(id):
+		return
+	var a: Dictionary = anim[id]
+	var oynatici: AnimationPlayer = a.get("oynatici") as AnimationPlayer
+	if oynatici == null or not oynatici.has_animation(ad):
+		return
+	if String(a.get("aktif", "")) == ad and (oynatici.is_playing() or not dongu):
+		oynatici.speed_scale = hiz
+		return
+	var klip: Animation = oynatici.get_animation(ad)
+	klip.loop_mode = Animation.LOOP_LINEAR if dongu else Animation.LOOP_NONE
+	oynatici.play(ad, OYUNCU_ANIM_BLEND, hiz)
+	a["aktif"] = ad
+	a["tek_sefer"] = not dongu
+
+
+func _oyuncu_animasyon_sec(id: int, hiz: float, hareket: Vector3) -> String:
+	var d: Dictionary = _durum(id)
+	if takim_can <= 0:
+		return "olum"
+	if bool(d.get("comeliyor", false)):
+		return "comel" if hiz > 0.05 else "comel_idle"
+	if bool(d.get("blok_aktif", false)):
+		return "blok"
+	var son_saldiri_ham = d.get("son_saldiri_zamani", null)
+	var son_saldiri: float = float(son_saldiri_ham) if son_saldiri_ham != null else -INF
+	if _simdi() - son_saldiri <= OYUNCU_SALDIRI_GOSTERIM_SN:
+		return "saldir2" if String(d.get("son_saldiri_turu", "")) == "hiper" else "saldir1"
+	if hiz > 0.05:
+		if hareket.dot(_ileri(oyuncular[id])) < -0.01:
+			return "geri"
+		return "kos" if bool(d.get("kosuyor", false)) else "yuru"
+	return "yarali_idle" if takim_can <= 3 else "idle"
+
+
 func _animasyon(id: int, dt: float) -> void:
 	var o: Node3D = oyuncular[id]
 	var a: Dictionary = anim[id]
 	var hiz: float = (o.position - a.onceki).length() / max(dt, 0.0001)
+	var hareket: Vector3 = o.position - a.onceki
 	a.onceki = o.position
+	var oynatici: AnimationPlayer = a.get("oynatici") as AnimationPlayer
+	if oynatici != null:
+		var secilen: String = _oyuncu_animasyon_sec(id, hiz, hareket)
+		_oyuncu_animasyon_oynat(id, secilen, secilen not in ["saldir1", "saldir2", "olum", "comel"], clampf(hiz / YURUME_HIZ, 0.75, 1.5) if secilen in ["yuru", "geri", "kos"] else 1.0)
+		if dt > 0.0:
+			oynatici.advance(dt)
+		return
+	var omuz_r: Node3D = o.find_child("Omuz_R", true, false) as Node3D
+	var dirsek_r: Node3D = o.find_child("Dirsek_R", true, false) as Node3D
+	var omuz_l: Node3D = o.find_child("Omuz_L", true, false) as Node3D
+	var kalca_r: Node3D = o.find_child("Kalca_R", true, false) as Node3D
+	var kalca_l: Node3D = o.find_child("Kalca_L", true, false) as Node3D
+	if omuz_r == null or dirsek_r == null or omuz_l == null or kalca_r == null or kalca_l == null:
+		return
 	a.faz += dt * min(hiz, KOSMA_HIZ) * 2.2
 	var salin: float = sin(a.faz) * clampf(hiz / KOSMA_HIZ, 0, 1)
-	a.kalca_r.rotation.x = salin * 0.8
-	a.kalca_l.rotation.x = -salin * 0.8
-	a.omuz_l.rotation.x = -salin * 0.6
+	kalca_r.rotation.x = salin * 0.8
+	kalca_l.rotation.x = -salin * 0.8
+	omuz_l.rotation.x = -salin * 0.6
 	var hedef: Vector3
 	if a.kesim_t >= 0:
 		a.kesim_t += dt
@@ -998,7 +1071,7 @@ func _animasyon(id: int, dt: float) -> void:
 		hedef = _cizgide_nokta(a.kesim, min(oran, 1.0))
 	else:
 		hedef = o.to_global(Vector3(0.7, KESIM_YUKSEKLIK - 0.2, -1.5))   # nöbet duruşu: kılıç önde
-	_kol_ik(o, a, hedef)
+	_kol_ik(o, {"omuz_r": omuz_r, "dirsek_r": dirsek_r}, hedef)
 
 
 ## İki kemikli kol: omuz -> dirsek -> (ön kol + kılıç ucu). Kılıç ucu hedefe gider.
@@ -2378,13 +2451,16 @@ func _dovus_durumu_yayinla(id: int) -> void:
 		dovus_durumu_al(y)
 
 
-# Uyarlandı: YOK — glue: host'un yayınladığı oyuncu durumunu yerel kopyaya işler; yerel oyuncuysa HUD'u yeniler
+# Uyarlandı: YOK — glue: eski beş alanlı yükte eksik animasyon bayrakları false kabul edilir
 @rpc("authority", "reliable", "call_local")
 func dovus_durumu_al(y: Dictionary) -> void:
-	var id := int(y.peer_id)
-	_durum(id).merge(y.duplicate(true), true)
+	var id: int = int(y.peer_id)
+	var yerel: Dictionary = _durum(id)
+	yerel["kosuyor"] = bool(y.get("kosuyor", false))
+	yerel["comeliyor"] = bool(y.get("comeliyor", false))
+	yerel.merge(y.duplicate(true), true)
 	if id == multiplayer.get_unique_id():
-		_hud(_durum(id))
+		_hud(yerel)
 
 # ---------------- Herkese yayınlanan görüntü ----------------
 

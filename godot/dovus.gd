@@ -95,9 +95,9 @@ static func hiper_hedef_konum(baslangic: Vector3, ileri: Vector3, fizik_siniri: 
 static func durum_olustur(_peer_id: int) -> Dictionary:
 	return {"stamina":100.0,"blok_aktif":false,"son_yaw":0.0,"son_sequence":0,"son_normal":-INF,"son_hiper":-INF,"son_harcama":-INF,"son_saldiri_turu":null,"son_saldiri_zamani":null}
 
-# Uyarlandı: YOK — glue: yaratık zihni ve peer'lar için sabit beş alanlı durum yükü
+# Uyarlandı: YOK — glue: beş alanlı eski yük korunur; kosuyor/comeliyor ortak animasyon için isteğe bağlı ek alanlardır
 static func oyuncu_durum_yuku(peer_id: int, durum: Dictionary) -> Dictionary:
-	return {"peer_id":peer_id,"blok_aktif":bool(durum.get("blok_aktif",false)),"stamina":float(durum.get("stamina",0.0)),"son_saldiri_turu":durum.get("son_saldiri_turu",null),"son_saldiri_zamani":durum.get("son_saldiri_zamani",null)}
+	return {"peer_id":peer_id,"blok_aktif":bool(durum.get("blok_aktif",false)),"stamina":float(durum.get("stamina",0.0)),"son_saldiri_turu":durum.get("son_saldiri_turu",null),"son_saldiri_zamani":durum.get("son_saldiri_zamani",null),"kosuyor":bool(durum.get("kosuyor",false)),"comeliyor":bool(durum.get("comeliyor",false))}
 
 # Uyarlandı: YOK — glue: davranış sözleşmesindeki açık ret sözlüğünü ve logunu üretir
 static func sonuc_red(reason: String, ek: Dictionary = {}) -> Dictionary:

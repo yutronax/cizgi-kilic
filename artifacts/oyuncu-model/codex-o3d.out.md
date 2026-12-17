@@ -1,0 +1,1 @@
+- `DURUM.md` — O3/O3.1 doğrulama kaydı düzeltildi, günlük güncellendi — O3: 370/0, O3.1: 371/0.

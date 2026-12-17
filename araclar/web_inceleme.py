@@ -167,6 +167,12 @@ def kaydet(a):
         print("-> TUR SINIRI doldu: döngüyü sürdürme, kullanıcıya sor (KULLANICI_KARARI).")
 
 
+def _normalize(cevap):
+    """Tarayıcı metni çoğu zaman satır sonlarını kaybeder ("...öneri.[ORTA] ...", "...yeniden hesapla.ENGEL: VAR"); satır başına al."""
+    cevap = re.sub(r"\s*(\[(?:CİDDİ|CIDDI|ORTA|KÜÇÜK|KUCUK)\])", r"\n\1", cevap)
+    return re.sub(r"\s*((?:ENGEL|KARAR)\s*:)", r"\n\1", cevap)
+
+
 def _satirlar(metin, etiket, degerler):
     """ENGEL/KARAR satırlarını markdown süsüyle (**, `, _) ve madde işaretiyle birlikte de tanır."""
     desen = re.compile(rf"^\W*{etiket}\s*:\s*({'|'.join(degerler)})\b", re.IGNORECASE)
@@ -243,11 +249,19 @@ def calistir(a):
         except subprocess.TimeoutExpired:
             sys.exit("HATA: web incelemesi 10 dakika içinde tamamlanmadı")
         if r.returncode != 0:
-            sys.exit((r.stderr.strip() or "HATA: YZ Köprü çalıştırılamadı") + f"\nÇIKIŞ_KODU={r.returncode}")
-        if not os.path.isfile(gecici_cevap):
-            sys.exit("HATA: YZ Köprü cevap dosyası üretmedi")
-        sonuc = {"cevap": open(gecici_cevap, encoding="utf-8").read(), "url": ""}
-        os.unlink(gecici_cevap)
+            # Uzantı durumu 'tamam' değilse (ör. zaman-asimi) sor.py metni stderr'e HATA: olarak basar.
+            # Metinde ENGEL + KARAR satırları varsa bu bir gerçek cevaptır: normal kayıt yoluna sok.
+            ham = re.sub(r"^\s*HATA:\s*", "", r.stderr.strip(), count=1)
+            norm = _normalize(ham)
+            if not (_satirlar(norm, "ENGEL", ("VAR", "YOK")) and _satirlar(norm, "KARAR", ("ONAY", "RED"))):
+                sys.exit((r.stderr.strip() or "HATA: YZ Köprü çalıştırılamadı") + f"\nÇIKIŞ_KODU={r.returncode}")
+            cevap_metni = ham
+        else:
+            if not os.path.isfile(gecici_cevap):
+                sys.exit("HATA: YZ Köprü cevap dosyası üretmedi")
+            cevap_metni = open(gecici_cevap, encoding="utf-8").read()
+            os.unlink(gecici_cevap)
+        sonuc = {"cevap": cevap_metni, "url": ""}
     sohbet_url = str(sonuc.get("url", "") or "").split("#")[0]
     if sohbet_url and not re.fullmatch(r"https?://[^/]+/?", sohbet_url):
         os.makedirs(os.path.join(KOK, a.gorev), exist_ok=True)
@@ -258,9 +272,7 @@ def calistir(a):
         sekme = f" | sekme={sonuc['sekme']}" if sonuc.get("sekme") else ""
         tani = f" | tani={sonuc['tani']} onceki={sonuc.get('oncekiSayi')}" if sonuc.get("tani") else ""
         sys.exit("HATA: web modeli cevap vermedi: " + str(sonuc.get("hata", "bilinmeyen hata")) + iz + sekme + tani)
-    # Tarayıcı metni çoğu zaman satır sonlarını kaybeder ("...öneri.[ORTA] ...", "...yeniden hesapla.ENGEL: VAR"); satır başına al.
-    cevap = re.sub(r"\s*(\[(?:CİDDİ|CIDDI|ORTA|KÜÇÜK|KUCUK)\])", r"\n\1", cevap)
-    cevap = re.sub(r"\s*((?:ENGEL|KARAR)\s*:)", r"\n\1", cevap)
+    cevap = _normalize(cevap)
     os.makedirs(os.path.join(KOK, a.gorev), exist_ok=True)
     kararlar = _satirlar(cevap, "KARAR", ("ONAY", "RED"))
     engeller = _satirlar(cevap, "ENGEL", ("VAR", "YOK"))
