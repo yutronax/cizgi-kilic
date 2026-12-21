@@ -1,6 +1,7 @@
 """Bir görev isteminin geçerli bir web taramasına bağlı olduğunu denetler. Çıkış 0 = geçerli, 1 = değil.
 Kural: istem içinde `WEB_TARAMA: artifacts/.../tarama-*.md` satırı olmalı; dosya var olmalı ve ilk satırı `WEB_TARAMA: <site>` olmalı."""
 import os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ayar import repo_koku
 KOK = str(repo_koku())
 def gecerli(istem_yolu):

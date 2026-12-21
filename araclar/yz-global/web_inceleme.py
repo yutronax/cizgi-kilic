@@ -12,6 +12,7 @@ Geriye dönük kullanım (iki adım):
 Diff, git'e eklenmiş (staged) + eklenmemiş godot/ değişiklikleridir. Uzunsa (>12000 karakter) dosya başına kırpılır.
 """
 import argparse, hashlib, json, os, re, subprocess, sys, datetime
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ayar import arac_koku, ayarlar, repo_koku
 sys.stdout.reconfigure(encoding="utf-8", errors="replace"); sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 

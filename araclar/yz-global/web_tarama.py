@@ -13,6 +13,7 @@ Codex istemi bu dosyayı `WEB_TARAMA: artifacts/<gorev>/tarama-<ad>.md` satırı
 --grep: betik `git grep -n -C2` çıktısını soruya ekler (web modeli yerel repoyu göremez; Claude kodu okumaz, betik taşır).
 """
 import argparse, datetime, json, os, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ayar import repo_koku
 sys.stdout.reconfigure(encoding="utf-8", errors="replace"); sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
