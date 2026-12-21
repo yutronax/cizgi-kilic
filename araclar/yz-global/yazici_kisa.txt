@@ -1,0 +1,5 @@
+KISA ÇALIŞ (kullanıcı kararı): Açıklama yapma, plan anlatma, ara durum yazma. Kodu yaz, bitir.
+Kod içine gereksiz yorum ekleme (yalnız zorunlu "# Uyarlandı:" notu). Son rapor EN ÇOK 5 madde, her biri tek satır: değişen dosya + ne + test vakası sayısı.
+
+GDSCRIPT KURALI: Variant dönen ifadelere (Dictionary.get, Array elemanı, _cagir/call sonucu, ternary) ASLA `:=` yazma; açık tip ver: `var x: float = float(...)`. Bitirmeden önce eklediğin her `:=` satırını bu açıdan kontrol et.
+

@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "YZ Köprü",
+  "version": "1.0.0",
+  "description": "Yerel soruları açık web YZ sekmesine taşır.",
+  "permissions": ["storage", "tabs", "alarms", "debugger"],
+  "host_permissions": [
+    "http://127.0.0.1:8766/*",
+    "https://chatgpt.com/*",
+    "https://gemini.google.com/*",
+    "https://aistudio.google.com/*",
+    "https://chat.deepseek.com/*",
+    "https://www.perplexity.ai/*",
+    "https://grok.com/*",
+    "https://manus.im/*"
+  ],
+  "background": {"service_worker": "background.js"},
+  "options_page": "ayarlar.html",
+  "content_scripts": [
+    {"matches": ["https://chatgpt.com/*"], "js": ["ortak.js", "chatgpt.js"]},
+    {"matches": ["https://gemini.google.com/*"], "js": ["ortak.js", "gemini.js"]},
+    {"matches": ["https://aistudio.google.com/*"], "js": ["ortak.js", "aistudio.js"]},
+    {"matches": ["https://chat.deepseek.com/*"], "js": ["ortak.js", "deepseek.js"]},
+    {"matches": ["https://www.perplexity.ai/*"], "js": ["ortak.js", "perplexity.js"]},
+    {"matches": ["https://grok.com/*"], "js": ["ortak.js", "grok.js"]},
+    {"matches": ["https://manus.im/*"], "js": ["ortak.js", "manus.js"]}
+  ]
+}
