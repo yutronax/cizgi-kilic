@@ -49,7 +49,7 @@ class SorTesti(unittest.TestCase):
             self.assertEqual(stdout.getvalue(), "")
             self.assertFalse(hedef.exists())
 
-    def test_zaman_asimi_dolu_metin_cevap_sayilir_kod_0(self):
+    def test_zaman_asimi_dolu_metin_basari_sayilmaz(self):
         with tempfile.TemporaryDirectory() as gecici:
             hedef = Path(gecici) / "cevap.md"
             (hedef.parent / "sabit.hata.txt").write_text("[ORTA] x — y\nENGEL: YOK\nKARAR: ONAY\n", encoding="utf-8")
@@ -62,10 +62,24 @@ class SorTesti(unittest.TestCase):
                  patch.object(sys, "argv", ["sor.py", "chatgpt", "-m", "soru", "-o", str(hedef)]), \
                  contextlib.redirect_stderr(stderr), contextlib.redirect_stdout(stdout):
                 kod = SOR.main()
-            self.assertEqual(kod, 0)
-            self.assertIn("ENGEL: YOK", hedef.read_text(encoding="utf-8"))
-            self.assertIn("UYARI", stderr.getvalue())
-            self.assertEqual(stdout.getvalue().strip(), f"CEVAP={hedef}")
+            self.assertEqual(kod, 2)
+            self.assertFalse(hedef.exists())
+            self.assertIn("ENGEL: YOK", stderr.getvalue())
+            self.assertEqual(stdout.getvalue(), "")
+
+    def test_yeni_siteler_cli_uzerinden_kuyruga_girer(self):
+        for site in ("perplexity", "grok", "manus"):
+            with self.subTest(site=site), tempfile.TemporaryDirectory() as gecici:
+                hedef = Path(gecici) / "cevap.md"
+                def istek(yol, anahtar, veri):
+                    self.assertEqual(yol, "/soru")
+                    self.assertEqual(veri["site"], site)
+                    hedef.write_text("cevap\n", encoding="utf-8")
+                with patch.object(SOR, "sunucu_hazirla", return_value="anahtar"), \
+                     patch.object(SOR, "istek", side_effect=istek), \
+                     patch.object(sys, "argv", ["sor.py", site, "-m", "soru", "-o", str(hedef)]), \
+                     contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(SOR.main(), 0)
 
 
 if __name__ == "__main__":

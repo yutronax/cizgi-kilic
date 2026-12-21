@@ -3,6 +3,6 @@ YZKopru("deepseek", {
   sohbet: /\/a\/chat\/s\//,
   kutu: 'textarea[placeholder*="DeepSeek"]',
   ekGirdisi: 'input[type="file"]',
-  cevap: '.ds-message .ds-assistant-message-main-content',
+  cevap: '.ds-assistant-message-main-content',
   mesgul: 'button[aria-label*="Stop"], button[aria-label*="stop"]'
 });
