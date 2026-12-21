@@ -9,5 +9,21 @@ Repo kökündeki isteğe bağlı `.yz-araclar.json` alanları:
 - `durum_dosyasi`: proje durum dosyası (varsayılan `DURUM.md`).
 - `inceleme_yollari`: web inceleme kapısına giren yollar.
 - `ek_pre_commit`: repoya özel ek kontrol betiği.
+- `kod_kilidi`: Claude ana oturumuna kapalı `yollar` ve `uzantilar` listesi; `false` kilidi kapatır. Alan yoksa repo kökü ve yaygın kod uzantıları kilitlenir.
+
+Global Claude Code kancası `~/.claude/settings.json` içinde elle kurulabilir:
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [{
+      "matcher": "Read|Edit|Write|NotebookEdit|Grep|Glob|Bash|PowerShell",
+      "hooks": [{"type": "command", "command": "python ~/.yz-araclar/hooks/claude_kod_kilidi.py"}]
+    }]
+  }
+}
+```
+
+`kur.sh` ve `kur.ps1` bu ayar dosyasını değiştirmez.
 
 Kaldırma: `sh ~/.yz-araclar/kaldir.sh`. Yalnız ilgili global Git ayarı kaldırılır; dosyaları kullanıcı siler.
