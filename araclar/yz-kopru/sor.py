@@ -30,6 +30,14 @@ def ekleri_oku(yollar):
     return ekler
 
 
+def dosya_imzasi(yol):
+    try:
+        bilgi = yol.stat()
+        return bilgi.st_mtime_ns, bilgi.st_size, bilgi.st_ino
+    except FileNotFoundError:
+        return None
+
+
 def istek(yol, anahtar, veri=None):
     govde = None if veri is None else json.dumps(veri, ensure_ascii=False).encode("utf-8")
     req = Request(ADRES + yol, data=govde, headers={"X-Kopru": anahtar, "Content-Type": "application/json"})
@@ -64,7 +72,7 @@ def sunucu_hazirla():
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("site", choices=("chatgpt", "gemini", "aistudio", "deepseek"))
+    parser.add_argument("site", choices=("chatgpt", "gemini", "aistudio", "deepseek", "perplexity", "grok", "manus"))
     grup = parser.add_mutually_exclusive_group(required=True)
     grup.add_argument("-m", "--metin")
     grup.add_argument("-f", "--dosya")
@@ -80,6 +88,7 @@ def main():
     hedef = hedef.resolve()
     hata_hedefi = hedef.parent / f"{soru_id}.hata.txt"
     try:
+        ilk_imza = dosya_imzasi(hedef)
         ekler = ekleri_oku(args.ek)
         anahtar = sunucu_hazirla()
         istek("/soru", anahtar, {"site": args.site, "metin": metin, "id": soru_id, "cikti": str(hedef), "ekler": ekler})
@@ -90,19 +99,11 @@ def main():
     while time.monotonic() < son:
         if hata_hedefi.is_file():
             mesaj = hata_hedefi.read_text(encoding="utf-8").strip()
-            if mesaj and not mesaj.startswith("HATA:"):
-                # Uzantı durumu 'tamam' değil (ör. zaman-asimi) ama metin dolu: sunucu metni hata dosyasına yazmıştır.
-                # Gerçek hata değil, cevap olarak kabul et ve uyar.
-                hedef.parent.mkdir(parents=True, exist_ok=True)
-                hedef.write_text(mesaj + "\n", encoding="utf-8")
-                print("UYARI: uzanti durumu tamam degil; dolu metin cevap olarak kaydedildi", file=sys.stderr)
-                print(f"CEVAP={hedef}")
-                return 0
             if mesaj.startswith("HATA:"):
                 mesaj = mesaj[5:].strip()
             print(f"HATA: {mesaj}", file=sys.stderr)
             return 2
-        if hedef.is_file():
+        if hedef.is_file() and dosya_imzasi(hedef) != ilk_imza:
             print(f"CEVAP={hedef}")
             return 0
         time.sleep(0.25)

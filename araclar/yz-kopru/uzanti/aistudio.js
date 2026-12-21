@@ -6,6 +6,7 @@ YZKopru("aistudio", {
   cevap: '[data-turn-role="Model"]',
   parca: "ms-text-chunk",
   mesgul: 'button[aria-label*="Stop"], button[aria-label*="stop"]',
+  sabitBekleme: 3000,
   gonder: 'button.ms-button-primary', // 2026-12-16: Run düğmesinde aria-label yok, .run-button-label span var; aria-label'da 'run' geçen 'Run settings' paneli yanlışlıkla açılıyordu
   gonderBul: () => [...document.querySelectorAll('button')].find(b => b.querySelector('.run-button-label')?.textContent.trim() === 'Run'),
   gonderIslemi: async (editor, metin, bekle, ekYuklemesiniBekle) => {

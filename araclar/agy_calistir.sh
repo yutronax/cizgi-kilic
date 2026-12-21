@@ -4,6 +4,8 @@
 # Kullanım: sh araclar/agy_calistir.sh <istem.md> <cikti.md>
 set -e
 KOK=$(cd "$(dirname "$0")/.." && pwd)
+# Referans kod kuralı (kullanıcı kararı 2026-12-18): istemde REFERANS: <repo/url> ya da REFERANS: YOK - <gerekçe> satırı zorunlu.
+grep -qE "^REFERANS: *(https?://|github\.com/|YOK *- *.{10,})" "$1" || { echo "CODEX ÇALIŞTIRILMADI: istemde REFERANS: <github/url> ya da REFERANS: YOK - <gerekçe> satırı yok (önce referans kod bul)." >&2; exit 5; }
 python -I "$KOK/araclar/tarama_denetle.py" "$1" || { echo "AGY ÇALIŞTIRILMADI: önce web taraması (araclar/web_tarama.py)." >&2; exit 3; }
 A="$LOCALAPPDATA/agy/bin/agy.exe"
 [ -x "$A" ] || { echo "AGY YOK: $A bulunamadı. Haiku'ya ver." >&2; exit 4; }
