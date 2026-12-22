@@ -14,10 +14,11 @@ Codex istemi bu dosyayı `WEB_TARAMA: artifacts/<gorev>/tarama-<ad>.md` satırı
 """
 import argparse, datetime, json, os, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ayar import repo_koku
+from ayar import ayarlar, repo_koku
 sys.stdout.reconfigure(encoding="utf-8", errors="replace"); sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 KOK = str(repo_koku())
+AYAR = ayarlar(KOK)
 WEB_SOR = os.path.join(os.path.expanduser("~"), ".claude", "skills", "ai-araclari", "web_sor.py")
 REPO = "yutronax/cizgi-kilic"
 SINIR = 20000
@@ -37,7 +38,11 @@ def yaz(gorev, ad, site, metin):
 def grep_metni(desenler):
     out = []
     for d in desenler or []:
-        r = subprocess.run(["git", "grep", "-n", "-C2", "-E", d, "--", "godot"], cwd=KOK,
+        kapsam = AYAR.get("inceleme_yollari") or []
+        komut = ["git", "grep", "-n", "-C2", "-E", d]
+        if kapsam:
+            komut += ["--", *kapsam]
+        r = subprocess.run(komut, cwd=KOK,
                            capture_output=True, text=True, encoding="utf-8", errors="replace")
         out.append(f"### git grep -E '{d}'\n{r.stdout[:SINIR // max(1, len(desenler))]}")
     return "\n".join(out)
@@ -72,6 +77,7 @@ def hazirla(a):
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
     sys.stderr.write(r.stderr); print(r.stdout.strip())
     print(f"karakter={len(metin)} -> browser_run_code_unsafe filename=.playwright-mcp/istek.js ; sonra: kaydet --ad {a.ad} --site {a.site}")
+    return r.returncode
 
 
 if __name__ == "__main__":
@@ -82,4 +88,5 @@ if __name__ == "__main__":
             s.add_argument("--grep", nargs="*"); s.add_argument("--site", default="gemini", choices=["gemini", "chatgpt", "aistudio"])
     k = alt.add_parser("kaydet"); k.add_argument("--gorev", required=True); k.add_argument("--ad", required=True); k.add_argument("--site", required=True); k.add_argument("--cevap", required=True)
     a = p.parse_args()
-    {"deepwiki": deepwiki, "hazirla": hazirla, "kaydet": lambda a: yaz(a.gorev, a.ad, a.site, open(a.cevap, encoding="utf-8").read())}[a.k](a)
+    sonuc = {"deepwiki": deepwiki, "hazirla": hazirla, "kaydet": lambda a: yaz(a.gorev, a.ad, a.site, open(a.cevap, encoding="utf-8").read())}[a.k](a)
+    raise SystemExit(sonuc or 0)

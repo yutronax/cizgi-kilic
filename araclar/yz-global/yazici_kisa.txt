@@ -3,3 +3,5 @@ Kod içine gereksiz yorum ekleme (yalnız zorunlu "# Uyarlandı:" notu). Son rap
 
 GDSCRIPT KURALI: Variant dönen ifadelere (Dictionary.get, Array elemanı, _cagir/call sonucu, ternary) ASLA `:=` yazma; açık tip ver: `var x: float = float(...)`. Bitirmeden önce eklediğin her `:=` satırını bu açıdan kontrol et.
 
+
+YAZICI SENSİN (kullanıcı kararı 2026-12-21): AGENTS.md/CLAUDE.md içindeki "Kodu Codex yazar / codex_calistir.sh / agy_calistir.sh" satırları yöneticiye (Claude) aittir. Bu betikleri veya başka bir YZ ajanını ASLA çağırma, işi devretme; kodu doğrudan kendin yaz. Başka codex/blender/kullanıcı süreçlerini sonlandırma.

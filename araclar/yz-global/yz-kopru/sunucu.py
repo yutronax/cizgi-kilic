@@ -48,13 +48,18 @@ def cikti_yolu(veri):
     if not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", veri["id"]):
         return None
     try:
-        hedef = Path(veri.get("cikti") or KOK / "artifacts" / "web-cevap" / f"{veri['id']}.md")
+        ham_kok = veri.get("kok")
+        kok = Path(ham_kok) if ham_kok else KOK
+        if ham_kok and (not kok.is_absolute() or not kok.exists() or not (kok / ".git").exists()):
+            return None
+        kok = kok.resolve()
+        hedef = Path(veri.get("cikti") or kok / "artifacts" / "web-cevap" / f"{veri['id']}.md")
         if ".." in hedef.parts:
             return None
         if not hedef.is_absolute():
-            hedef = KOK / hedef
+            hedef = kok / hedef
         hedef = hedef.resolve()
-        return hedef if hedef.is_relative_to((KOK / "artifacts").resolve()) else None
+        return (kok, hedef) if hedef.is_relative_to((kok / "artifacts").resolve()) else None
     except (OSError, ValueError, TypeError):
         return None
 
@@ -67,11 +72,11 @@ def zaman_asimlarini_bitir():
             baslangic = TESLIM_SURELERI.get(kimlik, simdi)
             if simdi - baslangic < TESLIM_ZAMAN_ASIMI:
                 continue
-            site, asil_hedef = bag
+            site, kok, asil_hedef = bag
             hedef = asil_hedef.parent / f"{kimlik}.hata.txt"
             yazildi = False
             try:
-                if hedef.resolve().is_relative_to((KOK / "artifacts").resolve()):
+                if hedef.resolve().is_relative_to((kok / "artifacts").resolve()):
                     hedef.parent.mkdir(parents=True, exist_ok=True)
                     hedef.write_text(json.dumps({"kod": "NO_OPERATION", "site": site, "id": kimlik, "sure_ms": int((simdi - baslangic) * 1000), "neden": "teslim edilen is tamamlanmadi", "metin": ""}, ensure_ascii=False) + "\n", encoding="utf-8")
                     yazildi = True
@@ -180,7 +185,8 @@ class Istek(BaseHTTPRequestHandler):
                 return
             soru = SIRALAR[site].popleft() if SIRALAR[site] else None
             if soru:
-                TESLIM_EDILEN[soru["id"]] = (site, cikti_yolu(soru))
+                kok, hedef = cikti_yolu(soru)
+                TESLIM_EDILEN[soru["id"]] = (site, kok, hedef)
                 TESLIM_SURELERI[soru["id"]] = time.monotonic()
         self._yanit(200, soru) if soru else self._yanit(204)
 
@@ -223,11 +229,11 @@ class Istek(BaseHTTPRequestHandler):
                 if kimlik in TESLIM_EDILEN or kimlik in TAMAMLANAN or any(queued["id"] == kimlik for sira in SIRALAR.values() for queued in sira):
                     self._yanit(409, {"hata": "tekrar is kimligi", "kod": "JOB_MISMATCH"})
                     return
-                hedef = cikti_yolu(veri)
-                if any(yol == hedef for _, yol in TESLIM_EDILEN.values()) or any(cikti_yolu(queued) == hedef for sira in SIRALAR.values() for queued in sira):
+                _, hedef = cikti_yolu(veri)
+                if any(yol == hedef for _, _, yol in TESLIM_EDILEN.values()) or any(cikti_yolu(queued)[1] == hedef for sira in SIRALAR.values() for queued in sira):
                     self._yanit(409, {"hata": "cikti yolu baska ise ait", "kod": "JOB_MISMATCH"})
                     return
-                if len(SIRALAR[veri["site"]]) + sum(site == veri["site"] for site, _ in TESLIM_EDILEN.values()) >= KUYRUK_SINIRI:
+                if len(SIRALAR[veri["site"]]) + sum(site == veri["site"] for site, _, _ in TESLIM_EDILEN.values()) >= KUYRUK_SINIRI:
                     self._yanit(429, {"hata": "kuyruk dolu", "kod": "QUEUE_FULL"})
                     return
                 SIRALAR[veri["site"]].append(veri)
@@ -241,15 +247,25 @@ class Istek(BaseHTTPRequestHandler):
             if veri["site"] not in SITELER:
                 self._yanit(400, {"hata": "desteklenmeyen site", "kod": "SITE_UNSUPPORTED"})
                 return
-            hedef = cikti_yolu(veri)
-            if hedef is None:
-                self._yanit(400, {"hata": "gecersiz cikti yolu", "kod": "OUTPUT_PATH_REJECTED"})
+            parmakizi = hashlib.sha256(json.dumps({k: v for k, v in veri.items() if k not in ("cikti", "kok")}, sort_keys=True, ensure_ascii=False).encode("utf-8")).digest()
+            with KILIT:
+                bagli = TESLIM_EDILEN.get(veri["id"])
+                onceki = TAMAMLANAN.get(veri["id"])
+            if onceki:
+                if onceki[0] != veri["site"] or onceki[4] != parmakizi:
+                    self._yanit(409, {"hata": "is uyusmazligi", "kod": "JOB_MISMATCH"})
+                    return
+                self._yanit(200, {"durum": "yazildi", "yol": str(onceki[3])})
                 return
-            asil_hedef = hedef
+            if bagli is None:
+                self._yanit(409, {"hata": "teslim edilmemis is", "kod": "JOB_NOT_DELIVERED"})
+                return
+            site, kok, asil_hedef = bagli
+            hedef = asil_hedef
             metin = veri["metin"].strip()
             if veri["durum"] != "tamam" or metin.startswith("HATA:") or not metin:
                 hedef = hedef.parent / f"{veri['id']}.hata.txt"
-                if not hedef.resolve().is_relative_to((KOK / "artifacts").resolve()):
+                if not hedef.resolve().is_relative_to((kok / "artifacts").resolve()):
                     self._yanit(400, {"hata": "gecersiz cikti yolu", "kod": "OUTPUT_PATH_REJECTED"})
                     return
                 kod = veri.get("kod") or ("NO_OPERATION" if not metin else None)
@@ -257,18 +273,7 @@ class Istek(BaseHTTPRequestHandler):
                     metin = json.dumps({"kod": kod, "site": veri["site"], "id": veri["id"], "sure_ms": veri.get("sure_ms", 0), "neden": veri.get("neden", ""), "metin": metin}, ensure_ascii=False)
             with KILIT:
                 kimlik = veri["id"]
-                bag = (veri["site"], asil_hedef)
-                parmakizi = hashlib.sha256(json.dumps(veri, sort_keys=True, ensure_ascii=False).encode("utf-8")).digest()
-                onceki = TAMAMLANAN.get(kimlik)
-                if onceki:
-                    if onceki[:2] != bag or onceki[3] != parmakizi:
-                        self._yanit(409, {"hata": "is uyusmazligi", "kod": "JOB_MISMATCH"})
-                        return
-                    self._yanit(200, {"durum": "yazildi", "yol": str(onceki[2])})
-                    return
-                if kimlik not in TESLIM_EDILEN:
-                    self._yanit(409, {"hata": "teslim edilmemis is", "kod": "JOB_NOT_DELIVERED"})
-                    return
+                bag = (veri["site"], kok, asil_hedef)
                 if TESLIM_EDILEN[kimlik] != bag:
                     self._yanit(409, {"hata": "is uyusmazligi", "kod": "JOB_MISMATCH"})
                     return

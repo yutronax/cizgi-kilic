@@ -108,6 +108,26 @@ class SunucuTesti(unittest.TestCase):
             self.assertEqual(self.istek("/cevap", veri)[0], 200)
             self.assertEqual(hedef.read_text(encoding="utf-8"), "sonuç\n")
 
+    def test_iki_repo_ayni_sunucuda_kendi_artifacts_dizinine_yazar(self):
+        for sira in (1, 2):
+            repo = self.kok / f"repo{sira}"
+            (repo / ".git").mkdir(parents=True)
+            (repo / "artifacts").mkdir()
+            hedef = repo / "artifacts" / "cevap.md"
+            soru = {"id": f"repo-{sira}", "site": "chatgpt", "metin": "soru", "kok": str(repo), "cikti": str(hedef)}
+            self.assertEqual(self.istek("/soru", soru)[0], 202)
+            self.assertEqual(self.istek("/sira?site=chatgpt")[0], 200)
+            cevap = {"id": soru["id"], "site": "chatgpt", "metin": f"cevap{sira}", "url": "https://chatgpt.com", "durum": "tamam", "kok": str(self.kok), "cikti": str(self.kok / "sahte.md")}
+            self.assertEqual(self.istek("/cevap", cevap)[0], 200)
+            self.assertEqual(hedef.read_text(encoding="utf-8"), f"cevap{sira}\n")
+            self.assertFalse((self.kok / "sahte.md").exists())
+
+    def test_gecersiz_repo_koku_reddedilir(self):
+        hedef = self.artifacts / "x.md"
+        for kok in ("goreli", str(self.kok / "yok"), str(self.kok)):
+            with self.subTest(kok=kok):
+                self.reddedilir("/soru", {"id": "kok-bad", "site": "gemini", "metin": "x", "kok": kok, "cikti": str(hedef)}, "OUTPUT_PATH_REJECTED")
+
     def test_hata_durumu_ayri_hata_dosyasina_yazilir(self):
         with tempfile.TemporaryDirectory(dir=self.artifacts) as gecici:
             hedef = Path(gecici) / "cevap.md"
@@ -162,7 +182,7 @@ class SunucuTesti(unittest.TestCase):
     def test_cikti_yolu_artifact_disina_yazamaz(self):
         for hedef in (self.kok / "dis.md", self.artifacts / ".." / "dis.md"):
             with self.subTest(hedef=hedef):
-                self.reddedilir("/cevap", {"id": "bad", "site": "gemini", "url": "https://gemini.google.com/app", "metin": "x", "durum": "tamam", "cikti": str(hedef)}, "OUTPUT_PATH_REJECTED")
+                self.reddedilir("/soru", {"id": "bad", "site": "gemini", "metin": "x", "cikti": str(hedef)}, "OUTPUT_PATH_REJECTED")
                 self.assertFalse((self.kok / "dis.md").exists())
 
     def test_gecersiz_ekler_kuyruga_girmez(self):
@@ -200,15 +220,16 @@ class SunucuTesti(unittest.TestCase):
         self.assertEqual(json.loads(hata.exception.read())["kod"], "JOB_NOT_DELIVERED")
         self.assertEqual(self.istek("/sira?site=gemini")[0], 200)
         baska_hedef = self.artifacts / "baska.md"
-        for degisiklik, kod in (({"id": "stale"}, "JOB_NOT_DELIVERED"), ({"site": "chatgpt", "url": "https://chatgpt.com/"}, "JOB_MISMATCH"), ({"cikti": str(baska_hedef)}, "JOB_MISMATCH")):
+        for degisiklik, kod in (({"id": "stale"}, "JOB_NOT_DELIVERED"), ({"site": "chatgpt", "url": "https://chatgpt.com/"}, "JOB_MISMATCH")):
             with self.subTest(degisiklik=degisiklik), self.assertRaises(HTTPError) as hata:
                 self.istek("/cevap", {**veri, **degisiklik})
             self.assertEqual(hata.exception.code, 409)
             self.assertEqual(json.loads(hata.exception.read())["kod"], kod)
         self.assertFalse(hedef.exists())
         self.assertFalse(baska_hedef.exists())
-        self.assertEqual(self.istek("/cevap", veri)[0], 200)
+        self.assertEqual(self.istek("/cevap", {**veri, "cikti": str(baska_hedef)})[0], 200)
         self.assertEqual(hedef.read_text(encoding="utf-8"), "cevap\n")
+        self.assertFalse(baska_hedef.exists())
 
     def test_terminal_cevap_yeniden_yazilmaz(self):
         hedef = self.artifacts / "terminal.md"
@@ -269,7 +290,7 @@ class SunucuTesti(unittest.TestCase):
         hedef = self.artifacts / "saklama.md"
         # Saklama sınırını tetikleyen önceden tamamlanmış kayıtlar.
         for i in range(1000):
-            SUNUCU.TAMAMLANAN[f"eski-{i}"] = ("gemini", hedef, hedef, b"parmakizi")
+            SUNUCU.TAMAMLANAN[f"eski-{i}"] = ("gemini", self.kok, hedef, hedef, b"parmakizi")
         veri = {"id": "yeni", "site": "gemini", "url": "https://gemini.google.com/app", "metin": "cevap", "durum": "tamam", "cikti": str(hedef)}
         self.teslim_et(veri)
         self.assertEqual(self.istek("/cevap", veri)[0], 200)

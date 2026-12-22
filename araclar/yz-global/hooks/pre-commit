@@ -19,10 +19,18 @@ for YOL in $YOLLAR; do
 done
 if [ "$DEGISTI" -eq 0 ]; then exit 0; fi
 OZ=$(python -I "$YZ_ARACLAR/agac_ozeti.py" --index)
+[ -n "$OZ" ] && [ "$OZ" != "da39a3ee5e6b" ] || { echo "PRE-COMMIT: gecersiz agac ozeti." >&2; exit 1; }
 F=$(git diff --cached --name-only | grep -E "^${ARTIFACTS}/.*/inceleme-${OZ}\.md$" | head -1 || true)
 if [ -z "$F" ]; then echo "PRE-COMMIT: staged web incelemesi yok." >&2; exit 1; fi
 grep -q '^WEB_INCELEME: ' "$F" || { echo "PRE-COMMIT: $F geçerli değil." >&2; exit 1; }
+PARCA=$(sed -n 's/^PARCA: //p' "$F" | tail -1)
+if [ -n "$PARCA" ]; then
+  SOL=${PARCA%/*}; SAG=${PARCA#*/}
+  [ "$SOL" = "$SAG" ] && [ "$SOL" -gt 0 ] 2>/dev/null || { echo "PRE-COMMIT: $F parçalı incelemesi tamamlanmamış ($PARCA)." >&2; exit 1; }
+fi
 grep -q '^KULLANICI_KARARI: ' "$F" && exit 0
-grep -q '^ENGEL: YOK' "$F" && exit 0
+KARAR_SON=$(grep '^KARAR:' "$F" | tail -1 | tr -d '\r' | sed 's/[[:space:]]*$//' || true)
+ENGEL_SON=$(grep '^ENGEL:' "$F" | tail -1 | tr -d '\r' | sed 's/[[:space:]]*$//' || true)
+if [ "$KARAR_SON" = "KARAR: ONAY" ] && [ "$ENGEL_SON" = "ENGEL: YOK" ]; then exit 0; fi
 echo "PRE-COMMIT: $F inceleme engeli içeriyor." >&2
 exit 1
