@@ -1,0 +1,3 @@
+- `godot/main.gd` — Fare orbit kamera, kameraya göre WASD, yumuşak/saldırıda yavaş dönüş, görünür stamina HUD — 5 vaka.
+- `godot/tests/calistir.gd` — O5 kamera testi güncellendi, O6 regresyonları eklendi — 5 vaka.
+- `DURUM.md` — O6 görev panosu ve günlük kaydı güncellendi — Godot PATH’te olmadığından test koşturulamadı.

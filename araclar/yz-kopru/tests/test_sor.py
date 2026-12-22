@@ -5,6 +5,7 @@ import io
 import sys
 import tempfile
 import unittest
+from urllib.error import HTTPError
 from pathlib import Path
 from unittest.mock import patch
 
@@ -16,6 +17,11 @@ SPEC.loader.exec_module(SOR)
 
 
 class SorTesti(unittest.TestCase):
+    def test_http_hatasi_kod_ve_mesaji_yazar(self):
+        govde = io.BytesIO(b'{"kod":"OUTPUT_PATH_REJECTED","hata":"gecersiz cikti yolu"}')
+        hata = HTTPError("http://127.0.0.1", 400, "Bad Request", {}, govde)
+        self.assertEqual(SOR.http_hatasi(hata), "OUTPUT_PATH_REJECTED: gecersiz cikti yolu")
+
     def test_ek_dosyasi_base64_mime_ve_ad_ile_kuyruga_gider(self):
         with tempfile.TemporaryDirectory() as gecici:
             ek = Path(gecici) / "paket.txt"

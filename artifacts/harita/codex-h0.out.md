@@ -1,0 +1,5 @@
+- `godot/sahneler/*` — Ev ve harita deneme sahneleri; 3 test vakası.
+- `godot/harita/cati_soldur.gd` — 0,3 sn yerel çatı geçişi; 3 test vakası.
+- `artifacts/harita/*` — Terrain3D kurulum ve kullanım belgeleri; 0 test vakası.
+- `godot/tests/calistir.gd`, `DURUM.md` — H0 testleri ve kayıtlar; 3 test vakası.
+- Godot çalıştırılamadı: sandbox erişimi engelledi; 3 test vakası koşulamadı.

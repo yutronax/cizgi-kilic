@@ -1,0 +1,1117 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+Movie Maker mode enabled, recording movie in 1280×720 @ 30 FPS...
+CEL_MALZEME dugum=arena/Arena/Direk kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/Direk_001 kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/Direk_002 kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/Direk_003 kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/Direk_004 kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/Direk_005 kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/Direk_006 kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/Direk_007 kaynak=yuzey albedo=(0.6012, 0.618, 0.6872, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani_001 kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani_002 kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani_003 kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani_004 kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani_005 kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani_006 kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/DirekTabani_007 kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.4188, 0.3882, 0.3984, 1.0)
+CEL_MALZEME dugum=arena/Arena/IcKenarHalkasi kaynak=yuzey albedo=(0.9063, 0.7014, 0.4366, 1.0) doku=yok yuzey=0 sonuc_renk=(0.8432, 0.71, 0.5379, 1.0)
+CEL_MALZEME dugum=arena/Arena/Zemin kaynak=yuzey albedo=(0.4614, 0.4845, 0.5838, 1.0) doku=yok yuzey=0 sonuc_renk=(0.3909, 0.3654, 0.4087, 1.0)
+CEL_MALZEME dugum=arena/Arena/ZeminCevre kaynak=yuzey albedo=(0.3656, 0.3959, 0.5064, 1.0) doku=yok yuzey=0 sonuc_renk=(0.3909, 0.3654, 0.4087, 1.0)
+CEL_MALZEME dugum=Oyuncu1/Gorsel/Armature/Skeleton3D/Oyuncu_Samuray kaynak=yuzey albedo=(1.0, 1.0, 1.0, 1.0) doku=var yuzey=0 sonuc_renk=(1.0, 1.0, 1.0, 1.0)
+KOMUTAN_ISINMA_BASLADI ok=true code=KOMUTAN_ISINMA_BASLADI
+DALGA_BASLADI wave=1 yaratik=6
+KOMUTAN_CAGRI wave=1 model=qwen3:4b saglayici=ollama
+DUSUNCE did=0 kod=yaklas:arkadan
+UTILITY did=0 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=102.8 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.720
+CEL_MALZEME dugum=yaratik_samuray/Armature/Skeleton3D/Govde kaynak=yuzey albedo=(1.0, 1.0, 1.0, 1.0) doku=var yuzey=0 sonuc_renk=(1.0, 1.0, 1.0, 1.0)
+KOMUTAN_ISINMA sonuc=ok
+SALDIRI_OK tip=normal hit_count=0 stamina=75
+UTILITY did=0 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=95.4 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.720
+CAMERA_MODE edge_enter distance=4.86
+DUSUNCE did=1 kod=yaklas:arkadan
+UTILITY did=1 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=155.1 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.720
+SALDIRI_OK tip=hiper hit_count=0 stamina=55
+UTILITY did=0 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=121.7 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.875
+UTILITY did=1 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=149.1 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.720
+DUSUNCE did=2 kod=yaklas:arkadan
+UTILITY did=2 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=115.2 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.720
+BLOK_OK aktif=true peer_id=1
+UTILITY did=0 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=147.1 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.875
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=1 kod=yaklas
+UTILITY did=1 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=87.4 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+EVREN_STRATEGY_APPLIED strategy=BLIND_SPOT wave=1 agirlik_kaynagi=tablo
+KOMUTAN_SAGLAYICI ad=ollama sonuc=ok sure=3.4
+KOMUTAN_CEVAP_GELDI wave=1 dalga=1
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+UTILITY did=2 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=85.6 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+DUSUNCE did=2 kod=kusat
+BLOK_OK aktif=false peer_id=1
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas:arkadan
+UTILITY did=3 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=156.4 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.720
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+UTILITY did=0 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=137.4 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.875
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+UTILITY did=1 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=58.4 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+UTILITY did=2 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=67.7 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+SALDIRI_OK tip=normal hit_count=0 stamina=51.3333333333334
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=4 kod=yaklas
+UTILITY did=4 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=53.2 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+UTILITY did=0 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=134.0 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.875
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=1 kod=yaklas:arkadan
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+UTILITY did=1 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=101.1 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.875
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+CAMERA_HYSTERESIS hold=TOP_DOWN distance=5.12
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+CAMERA_HYSTERESIS hold=TOP_DOWN distance=5.25
+SALDIRI_OK tip=hiper hit_count=0 stamina=31.3333333333334
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+CAMERA_HYSTERESIS hold=TOP_DOWN distance=5.39
+DUSUNCE did=2 kod=yaklas:arkadan
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+CAMERA_HYSTERESIS hold=TOP_DOWN distance=5.53
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+CAMERA_HYSTERESIS hold=TOP_DOWN distance=5.66
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+CAMERA_MODE edge_exit distance=5.81
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+UTILITY did=2 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=102.1 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.875
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=4 kod=yaklas
+UTILITY did=4 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=19.1 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+DUSUNCE did=4 kod=kusat
+UTILITY did=0 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=137.3 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.720
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+UTILITY did=1 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=154.5 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.875
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=5 kod=yaklas:arkadan
+UTILITY did=5 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=132.8 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.720
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+DUSUNCE did=4 kod=yaklas
+DUSUNCE did=4 kod=kusat
+BLOK_OK aktif=true peer_id=1
+UTILITY did=2 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=136.0 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.875
+UTILITY did=0 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=139.0 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.720
+UTILITY did=1 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=136.8 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.720
+UTILITY did=5 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=165.2 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.720
+BLOK_OK aktif=false peer_id=1
+DUSUNCE did=3 kod=yaklas
+UTILITY did=3 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=70.4 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+DUSUNCE did=3 kod=kusat
+UTILITY did=2 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=127.1 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.720
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+CAMERA_MODE edge_enter distance=4.94
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+UTILITY did=0 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=135.0 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.720
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+UTILITY did=1 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=118.0 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.720
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+UTILITY did=5 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=129.1 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.720
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+UTILITY did=3 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=51.6 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+DUSUNCE did=3 kod=kusat
+UTILITY did=2 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=115.4 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.720
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+SALDIRI_OK tip=normal hit_count=0 stamina=30.3333333333333
+UTILITY did=0 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=127.8 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.720
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+UTILITY did=1 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=102.0 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.720
+UTILITY did=5 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=129.1 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.720
+DUSUNCE did=5 kod=yaklas
+DUSUNCE did=5 kod=kusat
+SALDIRI_RED reason=stamina_yetersiz tip=hiper mevcut=30.3333333333333 gerekli_esik=50
+DUSUNCE did=5 kod=yaklas
+DUSUNCE did=5 kod=kusat
+UTILITY did=2 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=111.7 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.875
+DUSUNCE did=5 kod=yaklas
+DUSUNCE did=5 kod=kusat
+CAMERA_MODE edge_exit distance=7.50
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=5 kod=yaklas
+DUSUNCE did=5 kod=kusat
+DUSUNCE did=5 kod=yaklas
+DUSUNCE did=5 kod=kusat
+DUSUNCE did=5 kod=yaklas
+DUSUNCE did=5 kod=kusat
+DUSUNCE did=5 kod=yaklas
+DUSUNCE did=5 kod=kusat
+DUSUNCE did=5 kod=yaklas
+DUSUNCE did=5 kod=kusat
+DUSUNCE did=5 kod=yaklas
+DUSUNCE did=5 kod=kusat
+DUSUNCE did=5 kod=yaklas
+DUSUNCE did=5 kod=kusat
+DUSUNCE did=5 kod=yaklas
+DUSUNCE did=5 kod=kusat
+DUSUNCE did=5 kod=yaklas
+DUSUNCE did=5 kod=kusat
+DUSUNCE did=5 kod=yaklas
+DUSUNCE did=5 kod=kusat
+UTILITY did=0 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=130.5 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.720
+DUSUNCE did=5 kod=yaklas
+DUSUNCE did=5 kod=kusat
+DUSUNCE did=5 kod=yaklas
+DUSUNCE did=5 kod=kusat
+DUSUNCE did=5 kod=yaklas
+DUSUNCE did=5 kod=kusat
+DUSUNCE did=5 kod=yaklas
+DUSUNCE did=5 kod=kusat
+DUSUNCE did=5 kod=yaklas
+DUSUNCE did=5 kod=kusat
+DUSUNCE did=5 kod=yaklas
+DUSUNCE did=5 kod=kusat
+DUSUNCE did=5 kod=yaklas:arkadan
+UTILITY did=5 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=113.0 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.875
+DUSUNCE did=4 kod=yaklas:arkadan
+UTILITY did=4 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=138.9 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.875
+BLOK_OK aktif=true peer_id=1
+CAMERA_MODE edge_enter distance=4.85
+UTILITY did=0 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=169.2 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.720
+UTILITY did=5 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=140.6 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.875
+UTILITY did=4 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=137.3 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.720
+BLOK_OK aktif=false peer_id=1
+UTILITY did=0 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=136.5 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.720
+UTILITY did=5 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=132.3 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.720
+UTILITY did=4 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=130.3 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.875
+UTILITY did=0 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=124.3 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.720
+UTILITY did=5 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=128.1 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.720
+SALDIRI_OK tip=normal hit_count=0 stamina=56.6666666666666
+DUSUNCE did=3 kod=gozle
+UTILITY did=3 strateji=BALANCED secilen=YOK neden=AI_TARGET_UNAVAILABLE neden= gorus=ic aci=0.0 skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+AI_TARGET_UNAVAILABLE did=3
+UTILITY did=4 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=132.9 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.875
+UTILITY did=0 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=122.1 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.720
+DUSUNCE did=1 kod=yaklas
+UTILITY did=1 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=76.9 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=gozle
+UTILITY did=2 strateji=BALANCED secilen=YOK neden=AI_TARGET_UNAVAILABLE neden= gorus=ic aci=0.0 skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+AI_TARGET_UNAVAILABLE did=2
+SALDIRI_OK tip=hiper hit_count=0 stamina=36.6666666666666
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+UTILITY did=5 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=118.2 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.720
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+UTILITY did=3 strateji=BALANCED secilen=YOK neden=AI_TARGET_UNAVAILABLE neden= gorus=ic aci=0.0 skorlar=hayatta_kal:0.000,ritmi_boz:0.000,takimi_ayir:0.000,tuket:0.000,yaklas:0.000
+AI_TARGET_UNAVAILABLE did=3
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+UTILITY did=4 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=130.1 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.875
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+UTILITY did=0 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=124.1 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.720
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=1 kod=yaklas
+UTILITY did=1 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=53.8 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+UTILITY did=2 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=46.3 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+UTILITY did=5 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=111.9 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.720
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+BLOK_OK aktif=true peer_id=1
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+UTILITY did=3 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=26.2 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+UTILITY did=4 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=136.0 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.875
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+UTILITY did=0 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=126.5 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.720
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=1 kod=yaklas
+UTILITY did=1 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=38.0 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+UTILITY did=2 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=24.0 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.520
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+CAMERA_HYSTERESIS hold=TOP_DOWN distance=5.03
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+CAMERA_HYSTERESIS hold=TOP_DOWN distance=5.14
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+CAMERA_HYSTERESIS hold=TOP_DOWN distance=5.24
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+CAMERA_HYSTERESIS hold=TOP_DOWN distance=5.36
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+CAMERA_HYSTERESIS hold=TOP_DOWN distance=5.47
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+UTILITY did=5 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=108.9 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.720
+CAMERA_HYSTERESIS hold=TOP_DOWN distance=5.59
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+CAMERA_HYSTERESIS hold=TOP_DOWN distance=5.71
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+CAMERA_MODE edge_exit distance=5.83
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+UTILITY did=3 strateji=BALANCED secilen=yaklas neden= gorus=ic aci=13.6 skorlar=hayatta_kal:0.150,ritmi_boz:0.300,takimi_ayir:0.100,tuket:0.150,yaklas:0.675
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+UTILITY did=4 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=142.0 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.720
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+BLOK_OK aktif=false peer_id=1
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=2 kod=yaklas
+DUSUNCE did=2 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+DUSUNCE did=1 kod=yaklas
+DUSUNCE did=1 kod=kusat
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+UTILITY did=0 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=125.6 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.720
+DUSUNCE did=3 kod=yaklas
+DUSUNCE did=3 kod=kusat
+UTILITY did=5 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=107.6 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.720
+UTILITY did=4 strateji=BALANCED secilen=yaklas neden= gorus=dis aci=141.6 skorlar=hayatta_kal:0.150,ritmi_boz:0.150,takimi_ayir:0.100,tuket:0.150,yaklas:2.720
+--------------------------------------------------------------------------------
+Done recording movie at path: C:/Users/kuyus/OneDrive/Belgeler/Masaüstü/fortnite/artifacts/video-kontrol/o9/kareler/k.png
+600 frames at 30 FPS (movie length: 00:00:20:00), recorded in 00:00:20 (100% of real-time speed).
+CPU render time: 0.51 seconds (average: 0.85 ms/frame)
+GPU render time: 2.29 seconds (average: 3.81 ms/frame)
+Encoding time: 4.59 seconds (average: 7.66 ms/frame)
+--------------------------------------------------------------------------------

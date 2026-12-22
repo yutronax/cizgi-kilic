@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+TEST_CIKTISI=$(mktemp)
+trap 'rm -f "$TEST_CIKTISI"' EXIT
+if ! godot --headless --path godot -s res://tests/calistir.gd >"$TEST_CIKTISI" 2>&1; then
+  cat "$TEST_CIKTISI" >&2
+  echo "PRE-COMMIT: Godot testleri başarısız." >&2
+  exit 1
+fi
+if grep -qE 'FAIL[^0-9]*[1-9][0-9]*|[1-9][0-9]*[[:space:]]+FAIL' "$TEST_CIKTISI"; then
+  cat "$TEST_CIKTISI" >&2
+  echo "PRE-COMMIT: Godot testlerinde FAIL var." >&2
+  exit 1
+fi

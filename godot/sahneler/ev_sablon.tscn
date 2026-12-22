@@ -1,0 +1,99 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://harita/cati_soldur.gd" id="1"]
+
+[sub_resource type="BoxMesh" id="DuvarYanMesh"]
+size = Vector3(0.2, 2.5, 5)
+
+[sub_resource type="BoxShape3D" id="DuvarYanShape"]
+size = Vector3(0.2, 2.5, 5)
+
+[sub_resource type="BoxMesh" id="DuvarArkaMesh"]
+size = Vector3(5.6, 2.5, 0.2)
+
+[sub_resource type="BoxShape3D" id="DuvarArkaShape"]
+size = Vector3(5.6, 2.5, 0.2)
+
+[sub_resource type="BoxMesh" id="DuvarOnMesh"]
+size = Vector3(2.1, 2.5, 0.2)
+
+[sub_resource type="BoxShape3D" id="DuvarOnShape"]
+size = Vector3(2.1, 2.5, 0.2)
+
+[sub_resource type="BoxMesh" id="ZeminMesh"]
+size = Vector3(5.5, 0.2, 4.5)
+
+[sub_resource type="PrismMesh" id="CatiMesh"]
+size = Vector3(6.6, 2, 5.6)
+
+[sub_resource type="BoxMesh" id="UstKatMesh"]
+size = Vector3(5.2, 1, 4.2)
+
+[sub_resource type="BoxShape3D" id="IcShape"]
+size = Vector3(5.4, 2.4, 4.4)
+
+[node name="Ev" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Govde" type="StaticBody3D" parent="."]
+
+[node name="SolDuvar" type="MeshInstance3D" parent="Govde"]
+position = Vector3(-2.9, 1.25, 0)
+mesh = SubResource("DuvarYanMesh")
+
+[node name="SolDuvarCarpisma" type="CollisionShape3D" parent="Govde"]
+position = Vector3(-2.9, 1.25, 0)
+shape = SubResource("DuvarYanShape")
+
+[node name="SagDuvar" type="MeshInstance3D" parent="Govde"]
+position = Vector3(2.9, 1.25, 0)
+mesh = SubResource("DuvarYanMesh")
+
+[node name="SagDuvarCarpisma" type="CollisionShape3D" parent="Govde"]
+position = Vector3(2.9, 1.25, 0)
+shape = SubResource("DuvarYanShape")
+
+[node name="ArkaDuvar" type="MeshInstance3D" parent="Govde"]
+position = Vector3(0, 1.25, -2.4)
+mesh = SubResource("DuvarArkaMesh")
+
+[node name="ArkaDuvarCarpisma" type="CollisionShape3D" parent="Govde"]
+position = Vector3(0, 1.25, -2.4)
+shape = SubResource("DuvarArkaShape")
+
+[node name="OnDuvarSol" type="MeshInstance3D" parent="Govde"]
+position = Vector3(-1.75, 1.25, 2.4)
+mesh = SubResource("DuvarOnMesh")
+
+[node name="OnDuvarSolCarpisma" type="CollisionShape3D" parent="Govde"]
+position = Vector3(-1.75, 1.25, 2.4)
+shape = SubResource("DuvarOnShape")
+
+[node name="OnDuvarSag" type="MeshInstance3D" parent="Govde"]
+position = Vector3(1.75, 1.25, 2.4)
+mesh = SubResource("DuvarOnMesh")
+
+[node name="OnDuvarSagCarpisma" type="CollisionShape3D" parent="Govde"]
+position = Vector3(1.75, 1.25, 2.4)
+shape = SubResource("DuvarOnShape")
+
+[node name="Zemin" type="MeshInstance3D" parent="Govde"]
+position = Vector3(0, 0.1, 0)
+mesh = SubResource("ZeminMesh")
+
+[node name="Cati" type="Node3D" parent="."]
+
+[node name="CatiGorseli" type="MeshInstance3D" parent="Cati"]
+position = Vector3(0, 3.5, 0)
+mesh = SubResource("CatiMesh")
+
+[node name="UstKatGorseli" type="MeshInstance3D" parent="Cati"]
+position = Vector3(0, 2.8, 0)
+mesh = SubResource("UstKatMesh")
+
+[node name="Ic" type="Area3D" parent="."]
+position = Vector3(0, 1.3, 0)
+monitoring = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ic"]
+shape = SubResource("IcShape")

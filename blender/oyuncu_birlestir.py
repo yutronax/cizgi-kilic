@@ -11,7 +11,7 @@ import json
 import shutil
 import subprocess
 import tempfile
-from mathutils import Vector
+from mathutils import Matrix, Quaternion, Vector
 
 try:
     KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -20,6 +20,7 @@ except NameError:
 ANIM_DIR = os.path.join(KOK, "blender", "oyuncu", "anim_skin")
 GLB = os.path.join(KOK, "godot", "assets", "oyuncu_samuray.glb")
 VIDEO_DIR = os.path.join(KOK, "artifacts", "oyuncu-model", "video")
+HIPS_RAPOR = os.path.join(KOK, "artifacts", "oyuncu-model", "o11-hips.md")
 
 # Dosya adi -> cikti animasyon adi. Ilk satir karakter kaynagi.
 ESLEME = [
@@ -39,6 +40,9 @@ BOY = 1.8
 FPS = 24
 VIDEO_KARE = 48
 VIDEO_BOYUT = 720
+SALDIR1_BASLANGIC_KARE = 10
+SALDIR1_BITIS_KARE = 32
+SALDIR1_HIZLI_KARE = 29
 FFMPEG = shutil.which("ffmpeg") or (
     r"C:\Users\kuyus\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe"
     r"\ffmpeg-9.0.2-full_build\bin\ffmpeg.exe")
@@ -62,6 +66,19 @@ def fcurves_of(act):
         return out
 
 
+def fcurve_sil(act, fc):
+    if hasattr(act, "fcurves"):
+        act.fcurves.remove(fc)
+        return
+    for layer in act.layers:
+        for strip in layer.strips:
+            for cb in strip.channelbags:
+                for aday in cb.fcurves:
+                    if aday == fc:
+                        cb.fcurves.remove(aday)
+                        return
+
+
 def kok_xy_sifirla(act):
     for fc in fcurves_of(act):
         if "mixamorig:Hips" in fc.data_path and fc.data_path.endswith("location") and fc.array_index in (0, 1):
@@ -70,6 +87,80 @@ def kok_xy_sifirla(act):
                 kp.handle_left[1] = 0.0
                 kp.handle_right[1] = 0.0
             fc.update()
+
+
+def saldir1_kirp(act):
+    kaydirma = SALDIR1_BASLANGIC_KARE - 1
+    for fc in fcurves_of(act):
+        for index in range(len(fc.keyframe_points) - 1, -1, -1):
+            kp = fc.keyframe_points[index]
+            if kp.co.x < SALDIR1_BASLANGIC_KARE or kp.co.x > SALDIR1_BITIS_KARE:
+                fc.keyframe_points.remove(fc.keyframe_points[index])
+                continue
+            kp.co.x -= kaydirma
+            kp.handle_left.x -= kaydirma
+            kp.handle_right.x -= kaydirma
+        fc.update()
+
+
+def _yaw_derece(q):
+    ileri = q @ Vector((0.0, 1.0, 0.0))
+    return math.degrees(math.atan2(-ileri.x, ileri.y))
+
+
+def _hips_ornekle(hed, act):
+    hed.animation_data.action = act
+    if hasattr(hed.animation_data, "action_slot") and len(act.slots):
+        hed.animation_data.action_slot = act.slots[0]
+    hips = hed.pose.bones["mixamorig:Hips"]
+    f0, f1 = [int(v) for v in act.frame_range]
+    sonuc = []
+    for kare in range(f0, f1 + 1):
+        bpy.context.scene.frame_set(kare)
+        bpy.context.view_layer.update()
+        sonuc.append((kare, hips.matrix.to_quaternion().normalized()))
+    return sonuc
+
+
+def hips_yaw_sabitle(hed, aksiyonlar):
+    once = {}
+    sonra = {}
+    onceki_anim_q = None
+    for ad, act in aksiyonlar.items():
+        ornekler = _hips_ornekle(hed, act)
+        once[ad] = (_yaw_derece(ornekler[0][1]), _yaw_derece(ornekler[-1][1]))
+        for fc in list(fcurves_of(act)):
+            if "mixamorig:Hips" in fc.data_path and fc.data_path.endswith(("rotation_quaternion", "rotation_euler", "rotation_axis_angle")):
+                fcurve_sil(act, fc)
+        hips = hed.pose.bones["mixamorig:Hips"]
+        hips.rotation_mode = "QUATERNION"
+        onceki_q = onceki_anim_q
+        for kare, global_q in ornekler:
+            egim = global_q.to_euler("XYZ")
+            egim.z = 0.0
+            hedef_global_q = egim.to_quaternion().normalized()
+            bpy.context.scene.frame_set(kare)
+            bpy.context.view_layer.update()
+            mevcut = hips.matrix.copy()
+            hedef = Matrix.LocRotScale(mevcut.to_translation(), hedef_global_q, mevcut.to_scale())
+            hips.matrix = hedef
+            q = hips.rotation_quaternion.normalized()
+            if onceki_q is not None and q.dot(onceki_q) < 0.0:
+                q = Quaternion((-q.w, -q.x, -q.y, -q.z))
+                hips.rotation_quaternion = q
+            hips.keyframe_insert("rotation_quaternion", frame=kare, group=hips.name)
+            onceki_q = q.copy()
+        onceki_anim_q = onceki_q
+        duzeltilmis = _hips_ornekle(hed, act)
+        sonra[ad] = (_yaw_derece(duzeltilmis[0][1]), _yaw_derece(duzeltilmis[-1][1]))
+    hed.animation_data.action = None
+    os.makedirs(os.path.dirname(HIPS_RAPOR), exist_ok=True)
+    with open(HIPS_RAPOR, "w", encoding="utf-8") as f:
+        f.write("# O11 Hips yaw teşhisi\n\n")
+        f.write("Blend 0 iken ani tur görünmez; 0,15 sn geçişte kaynak kliplerin farklı Hips yaw değerleri uzun dönüş üretiyordu.\n\n")
+        f.write("| Animasyon | Önce ilk | Önce son | Sonra ilk | Sonra son |\n|---|---:|---:|---:|---:|\n")
+        for ad in aksiyonlar:
+            f.write("| %s | %.2f° | %.2f° | %.2f° | %.2f° |\n" % (ad, once[ad][0], once[ad][1], sonra[ad][0], sonra[ad][1]))
 
 
 def sinir(obj):
@@ -298,6 +389,8 @@ def main():
     kilic_sil(mesh, KILIC_MALZEME)
     yon_ve_olcek(hed, mesh)
     onizleme_kaydet("kilic_sil_sonra.png")
+    saldir1_kirp(aksiyonlar["saldir1"])
+    hips_yaw_sabitle(hed, aksiyonlar)
     uzunluk = {}
     nla_ekle(hed, aksiyonlar, uzunluk)
     glb_yaz(hed, mesh)

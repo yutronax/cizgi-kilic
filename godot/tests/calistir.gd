@@ -50,7 +50,7 @@ func _ana_kosucu() -> void:
 	var calistirilabilir := OS.get_executable_path()
 	var proje_yolu := ProjectSettings.globalize_path("res://")
 	var headless := DisplayServer.get_name() == "headless"
-	var suiteler := PackedStringArray(["kamera", "fx", "varlik", "main", "cikis", "dovus", "dovus_sahne", "dovus_v2", "yeni_kamera", "yaratik_zihni", "evren", "dalga", "f27", "f28", "f210", "f212", "f214", "f215", "f216", "g1", "a2", "g2", "f219", "f220", "f221", "f222", "f223", "f224", "f225", "f226", "f227", "f228", "t1", "o3"])
+	var suiteler := PackedStringArray(["kamera", "fx", "varlik", "main", "cikis", "dovus", "dovus_sahne", "dovus_v2", "d1", "yeni_kamera", "yaratik_zihni", "evren", "dalga", "f27", "f28", "f210", "f212", "f214", "f215", "f216", "g1", "a2", "g2", "f219", "f220", "f221", "f222", "f223", "f224", "f225", "f226", "f227", "f228", "t1", "o3", "ses", "h0"])
 	for suite in suiteler:
 		var vaka_sayisi: int = _vaka_sayisi_bul(calistirilabilir, proje_yolu, headless, suite)
 		if vaka_sayisi < 0:
@@ -153,6 +153,8 @@ func _alt_kosucu(suite: String) -> void:
 			_f222_testleri()
 		"dovus_v2":
 			_dovus_v2_testleri()
+		"d1":
+			_d1_testleri()
 		"yeni_kamera":
 			await _yeni_kamera_testleri()
 		"cikis":
@@ -206,6 +208,10 @@ func _alt_kosucu(suite: String) -> void:
 			_t1_testleri()
 		"o3":
 			_o3_testleri()
+		"ses":
+			_ses_testleri()
+		"h0":
+			await _h0_testleri()
 		_:
 			_basarisiz("suite_%s" % suite, "bilinmeyen suite")
 
@@ -539,13 +545,15 @@ func _main_kose_kamera_testi(m, boyut: Vector2i, ekran_kontrolu: bool) -> void:
 	var oyuncu := Node3D.new()
 	viewport.add_child(oyuncu)
 	var kenar := 9.5
+	m.kamera_orbit_yaw = 0.0
 	oyuncu.position = Vector3(kenar, 0, kenar * (sqrt(2.0) - 1.0))
 	m.kamera = cam
 	m.kamera_modu = "EDGE"
 	m.kamera_gecis_baslangici = {"yukseklik": 10.0, "pitch": 45.0, "fov": 58.0}
 	m.kamera_gecis_sure = 0.0
 	m.kamera_gecis_toplam = 0.4
-	m._kamera_guncelle(oyuncu, 0.4)
+	for _i in 60:
+		m._kamera_guncelle(oyuncu, 1.0 / 60.0)
 	await process_frame
 	if ekran_kontrolu:
 		var odak := oyuncu.global_position + Vector3.UP * 0.8
@@ -654,7 +662,8 @@ const DOVUS_KAYNAK := "res://dovus.gd"
 
 func _dovus_testleri() -> void:
 	var d = load(DOVUS_KAYNAK) if ResourceLoader.exists(DOVUS_KAYNAK) else null
-	var durum := {"stamina":80.0,"blok_aktif":false,"son_yaw":0.0,"son_sequence":0,"son_normal":-INF,"son_hiper":-INF}
+	var durum := {"stamina":80.0,"blok_aktif":false,"son_yaw":0.0,"son_sequence":0,"son_normal":-INF,"son_hiper":-INF,"son_saldiri_zamani":-INF,"son_saldiri_turu":null}
+	var normal_bekleme: float = float(d.NORMAL_BEKLEME_SN) if d != null else 1.2
 	var vakalar := [
 		["sozlesme_01_normal_isabet","sonuc_ok",["normal",2,80.0],{"durum":"SALDIRI_OK","tip":"normal","hit_count":2,"hasar":25,"stamina":80.0,"log":"SALDIRI_OK tip=normal hit_count=2 stamina=80"}],
 		["sozlesme_02_normal_bos","sonuc_ok",["normal",0,80.0],{"durum":"SALDIRI_OK","tip":"normal","hit_count":0,"hasar":0,"stamina":80.0,"log":"SALDIRI_OK tip=normal hit_count=0 stamina=80"}],
@@ -677,8 +686,13 @@ func _dovus_testleri() -> void:
 		["sozlesme_19_bagimsiz","hiperleri_coz",[[7,8],0.4],[{"durum":"SALDIRI_OK","tip":"hiper","peer_id":7},{"durum":"SALDIRI_OK","tip":"hiper","peer_id":8}]],
 		["sozlesme_20_yayin","oyuncu_durum_yuku",[7,{"blok_aktif":false,"stamina":80.0,"son_saldiri_turu":"normal","son_saldiri_zamani":10.0}],{"peer_id":7,"blok_aktif":false,"stamina":80.0,"son_saldiri_turu":"normal","son_saldiri_zamani":10.0,"kosuyor":false,"comeliyor":false}],
 	]
-	var sinirlar := [["tik_250_ic","tik_ayir",[1.0,1.25,51.0,true],{"tur":"hiper","normal_iptal":true}],["tik_250_dis","tik_ayir",[1.0,1.251,51.0,true],{"tur":"iki_normal","normal_iptal":false}],["stamina_50","tik_ayir",[1.0,1.2,50.0,true],{"tur":"normal","normal_iptal":false}],["stamina_51","tik_ayir",[1.0,1.2,51.0,true],{"tur":"hiper","normal_iptal":true}],["clamp_0","stamina_harca",[25.0,25.0],{"basarili":true,"stamina":0.0}],["clamp_100","stamina_guncelle",[99.0,0.0,2.0,1.0,false],100.0],["regen_075","stamina_guncelle",[50.0,1.0,1.75,0.5,false],60.0],["normal_055","siklik_gecerli",["normal",9.45,10.0],true],["normal_055_ic","siklik_gecerli",["normal",9.451,10.0],false],["hiper_035","siklik_gecerli",["hiper",9.65,10.0],true],["hiper_035_ic","siklik_gecerli",["hiper",9.651,10.0],false],["blok_120_ic","blok_acisi_gecerli",[Vector3.FORWARD,Vector3(-0.8660254,0,-0.5)],true],["blok_120_dis","blok_acisi_gecerli",[Vector3.FORWARD,Vector3(-0.87,0,-0.49)],false],["normal_100_ic","yay_acisi_gecerli",[Vector3.FORWARD,Vector3(-0.766,0,-0.643),100.0],true],["normal_100_dis","yay_acisi_gecerli",[Vector3.FORWARD,Vector3(-0.77,0,-0.63),100.0],false],["hiper_4m","hiper_hedef_konum",[Vector3.ZERO,Vector3.FORWARD,4.0,0.35,7],{"durum":"HIPER_HAREKET_OK","konum":Vector3(0,0,-4),"sure":0.35}],["hiper_4m_ustu","hiper_hedef_konum",[Vector3.ZERO,Vector3.FORWARD,4.001,0.35,7],{"durum":"SALDIRI_RED","reason":"hiper_mesafe_siniri","log":"SALDIRI_RED reason=hiper_mesafe_siniri peer_id=7"}]]
+	var sinirlar := [["tik_250_ic","tik_ayir",[1.0,1.25,51.0,true],{"tur":"hiper","normal_iptal":true}],["tik_250_dis","tik_ayir",[1.0,1.251,51.0,true],{"tur":"iki_normal","normal_iptal":false}],["stamina_50","tik_ayir",[1.0,1.2,50.0,true],{"tur":"normal","normal_iptal":false}],["stamina_51","tik_ayir",[1.0,1.2,51.0,true],{"tur":"hiper","normal_iptal":true}],["clamp_0","stamina_harca",[25.0,25.0],{"basarili":true,"stamina":0.0}],["clamp_100","stamina_guncelle",[99.0,0.0,2.0,1.0,false],100.0],["regen_075","stamina_guncelle",[50.0,1.0,1.75,0.5,false],60.0],["normal_hizli_sinir","siklik_gecerli",["normal",10.0-normal_bekleme,10.0],true],["normal_hizli_sinir_ici","siklik_gecerli",["normal",10.0-normal_bekleme+0.001,10.0],false],["hiper_120","siklik_gecerli",["hiper",8.8,10.0],true],["hiper_120_ic","siklik_gecerli",["hiper",8.801,10.0],false],["blok_120_ic","blok_acisi_gecerli",[Vector3.FORWARD,Vector3(-0.8660254,0,-0.5)],true],["blok_120_dis","blok_acisi_gecerli",[Vector3.FORWARD,Vector3(-0.87,0,-0.49)],false],["normal_100_ic","yay_acisi_gecerli",[Vector3.FORWARD,Vector3(-0.766,0,-0.643),100.0],true],["normal_100_dis","yay_acisi_gecerli",[Vector3.FORWARD,Vector3(-0.77,0,-0.63),100.0],false],["hiper_4m","hiper_hedef_konum",[Vector3.ZERO,Vector3.FORWARD,4.0,0.35,7],{"durum":"HIPER_HAREKET_OK","konum":Vector3(0,0,-4),"sure":0.35}],["hiper_4m_ustu","hiper_hedef_konum",[Vector3.ZERO,Vector3.FORWARD,4.001,0.35,7],{"durum":"SALDIRI_RED","reason":"hiper_mesafe_siniri","log":"SALDIRI_RED reason=hiper_mesafe_siniri peer_id=7"}]]
 	vakalar.append_array(sinirlar)
+	var ortak_bekleme: Dictionary = durum.merged({"son_saldiri_zamani":9.0,"son_saldiri_turu":"hiper"}, true)
+	vakalar.append(["hiper_sonrasi_normal_120_ic","host_istek_dogrula",[{"tip":"normal","yaw":0.0,"sequence":1},7,ortak_bekleme,10.199],{"durum":"SALDIRI_RED","reason":"siklik_siniri","tip":"normal","log":"SALDIRI_RED reason=siklik_siniri tip=normal peer_id=7"}])
+	vakalar.append(["hiper_sonrasi_normal_120","host_istek_dogrula",[{"tip":"normal","yaw":0.0,"sequence":1},7,ortak_bekleme,10.2],{"durum":"ISTEK_OK","tip":"normal","peer_id":7,"sequence":1,"yaw":0.0,"kirpildi":false}])
+	var cift_tik: Dictionary = durum.merged({"son_saldiri_zamani":10.0,"son_saldiri_turu":"normal","bekleyen":{"zaman":10.66}}, true)
+	vakalar.append(["cift_tik_temas_oncesi_hiper","host_istek_dogrula",[{"tip":"hiper","yaw":0.0,"sequence":1},7,cift_tik,10.2],{"durum":"ISTEK_OK","tip":"hiper","peer_id":7,"sequence":1,"yaw":0.0,"kirpildi":false}])
 	for yaw_vaka in [["yaw_nan",NAN],["yaw_inf",INF],["yaw_eksi_inf",-INF]]:
 		vakalar.append([yaw_vaka[0],"host_istek_dogrula",[{"tip":"normal","yaw":yaw_vaka[1],"sequence":1},7,durum,10.0],{"durum":"SALDIRI_RED","reason":"gecersiz_yaw","log":"SALDIRI_RED reason=gecersiz_yaw peer_id=7"}])
 	for seq in [["kabul_replay",4,4],["ret_replay",4,4],["azalan_sequence",3,4]]:
@@ -751,6 +765,111 @@ func _vec_yakin(a: Vector3, b: Vector3) -> bool:
 
 
 # ---------------- Dövüş sahnesi (gerçek main.tscn, host, offline) ----------------
+func _d1_sahne_kur(oyuncu_ekle: bool = true) -> Variant:
+	var m = (load("res://main.tscn") as PackedScene).instantiate()
+	root.add_child(m)
+	m.set_process(false)
+	m.test_modu = true
+	m.zaman_dondurulmus = true
+	m.zaman_kaydirma = 10.0
+	if oyuncu_ekle:
+		m._oyuncu_ekle(1)
+		var ben: Node3D = m.oyuncular[1]
+		ben.position = Vector3.ZERO
+		ben.rotation.y = 0.0
+	return m
+
+
+# D1 düzeltme testleri: ölüm/bekleyen vuruş, ölü istek reddi, diriliş, host sender, durum olu korunumu, cati visible, temas anı
+func _d1_testleri() -> void:
+	var v := "olmeden_once_bekleyen_vurus_olumden_sonra_hasar_vermez"
+	if _vaka_sec():
+		var m = _d1_sahne_kur()
+		m.sunucu_dusman[99] = {"pos": Vector3(0, 0, -1.5), "tip": 0, "can": 50}
+		m._dovus_istek("normal")
+		m._oyuncu_olum_durumu_ayarla(true)
+		m.zaman_kaydirma = 10.7
+		m._dovus_adim(0.0)
+		_esit_dogrula(v, [m.sunucu_dusman.get(99, {}).get("can", -1), m._durum(1).has("bekleyen")], [50, false])
+		m.free()
+
+	v = "olmde_yeni_istek_reddedilir_stamina_degismez"
+	if _vaka_sec():
+		var m = _d1_sahne_kur()
+		m._oyuncu_olum_durumu_ayarla(true)
+		var once: float = float(m._durum(1).stamina)
+		m._dovus_host_karar(1, {"tip": "normal", "yaw": 0.0, "sequence": 1})
+		m._dovus_host_karar(1, {"tip": "hiper", "yaw": 0.0, "sequence": 2})
+		m._dovus_host_karar(1, {"tip": "blok_basla", "yaw": 0.0, "sequence": 3})
+		_esit_dogrula(v, [float(m._durum(1).stamina), m._durum(1).has("bekleyen"), m._durum(1).blok_aktif], [once, false, false])
+		m.free()
+
+	v = "dirilis_sonrasi_normal_saldiri_calisir"
+	if _vaka_sec():
+		var m = _d1_sahne_kur()
+		m._oyuncu_olum_durumu_ayarla(true)
+		m._dovus_istek("normal")
+		m._oyuncu_olum_durumu_ayarla(false)
+		m._dovus_istek("normal")
+		_esit_dogrula(v, [float(m._durum(1).stamina), m._durum(1).has("bekleyen")], [90.0, true])
+		m.free()
+
+	v = "tek_hasar_temas_aninda_bir_kez"
+	if _vaka_sec():
+		var m = _d1_sahne_kur()
+		m.sunucu_dusman[99] = {"pos": Vector3(0, 0, -1.5), "tip": 0, "can": 50}
+		m._sol_tik()
+		m.zaman_kaydirma = 10.6
+		m._dovus_adim(0.0)
+		var c1: int = m.sunucu_dusman.get(99, {}).get("can", -1)
+		m.zaman_kaydirma = 10.0 + 0.66
+		m._dovus_adim(0.0)
+		var c2: int = m.sunucu_dusman.get(99, {}).get("can", -1)
+		m.zaman_kaydirma = 11.5
+		m._dovus_adim(0.0)
+		var c3: int = m.sunucu_dusman.get(99, {}).get("can", -1)
+		_esit_dogrula(v, [c1, c2, c3], [50, 25, 25])
+		m.free()
+
+	v = "dovus_iste_bilinmeyen_gonderen_durum_olusturmaz"
+	if _vaka_sec():
+		var m = _d1_sahne_kur(false)
+		m.dovus_iste({"tip": "normal", "yaw": 0.0, "sequence": 1})
+		_esit_dogrula(v, m.dovus_durumlari.has(1), false)
+		m.free()
+
+	v = "dovus_durumu_al_olu_eksikse_korunur"
+	if _vaka_sec():
+		var m = _d1_sahne_kur()
+		m._durum(1)["olu"] = true
+		m.dovus_durumu_al({"peer_id": 1, "stamina": 50.0, "blok_aktif": false, "son_saldiri_turu": null, "son_saldiri_zamani": null})
+		_esit_dogrula(v, bool(m._durum(1).get("olu", false)), true)
+		m.free()
+
+	v = "cati_cikista_gizlenen_mesh_visible_geri_yuklenir"
+	if _vaka_sec():
+		var kok := Node3D.new()
+		var cati := Node3D.new()
+		cati.name = "Cati"
+		kok.add_child(cati)
+		var acik := MeshInstance3D.new()
+		acik.mesh = BoxMesh.new()
+		cati.add_child(acik)
+		var kapali := MeshInstance3D.new()
+		kapali.mesh = BoxMesh.new()
+		kapali.visible = false
+		cati.add_child(kapali)
+		var ic := Area3D.new()
+		ic.name = "Ic"
+		kok.add_child(ic)
+		kok.set_script(load("res://harita/cati_soldur.gd"))
+		root.add_child(kok)
+		kok._catiyi_gizle()
+		root.remove_child(kok)
+		_esit_dogrula(v, [acik.visible, kapali.visible], [true, false])
+		kok.free()
+
+
 func _dovus_sahne_kur() -> Variant:
 	var m = (load("res://main.tscn") as PackedScene).instantiate()
 	root.add_child(m)
@@ -769,13 +888,15 @@ func _dovus_sahne_testleri() -> void:
 		var m = _dovus_sahne_kur()
 		m.sunucu_dusman[99] = {"pos": Vector3(0, 0, -1.5), "tip": 0, "can": 50}
 		m._dovus_istek("normal")
-		m.zaman_kaydirma += 0.2
-		m._dovus_adim(0.2)
+		# Uyarlandı: O8 vuruş anı TEMAS_SURE ile 0,6/1,6 saniyedir.
+		m.zaman_kaydirma += m.TEMAS_SURE + 0.05
+		m._dovus_adim(m.TEMAS_SURE + 0.05)
 		var kalan_1: int = m.sunucu_dusman.get(99, {}).get("can", -1)
-		m._durum(1).son_normal = -INF
+		m.zaman_kaydirma += m.NORMAL_BEKLEME
 		m._dovus_istek("normal")
-		m.zaman_kaydirma += 0.2
-		m._dovus_adim(0.2)
+		# Uyarlandı: O8 vuruş anı TEMAS_SURE ile 0,6/1,6 saniyedir.
+		m.zaman_kaydirma += m.TEMAS_SURE + 0.05
+		m._dovus_adim(m.TEMAS_SURE + 0.05)
 		_esit_dogrula(v, [kalan_1, m.sunucu_dusman.has(99), m.skor], [25, false, 1])
 		m.free()
 
@@ -825,32 +946,75 @@ func _dovus_sahne_testleri() -> void:
 
 # ---------------- Dövüş v2: zamanlama, kuyruk, geri alma, koşu, menzil, log, iz ----------------
 func _dovus_v2_testleri() -> void:
-	var v := "ilk_tik_hemen_baslar_temas_0_15"
+	# Uyarlandı: O12 kullanıcı kararı; saldir1 doğal 1,2x hızda, vuruş ve bekleme tek sabittir.
+	var v := "ilk_tik_hemen_baslar_hizli_temas"
 	# Vaka sayacı yalnız _yaklasik içinde tüketilir (çift tüketim vaka_0'ı atlıyordu)
 	var mz = _dovus_sahne_kur()
 	mz.sunucu_dusman[99] = {"pos": Vector3(0, 0, -20.0), "tip": 0, "can": 50}
 	mz._sol_tik()
 	var kalan: float = float(mz._durum(1).get("bekleyen", {}).get("zaman", -1.0)) - mz._simdi()
 	# Tolerans 1,5 ms: zaman kaynağı ms çözünürlüklü (Time.get_ticks_msec) + float eps; 1e-3 sınırda kayıyordu
-	_yaklasik(v, kalan, 0.15, 0.0015)
+	_yaklasik(v, kalan, 0.66, 0.0015)
 	mz.free()
 
-	v = "bes_tik_0_3_aralik_kuyruk_2_hepsi_ates_eder"
+	v = "art_arda_istek_kuyruk_kapasitesi_stamina_ve_hasar"
 	if _vaka_sec():
 		var m = _dovus_sahne_kur()
-		for i in 5:
-			m._sol_tik()
-			for k in 6:
-				m.zaman_kaydirma += 0.05
-				m._dovus_adim(0.05)
-		for k in 80:
-			m.zaman_kaydirma += 0.05
-			m._dovus_adim(0.05)
+		m.zaman_dondurulmus = true
+		m.zaman_kaydirma = 10.0
+		m.sunucu_dusman[99] = {"pos": Vector3(0, 0, -1.5), "tip": 0, "can": 1000}
+		m._sol_tik()
+		m.zaman_kaydirma = 10.3
+		m._sol_tik()
+		m.zaman_kaydirma = 10.6
+		m._sol_tik()
+		var henuz_0: int = m.henuz_degil_sayac
+		m.zaman_kaydirma = 10.9
+		m._sol_tik()
+		var henuz_1: int = m.henuz_degil_sayac
+		m.zaman_kaydirma = 11.2
+		m._sol_tik()
+		var henuz_2: int = m.henuz_degil_sayac
+		m._dovus_adim(0.0)
+		m.zaman_kaydirma = 12.4
+		m._dovus_adim(0.0)
+		m.zaman_kaydirma = 13.1
+		m._dovus_adim(0.0)
 		var savur_sayi := 0
 		for kayit in m.yayin_kayitlari:
 			if kayit[0] == "savur":
 				savur_sayi += 1
-		_esit_dogrula(v, [savur_sayi, m.henuz_degil_sayac], [5, 0])
+		_esit_dogrula(v, [savur_sayi, m.henuz_degil_sayac, float(m._durum(1).stamina), m.sunucu_dusman.get(99, {}).get("can", -1), henuz_0, henuz_1, henuz_2], [3, 2, 70.0, 925, 0, 1, 2])
+		m.free()
+
+	# Uyarlandı: O12 kullanıcı kararı; normal saldırı 10 harcar.
+	v = "O12_NORMAL_SALDIRI_10_HARCAR"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m._dovus_istek("normal")
+		_esit_dogrula(v, snappedf(float(m._durum(1).stamina), 0.01), 90.0)
+		m.free()
+
+	v = "O12_1_2_SN_DOLMADAN_IKINCI_SALDIRI_YOK_SONRA_VAR"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m.zaman_dondurulmus = true
+		m.zaman_kaydirma = 10.0
+		m._dovus_istek("normal")
+		m.zaman_kaydirma += 1.199
+		m._dovus_istek("normal")
+		var ara: float = float(m._durum(1).stamina)
+		m.zaman_kaydirma += 0.001
+		m._dovus_istek("normal")
+		_esit_dogrula(v, [snappedf(ara, 0.01), snappedf(float(m._durum(1).stamina), 0.01)], [90.0, 80.0])
+		m.free()
+
+	v = "O12_BAR_SIFIRA_YAKINKEN_SALDIRI_YOK"
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		m._durum(1).stamina = 9.9
+		m._dovus_istek("normal")
+		_esit_dogrula(v, [float(m._durum(1).stamina), m._durum(1).has("bekleyen")], [9.9, false])
 		m.free()
 
 	v = "cift_tik_temas_oncesi_hiper"
@@ -908,8 +1072,9 @@ func _dovus_v2_testleri() -> void:
 		m.sunucu_dusman[98] = {"pos": Vector3(0, 0, -2.1), "tip": 0, "can": 50}
 		m.sunucu_dusman[97] = {"pos": Vector3(0, 0, -2.3), "tip": 0, "can": 50}
 		m._dovus_istek("normal")
-		m.zaman_kaydirma += 0.2
-		m._dovus_adim(0.2)
+		# Uyarlandı: O8 vuruş anı TEMAS_SURE ile 0,6/1,6 saniyedir.
+		m.zaman_kaydirma += m.TEMAS_SURE + 0.05
+		m._dovus_adim(m.TEMAS_SURE + 0.05)
 		_esit_dogrula(v, [m.sunucu_dusman[98].can, m.sunucu_dusman[97].can], [25, 50])
 		m.free()
 
@@ -921,8 +1086,9 @@ func _dovus_v2_testleri() -> void:
 		m.sunucu_dusman[96] = {"pos": Vector3(sin(a55) * 1.5, 0, -cos(a55) * 1.5), "tip": 0, "can": 50}
 		m.sunucu_dusman[95] = {"pos": Vector3(sin(a45) * 1.5, 0, -cos(a45) * 1.5), "tip": 0, "can": 50}
 		m._dovus_istek("normal")
-		m.zaman_kaydirma += 0.2
-		m._dovus_adim(0.2)
+		# Uyarlandı: O8 vuruş anı TEMAS_SURE ile 0,6/1,6 saniyedir.
+		m.zaman_kaydirma += m.TEMAS_SURE + 0.05
+		m._dovus_adim(m.TEMAS_SURE + 0.05)
 		_esit_dogrula(v, [m.sunucu_dusman[96].can, m.sunucu_dusman[95].can], [50, 25])
 		m.free()
 
@@ -953,6 +1119,8 @@ func _dovus_v2_testleri() -> void:
 	v = "yaw_180_0_1sn_kabul_kirpilir"
 	if _vaka_sec():
 		var m = _dovus_sahne_kur()
+		m.zaman_dondurulmus = true
+		m.zaman_kaydirma = 10.0
 		var ben: Node3D = m.oyuncular[1]
 		ben.rotation.y = 0.0
 		m._dovus_istek("blok_basla")
@@ -3671,7 +3839,8 @@ func _o3_testleri() -> void:
 		m._animasyon(1, 0.1)
 		_esit_dogrula(v, [yuru, String(ap.current_animation), bacak >= 0, once.angle_to(sonra) > 0.01], ["yuru", "kos", true, true])
 
-	v = "O3_SALDIRIDA_SALDIR1"
+	# Uyarlandı: O12 kullanıcı kararı; saldir2 yerine tek el saldir1.
+	v = "O12_NORMAL_SALDIRIDA_SALDIR1"
 	if _vaka_sec():
 		if not m.oyuncular.has(1):
 			m._oyuncu_ekle(1)
@@ -3679,7 +3848,13 @@ func _o3_testleri() -> void:
 		m._durum(1)["son_saldiri_zamani"] = m._simdi()
 		m._animasyon(1, 0.016)
 		var ap: AnimationPlayer = m.oyuncular[1].find_child("AnimationPlayer", true, false) as AnimationPlayer
-		_esit_dogrula(v, String(ap.current_animation), "saldir1")
+		var klip: Animation = ap.get_animation("saldir1")
+		var oyun_suresi: float = klip.length / ap.speed_scale
+		_esit_dogrula(v, [String(ap.assigned_animation), is_equal_approx(ap.speed_scale, 1.2), oyun_suresi >= 0.6 and oyun_suresi <= 0.8, is_equal_approx(m.OYUNCU_SALDIRI_GOSTERIM_SN, 0.76)], ["saldir1", true, true, true])
+
+	v = "O13_VURUS_ANI_KISA_ANIMASYONDA"
+	if _vaka_sec():
+		_esit_dogrula(v, [m.TEMAS_SURE > 0.0, m.TEMAS_SURE < m.OYUNCU_SALDIRI_GOSTERIM_SN, is_equal_approx(m.OYUNCU_ANIM_BLEND, 0.09)], [true, true, true])
 
 	v = "O3_ESKI_BES_ALANLI_YUK_GERIYE_UYUMLU"
 	if _vaka_sec():
@@ -3693,10 +3868,530 @@ func _o3_testleri() -> void:
 	if _vaka_sec():
 		if not m.oyuncular.has(1):
 			m._oyuncu_ekle(1)
-		m.takim_can = 0
+		m._oyuncu_olum_durumu_ayarla(true)
 		m._animasyon(1, 0.016)
 		var ap: AnimationPlayer = m.oyuncular[1].find_child("AnimationPlayer", true, false) as AnimationPlayer
 		var klip: Animation = ap.get_animation("olum")
-		m._animasyon(1, klip.length + 0.1)
+		m._animasyon(1, 5.0)
 		_esit_dogrula(v, [String(ap.assigned_animation), klip.loop_mode, ap.current_animation_position >= klip.length - 0.02], ["olum", Animation.LOOP_NONE, true])
+
+	# O7 kullanıcı kararı: ölümde son kare, dirilişte idle. Diriliş önceki konumu sıfırlar (kod düzeltmesi: "geri" koşusu olmamalı)
+	v = "O7_DIRILIS_SONRASI_IDLE"
+	if _vaka_sec():
+		m._oyuncu_olum_durumu_ayarla(false)
+		m._animasyon(1, 0.016)
+		var ap: AnimationPlayer = m.oyuncular[1].find_child("AnimationPlayer", true, false) as AnimationPlayer
+		_esit_dogrula(v, [String(ap.assigned_animation), bool(m._durum(1).get("olu", true))], ["idle", false])
+
+	v = "O4_MODEL_BASLANGICTA_ILERI_BAKAR"
+	if _vaka_sec():
+		if not m.oyuncular.has(1):
+			m._oyuncu_ekle(1)
+		var o: Node3D = m.oyuncular[1]
+		var model: Node3D = o.get_node("Gorsel") as Node3D
+		var model_onu: Vector3 = model.basis.z.normalized()
+		_esit_dogrula(v, [is_equal_approx(model.rotation.y, PI), model_onu.dot(m._ileri(o)) > 0.99], [true, true])
+
+	v = "O4_HAREKET_YONUNE_YUMUSAK_DONER"
+	if _vaka_sec():
+		if not m.oyuncular.has(1):
+			m._oyuncu_ekle(1)
+		var o: Node3D = m.oyuncular[1]
+		o.rotation.y = 0.0
+		m._oyuncu_yonunu_guncelle(1, Vector3.RIGHT, 0.2)
+		var arti_x: float = m._ileri(o).dot(Vector3.RIGHT)
+		m._oyuncu_yonunu_guncelle(1, Vector3.FORWARD, 0.2)
+		var eksi_z: float = m._ileri(o).dot(Vector3.FORWARD)
+		_esit_dogrula(v, [arti_x > 0.99, eksi_z > 0.99], [true, true])
+
+	v = "O4_DURURKEN_YON_KORUNUR_SALDIRIDA_YAVAS_DONER"
+	if _vaka_sec():
+		if not m.oyuncular.has(1):
+			m._oyuncu_ekle(1)
+		var o: Node3D = m.oyuncular[1]
+		o.rotation.y = 0.7
+		m._oyuncu_yonunu_guncelle(1, Vector3.ZERO, 0.2)
+		var durus: float = o.rotation.y
+		m._durum(1)["son_saldiri_zamani"] = m._simdi()
+		m._oyuncu_yonunu_guncelle(1, Vector3.RIGHT, 0.1)
+		# Uyarlandı: O6 saldırıda yön kilidi yerine yarı hızlı, açısal hız sınırlı dönüş ister.
+		_esit_dogrula(v, [is_equal_approx(durus, 0.7), absf(angle_difference(0.7, o.rotation.y)) <= m.OYUNCU_DONUS_HIZI * m.OYUNCU_SALDIRI_DONUS_CARPANI * 0.1 + 0.0001], [true, true])
+
+	v = "O4_KILIC_EL_ILERI_EKSENINDE"
+	if _vaka_sec():
+		if not m.oyuncular.has(1):
+			m._oyuncu_ekle(1)
+		var bag: BoneAttachment3D = m.oyuncular[1].find_child("KilicBaglantisi", true, false) as BoneAttachment3D
+		var kilic: Node3D = bag.get_child(0) as Node3D
+		var namlu: Vector3 = (kilic.basis * Vector3.UP).normalized()
+		var aci: float = rad_to_deg(namlu.angle_to(Vector3.BACK))
+		_esit_dogrula(v, [kilic.position == m.KILIC_YEREL_KONUM, aci <= 20.0], [true, true])
+
+	# O8b kullanıcı kararı: kamera yalnız fareyle döner; oyuncu dönünce/hareket edince kamera değişmez.
+	v = "O8b_KAMERA_OYUNCU_DONUNCE_DEGISMEZ"
+	if _vaka_sec():
+		if not m.oyuncular.has(1):
+			m._oyuncu_ekle(1)
+		m.kamera = Camera3D.new()
+		m.add_child(m.kamera)
+		var o: Node3D = m.oyuncular[1]
+		m.kamera_orbit_yaw = 0.0
+		o.rotation.y = 0.0
+		for _i in 30:
+			m._kamera_guncelle(o, 1.0)
+		var once: Vector3 = m.kamera.position
+		o.rotation.y = PI * 0.5
+		m._kamera_guncelle(o, 1.0)
+		_esit_dogrula(v, once.distance_to(m.kamera.position) < 0.001, true)
+
+	# O8b kullanıcı kararı: S'ye basınca model ön yönü kameraya döner ve o yöne yürür.
+	v = "O8b_S_MODEL_KAMERAYA_DONER"
+	if _vaka_sec():
+		if not m.oyuncular.has(1):
+			m._oyuncu_ekle(1)
+		if m.kamera == null:
+			m.kamera = Camera3D.new()
+			m.add_child(m.kamera)
+		var o: Node3D = m.oyuncular[1]
+		m.kamera_orbit_yaw = PI * 0.5
+		o.rotation.y = 0.0
+		m._durum(1)["son_saldiri_zamani"] = null
+		for _i in 30:
+			m._kamera_guncelle(o, 1.0)
+		var s_yon: Vector3 = m._kamera_yonune_cevir(Vector3.BACK)
+		for _i in 30:
+			m._oyuncu_yonunu_guncelle(1, s_yon, 0.1)
+		var kameraya: Vector3 = Vector3(m.kamera.position.x - o.position.x, 0.0, m.kamera.position.z - o.position.z).normalized()
+		_esit_dogrula(v, m._ileri(o).dot(kameraya) > 0.99, true)
+
+	v = "O6_FARE_KAMERAYI_DONDURUR"
+	if _vaka_sec():
+		var o: Node3D = m.oyuncular[1]
+		var rot_once: float = o.rotation.y
+		m.kamera_orbit_yaw = 0.0
+		m._kamera_guncelle(o, 1.0)
+		var once: Vector3 = m.kamera.position - o.position
+		m.imlec_serbest = false
+		var fare: InputEventMouseMotion = InputEventMouseMotion.new()
+		fare.relative = Vector2(100.0, 20.0)
+		m._unhandled_input(fare)
+		m._kamera_guncelle(o, 1.0)
+		var sonra: Vector3 = m.kamera.position - o.position
+		_esit_dogrula(v, [is_equal_approx(m.kamera_orbit_yaw, -100.0 * m.KAMERA_FARE_HASSASIYETI), not once.is_equal_approx(sonra), is_equal_approx(o.rotation.y, rot_once)], [true, true, true])
+
+	v = "O8_MODEL_YATAY_MERKEZI_KOKTE"
+	if _vaka_sec():
+		var o: Node3D = m.oyuncular[1]
+		var model: Node3D = o.get_node("Gorsel") as Node3D
+		var iskelet: Skeleton3D = model.find_child("Skeleton3D", true, false) as Skeleton3D
+		var kalca: int = _t1_bacak_bul(iskelet)
+		for ad in ["mixamorig:Hips", "Hips", "mixamorig_Hips"]:
+			var aday: int = iskelet.find_bone(ad)
+			if aday >= 0:
+				kalca = aday
+				break
+		var merkez: Vector3 = iskelet.get_bone_global_rest(kalca).origin
+		var dugum: Node3D = iskelet
+		while dugum != model:
+			merkez = dugum.transform * merkez
+			dugum = dugum.get_parent() as Node3D
+		var yatay_sapma: Vector2 = Vector2((model.position + model.basis * merkez).x, (model.position + model.basis * merkez).z)
+		_esit_dogrula(v, yatay_sapma.length() <= 0.05, true)
+
+	v = "O6_W_KAMERA_YONUNDE_HAREKET"
+	if _vaka_sec():
+		m.kamera_orbit_yaw = PI * 0.5
+		var yon: Vector3 = m._kamera_yonune_cevir(Vector3.FORWARD)
+		_esit_dogrula(v, yon.is_equal_approx(Vector3.LEFT), true)
+
+	v = "O6_ANI_YON_DEGISIMI_ACISAL_HIZLA_SINIRLI"
+	if _vaka_sec():
+		var o: Node3D = m.oyuncular[1]
+		o.rotation.y = 0.0
+		m._durum(1)["son_saldiri_zamani"] = null
+		m._oyuncu_yonunu_guncelle(1, Vector3.BACK, 0.016)
+		_esit_dogrula(v, absf(o.rotation.y) <= m.OYUNCU_DONUS_HIZI * 0.016 + 0.0001, true)
+
+	v = "O10_GERCEK_GIRDI_BAS_BIRAK_DONUS_HIZI_SINIRLI"
+	if _vaka_sec():
+		var o: Node3D = m.oyuncular[1]
+		m._durum(1)["son_saldiri_zamani"] = null
+		m.kamera_orbit_yaw = -PI + 0.1
+		o.rotation.y = PI - 0.1
+		var hedef: float = m.kamera_orbit_yaw
+		var baslangic_fark: float = absf(angle_difference(o.rotation.y, hedef))
+		var toplam_donus: float = 0.0
+		var tek_kare_sinirli: bool = true
+		var peer: ENetMultiplayerPeer = ENetMultiplayerPeer.new()
+		var hata: Error = peer.create_server(0)
+		if hata == OK:
+			m.multiplayer.multiplayer_peer = peer
+		for _tekrar in 6:
+			Input.action_press("ileri")
+			var once: float = o.rotation.y
+			m._process(0.08)
+			var fark: float = absf(o.rotation.y - once)
+			tek_kare_sinirli = tek_kare_sinirli and fark <= m.OYUNCU_DONUS_HIZI * 0.08 + 0.001
+			toplam_donus += fark
+			Input.action_release("ileri")
+			once = o.rotation.y
+			m._process(0.08)
+			fark = absf(o.rotation.y - once)
+			tek_kare_sinirli = tek_kare_sinirli and fark <= m.OYUNCU_DONUS_HIZI * 0.08 + 0.001
+			toplam_donus += fark
+		Input.action_release("ileri")
+		m.multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+		peer.close()
+		_esit_dogrula(v, [hata, tek_kare_sinirli, toplam_donus <= baslangic_fark + deg_to_rad(5.0)], [OK, true, true])
+
+	# Kullanıcı hatası: aynı tuşa art arda bas-bırak kendi etrafında dönmemeli (kısa yol, yalnız girdi yönü).
+	v = "O8c_BAS_BIRAK_KENDI_ETRAFINDA_DONMEZ"
+	if _vaka_sec():
+		if not m.oyuncular.has(1):
+			m._oyuncu_ekle(1)
+		var o: Node3D = m.oyuncular[1]
+		m._durum(1)["son_saldiri_zamani"] = null
+		var yon: Vector3 = Vector3(1, 0, 0)
+		var hedef: float = atan2(-yon.x, -yon.z)
+		o.rotation.y = 0.0
+		var baslangic_fark: float = absf(angle_difference(o.rotation.y, hedef))
+		var toplam: float = 0.0
+		for _k in 5:
+			var once: float = o.rotation.y
+			m._oyuncu_yonunu_guncelle(1, yon, 0.1)
+			toplam += absf(angle_difference(once, o.rotation.y))
+		var sapma_derece: float = rad_to_deg(absf(angle_difference(o.rotation.y, hedef)))
+		_esit_dogrula(v, [sapma_derece <= 5.0, toplam <= baslangic_fark + deg_to_rad(5.0)], [true, true])
+
+	# Kısa yol: ±179° civarında hedef, sarmalanmadan en kısa yoldan döner.
+	v = "O8c_YAKIN_PI_GECISI_KISA_YOLDAN"
+	if _vaka_sec():
+		if not m.oyuncular.has(1):
+			m._oyuncu_ekle(1)
+		var o: Node3D = m.oyuncular[1]
+		m._durum(1)["son_saldiri_zamani"] = null
+		var h: float = -PI + 0.1
+		var yon: Vector3 = Vector3(-sin(h), 0.0, -cos(h))
+		o.rotation.y = PI - 0.1
+		var once: float = o.rotation.y
+		m._oyuncu_yonunu_guncelle(1, yon, 1.0)
+		var adim_fark: float = absf(angle_difference(once, o.rotation.y))
+		_esit_dogrula(v, [absf(angle_difference(o.rotation.y, h)) < 0.001, adim_fark < 0.25], [true, true])
+
+	# Kullanıcı: yerel oyuncu yürürken yuru oynamalı; saldırı sonrası yürüyüşte speed_scale 1.0 olmalı.
+	v = "O8d_YEREL_YURUME_ANIMASYONU"
+	if _vaka_sec():
+		if not m.oyuncular.has(1):
+			m._oyuncu_ekle(1)
+		var o: Node3D = m.oyuncular[1]
+		var ap: AnimationPlayer = o.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		var iskelet: Skeleton3D = o.find_child("Skeleton3D", true, false) as Skeleton3D
+		var bacak: int = _t1_bacak_bul(iskelet)
+		m._durum(1)["son_saldiri_zamani"] = null
+		var adim: float = m.YURUME_HIZ / 60.0
+		var bir_kare_once: Quaternion = Quaternion()
+		for kare in 30:
+			o.position += Vector3(0.0, 0.0, -adim)
+			m._process(1.0 / 60.0)
+			if kare == 19:
+				bir_kare_once = iskelet.get_bone_pose_rotation(bacak)
+		var yuru_aci: float = bir_kare_once.angle_to(iskelet.get_bone_pose_rotation(bacak))
+		_esit_dogrula(v, [String(ap.current_animation), bacak >= 0, yuru_aci > 0.01], ["yuru", true, true])
+	# Saldırı sonrası yürüyüş (ayrı vaka)
+	v = "O8d_SALDIRI_SONRASI_YURUME"
+	if _vaka_sec():
+		if not m.oyuncular.has(1):
+			m._oyuncu_ekle(1)
+		var o: Node3D = m.oyuncular[1]
+		var ap: AnimationPlayer = o.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		var adim: float = m.YURUME_HIZ / 60.0
+		m._durum(1)["son_saldiri_turu"] = "normal"
+		m._durum(1)["son_saldiri_zamani"] = m._simdi()
+		m._process(1.0 / 60.0)
+		m.zaman_kaydirma += m.OYUNCU_SALDIRI_GOSTERIM_SN + 0.5
+		m._durum(1)["son_saldiri_zamani"] = null
+		for kare in 20:
+			o.position += Vector3(0.0, 0.0, -adim)
+			m._process(1.0 / 60.0)
+		_esit_dogrula(v, [String(ap.current_animation), snappedf(ap.speed_scale, 0.01)], ["yuru", 1.0])
+
+	v = "O9_GERCEK_GIRDIYLE_YURUME_ANIMASYONU"
+	if _vaka_sec():
+		if not m.oyuncular.has(1):
+			m._oyuncu_ekle(1)
+		var o: Node3D = m.oyuncular[1]
+		var ap: AnimationPlayer = o.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		var iskelet: Skeleton3D = o.find_child("Skeleton3D", true, false) as Skeleton3D
+		var bacak: int = _t1_bacak_bul(iskelet)
+		m._durum(1)["son_saldiri_zamani"] = null
+		Input.action_press("ileri")
+		var once: Quaternion = iskelet.get_bone_pose_rotation(bacak)
+		for _kare in 60:
+			m._process(1.0 / 60.0)
+		Input.action_release("ileri")
+		var sonra: Quaternion = iskelet.get_bone_pose_rotation(bacak)
+		_esit_dogrula(v, [String(ap.current_animation), bacak >= 0, once.angle_to(sonra) > 0.01], ["yuru", true, true])
+
+	v = "O11_IDLE_YURU_BLEND_HIPS_YAW_ON_DERECE_ALTI"
+	if _vaka_sec():
+		if not m.oyuncular.has(1):
+			m._oyuncu_ekle(1)
+		var o: Node3D = m.oyuncular[1]
+		var ap: AnimationPlayer = o.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		var iskelet: Skeleton3D = o.find_child("Skeleton3D", true, false) as Skeleton3D
+		var hips: int = -1
+		for ad in ["mixamorig:Hips", "mixamorig_Hips", "Hips"]:
+			var aday: int = iskelet.find_bone(ad)
+			if aday >= 0:
+				hips = aday
+				break
+		ap.play("idle", 0.0)
+		ap.advance(0.25)
+		var onceki_q: Quaternion = iskelet.get_bone_global_pose(hips).basis.get_rotation_quaternion() if hips >= 0 else Quaternion.IDENTITY
+		var en_buyuk_adim: float = 0.0
+		ap.play("yuru", m.OYUNCU_ANIM_BLEND)
+		for _kare in 12:
+			ap.advance(1.0 / 60.0)
+			var q: Quaternion = iskelet.get_bone_global_pose(hips).basis.get_rotation_quaternion() if hips >= 0 else Quaternion.IDENTITY
+			var fark_q: Quaternion = onceki_q.inverse() * q
+			var yaw_adimi: float = 2.0 * atan2(fark_q.y, fark_q.w)
+			en_buyuk_adim = maxf(en_buyuk_adim, absf(wrapf(yaw_adimi, -PI, PI)))
+			onceki_q = q
+		_esit_dogrula(v, [hips >= 0, rad_to_deg(en_buyuk_adim) <= 10.0], [true, true])
+
+	v = "O12_SALDIRI_CUBUGU_GORUNUR"
+	if _vaka_sec():
+		_esit_dogrula(v, [m.stamina_bar != null, m.stamina_bar.visible, m.stamina_bar.name], [true, true, &"SaldiriBar"])
+
+	v = "O5_SALDIRI_HER_KABULDE_BASTAN_BASLAR"
+	if _vaka_sec():
+		var ap: AnimationPlayer = m.oyuncular[1].find_child("AnimationPlayer", true, false) as AnimationPlayer
+		m._durum(1)["son_saldiri_turu"] = "normal"
+		m._durum(1)["son_saldiri_zamani"] = m._simdi()
+		m._animasyon(1, 0.3)
+		var ilerlemis: float = ap.current_animation_position
+		m.zaman_kaydirma += m.OYUNCU_SALDIRI_GOSTERIM_SN
+		m._durum(1)["son_saldiri_zamani"] = m._simdi()
+		m._animasyon(1, 0.0)
+		_esit_dogrula(v, [ilerlemis > 0.0, ap.current_animation_position <= 0.01], [true, true])
+
+	# Uyarlandı: O12 kullanıcı kararı; 10 altında saldırı yok.
+	v = "O12_STAMINA_YETERSIZSE_SALDIRI_YOK"
+	if _vaka_sec():
+		var st: Dictionary = m._durum(1)
+		st.stamina = 9.0
+		st.son_saldiri_zamani = null
+		m._dovus_istek("normal")
+		_esit_dogrula(v, [st.son_saldiri_zamani, float(st.stamina)], [null, 9.0])
+
+	v = "O5_VURUS_ANINDA_BIR_KEZ_HASAR"
+	if _vaka_sec():
+		m.sunucu_dusman[905] = {"pos": Vector3(0, 0, -1.5), "tip": 0, "can": 50}
+		var st: Dictionary = m._durum(1)
+		st.stamina = 100.0
+		st.son_normal = -INF
+		m._dovus_istek("normal")
+		m.zaman_kaydirma += m.TEMAS_SURE + 0.05
+		m._dovus_adim(m.TEMAS_SURE + 0.05)
+		m._dovus_adim(m.TEMAS_SURE)
+		_esit_dogrula(v, [m.sunucu_dusman[905].can, float(st.stamina)], [25, 90.0])
 	m.free()
+
+
+func _ses_testleri() -> void:
+	var s = load("res://ses.gd").new()
+	root.add_child(s)
+	if s.ortam != null:
+		s.ortam.stop()
+	var olaylar := ["kilic_savur", "kilic_isabet", "yaratik_isirik", "yaratik_fark_etti", "yaratik_hirilti", "yaratik_olum", "oyuncu_olum", "ayak_tas"]
+	if _vaka_sec():
+		var hepsi_var := true
+		for olay in olaylar:
+			hepsi_var = hepsi_var and not (s.varyantlar.get(olay, []) as Array).is_empty()
+		_esit_dogrula("S1_TUM_OLAYLAR_YUKLENIR", hepsi_var, true)
+	if _vaka_sec():
+		s.oynat("kilic_isabet")
+		var ilk: int = int(s.son_varyant["kilic_isabet"])
+		s.oynat("kilic_isabet")
+		_esit_dogrula("S1_ARKA_ARKAYA_AYNI_VARYANT_YOK", int(s.son_varyant["kilic_isabet"]) != ilk, true)
+	if _vaka_sec():
+		for i in 40:
+			s.oynat("kilic_savur", Vector3(i, 0, 0))
+		_esit_dogrula("S1_HAVUZ_24_ILE_SINIRLI", s.havuz.size(), 24)
+	if _vaka_sec():
+		s.varyantlar["oyuncu_olum"] = s.varyantlar["kilic_savur"]
+		s.bir_kez_oynat("oyuncu_olum", "oyuncu_olum")
+		s.bir_kez_oynat("oyuncu_olum", "oyuncu_olum")
+		_esit_dogrula("S1_OYUNCU_OLUM_BIR_KEZ", int(s.calim_sayilari.get("oyuncu_olum", 0)), 1)
+	if _vaka_sec():
+		var once: int = int(s.calim_sayilari.get("ayak_tas", 0))
+		s.oyuncu_adimi(1, false, false, Vector3.ZERO, 1.0)
+		_esit_dogrula("S1_DURURKEN_ADIM_YOK", int(s.calim_sayilari.get("ayak_tas", 0)), once)
+	if _vaka_sec():
+		_esit_dogrula("S1_EKSIK_SES_SESSIZ_GECER", s.oynat("olmayan_olay"), false)
+	root.remove_child(s)
+	s.free()
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		var ms = load("res://ses.gd").new()
+		m.add_child(ms)
+		m.ses = ms
+		m.dovus_durumu_al({"peer_id": 1, "olu": true})
+		m.ses_goster(9001, "oyuncu_olum", Vector3(99.0, 0.0, 0.0))
+		m.dovus_durumu_al({"peer_id": 1, "olu": false})
+		m.dovus_durumu_al({"peer_id": 1, "olu": true})
+		m.ses_goster(9002, "oyuncu_olum", Vector3(99.0, 0.0, 0.0))
+		_esit_dogrula("S1C_ISTEMCI_IKI_OLUM_IKI_SES", int(ms.calim_sayilari.get("oyuncu_olum", 0)), 2)
+		m.free()
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		var ms = load("res://ses.gd").new()
+		m.add_child(ms)
+		m.ses = ms
+		m.dovus_durumu_al({"peer_id": 1, "olu": true})
+		m.ses_goster(9011, "oyuncu_olum", Vector3.ZERO)
+		var once: int = int(ms.calim_sayilari.get("oyuncu_olum", 0))
+		m.dovus_durumu_al({"peer_id": 1, "olu": true})
+		m.ses_goster(9011, "oyuncu_olum", Vector3.ZERO)
+		_esit_dogrula("S1C_TEKRAR_DURUM_EK_SES_YOK", int(ms.calim_sayilari.get("oyuncu_olum", 0)), once)
+		m.free()
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		var ms = load("res://ses.gd").new()
+		m.add_child(ms)
+		m.ses = ms
+		m.oyuncular[1].position = Vector3(4.0, 0.0, 7.0)
+		m.ses_goster(9021, "oyuncu_olum", Vector3(99.0, 0.0, 0.0))
+		var oynatici: AudioStreamPlayer3D = ms.havuz[0]
+		_esit_dogrula("S1C_OLUM_SESI_YEREL_KONUM", oynatici.position, Vector3(4.0, 0.0, 7.0))
+		m.free()
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		var ms = load("res://ses.gd").new()
+		m.add_child(ms)
+		m.ses = ms
+		seed(741852)
+		var beklenen: float = randf()
+		seed(741852)
+		m._ses_yayinla("kilic_savur", Vector3.ZERO)
+		m.sunucu_dusman[77] = {"pos": Vector3(8.0, 0.0, 8.0), "tip": 0, "can": float(m.DUSMAN_CAN)}
+		m._sunucu_adim(0.01)
+		var gercek: float = randf()
+		_esit_dogrula("S1C_SES_GLOBAL_RNGYI_DEGISTIRMEZ", gercek, beklenen)
+		m.free()
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		var ms = load("res://ses.gd").new()
+		m.add_child(ms)
+		m.ses = ms
+		var o: Node3D = m.oyuncular[1]
+		o.position = Vector3(1.0, 0.0, 0.0)
+		m._animasyon(1, 0.5)
+		var yururken: int = int(ms.calim_sayilari.get("ayak_tas", 0))
+		m._durum(1)["olu"] = true
+		o.position = Vector3(2.0, 0.0, 0.0)
+		m._animasyon(1, 0.5)
+		_esit_dogrula("S1C_OLUYKEN_ADIM_YOK", [yururken, int(ms.calim_sayilari.get("ayak_tas", 0))], [1, 1])
+		m.free()
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		var ms = load("res://ses.gd").new()
+		m.add_child(ms)
+		m.ses = ms
+		for i in 5:
+			m._ses_yayinla("yaratik_hirilti", Vector3(float(i), 0.0, 0.0))
+		_esit_dogrula("S1C_HIRILTI_EN_COK_UC", [int(ms.calim_sayilari.get("yaratik_hirilti", 0)), ms.etkin_sayisi("yaratik_hirilti")], [3, 3])
+		m.free()
+
+	if _vaka_sec():
+		var h = load("res://ses.gd").new()
+		root.add_child(h)
+		for i in 3:
+			h.oynat("yaratik_hirilti")
+		var dolu_iken: bool = h.oynat("yaratik_hirilti")
+		h.zamani_ilerlet(60.0)
+		var sure_sonra: bool = h.oynat("yaratik_hirilti")
+		_esit_dogrula("S1D_HIRILTI_SURE_BITINCE_YENIDEN_CALAR", [dolu_iken, sure_sonra, h.etkin_sayisi("yaratik_hirilti")], [false, true, 1])
+		root.remove_child(h)
+		h.free()
+	if _vaka_sec():
+		var m = _dovus_sahne_kur()
+		var ms = load("res://ses.gd").new()
+		m.add_child(ms)
+		m.ses = ms
+		m.oyuncular[1].position = Vector3(4.0, 0.0, 7.0)
+		m._ses_yayinla("oyuncu_olum", Vector3(99.0, 0.0, 0.0))
+		m._ses_yayinla("oyuncu_olum", Vector3(99.0, 0.0, 0.0))
+		var oynatici: AudioStreamPlayer3D = ms.havuz[0]
+		_esit_dogrula("S1D_TEST_MODU_OLUM_GERCEK_YOL", [int(ms.calim_sayilari.get("oyuncu_olum", 0)), oynatici.position], [1, Vector3(4.0, 0.0, 7.0)])
+		m.free()
+	if _vaka_sec():
+		var adlar := ["ayak_tas_1.wav", "ayak_tas.wav", "a_b_x.wav", "kilic_savur_2.ogg", "ortam_ruzgar_gece.ogg"]
+		var cikti: Array = []
+		for ad in adlar:
+			cikti.append(load("res://ses.gd").olay_adi(ad))
+		_esit_dogrula("S1E_OLAY_ADI_AYIKLAMA", cikti, ["ayak_tas", "", "", "", ""])
+	if _vaka_sec():
+		var t = load("res://ses.gd").new()
+		root.add_child(t)
+		var sayilar: Dictionary = {}
+		for olay in ["kilic_savur", "kilic_isabet", "yaratik_isirik", "yaratik_fark_etti", "yaratik_hirilti", "yaratik_olum", "oyuncu_olum", "ayak_tas"]:
+			sayilar[olay] = (t.varyantlar.get(olay, []) as Array).size()
+		root.remove_child(t)
+		t.free()
+		_esit_dogrula("S1E_LISTE_VARYANT_SAYILARI", sayilar, {"kilic_savur": 1, "kilic_isabet": 4, "yaratik_isirik": 1, "yaratik_fark_etti": 4, "yaratik_hirilti": 5, "yaratik_olum": 3, "oyuncu_olum": 3, "ayak_tas": 4})
+
+func _h0_testleri() -> void:
+	var sahne: PackedScene = load("res://sahneler/ev_sablon.tscn")
+	var ev: Node3D = sahne.instantiate()
+	var cati_gorseli: MeshInstance3D = ev.get_node("Cati/CatiGorseli") as MeshInstance3D
+	var ozgun_malzeme: StandardMaterial3D = StandardMaterial3D.new()
+	cati_gorseli.set_surface_override_material(0, ozgun_malzeme)
+	root.add_child(ev)
+	await process_frame
+	if _vaka_sec():
+		_esit_dogrula("H0_EV_SABLONU_YUKLENIR", [ev.name, ev.has_node("Govde"), ev.has_node("Cati"), ev.has_node("Ic")], [&"Ev", true, true, true])
+	var oyuncu: Node3D = Node3D.new()
+	oyuncu.add_to_group("yerel_oyuncu")
+	ev.add_child(oyuncu)
+	if _vaka_sec():
+		ev.call("_govde_girdi", oyuncu)
+		await create_timer(0.35).timeout
+		var cati: MeshInstance3D = ev.get_node("Cati/CatiGorseli") as MeshInstance3D
+		var malzeme: StandardMaterial3D = cati.get_active_material(0) as StandardMaterial3D
+		_esit_dogrula("H0_CATI_GIRINCE_SOLDUR", [malzeme.albedo_color.a <= 0.05, cati.visible], [true, false])
+	if _vaka_sec():
+		ev.call("_govde_girdi", oyuncu)
+		await create_timer(0.35).timeout
+		ev.call("_govde_cikti", oyuncu)
+		await create_timer(0.35).timeout
+		var cati: MeshInstance3D = ev.get_node("Cati/CatiGorseli") as MeshInstance3D
+		var malzeme: StandardMaterial3D = cati.get_active_material(0) as StandardMaterial3D
+		_esit_dogrula("H0_CATI_CIKINCA_GORUNUR", [malzeme.albedo_color.a >= 0.95, cati.visible], [true, true])
+	if _vaka_sec():
+		var ikinci: Node3D = Node3D.new()
+		ikinci.add_to_group("yerel_oyuncu")
+		ev.add_child(ikinci)
+		ev.call("_govde_girdi", oyuncu)
+		ev.call("_govde_girdi", ikinci)
+		ev.call("_govde_cikti", oyuncu)
+		await create_timer(0.35).timeout
+		var cati: MeshInstance3D = ev.get_node("Cati/CatiGorseli") as MeshInstance3D
+		_esit_dogrula("H0_CATI_SON_OYUNCU_CIKANA_KADAR_GIZLI", cati.visible, false)
+		ev.call("_govde_cikti", ikinci)
+		ikinci.queue_free()
+	if _vaka_sec():
+		var yetkili_ama_yerel_degil: Node3D = Node3D.new()
+		ev.add_child(yetkili_ama_yerel_degil)
+		ev.call("_govde_girdi", yetkili_ama_yerel_degil)
+		_esit_dogrula("H0_YALNIZ_ACIK_YEREL_OYUNCU_TETIKLER", ev.get("_iceridekiler").is_empty(), true)
+		yetkili_ama_yerel_degil.queue_free()
+	if _vaka_sec():
+		var on_sol: CollisionShape3D = ev.get_node("Govde/OnDuvarSolCarpisma") as CollisionShape3D
+		var on_sag: CollisionShape3D = ev.get_node("Govde/OnDuvarSagCarpisma") as CollisionShape3D
+		var kapi_yarim: float = minf(absf(on_sol.position.x) - (on_sol.shape as BoxShape3D).size.x * 0.5, absf(on_sag.position.x) - (on_sag.shape as BoxShape3D).size.x * 0.5)
+		_esit_dogrula("H0_EV_KAPI_BOSLUGU_VAR", [kapi_yarim >= 0.65, ev.get_node_or_null("Govde/CollisionShape3D") == null], [true, true])
+	root.remove_child(ev)
+	if _vaka_sec():
+		_esit_dogrula("H0_CATI_CIKISTA_OZGUN_MALZEME_GERI_GELIR", cati_gorseli.get_surface_override_material(0) == ozgun_malzeme, true)
+	ev.free()

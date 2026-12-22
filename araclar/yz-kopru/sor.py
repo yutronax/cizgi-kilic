@@ -18,6 +18,12 @@ ADRES = "http://127.0.0.1:8766"
 EK_BOYUT_SINIRI = 5 * 1024 * 1024
 
 
+def proje_koku():
+    sonuc = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=Path.cwd(),
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+    return Path(sonuc.stdout.strip()).resolve() if sonuc.returncode == 0 else KOK
+
+
 def ekleri_oku(yollar):
     ekler = []
     for ham_yol in yollar:
@@ -43,6 +49,14 @@ def istek(yol, anahtar, veri=None):
     req = Request(ADRES + yol, data=govde, headers={"X-Kopru": anahtar, "Content-Type": "application/json"})
     with urlopen(req, timeout=3) as cevap:
         return cevap.status, cevap.read()
+
+
+def http_hatasi(hata):
+    try:
+        veri = json.loads(hata.read().decode("utf-8", "replace"))
+        return ": ".join(str(veri[k]) for k in ("kod", "hata") if veri.get(k)) or str(hata)
+    except (ValueError, UnicodeDecodeError, json.JSONDecodeError):
+        return str(hata)
 
 
 def sunucu_hazirla():
@@ -80,9 +94,10 @@ def main():
     parser.add_argument("-o", "--cikti")
     parser.add_argument("--sure", type=int, default=600)
     args = parser.parse_args()
+    kok = proje_koku()
     metin = args.metin if args.metin is not None else Path(args.dosya).read_text(encoding="utf-8")
     soru_id = uuid.uuid4().hex
-    hedef = Path(args.cikti) if args.cikti else KOK / "artifacts" / "web-cevap" / f"{soru_id}.md"
+    hedef = Path(args.cikti) if args.cikti else kok / "artifacts" / "web-cevap" / f"{soru_id}.md"
     if not hedef.is_absolute():
         hedef = Path.cwd() / hedef
     hedef = hedef.resolve()
@@ -91,8 +106,11 @@ def main():
         ilk_imza = dosya_imzasi(hedef)
         ekler = ekleri_oku(args.ek)
         anahtar = sunucu_hazirla()
-        istek("/soru", anahtar, {"site": args.site, "metin": metin, "id": soru_id, "cikti": str(hedef), "ekler": ekler})
-    except (OSError, ValueError, RuntimeError, HTTPError, URLError, TimeoutError) as hata:
+        istek("/soru", anahtar, {"site": args.site, "metin": metin, "id": soru_id, "cikti": str(hedef), "kok": str(kok), "ekler": ekler})
+    except HTTPError as hata:
+        print(f"HATA: {http_hatasi(hata)}", file=sys.stderr)
+        return 2
+    except (OSError, ValueError, RuntimeError, URLError, TimeoutError) as hata:
         print(f"HATA: {hata}", file=sys.stderr)
         return 2
     son = time.monotonic() + args.sure

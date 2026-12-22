@@ -1,0 +1,7 @@
+WEB_TARAMA: artifacts/yaratik-dovus/tarama-harita.md
+
+# O5: kamera sabit, saldırı animasyonu her basışta, saldırı staminası (kullanıcı oynadı)
+1. **Kamera dönmesin:** oyuncu yön değiştirince kamera da dönüyor. Kamera dünya yönünde sabit kalsın (yalnız oyuncuyu konum olarak takip eder, dönüşü takip etmez). Yalnız oyuncu modeli hareket yönüne döner. WASD dünya eksenlerine göre olsun (W = ekranda yukarı).
+2. **Saldırı her basışta oynamıyor:** saldırı tuşuna basınca saldırı animasyonu güvenilir şekilde baştan başlamalı (aynı animasyon tekrar seçildiğinde de `play` + `seek(0)`/`stop` ile yeniden başlat). Saldırı animasyonu bitene kadar başka animasyon (yürü/koş) onu ezmesin; hareket varsa üst gövde/kök ayrımı gerekmez, animasyon bitince yürüye dönsün.
+3. **Saldırı staminası:** oyuncuya stamina (ör. 100) ekle; her saldırı stamina harcar (ör. 25), saniyede ~20 dolar, saldırı sırasında dolmaz. Stamina yetmiyorsa saldırı başlamaz (animasyon da oynamaz). Hasar ve vuruş zamanı animasyonla tutarlı: hasar animasyonun vuruş karesinde verilir (yaratıktaki F2.29 desenine bak), animasyon bitmeden yeni saldırı başlamaz (bekleme = animasyon süresi). Ekranda stamina çubuğu (can çubuğunun altında). Ağ: host yetkili, istemciye stamina senkronu.
+Testler: art arda iki saldırı basışı → ikincisi ilk animasyon bitmeden başlamaz, bitince başlar; stamina yetersizken saldırı yok; kamera yönü oyuncu dönünce değişmez; hasar vuruş anında bir kez. Eski testleri gevşetme. Kısa rapor.

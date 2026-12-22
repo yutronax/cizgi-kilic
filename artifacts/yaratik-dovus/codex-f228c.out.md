@@ -1,0 +1,4 @@
+- `ortak.js` + `gemini.js`: Gemini bitiş algılama açıkça 3 sn sabitliğe bağlandı — 33 test.
+- `test_uzanti.py`: Bitiş koşulu regresyon testi güncellendi — 33/33 geçti.
+- `DURUM.md`: Görev panosu, yanlış alarm gerekçesi ve günlük güncellendi — F2.28.1 açık.
+- Godot testleri Windows çalıştırıcı bağlantı hatası nedeniyle çalıştırılamadı.

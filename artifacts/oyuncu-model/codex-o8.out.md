@@ -1,0 +1,5 @@
+- `godot/main.gd` — merkezleme, arkadan kamera, bakış yönlü hareket, 1,6× saldırı — 3 vaka.
+- `godot/dovus.gd` — 0,375 sn vuruş, 2,0625 sn bekleme — 3 vaka.
+- `godot/tests/calistir.gd` — O6/O7 beklentileri O8’e uyarlandı — 3 vaka.
+- `DURUM.md` — O8 görev panosu ve günlük güncellendi — 0 vaka.
+- Test çalıştırılamadı: Godot yürütücüsüne sandbox erişimi reddedildi.

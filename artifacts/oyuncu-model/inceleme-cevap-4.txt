@@ -1,0 +1,10 @@
+
+[CİDDİ] godot/dovus.gd:8-12,87 — O10 dönüş hatasının düzeltilmesiyle ilgisiz olarak normal saldırı bekleme süresi 0,55 saniyeden 2,0625 saniyeye, hiper saldırı bekleme süresi 0,35 saniyeden 0,9 saniyeye çıkarılmış — Görev dışı dövüş mekanikleri değişikliklerini O10 diff'inden ayır.
+[CİDDİ] godot/dovus.gd:87-89 — Normal saldırıya önceden bulunmayan 25 stamina zorunluluğu eklenmiş; mevcut saldırı davranışı değiştirilmiş — O10 kapsamında önceki stamina kurallarını koru.
+
+İnceleme kısıtı: main.gd ve tests/calistir.gd diff'leri kırpılmış. Altı bas-bırak döngüsünün gerçek işlem akışında sınandığı, kare başına dönüş sınırının korunduğu ve yerel yaw için tek yazıcı şartının sağlandığı doğrulanamıyor. Test ve video sonuçları da pakette bulunmuyor.
+ENGEL: VAR
+KARAR: RED
+
+ENGEL: VAR
+KARAR: RED
