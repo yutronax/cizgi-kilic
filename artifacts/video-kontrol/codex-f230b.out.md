@@ -1,0 +1,4 @@
+- `godot/tests/calistir.gd` — CİDDİ görünürlük testi merkezlendi; 22 vaka korundu.
+- `godot/main.gd` — ORTA toleranslar eşitlendi; daire 128 segmente çıkarıldı; 22 vaka.
+- `godot/tests/calistir.gd` — KÜÇÜK erişilemez eski bloklar davranışı etkilemediğinden bırakıldı; 22 vaka.
+- `DURUM.md` — F2.30 panosu ve günlük güncellendi; Godot testi sandbox erişim engeline takıldı.

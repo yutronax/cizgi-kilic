@@ -5,6 +5,7 @@ extends Node3D
 
 const PORT := 7777
 const MAX_OYUNCU := 4
+const DOVUS := preload("res://dovus.gd")
 
 # Hareket
 const YURUME_HIZ := 5.0
@@ -31,13 +32,15 @@ const YAKIN_HIS := 1.5                # arkadan yaklaşanı bu mesafede hisseder
 # Kamera: oyuncunun arkasından ve yukarısından takip eder (~45°)
 const KAMERA_UZAKLIK := Vector3(0, 7.5, 7.5)
 const KAMERA_YUMUSAKLIK := 6.0
+const KAMERA_FARE_HASSASIYETI := 0.003
 const ARENA_APOTEM := 11.0
 
 const MENU_KONUM := Vector2(740.0, 280.0)    # Host/Katıl menüsü: slot sütununun sağında (çakışma yok)
 const MENU_BOYUT := Vector2(200.0, 140.0)
-const TEMAS_SURE := 0.15              # normal saldırının temas (hasar) anı ve savur süresi (sn)
-const NORMAL_BEKLEME := 0.55          # normal saldırılar arası bekleme (ATDD AC-1)
-const HIPER_BEKLEME := 0.35           # hiper saldırılar arası bekleme
+const OYUNCU_SALDIRI_HIZI := DOVUS.NORMAL_SALDIRI_HIZI
+const TEMAS_SURE := DOVUS.NORMAL_VURUS_SN
+const NORMAL_BEKLEME := DOVUS.NORMAL_BEKLEME_SN
+const HIPER_BEKLEME := DOVUS.NORMAL_BEKLEME_SN
 const KUYRUK_BOYUT := 2               # girdi kuyruğu kapasitesi: 1 aktif + 2 bekleyen; fazlası "henüz değil"
 const YAW_YAYIN_ARALIK := 0.05       # host'un kabul ettiği yaw güncelleme aralığı (20 Hz)
 const KOSU_BILDIRIM := 0.25           # koşu durumu periyodik bildirim aralığı (sn)
@@ -48,6 +51,7 @@ const TRAIL_OMUR := 0.25              # kılıç izi ömrü (sn)
 const SAVUR_SURE := TEMAS_SURE
 const CIFT_TIK_SURE := 0.25           # çift sol tık penceresi (sn)
 const HIPER_MALIYET := 20.0           # hiper stamina maliyeti (ATDD AC-2)
+const NORMAL_MALIYET := 10.0
 const HIPER_ESIK := 50.0              # hiper için gereken minimum stamina (ATDD AC-2: > 50)
 const DUSMAN_CAN := 50                # düşman canı (normal 25 + iki vuruş; hiper 40)
 const YARATIK_YENILENME_HIZI := float(DUSMAN_CAN) * 0.08
@@ -56,7 +60,6 @@ const KORUMA_MENZILI := 8.0             # yaralı dost bu mesafe içindeyse koru
 const YARALI_ESIK := 0.35               # can oranı bu değerin altındaysa yaralı sayılır
 const NORMAL_MENZIL := 2.2            # normal/hiper menzil (ATDD)
 const NORMAL_ACI := 100.0             # normal/hiper yay toplam açısı (ATDD)
-const DOVUS := preload("res://dovus.gd")
 const EVREN_KOMUTAN := preload("res://ai/evren_komutan.gd")  # host-only LLM komutan; anahtar yoksa devre dışı
 const YARATIK_AJAN := preload("res://ai/yaratik_ajan.gd")  # yaratık zihni (host-only); planner kapalıysa kullanılmaz
 const CEL_SHADER := preload("res://shaders/cel-shader-base.gdshader")
@@ -81,13 +84,19 @@ const YARATIK_VURUS_MENZIL_M := 1.5
 const YARATIK_GERI_SEKME_M := 0.6
 const YARATIK_MODEL_YOLU := "res://assets/yaratik_samuray.glb"
 const OYUNCU_MODEL_YOLU := "res://assets/oyuncu_samuray.glb"
-const OYUNCU_ANIM_BLEND := 0.15
-const OYUNCU_SALDIRI_GOSTERIM_SN := 0.9
+const OYUNCU_ANIM_BLEND := 0.09
+const OYUNCU_SALDIRI_GOSTERIM_SN := DOVUS.NORMAL_SALDIRI_SURE_SN
+const OYUNCU_YENIDEN_DOGMA_SN := 5.0
 const YARATIK_MODEL_BOY_OLCEGI := 1.8
 const YARATIK_ANIM_BLEND := 0.15
 const YARATIK_DURMA_ESIK_SN := 0.15
 const YARATIK_TIP_TON_ORANI := 0.22
 const YARATIK_DONUS_HIZI := 10.0
+const OYUNCU_DONUS_HIZI := 10.0
+const OYUNCU_SALDIRI_DONUS_CARPANI := 0.5
+const OYUNCU_MODEL_YAW_OFSETI := PI
+const KILIC_YEREL_KONUM := Vector3(0.0, 0.0, 0.08)
+const KILIC_YEREL_DONUS := Vector3(90.0, 0.0, 0.0)
 const KUSATMA_ADAY_SAYISI := 72
 const KUSATMA_HALKA_ARALIGI := 0.75
 const DUSUNCE_ETIKETLERI := {
@@ -145,6 +154,8 @@ var dalga_toplam := 0                       # komutan özeti: önceki dalganın 
 var saldiri_zamanlari: Array[float] = []    # komutan özeti: son kabul edilen saldırıların sınırlı zaman tamponu
 var gecen_sure := 0.0
 var takim_can := 10
+var oyuncular_olu := false
+var yeniden_dogma_kalan := 0.0
 var skor := 0
 
 var atilma_kalan := 0.0
@@ -152,12 +163,15 @@ var atilma_bekleme := 0.0
 var atilma_yon := Vector3.ZERO
 
 var kamera: Camera3D
+var kamera_orbit_yaw := 0.0
 var bilgi: Label
 var menu: VBoxContainer
 var ip_kutu: LineEdit
 var demo_sayac := -1.0       # --demo: otomatik dövüş döngüsü (test için)
+var demo_hareket_zamani := 0.0
 var demo_adim := 0
 var zaman_kaydirma := 0.0               # test seam: sahte saat ofseti
+var zaman_dondurulmus := false          # test seam: true ise saat duvar saatinden bağımsız, yalnız zaman_kaydirma'dır
 var girdi_kuyrugu: Array = []
 var son_baslangic := -INF
 var son_hiper_zamani := -INF
@@ -233,13 +247,19 @@ var normal_bekliyor := false            # tek tık normal saldırıyı çift tı
 var blok_basili := false                # sağ tık basılı mı
 var stamina_bar: ProgressBar
 var stamina_yazi: Label
+var can_bar: ProgressBar
+var can_yazi: Label
 var blok_yazi: Label
+var ses: Node
+var ses_rastgele: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
 # Uyarlandı: YOK — glue: çizgi düğümünün mesh ve materyal referanslarını kapanışta bırakabilmek için düğümü kaydeder
 func _ready() -> void:
 	if test_modu:
 		return
+	ses = preload("res://ses.gd").new()
+	add_child(ses)
 	var arg: Array = OS.get_cmdline_user_args()
 	var gorsel_bayraklari: Dictionary = _gorsel_bayraklari_oku(OS.get_cmdline_user_args())
 	duz_gorsel = gorsel_bayraklari.duz_gorsel
@@ -601,16 +621,35 @@ func _arayuz() -> void:
 	katil.text = "Katıl"
 	katil.pressed.connect(_katil)
 	menu.add_child(katil)
+	can_bar = ProgressBar.new()
+	can_bar.name = "CanBar"
+	can_bar.position = Vector2(16, 60)
+	can_bar.size = Vector2(240, 18)
+	can_bar.max_value = 10.0
+	can_bar.show_percentage = false
+	var can_dolgu := StyleBoxFlat.new()
+	can_dolgu.bg_color = Color("b74343")
+	can_bar.add_theme_stylebox_override("fill", can_dolgu)
+	ui.add_child(can_bar)
+	can_yazi = Label.new()
+	can_yazi.position = Vector2(266, 56)
+	ui.add_child(can_yazi)
 	stamina_bar = ProgressBar.new()
-	stamina_bar.position = Vector2(16, 60)
+	stamina_bar.name = "SaldiriBar"
+	stamina_bar.position = Vector2(16, 84)
 	stamina_bar.size = Vector2(240, 18)
 	stamina_bar.max_value = 100.0
+	stamina_bar.show_percentage = false
+	var saldiri_dolgu := StyleBoxFlat.new()
+	saldiri_dolgu.bg_color = Color("d58b35")
+	stamina_bar.add_theme_stylebox_override("fill", saldiri_dolgu)
+	stamina_bar.visible = true
 	ui.add_child(stamina_bar)
 	stamina_yazi = Label.new()
-	stamina_yazi.position = Vector2(266, 56)
+	stamina_yazi.position = Vector2(266, 80)
 	ui.add_child(stamina_yazi)
 	blok_yazi = Label.new()
-	blok_yazi.position = Vector2(16, 84)
+	blok_yazi.position = Vector2(16, 108)
 	ui.add_child(blok_yazi)
 
 
@@ -729,17 +768,24 @@ func _gorsel_rpc_iste_uygula(olay: String, gonderen: int, event_id: int, konum: 
 func _oyuncu_ekle(id: int) -> void:
 	if oyuncular.has(id):
 		return
-	var o: Node3D = oyuncu_sahne.instantiate()
+	var o: Node3D = Node3D.new()
+	o.name = "Oyuncu%d" % id
+	var model: Node3D = oyuncu_sahne.instantiate()
+	model.name = "Gorsel"
+	model.rotation.y = OYUNCU_MODEL_YAW_OFSETI
+	o.add_child(model)
 	var oyuncu_renkleri: Array = _oyuncu_renkleri()
 	var takim_rengi: Color = oyuncu_renkleri[oyuncular.size() % oyuncu_renkleri.size()]
-	var oynatici: AnimationPlayer = o.find_child("AnimationPlayer", true, false) as AnimationPlayer
-	var iskelet: Skeleton3D = o.find_child("Skeleton3D", true, false) as Skeleton3D
+	var oynatici: AnimationPlayer = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	var iskelet: Skeleton3D = model.find_child("Skeleton3D", true, false) as Skeleton3D
+	_oyuncu_modelini_yatay_merkezle(model, iskelet)
 	if oynatici != null:
+		_oyuncu_hips_quaternion_surekliligi(oynatici)
 		oynatici.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
-		_asset_cel_uygula(o, takim_rengi)
+		_asset_cel_uygula(model, takim_rengi)
 	else:
-		_boya(o, takim_rengi)
-	_oyuncu_kilic_bagla(o, iskelet)
+		_boya(model, takim_rengi)
+	_oyuncu_kilic_bagla(model, iskelet)
 	o.position = Vector3(randf_range(-2, 2), 0, randf_range(-2, 2))
 	add_child(o)
 	oyuncular[id] = o
@@ -749,6 +795,26 @@ func _oyuncu_ekle(id: int) -> void:
 	}
 	if multiplayer.multiplayer_peer and id == multiplayer.get_unique_id():
 		o.add_child(_gorus_konisi(o))
+
+
+func _oyuncu_modelini_yatay_merkezle(model: Node3D, iskelet: Skeleton3D) -> void:
+	if model == null or iskelet == null:
+		return
+	var kalca_index: int = -1
+	for ad in ["mixamorig:Hips", "Hips", "mixamorig_Hips"]:
+		kalca_index = iskelet.find_bone(ad)
+		if kalca_index >= 0:
+			break
+	if kalca_index < 0:
+		return
+	var merkez: Vector3 = iskelet.get_bone_global_rest(kalca_index).origin
+	var dugum: Node3D = iskelet
+	while dugum != null and dugum != model:
+		merkez = dugum.transform * merkez
+		dugum = dugum.get_parent() as Node3D
+	if dugum != model:
+		return
+	model.position -= model.basis * Vector3(merkez.x, 0.0, merkez.z)
 
 
 # Uyarlandı: YOK — glue: oyuncu düğümünü ve A2 uzak hedef kaydını temizler
@@ -997,42 +1063,74 @@ func _oyuncu_kilic_bagla(o: Node3D, iskelet: Skeleton3D) -> void:
 	bag.bone_name = iskelet.get_bone_name(kemik)
 	iskelet.add_child(bag)
 	var k: Node3D = katana_sahne.instantiate()
-	k.rotation_degrees.x = -90.0
+	k.position = KILIC_YEREL_KONUM
+	k.rotation_degrees = KILIC_YEREL_DONUS
 	bag.add_child(k)
 
 
-func _oyuncu_animasyon_oynat(id: int, ad: String, dongu: bool, hiz: float = 1.0) -> void:
+func _oyuncu_hips_quaternion_surekliligi(oynatici: AnimationPlayer) -> void:
+	var onceki: Quaternion = Quaternion.IDENTITY
+	var onceki_var: bool = false
+	var hareket_referansi: Quaternion = Quaternion.IDENTITY
+	var referans_var: bool = false
+	if oynatici.has_animation("idle"):
+		var idle: Animation = oynatici.get_animation("idle")
+		for iz in idle.get_track_count():
+			if idle.track_get_type(iz) == Animation.TYPE_ROTATION_3D and "Hips" in String(idle.track_get_path(iz)) and idle.track_get_key_count(iz) > 0:
+				hareket_referansi = idle.track_get_key_value(iz, 0)
+				referans_var = true
+				break
+	for ad in oynatici.get_animation_list():
+		var klip: Animation = oynatici.get_animation(ad)
+		for iz in klip.get_track_count():
+			if klip.track_get_type(iz) != Animation.TYPE_ROTATION_3D or not "Hips" in String(klip.track_get_path(iz)):
+				continue
+			for anahtar in klip.track_get_key_count(iz):
+				var q: Quaternion = klip.track_get_key_value(iz, anahtar)
+				if referans_var and ad in [&"idle", &"yuru", &"kos", &"geri"]:
+					q = hareket_referansi
+					klip.track_set_key_value(iz, anahtar, q)
+				if onceki_var and q.dot(onceki) < 0.0:
+					q = Quaternion(-q.x, -q.y, -q.z, -q.w)
+					klip.track_set_key_value(iz, anahtar, q)
+				onceki = q
+				onceki_var = true
+
+
+func _oyuncu_animasyon_oynat(id: int, ad: String, dongu: bool, hiz: float = 1.0, yeniden_baslat: bool = false) -> void:
 	if not anim.has(id):
 		return
 	var a: Dictionary = anim[id]
 	var oynatici: AnimationPlayer = a.get("oynatici") as AnimationPlayer
 	if oynatici == null or not oynatici.has_animation(ad):
 		return
-	if String(a.get("aktif", "")) == ad and (oynatici.is_playing() or not dongu):
+	if not yeniden_baslat and String(a.get("aktif", "")) == ad and (oynatici.is_playing() or not dongu):
 		oynatici.speed_scale = hiz
 		return
 	var klip: Animation = oynatici.get_animation(ad)
 	klip.loop_mode = Animation.LOOP_LINEAR if dongu else Animation.LOOP_NONE
-	oynatici.play(ad, OYUNCU_ANIM_BLEND, hiz)
+	oynatici.play(ad, OYUNCU_ANIM_BLEND)
+	oynatici.speed_scale = hiz
+	if yeniden_baslat:
+		oynatici.seek(0.0, true)
 	a["aktif"] = ad
 	a["tek_sefer"] = not dongu
 
 
 func _oyuncu_animasyon_sec(id: int, hiz: float, hareket: Vector3) -> String:
 	var d: Dictionary = _durum(id)
-	if takim_can <= 0:
+	if bool(d.get("olu", oyuncular_olu)):
 		return "olum"
 	if bool(d.get("comeliyor", false)):
 		return "comel" if hiz > 0.05 else "comel_idle"
 	if bool(d.get("blok_aktif", false)):
 		return "blok"
-	var son_saldiri_ham = d.get("son_saldiri_zamani", null)
+	var son_saldiri_ham: Variant = d.get("son_saldiri_zamani", null)
 	var son_saldiri: float = float(son_saldiri_ham) if son_saldiri_ham != null else -INF
 	if _simdi() - son_saldiri <= OYUNCU_SALDIRI_GOSTERIM_SN:
-		return "saldir2" if String(d.get("son_saldiri_turu", "")) == "hiper" else "saldir1"
-	if hiz > 0.05:
-		if hareket.dot(_ileri(oyuncular[id])) < -0.01:
-			return "geri"
+		return "saldir1"
+	var yerel_girdi_var: bool = id == _yerel_id() and _yon_girdisi().length_squared() > 0.000001
+	if yerel_girdi_var or hiz > 0.05:
 		return "kos" if bool(d.get("kosuyor", false)) else "yuru"
 	return "yarali_idle" if takim_can <= 3 else "idle"
 
@@ -1042,11 +1140,18 @@ func _animasyon(id: int, dt: float) -> void:
 	var a: Dictionary = anim[id]
 	var hiz: float = (o.position - a.onceki).length() / max(dt, 0.0001)
 	var hareket: Vector3 = o.position - a.onceki
+	if ses != null and not bool(_durum(id).get("olu", false)):
+		ses.oyuncu_adimi(id, hareket.length() > 0.001, bool(_durum(id).get("kosuyor", false)), o.position, dt)
 	a.onceki = o.position
 	var oynatici: AnimationPlayer = a.get("oynatici") as AnimationPlayer
 	if oynatici != null:
 		var secilen: String = _oyuncu_animasyon_sec(id, hiz, hareket)
-		_oyuncu_animasyon_oynat(id, secilen, secilen not in ["saldir1", "saldir2", "olum", "comel"], clampf(hiz / YURUME_HIZ, 0.75, 1.5) if secilen in ["yuru", "geri", "kos"] else 1.0)
+		var saldiri_zamani: float = _zaman_al(_durum(id), "son_saldiri_zamani")
+		var yeniden_baslat: bool = secilen in ["saldir1", "saldir2"] and saldiri_zamani > _zaman_al(a, "son_saldiri_animasyon_zamani")
+		var animasyon_hizi: float = OYUNCU_SALDIRI_HIZI if secilen == "saldir1" else (clampf(hiz / YURUME_HIZ, 0.75, 1.5) if secilen in ["yuru", "geri", "kos"] else 1.0)
+		_oyuncu_animasyon_oynat(id, secilen, secilen not in ["saldir1", "saldir2", "olum", "comel"], animasyon_hizi, yeniden_baslat)
+		if yeniden_baslat:
+			a["son_saldiri_animasyon_zamani"] = saldiri_zamani
 		if dt > 0.0:
 			oynatici.advance(dt)
 		return
@@ -1072,6 +1177,24 @@ func _animasyon(id: int, dt: float) -> void:
 	else:
 		hedef = o.to_global(Vector3(0.7, KESIM_YUKSEKLIK - 0.2, -1.5))   # nöbet duruşu: kılıç önde
 	_kol_ik(o, {"omuz_r": omuz_r, "dirsek_r": dirsek_r}, hedef)
+
+
+func _oyuncu_yonunu_guncelle(id: int, hareket: Vector3, dt: float) -> void:
+	if dt <= 0.0 or not oyuncular.has(id):
+		return
+	var d: Dictionary = _durum(id)
+	var son_saldiri_ham: Variant = d.get("son_saldiri_zamani", null)
+	var saldiriyor: bool = son_saldiri_ham != null and _simdi() - float(son_saldiri_ham) <= OYUNCU_SALDIRI_GOSTERIM_SN
+	var yon: Vector3 = hareket
+	yon.y = 0.0
+	if yon.length_squared() <= 0.000001:
+		return
+	var hedef_yaw: float = atan2(-yon.x, -yon.z)
+	var oyuncu: Node3D = oyuncular[id]
+	var donus_hizi: float = OYUNCU_DONUS_HIZI * (OYUNCU_SALDIRI_DONUS_CARPANI if saldiriyor else 1.0)
+	# En kısa yoldan dönüş: açı farkı sarmalanır; hız sınırı aynı kalır (±π geçişinde uzun yoldan dönme olmaz).
+	var adim: float = clampf(angle_difference(oyuncu.rotation.y, hedef_yaw), -donus_hizi * dt, donus_hizi * dt)
+	oyuncu.rotation.y += adim
 
 
 ## İki kemikli kol: omuz -> dirsek -> (ön kol + kılıç ucu). Kılıç ucu hedefe gider.
@@ -1131,9 +1254,17 @@ func _ileri(o: Node3D) -> Vector3:
 	return f.normalized()
 
 func _yon_girdisi() -> Vector3:
-	return Vector3(
-		int(Input.is_key_pressed(KEY_D)) - int(Input.is_key_pressed(KEY_A)), 0,
-		int(Input.is_key_pressed(KEY_S)) - int(Input.is_key_pressed(KEY_W)))
+	var eksen: Vector2 = Input.get_vector("sol", "sag", "ileri", "geri")
+	var yerel: Vector3 = Vector3(eksen.x, 0.0, eksen.y)
+	return _kamera_yonune_cevir(yerel)
+
+
+func _kamera_ileri() -> Vector3:
+	return Vector3.FORWARD.rotated(Vector3.UP, kamera_orbit_yaw)
+
+
+func _kamera_yonune_cevir(yerel: Vector3) -> Vector3:
+	return yerel.rotated(Vector3.UP, kamera_orbit_yaw)
 
 
 # Uyarlandı: saltmire-juice/addons/saltmire_juice/juice.gd (MIT) — kare sürelerini azaltıp süresi dolan efekt durumunu temizleme kalıbı
@@ -1157,7 +1288,7 @@ func _process(dt: float) -> void:
 	_geri_al_adim(dt)
 	if not multiplayer.is_server():
 		_oyuncu_hedeflerini_uygula(dt)
-	_kosu_gonder(Input.is_key_pressed(KEY_SHIFT) and _yon_girdisi() != Vector3.ZERO)
+	_kosu_gonder(Input.is_action_pressed("kos") and _yon_girdisi() != Vector3.ZERO)
 	if not _bagli():
 		return
 	var id := multiplayer.get_unique_id()
@@ -1171,10 +1302,14 @@ func _process(dt: float) -> void:
 			atilma_kalan -= dt
 			ben.position += atilma_yon * ATILMA_HIZ * dt
 		else:
-			var g := kamera_mantigi.dunya_hareket(_yon_girdisi(), ben.rotation.y)
+			var g: Vector3 = _yon_girdisi()
+			if demo_sayac >= 0.0 and g == Vector3.ZERO:
+				demo_hareket_zamani += dt
+				g = Vector3.FORWARD.rotated(Vector3.UP, demo_hareket_zamani * 0.8)
 			if g != Vector3.ZERO:
-				var hiz := KOSMA_HIZ if Input.is_key_pressed(KEY_SHIFT) else YURUME_HIZ
+				var hiz: float = KOSMA_HIZ if Input.is_action_pressed("kos") else YURUME_HIZ
 				ben.position += g.normalized() * hiz * dt
+				_oyuncu_yonunu_guncelle(id, g, dt)
 		ben.position = ben.position.limit_length(11.0)
 		_hile_isinla_adim(ben, dt)
 		konum.rpc(ben.position, ben.rotation.y)
@@ -1183,7 +1318,8 @@ func _process(dt: float) -> void:
 			_kamera_guncelle(ben, dt)
 		else:
 			var bakis: Vector3 = ben.position + Vector3.UP * 0.8
-			kamera.position = bakis - _ileri(ben) * KAMERA_UZAKLIK.z + Vector3.UP * KAMERA_UZAKLIK.y
+			var ileri: Vector3 = _kamera_ileri()
+			kamera.position = bakis - ileri * KAMERA_UZAKLIK.z + Vector3.UP * KAMERA_UZAKLIK.y
 			kamera.look_at(bakis)
 		_sarsinti_uygula(dt)
 		if demo_sayac >= 0:
@@ -1263,10 +1399,12 @@ func _kamera_guncelle(ben: Node3D, dt: float) -> void:
 	kamera_gecis_sure += dt
 	var ornek: Dictionary = kamera_mantigi.gecis_ornekle(kamera_gecis_baslangici, kamera_hedef, kamera_gecis_sure, kamera_gecis_toplam)
 	var yatay: float = kamera_mantigi.kamera_yatay_uzaklik(ornek.yukseklik, ornek.pitch, bool(hedef.get("kose", false)))
-	var ileri: Vector3 = _ileri(ben)
+	var ileri: Vector3 = _kamera_ileri()
 	var odak_ileri: float = 0.0 if bool(hedef.get("kose", false)) else kamera_mantigi.FOKUS_ILERI
 	var bakis: Vector3 = kamera_mantigi.kadraj_odagi(ben.position) + ileri * odak_ileri
-	kamera.position = kamera_mantigi.kamera_konumu(bakis, ileri, yatay, ornek.yukseklik)
+	var hedef_kamera_konumu: Vector3 = kamera_mantigi.kamera_konumu(bakis, ileri, yatay, ornek.yukseklik)
+	var takip_orani: float = 1.0 - exp(-KAMERA_YUMUSAKLIK * maxf(dt, 0.0))
+	kamera.position = kamera.position.lerp(hedef_kamera_konumu, takip_orani)
 	kamera.fov = ornek.fov
 	kamera.look_at(bakis)
 	_direk_saydamligi(ben.position, dt)
@@ -1336,11 +1474,31 @@ func _sunucu_adim(dt: float) -> void:
 	if not multiplayer.is_server():
 		return
 	gecen_sure += dt
+	if oyuncular_olu:
+		yeniden_dogma_kalan = maxf(0.0, yeniden_dogma_kalan - dt)
+		if yeniden_dogma_kalan <= 0.0:
+			takim_can = 10
+			_oyuncu_olum_durumu_ayarla(false)
+			skor = 0
+			gecen_sure = 0
+			sunucu_dusman.clear()
+			yaratik_ajanlari.clear()
+			dalga_no = 0
+			dalga_durum = "ARA"
+			dalga_ara = 0.0
+			dalga_kalan = 0
 	dogma_sayac -= dt
 	_dalga_adim(dt)
 	_kusatma_slot_onbellegini_yenile()
 	for did in sunucu_dusman.keys():
 		var d: Dictionary = sunucu_dusman[did]
+		if not d.has("hirilti_kalan"):
+			d["hirilti_kalan"] = ses_rastgele.randf_range(5.0, 12.0)
+		var hirilti_kalan: float = float(d["hirilti_kalan"]) - dt
+		d["hirilti_kalan"] = hirilti_kalan
+		if hirilti_kalan <= 0.0:
+			d["hirilti_kalan"] = ses_rastgele.randf_range(5.0, 12.0)
+			_ses_yayinla("yaratik_hirilti", d.pos)
 		var hedef := _en_yakin_oyuncu(d.pos)
 		if hedef == null:
 			continue
@@ -1359,16 +1517,6 @@ func _sunucu_adim(dt: float) -> void:
 			yaratik_ajanlari.erase(ajan_id)
 			utility_log_zamani.erase(ajan_id)
 			hedef_yok_log_zamani.erase(ajan_id)
-	if takim_can <= 0:
-		takim_can = 10
-		skor = 0
-		gecen_sure = 0
-		sunucu_dusman.clear()
-		yaratik_ajanlari.clear()
-		dalga_no = 0
-		dalga_durum = "ARA"
-		dalga_ara = 0.0
-		dalga_kalan = 0
 	var ids := PackedInt32Array()
 	var konumlar := PackedVector3Array()
 	var tipler := PackedByteArray()
@@ -1390,7 +1538,7 @@ func _sunucu_adim(dt: float) -> void:
 
 # Uyarlandı: YOK — glue: host yaratık saldırısını animasyon süresi ve tek vuruş anıyla yürütür
 func _yaratik_saldiri_adim(did: int, hedef: Node3D, dt: float) -> void:
-	if not sunucu_dusman.has(did):
+	if oyuncular_olu or not sunucu_dusman.has(did):
 		return
 	var d: Dictionary = sunucu_dusman[did]
 	if d.has("saldiri_bekleme_kalan"):
@@ -1889,8 +2037,12 @@ func yaratik_zihni_adim(did: int, dt: float) -> Dictionary:
 	var koruyor: bool = uygulanan_plan.has("koru") and not yarali_dost.is_empty()
 	d["koruma_hedefi"] = int(yarali_dost.get("id", -1)) if koruyor else -1
 	var koru_dost: Dictionary = yarali_dost if koruyor else {}
+	var onceki_hedef: int = int(d.get("hedef_id", -1))
 	var hedef_id: int = int(karar.get("target_id", -1))
 	d["hedef_id"] = hedef_id
+	if onceki_hedef < 0 and hedef_id >= 0 and _simdi() - float(d.get("fark_sesi_zamani", -INF)) >= 6.0:
+		d["fark_sesi_zamani"] = _simdi()
+		_ses_yayinla("yaratik_fark_etti", d.pos)
 	var kod: String = String(karar.get("dusunce_kodu", karar.get("goal", "")))
 	if kod != "" and kod != String(d.get("dusunce_kodu", "")):
 		d["dusunce_kodu"] = kod
@@ -2071,6 +2223,8 @@ func _imlec_guncelle() -> void:
 
 # Uyarlandı: YOK — glue: zaman kaynağı; testler zaman_kaydirma ile sahte saat ilerletebilir
 func _simdi() -> float:
+	if zaman_dondurulmus:
+		return zaman_kaydirma
 	return Time.get_ticks_msec() / 1000.0 + zaman_kaydirma
 
 
@@ -2106,23 +2260,21 @@ func _kuyruga_ekle(tip: String) -> void:
 	_kuyruk_isle()
 
 
-# Uyarlandı: YOK — glue: kuyruğun başını kendi bekleme süresi (normal 0,55 sn, hiper 0,35 sn) dolunca gönderir
+# Uyarlandı: YOK — glue: kuyruğun başını ortak saldırı bekleme süresi dolunca gönderir
 func _kuyruk_isle() -> void:
 	if girdi_kuyrugu.is_empty():
 		return
 	var s := _simdi()
 	var tip: String = girdi_kuyrugu[0]
+	if s - son_baslangic < NORMAL_BEKLEME - 0.000001:
+		return
 	if tip == "normal":
-		if s - son_baslangic < NORMAL_BEKLEME:
-			return
 		girdi_kuyrugu.pop_front()
 		son_baslangic = s
 		vurus_baslangic = s
 		vurus_bekliyor = true
 		_dovus_istek("normal")
 	else:
-		if s - son_hiper_zamani < HIPER_BEKLEME:
-			return
 		girdi_kuyrugu.pop_front()
 		_hiper_gonder()
 
@@ -2133,6 +2285,7 @@ func _hiper_gonder() -> void:
 	if ben == null:
 		return
 	son_hiper_zamani = _simdi()
+	son_baslangic = son_hiper_zamani
 	hiper_baslangic = ben.position
 	_dovus_istek("hiper")
 	if float(_durum(_yerel_id()).stamina) > HIPER_ESIK and not blok_basili:
@@ -2210,6 +2363,10 @@ func _red_bildir(gonderen: int, istek: Dictionary) -> void:
 func _dovus_host_karar(gonderen: int, istek: Dictionary) -> void:
 	var s := _simdi()
 	var d: Dictionary = _durum(gonderen)
+	if bool(d.get("olu", false)):
+		print("SALDIRI_RED reason=olu peer_id=%d" % gonderen)
+		_red_bildir(gonderen, istek)
+		return
 	if istek.get("tip", "") != "blok_bitir" and s < float(d.get("kilit_bitis", -INF)):
 		print("SALDIRI_RED reason=blok_kilit peer_id=%d" % gonderen)
 		_red_bildir(gonderen, istek)
@@ -2229,6 +2386,14 @@ func _dovus_host_karar(gonderen: int, istek: Dictionary) -> void:
 		print(r.log)
 	else:
 		var tip: String = r.tip
+		var maliyet: float = HIPER_MALIYET if tip == "hiper" else NORMAL_MALIYET
+		# Hiper, bekleyen normali iptal eder; iptal edilen normalin stamina maliyeti iade edilir
+		var iade: float = NORMAL_MALIYET if tip == "hiper" and d.has("bekleyen") else 0.0
+		var harcama: Dictionary = DOVUS.stamina_harca(minf(100.0, float(d.stamina) + iade), maliyet)
+		if not bool(harcama.basarili):
+			print("SALDIRI_RED reason=stamina_yetersiz tip=%s mevcut=%s" % [tip, d.stamina])
+			_red_bildir(gonderen, istek)
+			return
 		d["son_%s" % tip] = s
 		d.son_saldiri_turu = tip
 		d.son_saldiri_zamani = s
@@ -2236,11 +2401,10 @@ func _dovus_host_karar(gonderen: int, istek: Dictionary) -> void:
 		if saldiri_zamanlari.size() > 8:
 			saldiri_zamanlari.pop_front()
 		var ben: Node3D = oyuncular.get(gonderen)
+		d.stamina = float(harcama.stamina)
+		d.son_harcama = s
 		if tip == "hiper":
 			d.erase("bekleyen")
-			var h: Dictionary = DOVUS.stamina_harca(float(d.stamina), HIPER_MALIYET)
-			d.stamina = h.stamina
-			d.son_harcama = s
 			_dovus_vuruslari_uygula(gonderen, tip)
 		else:
 			d.bekleyen = {"zaman": s + TEMAS_SURE}
@@ -2252,6 +2416,8 @@ func _dovus_host_karar(gonderen: int, istek: Dictionary) -> void:
 # Uyarlandı: YOK — glue: bekleyen normalin temas anı geldiğinde hasarını çözer (host)
 func _temas_coz(id: int) -> void:
 	_durum(id).erase("bekleyen")
+	if bool(_durum(id).get("olu", false)):
+		return
 	_dovus_vuruslari_uygula(id, "normal")
 	_dovus_durumu_yayinla(id)
 
@@ -2259,7 +2425,7 @@ func _temas_coz(id: int) -> void:
 # Uyarlandı: YOK — glue: kabul edilen saldırının yay içindeki düşmanlarına Dovus.sonuc_ok hasarını uygular (NORMAL_MENZIL, NORMAL_ACI); can biterse ölüm ve skor +1, kalırsa isabet olayı
 func _dovus_vuruslari_uygula(gonderen: int, tip: String) -> void:
 	var ben: Node3D = oyuncular.get(gonderen)
-	if ben == null:
+	if ben == null or bool(_durum(gonderen).get("olu", false)):
 		return
 	var ileri := _ileri(ben)
 	var hedefler := {}
@@ -2302,7 +2468,36 @@ func _darbe_uygula(id: int, darbe_konumu: Vector3) -> void:
 		st.blok_aktif = false
 		st.kilit_bitis = _simdi() + float(r.kilit_suresi)
 	takim_can -= int(r.hasar)
+	if int(r.hasar) > 0:
+		_ses_yayinla("yaratik_isirik", darbe_konumu)
+	if takim_can <= 0 and not oyuncular_olu:
+		_oyuncu_olum_durumu_ayarla(true)
 	_dovus_durumu_yayinla(id)
+
+
+func _oyuncu_olum_durumu_ayarla(olu: bool) -> void:
+	var yeni_olum: bool = olu and not oyuncular_olu
+	oyuncular_olu = olu
+	if yeni_olum:
+		var olum_konumu: Vector3 = _yerel_oyuncu_konumu()
+		_ses_yayinla("oyuncu_olum", olum_konumu)
+	elif not olu and ses != null:
+		ses.bir_kez_sifirla("oyuncu_olum")
+	yeniden_dogma_kalan = OYUNCU_YENIDEN_DOGMA_SN if olu else 0.0
+	if olu:
+		# Ölüm: bekleyen vuruşlar, girdi kuyruğu ve atılma iptal edilir; diriliş sonrası eski vuruş gelmez
+		girdi_kuyrugu.clear()
+		vurus_bekliyor = false
+		atilma_kalan = 0.0
+		blok_basili = false
+	for oyuncu_id in oyuncular.keys():
+		if olu:
+			_durum(oyuncu_id).erase("bekleyen")
+		_durum(oyuncu_id)["olu"] = olu
+		# Diriliş: önceki konum şimdiki konuma eşitlenir; aksi halde ölüyken yapılan konum sıçraması "geri" koşusu sanılır
+		if not olu and anim.has(oyuncu_id):
+			anim[oyuncu_id]["onceki"] = oyuncular[oyuncu_id].position
+		_dovus_durumu_yayinla(oyuncu_id)
 
 
 # Uyarlandı: YOK — glue: her karede stamina (host koşu bildirimine göre), temas anı, kuyruk, periyodik durum yayını ve yerel HUD
@@ -2310,7 +2505,8 @@ func _dovus_adim(dt: float) -> void:
 	var s := _simdi()
 	for id in oyuncular:
 		var st: Dictionary = _durum(id)
-		st.stamina = DOVUS.stamina_guncelle(float(st.stamina), float(st.son_harcama), s, dt, bool(st.get("kosuyor", false)) and float(st.stamina) > 0.0)
+		var saldiriyor: bool = s - _zaman_al(st, "son_saldiri_zamani") < OYUNCU_SALDIRI_GOSTERIM_SN
+		st.stamina = DOVUS.stamina_guncelle(float(st.stamina), float(st.son_harcama), s, dt, bool(st.get("kosuyor", false)) and float(st.stamina) > 0.0, saldiriyor)
 	if multiplayer.is_server() or not _bagli():
 		for id in dovus_durumlari.keys():
 			var d: Dictionary = dovus_durumlari[id]
@@ -2377,11 +2573,14 @@ func _unhandled_input(e: InputEvent) -> void:
 		imlec_serbest = false
 		_imlec_guncelle()
 		return
+	if e is InputEventMouseMotion and not imlec_serbest:
+		kamera_orbit_yaw = wrapf(kamera_orbit_yaw - e.relative.x * KAMERA_FARE_HASSASIYETI, -PI, PI)
+		return
 	if not _bagli() or not oyuncular.has(_yerel_id()):
 		return
+	if oyuncular_olu or bool(_durum(_yerel_id()).get("olu", false)):
+		return
 	var ben: Node3D = oyuncular[_yerel_id()]
-	if e is InputEventMouseMotion and not imlec_serbest:
-		ben.rotation.y = kamera_mantigi.fare_yaw(ben.rotation.y, e.relative.x)
 	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_SPACE and atilma_bekleme <= 0:
 		var g := _yon_girdisi()
 		atilma_yon = g.normalized() if g != Vector3.ZERO else _ileri(ben)
@@ -2396,6 +2595,8 @@ func _unhandled_input(e: InputEvent) -> void:
 
 # Uyarlandı: YOK — glue: yerel dövüş isteğini hazırlar; host kendi kararını verir, istemci dovus_iste RPC'si ile host'a gönderir
 func _dovus_istek(tip: String) -> void:
+	if oyuncular_olu:
+		return
 	dovus_sequence += 1
 	var ben: Node3D = oyuncular.get(multiplayer.get_unique_id())
 	var istek := {"tip": tip, "yaw": ben.rotation.y if ben != null else 0.0, "sequence": dovus_sequence}
@@ -2413,6 +2614,9 @@ func dovus_iste(istek: Dictionary) -> void:
 	var gonderen := multiplayer.get_remote_sender_id()
 	if gonderen == 0:
 		gonderen = 1
+	if not oyuncular.has(gonderen):
+		print("SALDIRI_RED reason=bilinmeyen_oyuncu peer_id=%d" % gonderen)
+		return
 	_dovus_host_karar(gonderen, istek)
 
 # Uyarlandı: YOK — glue: tek düşmanın ölümünü olay olarak yayınlar (ölüm ve isabet), sunucu sözlüğünden siler
@@ -2432,18 +2636,29 @@ func _durum(id: int) -> Dictionary:
 	return dovus_durumlari[id]
 
 
+# null değerli zaman alanı (durum_olustur null koyar) float(null) hatası vermesin diye
+func _zaman_al(sozluk: Dictionary, anahtar: String) -> float:
+	var deger: Variant = sozluk.get(anahtar, null)
+	return float(deger) if deger != null else -INF
+
+
 # Uyarlandı: YOK — glue: stamina çubuğunu ve BLOK yazısını yerel oyuncu durumundan çizer; HUD yoksa (test modu) atlanır
 func _hud(d: Dictionary) -> void:
 	if stamina_bar == null:
 		return
 	stamina_bar.value = float(d.stamina)
-	stamina_yazi.text = "%d" % roundi(float(d.stamina))
+	can_bar.value = float(takim_can)
+	can_yazi.text = "CAN %d" % takim_can
+	var bekliyor: bool = _simdi() - _zaman_al(d, "son_saldiri_zamani") < NORMAL_BEKLEME
+	stamina_bar.modulate = Color(0.55, 0.55, 0.55) if bekliyor else Color.WHITE
+	stamina_yazi.text = "SALDIRI %d%s" % [roundi(float(d.stamina)), "  BEKLE" if bekliyor else ""]
 	blok_yazi.text = "BLOK" if d.blok_aktif else ""
 
 
 # Uyarlandı: YOK — glue: Faz 2 için oyuncu durum yükünü üretir; host değişikliği herkese yayınlar, yerel sinyal yaratık zihni için emit edilir
 func _dovus_durumu_yayinla(id: int) -> void:
 	var y: Dictionary = DOVUS.oyuncu_durum_yuku(id, _durum(id))
+	y["olu"] = bool(_durum(id).get("olu", oyuncular_olu))
 	oyuncu_dovus_durumu_degisti.emit(y)
 	if _bagli():
 		dovus_durumu_al.rpc(y)
@@ -2456,9 +2671,15 @@ func _dovus_durumu_yayinla(id: int) -> void:
 func dovus_durumu_al(y: Dictionary) -> void:
 	var id: int = int(y.peer_id)
 	var yerel: Dictionary = _durum(id)
+	var onceki_olu: bool = bool(yerel.get("olu", false))
 	yerel["kosuyor"] = bool(y.get("kosuyor", false))
 	yerel["comeliyor"] = bool(y.get("comeliyor", false))
+	# olu alanı yükte yoksa mevcut değer korunur
+	if y.has("olu"):
+		yerel["olu"] = bool(y["olu"])
 	yerel.merge(y.duplicate(true), true)
+	if onceki_olu and not bool(yerel.get("olu", false)) and ses != null:
+		ses.bir_kez_sifirla("oyuncu_olum")
 	if id == multiplayer.get_unique_id():
 		_hud(yerel)
 
@@ -2732,12 +2953,17 @@ func savur(id: int, noktalar: PackedVector3Array, sure: float = -1.0) -> void:
 	a.kesim = noktalar
 	a.kesim_sure = sure if sure > 0.0 else clampf(uzunluk / KESIM_HIZ, 0.12, 0.5)
 	a.kesim_t = 0.0
+	if ses != null:
+		var ses_konumu: Vector3 = oyuncular[id].position if oyuncular.has(id) else Vector3.ZERO
+		ses.oynat("kilic_savur", ses_konumu)
 	_trail_uret(id, noktalar)
 
 @rpc("authority", "reliable", "call_local")
 func olum_goster(event_id: int, dusman_id: int, aci: float, konum: Vector3) -> void:
 	if not _event_ilk_uygulama(event_id):
 		return
+	if ses != null:
+		ses.oynat("yaratik_olum", konum)
 	if ozellikler.death_split:
 		_olum_parcala(dusman_id, aci, konum)
 
@@ -2746,10 +2972,40 @@ func olum_goster(event_id: int, dusman_id: int, aci: float, konum: Vector3) -> v
 func isabet_goster(event_id: int, konum: Vector3) -> void:
 	if not _event_ilk_uygulama(event_id):
 		return
+	if ses != null:
+		ses.oynat("kilic_isabet", konum)
 	_hit_stop_baslat(0.05)
 	_sarsinti_ekle(0.12, 0.08)
 	if ozellikler.particles:
 		_fx_mesh("spark", konum + Vector3.UP, Color.WHITE, 2, 0.12)
+
+
+func _ses_yayinla(olay: String, konum: Vector3) -> void:
+	event_sirasi += 1
+	if test_modu:
+		ses_goster(event_sirasi, olay, konum)
+		return
+	ses_goster.rpc(event_sirasi, olay, konum)
+
+
+@rpc("authority", "reliable", "call_local")
+func ses_goster(event_id: int, olay: String, konum: Vector3) -> void:
+	if not _event_ilk_uygulama(event_id):
+		return
+	if ses != null:
+		if olay == "oyuncu_olum":
+			ses.bir_kez_oynat("oyuncu_olum", olay, _yerel_oyuncu_konumu())
+		else:
+			ses.oynat(olay, konum)
+
+
+func _yerel_oyuncu_konumu() -> Vector3:
+	var yerel_id: int = _yerel_id()
+	if oyuncular.has(yerel_id):
+		return (oyuncular[yerel_id] as Node3D).position
+	if not oyuncular.is_empty():
+		return (oyuncular.values()[0] as Node3D).position
+	return Vector3.ZERO
 
 
 func _event_ilk_uygulama(event_id: int) -> bool:

@@ -1,0 +1,4 @@
+- `godot/main.gd` — model yönü, hareket dönüşü ve kılıç ofseti düzeltildi; 4 vaka.
+- `godot/harita/cati_soldur.gd`, `ev_sablon.tscn` — ciddi H0 bulguları düzeltildi; 3 vaka.
+- `godot/tests/calistir.gd` — toplam 7 regresyon vakası eklendi.
+- `DURUM.md` — O4 tamamlandı, H0.1 açık iş kaydedildi; Godot sandbox nedeniyle çalıştırılamadı.

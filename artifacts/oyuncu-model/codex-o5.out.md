@@ -1,0 +1,5 @@
+- `godot/main.gd` — sabit kamera, dünya eksenli WASD, saldırı animasyonu ve stamina; 4 test.
+- `godot/dovus.gd` — host stamina doğrulaması ve saldırıda yenilenme kilidi; 4 test.
+- `godot/tests/calistir.gd` — O5 regresyon vakaları eklendi; 4 test.
+- `DURUM.md` — O5 görev panosu ve günlük güncellendi; 4 test.
+- Test çalıştırma: Godot erişimi sandbox tarafından reddedildi.

@@ -1,0 +1,4 @@
+- `godot/main.gd`: 4,5 m dairesel görüş, kayar tek mesh, arena kırpması — 22 vaka.
+- `godot/tests/calistir.gd`: F2.26/F2.27 testleri F2.30’a uyarlandı — 22 vaka.
+- `DURUM.md`: Görev panosu ve günlük güncellendi — 22 vaka.
+- Test çalıştırma: Godot yürütücüsüne ortam erişimi engelledi.

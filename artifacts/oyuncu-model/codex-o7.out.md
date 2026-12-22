@@ -1,0 +1,5 @@
+- `godot/main.gd` — `saldir2`, 0,6 sn vuruş, 3,3 sn bekleme, ağ ölüm/diriliş durumu — 3 test.
+- `godot/dovus.gd` — normal saldırı bekleme süresi 3,3 sn — 2 sınır testi.
+- `godot/tests/calistir.gd` — saldırı, 5 sn ölüm kilidi ve dirilişte idle — 3 O7 vakası.
+- `DURUM.md` — O7 görev panosu ve günlük güncellendi — 3 test.
+- Test çalıştırılamadı: Godot Windows uygulama takma adı başlatılamadı.

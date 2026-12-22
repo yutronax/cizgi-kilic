@@ -1,0 +1,7 @@
+WEB_TARAMA: artifacts/yaratik-dovus/tarama-harita.md
+
+# O8: dönüş merkezi, arkadan kamera, hızlı saldırı (kullanıcı oynadı)
+1. **Dönüş merkezi yanlış:** oyuncu yön değiştirirken model bir çember çizerek dönüyor → modelin görsel merkezi oyuncu kökünden kaymış (GLB içi kök/Hips ofseti ya da model düğümüne verilen konum ofseti, 180° çevirme ofsetle birlikte yapılmış olabilir). Model, oyuncu kökünün tam üstünde dönmeli: dönüş yalnız model düğümünün Y rotasyonu, modelin yatay merkezi (Hips X/Z) kök ekseninde. Gerekirse model düğümüne ters ofset ver; Hips'in animasyon kaynaklı yatay kayması zaten sıfır.
+2. **Kamera hep arkada (O6 değişiyor, kullanıcı kararı):** üçüncü şahıs: fare yatayı oyuncunun bakış yönünü (yaw) çevirir; kamera her zaman oyuncunun arkasında, bakış yönünde. WASD bakış yönüne göre (W ileri, S geri yürüyüş — geri animasyonu, A/D yana adım). Model dönüşü fareyle yumuşak; kamera arkada yumuşak takip (küçük gecikme). Saldırı yönü = bakış yönü.
+3. **Saldırı animasyonunu hızlandır:** saldir2 oynatma hızı 1,6× (speed_scale ya da custom_speed); vuruş anı ve saldırı bekleme süresi de aynı oranda kısalsın (0,6 sn → 0,375 sn; 3,3 sn → ~2,06 sn). Sabit tek yerde tanımlı olsun, testler ondan türesin.
+Testler: model kökü dönerken modelin yatay merkezi kök konumundan ≤0,05 m sapar; fare yaw değişince oyuncu bakışı döner ve kamera oyuncunun arkasında (kamera→oyuncu vektörü bakış yönüyle ≤15°); saldırı vuruş anı = 0,6/1,6. O6 "kamera oyuncuyla dönmez" testini yeni kurala göre güncelle (gerekçe yorumu). Diğerlerini gevşetme. Kısa rapor.

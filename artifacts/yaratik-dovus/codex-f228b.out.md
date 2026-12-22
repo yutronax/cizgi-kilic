@@ -1,0 +1,4 @@
+- `godot/main.gd`, `yaratik_ajan.gd`: Tüm CİDDİ F2.28 bulguları düzeltildi — 3 yeni vaka.
+- `godot/tests/calistir.gd`: Hedef, plan önceliği ve arena kırpma testleri eklendi — Godot çalıştırıcısı açılamadı.
+- `araclar/yz-kopru/uzanti/*`: Gemini bitişi durdurma düğmesi + 3 sn sabitlik şartına bağlandı — 20/20 geçti.
+- `DURUM.md`, `acik-isler.md`: İki pahalı ORTA bulgu F2.28.1 olarak açıldı — 0 vaka.

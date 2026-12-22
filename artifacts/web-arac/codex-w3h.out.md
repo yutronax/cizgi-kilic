@@ -1,0 +1,5 @@
+- `background.js`, `ortak.js`, `manifest.json`: nabız, alarm, sekme açma/yenileme; 5 vaka.
+- `sunucu.py`: anahtarlı `/bekleyen` kuyruğu; 1 vaka.
+- `KURULUM.md`, `DURUM.md`: kurulum ve görev kaydı; 0 vaka.
+- Test: `python -m unittest discover -s araclar/yz-kopru/tests` → 40/40 geçti.
+- Deneme: DeepSeek → uzantı yenilenmediği için 150 sn zaman aşımı; commit yapılmadı.

@@ -4,11 +4,18 @@ extends RefCounted
 # Uyarlandı: YOK — glue: host yaw sınırı; en fazla bu hızla (rad/sn) dönüş kabul edilir, aşan kısım kırpılır (reddedilmez)
 const MAX_DONUS_HIZI := 20.0
 const DONUS_TOLERANS := 0.2
+const NORMAL_SALDIRI_HIZI := 1.2
+const NORMAL_SALDIRI_SURE_SN := 0.76
+const NORMAL_VURUS_SN := 0.66
+const NORMAL_BEKLEME_SN := 1.2
+const CIFT_TIK_SURE_SN := 0.25
 
 # Uyarlandı: Third-Person-Controller---Godot-Souls-like/scripts/PlayerTemplate.gd::_physics_process (MIT) — koşu/yürüme durumuna göre kaynak tüketimi ayrımı
-static func stamina_guncelle(stamina: float, son_harcama: float, simdi: float, dt: float, kosuyor: bool) -> float:
+static func stamina_guncelle(stamina: float, son_harcama: float, simdi: float, dt: float, kosuyor: bool, duraklat: bool = false) -> float:
 	if kosuyor:
 		return clampf(stamina - 15.0 * dt, 0.0, 100.0)
+	if duraklat:
+		return clampf(stamina, 0.0, 100.0)
 	if simdi - son_harcama >= 0.75:
 		return clampf(stamina + 20.0 * dt, 0.0, 100.0)
 	return clampf(stamina, 0.0, 100.0)
@@ -77,11 +84,16 @@ static func host_istek_dogrula(istek: Dictionary, peer_id: int, host_durum: Dict
 		if not blok: return sonuc_red("gecersiz_durum", {"tip":tip,"peer_id":peer_id})
 		return {"durum":"BLOK_OK","aktif":false,"stamina":float(host_durum.get("stamina",0.0)),"yaw":yaw,"kirpildi":kirpildi,"log":"BLOK_OK aktif=false peer_id=%d" % peer_id}
 	if blok: return sonuc_red("blok_aktif", {"peer_id":peer_id})
+	if tip == "normal" and float(host_durum.get("stamina",0.0)) < 10.0:
+		var mevcut: float = float(host_durum.get("stamina",0.0))
+		return {"durum":"SALDIRI_RED","reason":"stamina_yetersiz","tip":"normal","mevcut":mevcut,"gerekli_esik":10,"log":"SALDIRI_RED reason=stamina_yetersiz tip=normal mevcut=%s gerekli_esik=10" % _sayi(mevcut)}
 	if tip == "hiper" and float(host_durum.get("stamina",0.0)) <= 50.0:
 		var mevcut: float = float(host_durum.get("stamina",0.0))
 		return {"durum":"SALDIRI_RED","reason":"stamina_yetersiz","tip":"hiper","mevcut":mevcut,"gerekli_esik":50,"log":"SALDIRI_RED reason=stamina_yetersiz tip=hiper mevcut=%s gerekli_esik=50" % _sayi(mevcut)}
-	var son: float = float(host_durum.get("son_%s" % tip, -INF))
-	if not siklik_gecerli(tip, son, simdi): return sonuc_red("siklik_siniri", {"tip":tip,"peer_id":peer_id})
+	var son_deger: Variant = host_durum.get("son_saldiri_zamani", -INF)
+	var son: float = -INF if son_deger == null else float(son_deger)
+	var yukseltiyor: bool = tip == "hiper" and host_durum.has("bekleyen") and String(host_durum.get("son_saldiri_turu", "")) == "normal" and simdi - son <= CIFT_TIK_SURE_SN + 0.000001
+	if not yukseltiyor and not siklik_gecerli(tip, son, simdi): return sonuc_red("siklik_siniri", {"tip":tip,"peer_id":peer_id})
 	return {"durum":"ISTEK_OK","tip":tip,"peer_id":peer_id,"sequence":sequence,"yaw":yaw,"kirpildi":kirpildi}
 
 # Uyarlandı: Third-Person-Controller---Godot-Souls-like/scripts/PlayerTemplate.gd::bigattack,roll (MIT) — ileri dash davranışını yatay ve sınırlı hedef konuma dönüştürür
@@ -119,7 +131,7 @@ static func sonuc_ok(tip: String, hit_count: int, stamina: float) -> Dictionary:
 # Uyarlandı: YOK — glue: saldırı türüne ait kesin sıklık sınırını denetler
 static func siklik_gecerli(tip: String, son: float, simdi: float) -> bool:
 	# Float toleransi: 10.0 - 9.65 gibi sınır değerleri ikili kesirde 0.35 altına düşebilir.
-	return simdi - son >= (0.55 if tip == "normal" else 0.35) - 0.000001
+	return simdi - son >= NORMAL_BEKLEME_SN - 0.000001
 
 # Uyarlandı: YOK — glue: 120 derecelik blok konisini yatay düzlemde denetler
 static func blok_acisi_gecerli(ileri: Vector3, darbe_yonu: Vector3) -> bool:

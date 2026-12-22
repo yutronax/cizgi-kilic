@@ -1,0 +1,5 @@
+- `.yz-araclar.json`: Godot kilit ayarı eklendi.
+- `araclar/yz-global/hooks/claude_kod_kilidi.py`: Kilit proje-bağımsız yapıldı.
+- `araclar/hooks/claude_kod_kilidi.py`: İnce global sarmalayıcıya çevrildi.
+- `README.md`: `kod_kilidi` ve PreToolUse kurulumu belgelendi.
+- `test_kod_kilidi.py`: 6 yeni vaka; tüm testler 10/10 geçti.

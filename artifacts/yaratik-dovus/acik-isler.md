@@ -34,3 +34,8 @@
 
 ## 2026-12-16 22:40 inceleme e029b9175d3c
 ÇÖZÜLDÜ 2026-12-17 Codex — Arena köşesinde taşma için benzersiz çok halkalı slotlar ve host adımı başına tek slot önbelleği eklendi.
+
+## 2026-12-17 00:18 inceleme 198476e3498c
+[ORTA] godot/main.gd:1772 — Çok halkalı aday üretimi 72 halka ile sınırlandırılmış; yeterli geçerli aday üretilemediğinde benzersiz slot garantisi sağlanmıyor — Aday yetersizliği durumunu açıkça yönet ve aynı konumun tekrar atanmasını engelle.
+[ORTA] godot/tests/calistir.gd:3241 — Host adımı önbellek testi doğrudan yenileme fonksiyonunu çağırıyor; gerçek _sunucu_adim() akışında önbelleğin yalnız bir kez hesaplandığını ve hareket sırasında kullanıldığını doğrulamıyor — Gerçek host adımı üzerinden hesaplama sayısını ve slot kullanımını doğrula.
+[ORTA] DURUM.md:25 — Godot regresyon testleri çalıştırılamamasına rağmen F2.28.1 tamamlandı olarak işaretlenmiş — Test doğrulaması tamamlanana kadar görev durumunu devam ediyor olarak bırak.

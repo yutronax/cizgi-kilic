@@ -1,0 +1,4 @@
+- `araclar/yz-global/**`: global araç paketi, kur/kaldır betikleri ve ayarlar eklendi — 4 yeni vaka.
+- `araclar/**`: eski çağrılar global pakete yönlendirildi — 68/68 Python vaka geçti.
+- `.yz-araclar.json`, `hooks/**`: Godot kontrolü proje kancasına taşındı — 0 FAIL.
+- PR: https://github.com/yutronax/cizgi-kilic/pull/2 — Gemini critical/high: 0.

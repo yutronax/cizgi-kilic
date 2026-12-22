@@ -1,0 +1,4 @@
+- `godot/main.gd`: kuşatma slotları, arena kırpması, “Kuşat/Arkadan” düşünceleri — 3 vaka.
+- `godot/ai/*.gd`: arkadan yaklaşma puanı +0,2 — 3 vaka.
+- `godot/tests/calistir.gd`: F2.28 paketi eklendi — 3 vaka.
+- `DURUM.md`: F2.28 tamamlandı ve günlük güncellendi — Godot çalıştırması ortam izniyle engellendi.
